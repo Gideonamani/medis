@@ -485,21 +485,54 @@ _B1A_BUSHINGS: BushingValues = bushing_values(I.PROP_FLANGE_BUSHINGS)
 # The stations and sizes of a crankshaft's body, as (name, value) pairs with the names above.
 BodyValues = tuple[tuple[str, object], ...]
 _BODY_SIZES = (*_SHARED_BODY_SPEC, "crank_radius", "crankpin_dia", "crankpin_width", "crankpin_bore_id", "crank_rear_counterbore_id")
-_BODY_STATIONS = (*(n for n in _SHARED_BODY_STATIONS if n != "X_CRANK_GEAR_HUB_AFT"), "X_CENTER_MAIN_CENTER", "X_REAR_MAIN_CENTER")
+_CENTER_MAIN = ("X_CENTER_MAIN_START", "X_CENTER_MAIN_END", "X_CENTER_MAIN_CENTER")
+_BODY_STATIONS = ("X_FRONT_MAIN_END", "X_OIL_SLINGER_FWD", "X_OIL_SLINGER_AFT", "X_REAR_MAIN_START", "X_REAR_MAIN_CENTER",
+                  "X_REAR_MAIN_END", "X_REAR_PILOT_SEAT")
 _DOWEL_YZ = (17.5 * math.cos(math.radians(-20.0)), 17.5 * math.sin(math.radians(-20.0)))
 
 
-def body_values(stations, sizes, cylinders, rear_holes) -> BodyValues:
+def body_values(stations, sizes, cylinders, rear_holes, center_mains=None) -> BodyValues:
     """The body of a crankshaft with this forging's shapes: `stations` and `sizes` have the names in `_BODY_STATIONS`
-    and `_BODY_SIZES`; `rear_holes` are (diameter, y, z, depth) in the rear end face."""
+    and `_BODY_SIZES`; `rear_holes` are (diameter, y, z, depth) in the rear end face. `center_mains` are the main
+    journals between the front and rear ones as (forward end, aft end, middle), front first: one fewer than the engine
+    has pairs of cylinders. Without them it is the single one in `stations`."""
+    if center_mains is None:
+        center_mains = (tuple(float(getattr(stations, n)) for n in _CENTER_MAIN),)
     pins = tuple((n, c.x, c.crankpin_vec_yz) for n, c in sorted(cylinders.items()))
     return (*((n, float(getattr(stations, n))) for n in _BODY_STATIONS), *((n, float(getattr(sizes, n))) for n in _BODY_SIZES),
-            ("pins", pins), ("rear_holes", tuple(rear_holes)))
+            ("center_mains", tuple(center_mains)), ("pins", pins), ("rear_holes", tuple(rear_holes)))
+
+
+def _crank_bays(b: SimpleNamespace) -> tuple[SimpleNamespace, ...]:
+    """The crank between neighbouring main journals, front first: two opposed crankpins and the three webs that hold
+    them. The webs are drawn with the pins in the horizontal plane (`side` is the forward pin's, -1 for -Y) and then
+    turned about the crank axis by `turn` degrees to where this bay's pins stand."""
+    pins = list(b.CYLINDERS.values())
+    pairs = list(zip(pins[::2], pins[1::2]))
+    if len(pins) % 2 or len(pairs) != len(b.center_mains) + 1:
+        raise ValueError(f"{len(pins)} crankpins need {len(pins) // 2 - 1} main journals between the end ones, not {len(b.center_mains)}")
+    ahead = [b.X_FRONT_MAIN_END, *(m[1] for m in b.center_mains)]
+    behind = [*(m[0] for m in b.center_mains), b.X_REAR_MAIN_START]
+    bays = []
+    for (fwd, aft), x_ahead, x_behind in zip(pairs, ahead, behind):
+        (y, z), (y2, z2) = fwd.crankpin_vec_yz, aft.crankpin_vec_yz
+        if math.hypot(y + y2, z + z2) > 1e-6:
+            raise ValueError(f"the crankpins at X {fwd.x:.1f} and {aft.x:.1f} do not stand opposite each other")
+        side = -1.0 if y < 0 else 1.0
+        turn = math.degrees(math.atan2(side * z, side * y))
+        bays.append(SimpleNamespace(fwd=fwd, aft=aft, x_ahead=x_ahead, x_behind=x_behind, side=side,
+                                    turn=turn if abs(turn) > 1e-6 else 0.0))
+    return tuple(bays)
+
+
+def _turned(shape: bd.Part, turn: float) -> bd.Part:
+    return shape.rotate(bd.Axis.X, turn) if turn else shape
 
 
 def _body(values: BodyValues) -> SimpleNamespace:
     b = SimpleNamespace(**dict(values))
     b.CYLINDERS = {n: SimpleNamespace(x=x, crankpin_vec_yz=yz) for n, x, yz in b.pins}
+    b.bays = _crank_bays(b)
     return b
 
 
@@ -688,37 +721,32 @@ def _oil_drillings(b: SimpleNamespace) -> list[bd.Part]:
     x_fm_oil2 = b.X_FRONT_MAIN_END + 58.0
     cuts.append(C.cyl_along((x_fm_oil1, 0.0, 0.0), (x_fm_oil1, -r_main * 0.45, r_main + 4.0), d_oil))
     cuts.append(C.cyl_along((x_fm_oil2, 0.0, 0.0), (x_fm_oil2, -r_main - 4.0, -4.0), d_oil))
-    # Center main radial oil drilling
-    cuts.append(C.cyl_along((b.X_CENTER_MAIN_CENTER, 0.0, -r_main - 3.0), (b.X_CENTER_MAIN_CENTER, 0.0, r_main + 3.0), d_oil))
+    # Radial oil drilling of each main between the end ones
+    for _, _, x_mid in b.center_mains:
+        cuts.append(C.cyl_along((x_mid, 0.0, -r_main - 3.0), (x_mid, 0.0, r_main + 3.0), d_oil))
     # Rear main radial oil drilling (top)
     cuts.append(C.cyl_along((b.X_REAR_MAIN_CENTER - 4.0, 0.0, 0.0), (b.X_REAR_MAIN_CENTER - 4.0, 0.0, r_main + 4.0), d_oil))
 
-    # 4 authentic 60294-7 Fig 7-17 diagonal main-to-crankpin internal oilways
+    # Authentic 60294-7 Fig 7-17 diagonal main-to-crankpin internal oilways, one to each pin
     # Offset in Z (+19.2 mm) inside the 76-78 mm cheek wall so they bypass the Ø29 mm hollow
     # main-axis lightening bores cleanly through solid steel (zero sliver faces!)
     z_diag_in = 19.2
     y_diag_in = math.sqrt(max(1.0, (r_main + 2.0) ** 2 - z_diag_in**2))
-    diag_feeds = (
-        (1, b.X_FRONT_MAIN_END + 12.0, +y_diag_in, b.X_CYL1 + 11.0),
-        (2, b.X_CENTER_MAIN_CENTER + 7.0, -y_diag_in, b.X_CYL2 - 11.0),
-        (3, b.X_CENTER_MAIN_CENTER - 7.0, -y_diag_in, b.X_CYL3 + 11.0),
-        (4, b.X_REAR_MAIN_START - 12.0, +y_diag_in, b.X_CYL4 - 11.0),
-    )
-    for cyl_no, x_in, y_in, x_out in diag_feeds:
-        st = b.CYLINDERS[cyl_no]
-        py, pz = st.crankpin_vec_yz
-        cuts.append(C.cyl_along((x_in, y_in, z_diag_in), (x_out, py, pz + 6.0), d_oil))
+    middles = [m[2] for m in b.center_mains]
+    feeds_ahead = [b.X_FRONT_MAIN_END + 12.0, *(x - 7.0 for x in middles)]
+    feeds_behind = [*(x + 7.0 for x in middles), b.X_REAR_MAIN_START - 12.0]
+    for bay, x_ahead, x_behind in zip(b.bays, feeds_ahead, feeds_behind):
+        for x_in, side, x_out in ((x_ahead, bay.side, bay.fwd.x + 11.0), (x_behind, -bay.side, bay.aft.x - 11.0)):
+            cuts.append(_turned(C.cyl_along((x_in, -side * y_diag_in, z_diag_in), (x_out, side * b.crank_radius, 6.0), d_oil), bay.turn))
 
-    # 4 crankpin radial oil feed holes breaking cleanly out of hollow crankpin bores
-    for cyl_no in (1, 2, 3, 4):
-        st = b.CYLINDERS[cyl_no]
-        py, pz = st.crankpin_vec_yz
-        sgn = -1.0 if py < 0 else 1.0
-        ang = math.radians(28.0)
-        dy = sgn * math.sin(ang) * (r_pin + 4.0)
-        dz = math.cos(ang) * (r_pin + 4.0)
-        cuts.append(C.cyl_along((st.x, py, pz), (st.x, py + dy, pz + dz), d_oil))
-        cuts.append(C.cyl_along((st.x, py, pz), (st.x, py + dy, pz - dz), d_oil))
+    # Crankpin radial oil feed holes breaking cleanly out of hollow crankpin bores, two in each pin
+    ang = math.radians(28.0)
+    dz = math.cos(ang) * (r_pin + 4.0)
+    for bay in b.bays:
+        for x, side in ((bay.fwd.x, bay.side), (bay.aft.x, -bay.side)):
+            py, dy = side * b.crank_radius, side * math.sin(ang) * (r_pin + 4.0)
+            cuts.append(_turned(C.cyl_along((x, py, 0.0), (x, py + dy, dz), d_oil), bay.turn))
+            cuts.append(_turned(C.cyl_along((x, py, 0.0), (x, py + dy, -dz), d_oil), bay.turn))
     return cuts
 
 
@@ -748,17 +776,9 @@ def _style_crankshaft_faces(body: bd.Part, b: SimpleNamespace) -> None:
     half_pin = b.crankpin_width / 2.0
     x_thr_f = b.X_FRONT_MAIN_END + 1.4
 
-    pin_stations = [
-        (b.CYLINDERS[n].x, b.CYLINDERS[n].crankpin_vec_yz[0], b.CYLINDERS[n].crankpin_vec_yz[1])
-        for n in (1, 2, 3, 4)
-    ]
-    main_junction_xs = (
-        x_thr_f,
-        b.X_FRONT_MAIN_END,
-        b.X_CENTER_MAIN_START,
-        b.X_CENTER_MAIN_END,
-        b.X_REAR_MAIN_START,
-    )
+    pin_stations = [(c.x, *c.crankpin_vec_yz) for c in b.CYLINDERS.values()]
+    main_ends = (*(x for start, end, _ in b.center_mains for x in (start, end)), b.X_REAR_MAIN_START)
+    main_junction_xs = (x_thr_f, b.X_FRONT_MAIN_END, *main_ends)
     pin_face_xs = []
     for x_p, py, _ in pin_stations:
         pin_face_xs.append((x_p + half_pin, py))
@@ -802,7 +822,7 @@ def _style_crankshaft_faces(body: bd.Part, b: SimpleNamespace) -> None:
                 if abs(rad - r_main) < 0.25 and abs(bb.center().Y) < 2.0 and abs(bb.center().Z) < 2.0:
                     polished_faces.append(f)
                     continue
-                # Crankpin journal (exact radius 26.9875 mm around one of the 4 pin centers)
+                # Crankpin journal (exact radius 26.9875 mm around one of the pin centers)
                 if abs(rad - r_pin) < 0.25:
                     for x_p, py, pz in pin_stations:
                         if abs(fc.X - x_p) < half_pin + 2.0 and math.hypot(bb.center().Y - py, bb.center().Z - pz) < 3.0:
@@ -833,7 +853,7 @@ def _style_crankshaft_faces(body: bd.Part, b: SimpleNamespace) -> None:
                 if abs(cx - x_thr_f) < 0.25:
                     polished_faces.append(f)
                     continue
-                if any(abs(cx - xm) < 0.25 for xm in (b.X_CENTER_MAIN_START, b.X_CENTER_MAIN_END, b.X_REAR_MAIN_START)):
+                if any(abs(cx - xm) < 0.25 for xm in main_ends):
                     machined_faces.append(f)
                     continue
                 if any(abs(cx - xp) < 0.25 for xp, _ in pin_face_xs):
@@ -881,101 +901,51 @@ def _build_forged_crankshaft_solid(
     ]
     thrust_collar = C.revolve_x(thrust_prof)
 
-    # 3. Center & Rear main journals
-    center_main = C.cyl_x(b.X_CENTER_MAIN_END - 2.0, b.X_CENTER_MAIN_START + 2.0, b.main_journal_dia)
-    rear_main = C.cyl_x(b.X_REAR_MAIN_END, b.X_REAR_MAIN_START + 2.0, b.main_journal_dia)
+    # 3. The main journal behind each bay, (aft, forward)
+    mains_behind = [*((end - 2.0, start + 2.0) for start, end, _ in b.center_mains), (b.X_REAR_MAIN_END, b.X_REAR_MAIN_START + 2.0)]
 
-    # 4. 4 Crankpins
-    pins = []
-    for cyl_no in (1, 2, 3, 4):
-        st = b.CYLINDERS[cyl_no]
-        py, pz = st.crankpin_vec_yz
-        pins.append(C.cyl_x(st.x - half_pin - 2.5, st.x + half_pin + 2.5, b.crankpin_dia, py, pz))
+    # 4. Crankpins, and 5. the plump closed-die drop-forged cheeks, three to a bay (SB-475C Fig 7, AirPower & IPC Fig 4 calibrated!)
+    # Beside a middle main: plump Z belly + softly rounded tapered heel
+    middle = dict(heel_r=31.8, heel_offset=0.0, pin_boss_r=35.5, mid_width_z=78.0, main_taper=11.0, heel_back_taper=9.5,
+                  heel_main_taper=4.2, fillet_r=4.8, pin_growth=grown)
+    # Behind the front main: the thrust cheek, a plump pear belly + tight Ø75 collar
+    thrust = dict(heel_r=36.6, heel_offset=0.0, pin_boss_r=35.4, mid_width_z=78.0, main_taper=9.8, heel_back_taper=6.2,
+                  heel_main_taper=2.8, fillet_r=4.8, pin_growth=grown)
+    mains, pins, cheeks, turned = [], [], [], []
+    for bay, (main_aft, main_fwd) in zip(b.bays, mains_behind):
+        # A turned bay is drawn flat with its forward pin at X 0, joined to the main journal behind it, then moved and
+        # turned as one. Drawn where it stands, a web's blends can come out too rough to fuse once it is turned.
+        x0 = bay.fwd.x if bay.turn else 0.0
+        x_fwd, x_aft = bay.fwd.x - x0, bay.aft.x - x0
+        main = C.cyl_x(main_aft - x0, main_fwd - x0, b.main_journal_dia)
+        journals = [C.cyl_x(x - half_pin - 2.5, x + half_pin + 2.5, b.crankpin_dia, side * R, 0.0)
+                    for x, side in ((x_fwd, bay.side), (x_aft, -bay.side))]
+        ahead = _build_main_cheek(x_main_face=bay.x_ahead - x0, x_pin_face=x_fwd + half_pin, pin_y=bay.side * R,
+                                  **(thrust if bay is b.bays[0] else middle))
+        # Straight-walled drop-forged flying web with local outer-crown bevels (AirPower & Fig 7-17!)
+        flying = _build_oblique_flying_web(
+            x_fwd_pin_aft_face=x_fwd - half_pin, x_aft_pin_fwd_face=x_aft + half_pin,
+            y_fwd_pin=bay.side * R, y_aft_pin=-bay.side * R, crown_thick=10.6, fillet_r=4.6, pin_growth=grown)
+        faces = dict(x_main_face=bay.x_behind - x0, x_pin_face=x_aft - half_pin, pin_y=-bay.side * R)
+        # Ahead of the rear main: two-tier stepped/waisted cheek (AirPower, redtag photo & PC-O-320-B1A Fig 4!)
+        behind = (_build_rear_cheek_6(**faces, fillet_r=4.2, pin_growth=grown) if bay is b.bays[-1]
+                  else _build_main_cheek(**faces, **middle))
+        if bay.turn:
+            block = C.fuse_all([main, *journals, ahead, flying, behind])
+            turned.append(_turned(block.moved(bd.Location((x0, 0.0, 0.0))), bay.turn))
+        else:
+            mains.append(main)
+            pins += journals
+            cheeks += [ahead, flying, behind]
 
-    # 5. All 6 plump closed-die drop-forged cheeks (SB-475C Fig 7, AirPower & IPC Fig 4 calibrated!)
-    # Cheek 1: Front Thrust Cheek (-134 -> -152, Pin 1 at -Y) — plump pear belly + tight Ø75 collar!
-    cheek1 = _build_main_cheek(
-        x_main_face=b.X_FRONT_MAIN_END,
-        x_pin_face=b.X_CYL1 + half_pin,
-        pin_y=-R,
-        heel_r=36.6,
-        heel_offset=0.0,
-        pin_boss_r=35.4,
-        mid_width_z=78.0,
-        main_taper=9.8,
-        heel_back_taper=6.2,
-        heel_main_taper=2.8,
-        fillet_r=4.8,
-        pin_growth=grown,
-    )
-    # Cheek 2: Straight-walled drop-forged flying web with local outer-crown bevels (AirPower & Fig 7-17!)
-    cheek2 = _build_oblique_flying_web(
-        x_fwd_pin_aft_face=b.X_CYL1 - half_pin,
-        x_aft_pin_fwd_face=b.X_CYL2 + half_pin,
-        y_fwd_pin=-R,
-        y_aft_pin=+R,
-        crown_thick=10.6,
-        fillet_r=4.6,
-        pin_growth=grown,
-    )
-    # Cheek 3: Pin 2 aft -> Center Main start — plump Z belly + softly rounded tapered heel!
-    cheek3 = _build_main_cheek(
-        x_main_face=b.X_CENTER_MAIN_START,
-        x_pin_face=b.X_CYL2 - half_pin,
-        pin_y=+R,
-        heel_r=31.8,
-        heel_offset=0.0,
-        pin_boss_r=35.5,
-        mid_width_z=78.0,
-        main_taper=11.0,
-        heel_back_taper=9.5,
-        heel_main_taper=4.2,
-        fillet_r=4.8,
-        pin_growth=grown,
-    )
-    # Cheek 4: Center Main end -> Pin 3 fwd — plump Z belly + softly rounded tapered heel!
-    cheek4 = _build_main_cheek(
-        x_main_face=b.X_CENTER_MAIN_END,
-        x_pin_face=b.X_CYL3 + half_pin,
-        pin_y=+R,
-        heel_r=31.8,
-        heel_offset=0.0,
-        pin_boss_r=35.5,
-        mid_width_z=78.0,
-        main_taper=11.0,
-        heel_back_taper=9.5,
-        heel_main_taper=4.2,
-        fillet_r=4.8,
-        pin_growth=grown,
-    )
-    # Cheek 5: Straight-walled drop-forged flying web with local outer-crown bevels (AirPower & Fig 7-17!)
-    cheek5 = _build_oblique_flying_web(
-        x_fwd_pin_aft_face=b.X_CYL3 - half_pin,
-        x_aft_pin_fwd_face=b.X_CYL4 + half_pin,
-        y_fwd_pin=+R,
-        y_aft_pin=-R,
-        crown_thick=10.6,
-        fillet_r=4.6,
-        pin_growth=grown,
-    )
-    # Cheek 6: Two-tier stepped/waisted Rear Main Cheek (AirPower, redtag photo & PC-O-320-B1A Fig 4!)
-    cheek6 = _build_rear_cheek_6(
-        x_main_face=b.X_REAR_MAIN_START,
-        x_pin_face=b.X_CYL4 - half_pin,
-        pin_y=-R,
-        fillet_r=4.2,
-        pin_growth=grown,
-    )
-
-    body = C.fuse_all([nose, thrust_collar, center_main, rear_main, *pins, cheek1, cheek2, cheek3, cheek4, cheek5, cheek6])
+    body = C.fuse_all([nose, thrust_collar, *mains, *pins, *cheeks, *turned])
     assert C.is_sound(body), "fused crankshaft blank unsound"
 
     # 6. Rolled 3D root fillets where EVERY crankpin and main journal enters its cheeks!
     root_edges = []
-    for xm in (x_thr_f, b.X_CENTER_MAIN_START, b.X_CENTER_MAIN_END, b.X_REAR_MAIN_START):
+    for xm in (x_thr_f, *(x for start, end, _ in b.center_mains for x in (start, end)), b.X_REAR_MAIN_START):
         root_edges += C.circle_edges_x(body, r_main, xm, 0.0, 0.0, tol=0.6)
-    for cyl_no in (1, 2, 3, 4):
-        st = b.CYLINDERS[cyl_no]
+    for st in b.CYLINDERS.values():
         py, pz = st.crankpin_vec_yz
         for sx in (-1.0, 1.0):
             root_edges += C.circle_edges_x(body, r_pin, st.x + sx * half_pin, py, pz, tol=0.6)
@@ -995,42 +965,36 @@ def _build_forged_crankshaft_solid(
     iy, iz = _bushing_yz(0.0, r_bcd - 14.4)
     cuts.append(C.cyl_x(x_fl_b - 3.0, x_fl_f + 3.0, 7.2, iy, iz))
 
-    # (b) 4 Full-Through Circular Hollow Crankpin Lightening Bores (Ø1.00 in = 25.4 mm -> ~3.0x wall ratio!)
-    pin_bore_d = b.crankpin_bore_id
-    pin_bore_spans = {
-        1: (b.X_CYL2 + half_pin - 6.0, b.X_FRONT_MAIN_END + 6.0),     # Punches cleanly through Cheeks 1 & 2 (-Y)
-        2: (b.X_CENTER_MAIN_START - 6.0, b.X_CYL1 - half_pin + 6.0),  # Punches cleanly through Cheeks 2 & 3 (+Y)
-        3: (b.X_CYL4 + half_pin - 6.0, b.X_CENTER_MAIN_END + 6.0),    # Punches cleanly through Cheeks 4 & 5 (+Y)
-        4: (b.X_REAR_MAIN_START - 6.0, b.X_CYL3 - half_pin + 6.0),    # Punches cleanly through Cheeks 5 & 6 (-Y)
-    }
-    for cyl_no in (1, 2, 3, 4):
-        st = b.CYLINDERS[cyl_no]
-        py, pz = st.crankpin_vec_yz
-        x_b0, x_b1 = pin_bore_spans[cyl_no]
-        cuts.append(C.cyl_x(x_b0, x_b1, pin_bore_d, py, pz))
+    # (b) Full-Through Circular Hollow Crankpin Lightening Bores (Ø1.00 in = 25.4 mm -> ~3.0x wall ratio!), each through
+    #     its pin and the webs either side
+    for bay in b.bays:
+        for st, x_b0, x_b1 in ((bay.fwd, bay.aft.x + half_pin - 6.0, bay.x_ahead + 6.0),
+                               (bay.aft, bay.x_behind - 6.0, bay.fwd.x - half_pin + 6.0)):
+            cuts.append(C.cyl_x(x_b0, x_b1, b.crankpin_bore_id, *st.crankpin_vec_yz))
 
     # (c) Main-Axis Lightening Bores verified from Lycoming Overhaul Manual `60294-7 Fig 7-17`:
     #     1. Cheek #1 aft face: Ø29.0 mm blind recess (stops 16.5 mm aft of front hollow bore bulkhead)
-    #     2. Flying Webs #2 & #5: Ø28.5 mm full through-holes (AirPower, IPC Fig 4 & redtag photo)
-    #     3. Center Main Journal (Cheek #3 -> Center Main -> Cheek #4): Ø29.0 mm FULL THROUGH-BORE!
+    #     2. Flying webs: Ø28.5 mm full through-holes (AirPower, IPC Fig 4 & redtag photo)
+    #     3. Middle main journals, with the cheek either side: Ø29.0 mm FULL THROUGH-BORE!
     #     4. Rear Main Journal (Cheek #6 forward face -> Rear Main): Ø29.0 mm BLIND DOMED RECESS
     #        stopping 25.8 mm ahead of rear pilot seat so 5/16-24 STD-2246 bolt threads sit in solid steel!
     r_mb = 14.5  # Ø29.0 mm calibrated directly off 60294-7 Fig 7-17 (90 px / 3.067 px/mm)
     # (c1) Cheek #1 aft blind domed recess
-    x_c1_mouth = b.X_CYL1 + half_pin - 4.0
+    x_c1_mouth = b.bays[0].fwd.x + half_pin - 4.0
     x_c1_dome = b.X_FRONT_MAIN_END - 5.0  # -149.0 dome center -> blind bottom at -134.5 (16.5 mm behind front cone!)
     c1_recess = C.fuse_all([
         C.cyl_x(x_c1_mouth, x_c1_dome, 2.0 * r_mb),
         bd.Sphere(r_mb).moved(bd.Location((x_c1_dome, 0.0, 0.0))),
     ])
     cuts.append(c1_recess)
-    # (c2) Flying Webs #2 & #5 central through-holes
-    cuts.append(C.cyl_x(b.X_CYL2 + half_pin - 6.0, b.X_CYL1 - half_pin + 6.0, 28.5, 0.0, 0.0))
-    cuts.append(C.cyl_x(b.X_CYL4 + half_pin - 6.0, b.X_CYL3 - half_pin + 6.0, 28.5, 0.0, 0.0))
-    # (c3) Center Main Journal full through-bore (Cheek #3 -> Center Main -> Cheek #4)
-    cuts.append(C.cyl_x(b.X_CYL3 + half_pin - 6.0, b.X_CYL2 - half_pin + 6.0, 2.0 * r_mb, 0.0, 0.0))
+    # (c2) Flying webs' central through-holes
+    for bay in b.bays:
+        cuts.append(C.cyl_x(bay.aft.x + half_pin - 6.0, bay.fwd.x - half_pin + 6.0, 28.5, 0.0, 0.0))
+    # (c3) Middle main journals' full through-bores, cheek to cheek
+    for fore, rear in zip(b.bays, b.bays[1:]):
+        cuts.append(C.cyl_x(rear.fwd.x + half_pin - 6.0, fore.aft.x - half_pin + 6.0, 2.0 * r_mb, 0.0, 0.0))
     # (c4) Rear Main Journal blind domed recess from Cheek #6 forward face (NOT through-hole out back!)
-    x_rm_mouth = b.X_CYL4 - half_pin + 4.0
+    x_rm_mouth = b.bays[-1].aft.x - half_pin + 4.0
     x_rm_dome = b.X_REAR_PILOT_SEAT + 40.3  # -459.7 dome center -> blind bottom at -474.2 (25.8 mm solid rear cap!)
     rm_recess = C.fuse_all([
         C.cyl_x(x_rm_dome, x_rm_mouth, 2.0 * r_mb),

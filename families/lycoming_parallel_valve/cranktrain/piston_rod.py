@@ -770,12 +770,12 @@ def piston_rod_unit():
 
 @model
 def cranktrain():
-    """Complete IO-320-B1A Cranktrain (Crankshaft + all 4 Pistons & Rods at 30 deg)."""
+    """Complete IO-320-B1A Cranktrain (Crankshaft + every Piston & Rods at 30 deg)."""
     from families.lycoming_parallel_valve.cranktrain.crankshaft import build_crankshaft
 
     crank_deg = 30.0
     children: list[bd.Shape] = [build_crankshaft(crank_deg)]
-    for cyl_no in (1, 2, 3, 4):
+    for cyl_no in I.CYLINDERS:
         children.append(build_piston_rod_at_cylinder(cyl_no, crank_deg))
     return bd.Compound(label="io320_b1a_cranktrain", children=children)
 

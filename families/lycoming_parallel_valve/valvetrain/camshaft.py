@@ -42,6 +42,7 @@ from core.part_roles import with_role
 from core.primitives import hex_head
 from families.lycoming_parallel_valve import reference_interfaces as I
 from families.lycoming_parallel_valve.reference_spec import R as S
+from families.lycoming_parallel_valve.valvetrain.cam_layout import cam_journals, cam_lobes
 from families.lycoming_parallel_valve.valvetrain.hydraulic_tappet import ball_station, locate_tappet
 
 SYSTEM_TAG = "cylinders_valvetrain"
@@ -65,28 +66,10 @@ _BAY_FWD = (I.X_FRONT_MAIN_END + 2.5, I.X_CENTER_MAIN_START - 1.5)   # (-141.5, 
 _BAY_AFT = (I.X_CENTER_MAIN_END + 1.5, I.X_REAR_MAIN_START - 1.5)    # (-321.1, -457.5)
 _CAM_BORE_FRONT = -110.0                                             # crankcase.py cam bore front end
 
-CAM_JOURNALS: tuple[tuple[str, float, float], ...] = (     # (tag, x_aft, x_fwd)
-    ("front", _BAY_FWD[0] + 3.5, _CAM_BORE_FRONT - 3.0),
-    ("center", _BAY_AFT[0] + 3.5, _BAY_FWD[1] - 3.5),
-    ("rear", X_REAR + 6.0, _BAY_AFT[1] - 4.5),
-)
-
-_t = {n: I.CYLINDERS[n].x for n in (1, 2, 3, 4)}
-_fwd, _aft = I.TAPPET_BOSS_DX                 # (+30.5, -30.5)
-# (tag, x_centre, width, lobe angle at crank 0 deg [deg, atan2(Z, Y) about the cam axis])
-CAM_LOBE_LAYOUT: tuple[tuple[str, float, float, float], ...] = (
-    ("cyl1_exhaust", _t[1] + _fwd, 12.0, 55.0),
-    ("shared_intake_1_2", 0.5 * ((_t[1] + _aft) + (_t[2] + _fwd)), 16.0, 305.0),
-    ("cyl2_exhaust", _t[2] + _aft, 12.0, 55.0),
-    ("cyl3_exhaust", _t[3] + _fwd, 12.0, 325.0),
-    ("shared_intake_3_4", 0.5 * ((_t[3] + _aft) + (_t[4] + _fwd)), 16.0, 215.0),
-    ("cyl4_exhaust", _t[4] + _aft, 12.0, 325.0),
-)
+CAM_JOURNALS = cam_journals(_CAM_BORE_FRONT, (_BAY_FWD, _BAY_AFT), X_REAR)  # (tag, x_aft, x_fwd)
+# (tag, x_centre, width, lobe angle at crank 0 deg [deg, atan2(Z, Y) about the cam axis]), and
 # (cyl, tappet index into TAPPET_BOSS_DX) -> lobe index
-TAPPET_TO_LOBE: dict[tuple[int, int], int] = {
-    (1, 0): 0, (1, 1): 1, (2, 0): 1, (2, 1): 2,
-    (3, 0): 3, (3, 1): 4, (4, 0): 4, (4, 1): 5,
-}
+CAM_LOBE_LAYOUT, TAPPET_TO_LOBE = cam_lobes(I.CYLINDERS, I.TAPPET_BOSS_DX, I.CRANK_ROTATION_SIGN)
 
 # ----------------------------------------------------------------------
 # Rear gear train (X stations)
@@ -183,21 +166,22 @@ def lobe_support_distance(lobe_idx: int, bank_sign: int, crank_deg: float, eleva
     return max(LOBE_R_BASE, projected + LOBE_R_NOSE)
 
 
-def _cam_body(crank_deg: float) -> bd.Part:
-    """One-piece camshaft: core, journals, lobes, rear neck and gear flange (rotated with the cam)."""
-    front = CAM_JOURNALS[0][2]
-    rear_journal_aft = CAM_JOURNALS[2][1]
-    parts = [C.cyl_x(CAM_FLANGE_X[0], front, 2.0 * CORE_R, z=CAM_Z)]
-    for _, xa, xf in CAM_JOURNALS:
+def _cam_body(crank_deg: float, journals=CAM_JOURNALS, lobe_layout=CAM_LOBE_LAYOUT, flange_x=CAM_FLANGE_X) -> bd.Part:
+    """One-piece camshaft: core, journals, lobes, rear neck and gear flange (rotated with the cam). The layouts are the
+    engine's own, from `cam_layout`; the gear bolted to the flange is still the four-cylinder engines'."""
+    front = journals[0][2]
+    rear_journal_aft = journals[-1][1]
+    parts = [C.cyl_x(flange_x[0], front, 2.0 * CORE_R, z=CAM_Z)]
+    for _, xa, xf in journals:
         parts.append(C.cyl_x(xa, xf, 2.0 * JOURNAL_R, z=CAM_Z))
     # rear neck through the rear bore + gear flange (in the open chamber aft of the case collar)
-    parts.append(C.cyl_x(CAM_FLANGE_X[1], rear_journal_aft, 2.0 * (JOURNAL_R - 0.5), z=CAM_Z))
-    parts.append(C.cyl_x(CAM_FLANGE_X[0], CAM_FLANGE_X[1] - 0.25, 44.0, z=CAM_Z))
+    parts.append(C.cyl_x(flange_x[1], rear_journal_aft, 2.0 * (JOURNAL_R - 0.5), z=CAM_Z))
+    parts.append(C.cyl_x(flange_x[0], flange_x[1] - 0.25, 44.0, z=CAM_Z))
     body = C.fuse_all(parts)
-    lobes = [_lobe(x, w, a) for _, x, w, a in CAM_LOBE_LAYOUT]
+    lobes = [_lobe(x, w, a) for _, x, w, a in lobe_layout]
     body = C.fuse_all([body, *lobes])
     # tapped holes for the 4 cam-gear bolts (same bolt circle as _cam_gear, before rotation)
-    taps = [C.cyl_x(CAM_FLANGE_X[0] - 1.0, CAM_FLANGE_X[1] + 1.0, 7.8,
+    taps = [C.cyl_x(flange_x[0] - 1.0, flange_x[1] + 1.0, 7.8,
                     y=15.5 * math.cos(math.radians(45 + 90 * k)), z=CAM_Z + 15.5 * math.sin(math.radians(45 + 90 * k)))
             for k in range(4)]
     body = C.cut_all(body, taps)
@@ -320,7 +304,7 @@ def build_camshaft(crank_deg: float = 0.0) -> bd.Compound:
 
 @memo
 def build_tappets(crank_deg: float = 0.0) -> bd.Compound:
-    kids = [_tappet(c, i, crank_deg) for c in (1, 2, 3, 4) for i in (0, 1)]
+    kids = [_tappet(c, i, crank_deg) for c in I.CYLINDERS for i in (0, 1)]
     return bd.Compound(label="io320_b1a_hydraulic_tappets", children=kids)
 
 

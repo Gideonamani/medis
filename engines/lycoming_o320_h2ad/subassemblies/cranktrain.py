@@ -32,7 +32,6 @@ def _body_values() -> forging.BodyValues:
         X_CENTER_MAIN_END=I.X_CRANK_CENTER_END, X_REAR_MAIN_START=I.X_CRANK_REAR_START,
         X_REAR_MAIN_CENTER=0.5 * (I.X_REAR_MAIN_START + I.X_REAR_MAIN_END),
         X_REAR_MAIN_END=I.X_CRANK_REAR_END, X_REAR_PILOT_SEAT=I.X_CRANK_REAR_END,
-        X_CYL1=I.X_CYL1, X_CYL2=I.X_CYL2, X_CYL3=I.X_CYL3, X_CYL4=I.X_CYL4,
     )
     sizes = SimpleNamespace(
         crank_radius=S.crank_radius, crankpin_dia=S.crankpin_dia, crankpin_width=S.crankpin_width,

@@ -183,15 +183,15 @@ Checked by reading the code on 26 December 2026. The shared layout (`core/engine
 
 | Where | What is fixed |
 |---|---|
-| `cranktrain/crankshaft.py` | Four pins, one centre main bearing, webs between them |
-| `cranktrain/piston_rod.py` | The list of cylinders |
-| `valvetrain/camshaft.py` | Lobes and tappets for four, idler teeth |
+| `cranktrain/crankshaft.py` | Done (#551): pins, mains and webs follow the cylinders. Its rear gear and dowel are still the O-320's |
+| `cranktrain/piston_rod.py` | Done (#551) |
+| `valvetrain/camshaft.py` | Done (#551): journals and lobes follow the cylinders and firing order. Its gear, the idlers and the tappets' positions are still the O-320's |
 | `crankcase.py` | Two inside bays, one centre wall, bolt rows, deck pads |
 | `scripts/web_system_flows.py` and the engine and motion checks | `(1, 2, 3, 4)` in many places |
 
 Order of work proposed, one pull request each. The first three change no existing engine, and that is their check.
 
-1. Crankshaft, rods and camshaft follow the engine's list of cylinders and bearings.
+1. Crankshaft, rods and camshaft follow the engine's list of cylinders and bearings. **Done, #551:** a test six with this engine's firing order, stroke and crankpins builds as one valid solid.
 2. The case takes its number of bays from the same list.
 3. Checks and web flows read the list too.
 4. The A4E5's `spec.py`, `interfaces.py` and `engine.json`, with clearances inside the case.
@@ -199,5 +199,7 @@ Order of work proposed, one pull request each. The first three change no existin
 6. Assembly, exploded view, motion and preview.
 
 The cost to CI: steps 1 to 3 touch every engine, so they run the full checks once each. After that the O-540 adds its own checks only, and it reuses the A4M's cylinder, rod and piston results where the inputs are the same.
+
+Takeaway from step 1: between two main bearings, a flat engine's crankshaft is always the same block of two pins and three webs, turned to its own angle. Draw the block flat near the origin and then move it. Drawn where it stands, one web's blend came out slightly rough, passed every check while flat, and stopped the crankshaft fusing once it was turned.
 
 Takeaway for the next engine: look for the installation manual of the exact model, not only its parts catalogue. Its line drawings are to scale and settled a fin count that photographs had left open. Test one arrow against another before trusting any of them.
