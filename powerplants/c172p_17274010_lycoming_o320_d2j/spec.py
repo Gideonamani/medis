@@ -364,7 +364,8 @@ C172P_FIREWALL = {
     "lower_tunnel_depth": mm_claim("lower_tunnel_depth", 46.0, EvidenceStatus.RECONSTRUCTED, f"0513109-4 aft recess depth clearing nose-gear steering collar ({_FIG27A} item 2, {_D2065} Fig. 5-7)"),
     "lower_tunnel_top_z": mm_claim("lower_tunnel_top_z", -185.0, EvidenceStatus.RECONSTRUCTED, f"Top ledge of 0513109-4 pan below 0543013-1 upper nose-gear fitting ({_FIG27A} item 2, {_D2065} Fig. 5-7)"),
     "upper_recess_width": mm_claim("upper_recess_width", 220.0, EvidenceStatus.RECONSTRUCTED, f"0513352-3 upper center firewall pan recess width ({_FIG27A} item 4)"),
-    "upper_recess_height": mm_claim("upper_recess_height", 130.0, EvidenceStatus.RECONSTRUCTED, f"0513352-3 upper center firewall pan height ({_FIG27A} item 4)"),
+    "upper_recess_height": mm_claim("upper_recess_height", 112.0, EvidenceStatus.RECONSTRUCTED, f"0513352-3 upper center firewall pan height, held clear of the top-center cowl shock mount ({_FIG27A} item 4)"),
+    "upper_recess_center_z": mm_claim("upper_recess_center_z", 196.0, EvidenceStatus.RECONSTRUCTED, f"0513352-3 upper center firewall pan height above the crank axis, at its middle ({_FIG27A} item 4)"),
     "upper_recess_depth": mm_claim("upper_recess_depth", 28.0, EvidenceStatus.RECONSTRUCTED, f"0513352-3 upper center firewall pan aft recess depth ({_FIG27A} item 4)"),
     "heater_duct_z": mm_claim("heater_duct_z", -115.0, EvidenceStatus.RECONSTRUCTED, f"0513109-66 horizontal cabin-heater duct centerline across mid firewall ({_FIG27A} item 5)"),
     "ng_upper_bore_dia": in_claim("ng_upper_bore_dia", 2.375, EvidenceStatus.RECONSTRUCTED, f"0543013-1 upper nose-gear fitting trunnion bore ID ({_FIG23A} item 26, BAS 0543013-1 photo, {_D2065} Fig. 5-7 item 4)"),
@@ -407,13 +408,13 @@ C172P_ENGINE_MOUNT = {
 C172P_BATTERY_BAY = {
     "battery_poh_arm_fwd_firewall": in_claim("battery_poh_arm_fwd_firewall", 5.0, EvidenceStatus.DOCUMENTED, f"C614002-0101 24 V standard battery arm -5.0 in fwd of firewall, 23.2 lb ({_POH6} item C01-R)"),
     "ext_power_poh_arm_fwd_firewall": in_claim("ext_power_poh_arm_fwd_firewall", 2.6, EvidenceStatus.DOCUMENTED, f"0501104-1 optional ground service plug receptacle arm -2.6 in fwd of firewall, 3.1 lb ({_POH6} item C07-A)"),
-    "battery_len": in_claim("battery_len", 7.15, EvidenceStatus.DOCUMENTED, "Gill G-242 / C614002-0101 24 V 12-cell manifold battery body length (Textron Aviation G-242 spec)"),
-    "battery_width": in_claim("battery_width", 5.11, EvidenceStatus.DOCUMENTED, "Gill G-242 / C614002-0101 24 V battery body depth/width across 2 cell rows (Textron Aviation G-242 spec)"),
+    "battery_len": in_claim("battery_len", 7.15, EvidenceStatus.DOCUMENTED, "Gill G-242 / C614002-0101 24 V 12-cell manifold battery case length at the base (Textron Aviation part page G-242, read 2026-12-26: 7.15 L x 7.11 W x 5.11 H in)"),
+    "battery_width": in_claim("battery_width", 5.11, EvidenceStatus.UNRESOLVED, "C614002-0101 case depth as built. Textron Aviation and SkyGeek give the G-242 5.11 in as its height and 7.11 in as its width (read 2026-12-26), so the model stands the case on its side (#11)"),
     # #75: the N65107 port-rear photo (Drive 1WBUzw6dqbPq0FMKHREhGBwc70Ts7YUPk) shows the red case with its short
     # (5.11 in) side running fore-aft and its long side across the bay, leaving the gap aft of the rear baffle
     # where the fresh-air SCAT drops. 1 = long side along Y (transverse), 0 = long side along X.
     "battery_long_axis_y": scalar_claim("battery_long_axis_y", 1.0, "1", EvidenceStatus.RECONSTRUCTED, "N65107 port-rear cowling-off photo: battery long side across the bay (Drive 1WBUzw6dqbPq0FMKHREhGBwc70Ts7YUPk; issue #75)"),
-    "battery_height": in_claim("battery_height", 7.11, EvidenceStatus.DOCUMENTED, "Gill G-242 / C614002-0101 24 V battery overall height incl. manifold cover (Textron Aviation / SkyGeek G-242 spec)"),
+    "battery_height": in_claim("battery_height", 7.11, EvidenceStatus.UNRESOLVED, "C614002-0101 case height as built; the G-242's published height is 5.11 in, see battery_width (#11)"),
     "battery_center_y": mm_claim("battery_center_y", 366.0, EvidenceStatus.RECONSTRUCTED, f"Port (+Y) cantilevered 0553022-1 battery tray centerline (transverse case, #75) clearing the inboard lower truss tube, 0552010-92 firewall channel, and port cowl inner skin ({_FIG23A} Detail E, {_FIG96A} Sheet 3)"),
     "battery_base_z": mm_claim("battery_base_z", -255.0, EvidenceStatus.RECONSTRUCTED, f"0553022-1 open battery tray deck Z on port firewall between upper-mid and lower mount V-struts, centered at POH -5.0 in arm ({_FIG23A} Sheet 1, {_FIG96A} Sheet 3)"),
     "tray_sheet_t": mm_claim("tray_sheet_t", 2.0, EvidenceStatus.ILLUSTRATIVE, f"0553022-1 stamped stainless battery tray wall thickness ({_FIG23A} item 28A)"),

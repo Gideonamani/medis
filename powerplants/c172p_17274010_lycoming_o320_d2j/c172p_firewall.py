@@ -110,9 +110,9 @@ def _build_bulkhead_and_pans() -> list[bd.Solid]:
 
     # Upper center recess pan (0513352-3) cutout in main sheet
     ur_w = FW["upper_recess_width"].value
-    ur_h = 112.0  # clears top-center cowl shock mount cleanly
+    ur_h = FW["upper_recess_height"].value
     ur_d = FW["upper_recess_depth"].value
-    ur_zc = 196.0
+    ur_zc = FW["upper_recess_center_z"].value
     upper_cut = bd.Pos(x_fwd - sheet_t / 2.0, 0.0, ur_zc) * bd.Box(sheet_t + 4.0, ur_w, ur_h)
 
     # Lower center nose-gear tunnel pan (0513109-4) cutout in main sheet (stops cleanly above perimeter flange)
