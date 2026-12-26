@@ -34,6 +34,7 @@ from core.materials import paint_faces, style
 from core.part_roles import with_role
 from core.shared_parts import Datums, shared
 from families.lycoming_parallel_valve.pushrod_line import SHROUD, shroud_line
+from families.lycoming_parallel_valve.reference_spec import R as CYLINDER
 
 
 @dataclass(frozen=True)
@@ -986,6 +987,8 @@ def _build_decks_tappets_and_side_bosses(v: Variant, side: int, *, legacy_filler
 _ROD_SWEEP_HALF_Y = 36.0
 _ROD_SWEEP_FLOOR_Z = -100.5
 _ROD_BLISTER_Z = -105.0
+_BASE_CLEARANCE = 1.5         # around a cylinder's base flange, where the case rises past its deck (`reconstructed`)
+_BASE_NUT_ROOM = 30.0         # the base studs stand 27.5 mm proud of the deck
 _CRANK_SWING = 86.6           # the O-320's cheeks reach 85.0 from the axis, plus 1.6 of air
 _O320_CRANK_RADIUS = 49.2125  # the throw those depths and the crank bays were drawn for
 
@@ -1352,6 +1355,14 @@ def _build_precision_bores(
         # Internal connecting-rod clearance notches strictly inside u<=83 mm (9.5 mm clear of blind stud holes!)
         for sx, sz in ((+25.5, +63.0), (-25.5, +63.0), (+25.5, -63.0), (-25.5, -63.0)):
             spigot_tools.append(_cyl_y(cx + sx, sz, side * 54.0, side * (deck_u - 25.0), 18.0))
+        # Spot face: the cylinder's base flange and the nuts on it stand clear of whatever rises past the deck (#535)
+        w, h = CYLINDER.cylinder_flange_half_width + _BASE_CLEARANCE, CYLINDER.cylinder_flange_half_height + _BASE_CLEARANCE
+        kx, kz = CYLINDER.cylinder_flange_corner_x + 0.5 * _BASE_CLEARANCE, CYLINDER.cylinder_flange_corner_y + 0.5 * _BASE_CLEARANCE
+        spigot_tools.append(_extrude_xz_u(
+            side,
+            [(cx + x, z) for x, z in ((-w, -kz), (-kx, -h), (kx, -h), (w, -kz), (w, kz), (kx, h), (-kx, h), (-w, kz))],
+            deck_u, deck_u + _BASE_NUT_ROOM, corner_r=4.0,
+        ))
         primary.append(C.fuse_all(spigot_tools))
 
         # 8 wide-deck stud holes: all 24 non-thru studs are SOLID BLIND-TAPPED (14.5 mm deep, u=93.5..108 -> ZERO interior breach!)

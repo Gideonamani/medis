@@ -42,6 +42,7 @@ TOL_MM3 = 300.0  # 0.3 cm3 (a 6.7 mm cube): tangential grazes and mesh noise; th
 # Two solids that already overlap at rest (a tailpipe through an uncut cowl, a bolt through a hole, a press
 # fit) may slide along that overlap: only growth beyond this share of it counts. Such pairs are listed.
 PIERCED_REL = 0.25
+REST_MM3 = 6000.0  # more than any press fit, thread or gland of these engines: two parts drawn in the same place (#535)
 PIERCED_ABS_MM3 = 300.0  # a pair that touches at rest may also deepen the touch by this much while sliding apart
 
 
@@ -348,8 +349,10 @@ def _pair_job(job):
             if math.isinf(ex):
                 break
     if worst > tol:
-        return exact, (la, lb, round(at, 3), "intersection failed" if math.isinf(worst) else round(worst, 1))
-    return exact, None
+        hit = (la, lb, round(at, 3), "intersection failed" if math.isinf(worst) else round(worst, 1))
+    else:
+        hit = None
+    return exact, hit, round(pair._base or 0.0, 1)  # what it overlaps at rest, if the path had to ask
 
 
 def _candidates(parts, plan: Plan, focus: Sequence[str] | None, step_mm: float) -> list[tuple]:
@@ -408,17 +411,18 @@ def sweep(
     measured = _measure(parts, plan, jobs, step_mm, tol_mm3, workers) if jobs else []
     if remember is not None:
         found = {}
-        for (i, j, times), (exact, hit) in zip(jobs, measured):  # a hit is kept with the step it was worst at
-            found[i, j] = [exact, hit and [[round(t, 3) for t, _ in times].index(hit[2]), hit[3]]]
+        for (i, j, times), (exact, hit, rest) in zip(jobs, measured):  # a hit is kept with the step it was worst at
+            found[i, j] = [exact, hit and [[round(t, 3) for t, _ in times].index(hit[2]), hit[3]], rest]
         remember.put({keys[pair]: answer for pair, answer in found.items()})
         measured = []
         for (i, j), key in keys.items():
-            exact, hit = known[key] if key in known else found[i, j]
-            measured.append((exact, hit and (parts[i][0], parts[j][0], round(steps[i, j][hit[0]][0], 3), hit[1])))
-    hits = sorted((h for _, h in measured if h), key=lambda h: (h[0], h[1]))
+            exact, hit, rest = known[key] if key in known else found[i, j]
+            measured.append((exact, hit and (parts[i][0], parts[j][0], round(steps[i, j][hit[0]][0], 3), hit[1]), rest))
+    hits = sorted((h for _, h, _ in measured if h), key=lambda h: (h[0], h[1]))
+    at_rest = sorted((parts[i][0], parts[j][0], rest) for (i, j), (_, _, rest) in zip(steps, measured) if rest > REST_MM3)
     return {"parts": len(parts), "moving": len(moving), "pairs_swept": pairs,
-            "exact_calls": sum(n for n, _ in measured), "max_step_mm": step_mm, "tolerance_mm3": tol_mm3,
-            "hits": hits}
+            "exact_calls": sum(n for n, _, _ in measured), "max_step_mm": step_mm, "tolerance_mm3": tol_mm3,
+            "hits": hits, "at_rest": at_rest}
 
 
 def _measure(parts, plan: Plan, jobs: list, step_mm: float, tol_mm3: float, workers: int | None) -> list[tuple]:
