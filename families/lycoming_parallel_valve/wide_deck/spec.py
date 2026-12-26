@@ -22,12 +22,12 @@ _FILLER_STEP = "Former Issue 37 closeout case-guide-exit-r1.2.step (reconstructe
 # axis this far below the pressure-screen land clears the airframe 211CC vacuum pump on the Fig. 18 pad and the
 # 76121 tachometer drive boss above it (recheck the installed pump after any offset change).
 OIL_FILTER = {
-    "canister_drop": mm_claim("canister_drop", 14.0, EvidenceStatus.ILLUSTRATIVE,
+    "canister_drop": mm_claim("canister_drop", 14.5, EvidenceStatus.ILLUSTRATIVE,
                               "PC-O-320-D2J Fig. 19 77852 adapter offset read from the isometric; with the port "
                               "shift, clears the Fig. 18 vacuum pump, the tachometer drive and the oil cooler "
                               "supply elbow"),
-    "canister_shift_port": mm_claim("canister_shift_port", 12.5, EvidenceStatus.ILLUSTRATIVE,
-                                    "PC-O-320-D2J Fig. 19 adapter sits to port of the screen land, away from the "
+    "canister_shift_port": mm_claim("canister_shift_port", 0.5, EvidenceStatus.ILLUSTRATIVE,
+                                    "the housing's filter pad already stands to port of the centre line, away from the "
                                     "starboard vacuum pump and the oil cooler supply land"),
 }
 FILLER = {
@@ -54,18 +54,6 @@ FILLER = {
 # Revolved cast boss depth and radius, measured from the archived STEP's edges.
 # The annular seat is depth zero. Dimensions describe the archived model.
 FILLER_BOSS_PROFILE = ((0.0, 20.5), (12.0, 22.5), (37.0, 24.0), (60.0, 22.0), (78.0, 17.0), (90.0, 14.5))
-
-_REAR_LAND_STUDY = "Former Issue 37 corrected rear casting and cooler land checks (dossier 05)"
-COOLER_LANDS = {
-    "Supply": {
-        key: mm_claim(f"supply_{key}", value, EvidenceStatus.RECONSTRUCTED, _REAR_LAND_STUDY)
-        for key, value in zip(("y", "z", "diameter", "aft_projection"), (-25.0, -13.0, 24.0, 5.0), strict=True)
-    },
-    "Return": {
-        key: mm_claim(f"return_{key}", value, EvidenceStatus.RECONSTRUCTED, _REAR_LAND_STUDY)
-        for key, value in zip(("y", "z", "diameter", "aft_projection"), (90.0, 116.0, 27.0, 5.0), strict=True)
-    },
-}
 
 # Shared wide-deck parallel-valve family dimensions, confirmed across PC-O-320-D2J & SSP-1776-5.
 WIDE_DECK: dict[str, Claim] = dict(BASELINE)

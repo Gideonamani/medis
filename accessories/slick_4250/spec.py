@@ -40,7 +40,7 @@ CLAIMS: dict[str, Claim] = {
     "housing_top": mm_claim("housing_top", 78.0, REC, f"{DATUM}: distributor housing top"),
     "block_x": mm_claim("block_x", 25.0, REC, f"{DATUM}: distributor centre from the rotor axis"),
     "terminal_pitch": mm_claim("terminal_pitch", 17.0, REC, f"{DATUM}: four outlets on a square"),
-    "stud_pcd": mm_claim("stud_pcd", 86.0, REC, "engines/lycoming_o320_d2j/ports.py MAGNETO_STUD_PCD"),
+    "stud_pcd": mm_claim("stud_pcd", 107.8, REC, "Superior L01-02 Fig. 1, the housing's magneto studs (wide_deck/housing_stations.py)"),
     # Documented figures.
     "stud_thread": mm_claim("stud_thread", 7.9375, D, f"{L1363} s. 12.1: 5/16-18 studs, two M-1723 clamps"),
     "stop_pin_projection": mm_claim("stop_pin_projection", 3.175, D, f"{L1363}: 0.125 +-0.005 in (SB1-19A)"),
