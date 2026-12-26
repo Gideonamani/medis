@@ -5,7 +5,7 @@ import re
 from collections import Counter
 from copy import deepcopy
 
-from core.engine_registry import ENGINES
+from core.engine_registry import ENGINES, as_drawn
 from core.hardware_names import parse as parse_hardware
 from core.systems import INSTALLATION_STRUCTURE, validate_membership
 
@@ -77,7 +77,7 @@ def _role(name: str) -> str:
 
 def classify_part(part: dict, model: str) -> dict:
     """Classify a selectable part; unknown mixed assembly IDs fail rather than fall back."""
-    name = part["id"].lower().replace(" · ", "__").replace(" ", "_")
+    name = as_drawn(part["id"]).lower().replace(" · ", "__").replace(" ", "_")
     group = part["group"]
     layer = _estimated_teardown_layer(name, group, model)
     role = _role(name)

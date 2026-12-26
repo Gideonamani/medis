@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import Enum
 
 
@@ -78,6 +78,13 @@ class CylinderStation:
         """Crankpin (Y, Z) at global crank angle = 0 deg (Cyl 1 TDC firing)."""
         rad = math.radians(self.crank_throw_deg)
         return (-self.crank_radius * math.cos(rad), self.crank_radius * math.sin(rad))
+
+
+def with_head_lift(stations: Mapping[int, CylinderStation], head_lift: float) -> Mapping[int, CylinderStation]:
+    """The same cylinders with their heads standing `head_lift` mm further out than the family's are drawn: what a part
+    shared by such engines is placed on, from one plain number its cache can key on."""
+    return stations if all(st.head_lift == head_lift for st in stations.values()) else {
+        n: replace(st, head_lift=head_lift) for n, st in stations.items()}
 
 
 def flat_engine_cylinders(

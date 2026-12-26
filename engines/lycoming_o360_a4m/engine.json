@@ -5,11 +5,65 @@
   "family": "lycoming_parallel_valve",
   "type_certificate": "E-286",
   "parts_catalogue": "PC-306-A4M",
-  "notes": "180 hp, fixed pitch; the O-320's case and piston with a longer stroke, rod and cylinder.",
-  "draft": "Sizes, stations and the clearances inside the case only. Its sump, carburetor, intake pipes and full assembly are still to come (#101).",
+  "notes": "180 hp, fixed pitch; the O-320's case and piston with a longer stroke, rod and cylinder. Data only.",
   "model_id": "lycoming-o360-a4m",
   "short": "a4m",
+  "assembly_of": "lycoming_o320_d2j",
   "part_names": "o320",
   "running_gear": "parallel_valve",
-  "size_gaps": {}
+  "part_numbers": {
+    "LW-12416": "LW-12427",
+    "68987": "LW-11485",
+    "74414_support": "LW-16064_support",
+    "LW-10828": "78915",
+    "10-5217": "10-3878",
+    "D2J_induction_pipe": "70485_induction_pipe"
+  },
+  "audit": {
+    "script": "scripts/check_o320_full_assembly.py",
+    "shard": "o360-engines"
+  },
+  "size_gaps": {
+    "pushrod": {
+      "mm": -19.2,
+      "why": "tappet_socket"
+    },
+    "overall_length": {
+      "mm": -38.0,
+      "why": "no_datum"
+    },
+    "overall_height": {
+      "mm": -19.9,
+      "why": "no_datum"
+    }
+  },
+  "contract": {
+    "name": "O-360-A4M",
+    "case": "11B20061-1SH Type 1 (30°) crankcase",
+    "reference": "PC-306-A4M Illustrated Parts Catalog (Nov 2012), PC-O-320-D2J for the shared parts, SSP-1776-5 limits chart S, SI-1098Q, 60297-12 Operator's Manual & MEDIS 6-Gate Audit.",
+    "ignition": "Slick 4371 (left, impulse) and 4370 (right, plain) ignition",
+    "fuel": "MA-4-5 carburetor, LW-15472 fuel pump and intake"
+  },
+  "card": {
+    "id": "lycoming-o360-a4m",
+    "name": "Lycoming O-360-A4M Engine",
+    "designation": "O-360-A4M · 180 HP Carbureted",
+    "category": "Piston Engine",
+    "status": "Under Review",
+    "evidenceTier": "reconstructed",
+    "featured": false,
+    "summary": "The 180 hp engine of the Piper Archer: the O-320's case and pistons with a longer stroke, longer rods and taller cylinders, an MA-4-5 carburetor and an engine-driven fuel pump.",
+    "engineeringScope": "Lycoming PC-306-A4M (parts catalogue, Nov 2012) for what differs from the O-320-D2J, PC-O-320-D2J for the shared parts, SSP-1776-5 limits chart S, SI-1098Q and 60297-12. Built from the family template with no engine code of its own.",
+    "disclaimer": "Under review. The crankpin size is reconstructed, the extra cylinder height is put in the barrel, and the reliefs inside the case, the MA-4-5 carburetor's depth and the starter ring support are not from drawings of those parts. Not for airworthiness or maintenance certification.",
+    "sourcePath": "engines/lycoming_o360_a4m/",
+    "trackingIssues": [
+      101
+    ],
+    "productionTarget": "4212PistonEngine / lycoming-o360-a4m",
+    "defaultView": {
+      "azimuthDeg": 42,
+      "elevationDeg": 22,
+      "distanceScale": 2.45
+    }
+  }
 }

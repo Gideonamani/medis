@@ -28,10 +28,18 @@ SPEC.update({
     ),
     "compression_ratio": scalar_claim("compression_ratio", 8.5, ":1", D, "60297-12 Sec. 2 (O-360-A series)"),
     "rated_hp": scalar_claim("rated_hp", 180.0, "hp", D, "60297-12 Sec. 2 (O-360-A series, 2700 rpm)"),
+    # The longest and shortest rods for flat tappets (PC-306-A4M Fig. 11 lists the same four)
+    "flat_pushrod_overall_min": in_claim("flat_pushrod_overall_min", 12.492, D, "SI 1060U Table 1, flat-tappet O-360, 15F19957-34"),
+    "flat_pushrod_overall_max": in_claim("flat_pushrod_overall_max", 12.560, D, "SI 1060U Table 1, flat-tappet O-360, 15F19957-37"),
     "overall_height": in_claim("overall_height", 24.59, D, "60297-12 Table 1 (O-360-A4M)"),
     "overall_width": in_claim("overall_width", 33.37, D, "60297-12 Table 1 (O-360-A4M)"),
     "overall_length": in_claim("overall_length", 29.56, D, "60297-12 Table 1 (O-360-A4M)"),
     "engine_dry_weight_lb": Claim("engine_dry_weight_lb", 295.0, "lb", D, "60297-12 Sec. 2 (O-360-A4M)", "295 lb"),
+    "carb_depth": mm_claim(
+        "carb_depth", 93.0 + 1.59 * 25.4, DRV,
+        "Our MA-4SPA's 93.0 plus the published height difference, 24.59 - 23.00 in (60297-12 and 60297-30 Table 1); the "
+        "sumps are equally deep, and the MA-4SPA O-360-J2A is 22.99 in high (dossier 01, open point 3)",
+    ),
     # Solid crankshaft 13B47134 with 1/2 in propeller bolts (SI-1098Q Tables 1 and 2)
     "prop_flange_thickness": in_claim(
         "prop_flange_thickness", 0.44, D, "SI-1098Q Table 1 (O-360-A4M with LW-18819-S / LW-18818-S bushings)", "0.44 in (11.11 mm)",

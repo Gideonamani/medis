@@ -6,11 +6,11 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from core.engine_interface import CylinderStation, MountType, PropFlangeBushingSpec, TappetGuide
+from core.engine_interface import CylinderStation, MountType, PadMode, PropFlangeBushingSpec, TappetGuide
 from engines.lycoming_o360_a4m.spec import S
 from families.lycoming_parallel_valve.datums import build_lycoming_4cyl_datums
 from families.lycoming_parallel_valve.wide_deck.interfaces import *  # noqa: F403  (same case, sump and housing joints)
-from families.lycoming_parallel_valve.wide_deck.interfaces import DATUMS as _FAMILY_DATUMS
+from families.lycoming_parallel_valve.wide_deck.interfaces import ACCESSORY_HOUSING_OPTIONS as _FAMILY_HOUSING, DATUMS as _FAMILY_DATUMS
 
 _FT = S.prop_flange_thickness
 # SI-1098Q Table 1: LW-18819-S at five holes, the larger LW-18818-S at the one that indexes the propeller. The table's
@@ -41,3 +41,5 @@ CRANKSHAFT_LABEL = "o360_a4m_crankshaft_13B47134"  # PC-306-A4M Fig. 6 item 1
 CRANK_FORGING_LABEL = "crankshaft_forging_13B47134"
 CONROD_PART_NUMBER = "LW-11750-S"  # PC-306-A4M Fig. 9 item 1
 MAGNETOS = ("4371", "4370")  # PC-306-A4M: 66GC20SFNN (4371) on the left, plain 4370 on the right
+FUEL_PUMP = "LW-15472"  # PC-306-A4M Fig. 19 item 2, with the 61544 plunger and 75072 idler (Fig. 7 items 1 and 4)
+ACCESSORY_HOUSING_OPTIONS = replace(_FAMILY_HOUSING, fuel_pump_pad=PadMode.OPEN)  # the pump's pad, uncovered

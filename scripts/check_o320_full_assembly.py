@@ -44,6 +44,7 @@ from core.assembly_audit import (
     load_glb_meshes_mm,
     render_six_zone_sheet,
 )
+from core.engine_registry import as_drawn
 from core.hardware_names import parse as parse_hardware
 from engines.lycoming_io320_b1a import interfaces as I_B1A
 from scripts.proofs import Proofs, code_of
@@ -359,6 +360,8 @@ def main() -> int:
         target = f"standalone {variant(args.engine).model} model (crank {args.crank_deg:g} deg)"
     if args.zones_out is not None and glb is None:
         parser.error("--zones-out renders a GLB: pass --glb or --write-glb")
+    own_names = meshes
+    meshes = {as_drawn(name): mesh for name, mesh in meshes.items()}  # the rules below know the family's numbers
     part_names = list(meshes.keys())
 
     # Extra Gate 3 numerical checks: belt X alignment & zero duplicate intake gaskets
@@ -390,7 +393,7 @@ def main() -> int:
         from part_sorting import o320_group, o320_part_id, sorting_problems
         from published_sizes import mesh_boxes
 
-        boxes = mesh_boxes(meshes)
+        boxes = mesh_boxes(own_names)
         unsorted = sorting_problems(boxes, variant(args.engine).model_id, o320_part_id, o320_group,
                                     {p.label: stated_role(p) for p in parts})
         extra_checks.append(("The web bake can sort every part", not unsorted, "; ".join(unsorted)))

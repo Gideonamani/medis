@@ -15,6 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [p for p in (str(ROOT), str(ROOT / "scripts")) if p not in sys.path]
 
+from core.engine_registry import as_drawn  # noqa: E402
 from core.part_roles import PartRole  # noqa: E402
 from core.system_membership import classify_part  # noqa: E402
 from installation_clip import exceptions_for, part_role, plan_for  # noqa: E402
@@ -40,7 +41,7 @@ def o320_part_id(raw_name: str) -> str:
 
 
 def o320_group(name: str) -> str:
-    low = name.lower()
+    low = as_drawn(name).lower()
     if low.startswith(("crankcase", "crankshaft")):
         return "crankcase"
     if cylinder := re.match(r"(?:cylinder[ _]|pistonrod_cyl|cyl-|sparkplug__rem38e_cyl_)(\d+)", low):

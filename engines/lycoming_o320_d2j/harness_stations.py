@@ -26,6 +26,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 
+from core.engine_interface import with_head_lift
 from core.ports import add, scale, sub, unit
 from core.routing.stations import HarnessStation, bundle_slots
 from engines.lycoming_o320_d2j import harness_routes as HR, interfaces as I, ports as P
@@ -74,9 +75,11 @@ def rail_clamp(bank: str) -> HarnessStation:
         source="ports.HARNESS_RAIL_CLAMPS; bag 01P19762-1-43 (PC-O-320-D2J Fig. 21)")
 
 
-def baffle_grommet(bank: str) -> HarnessStation:
+def baffle_grommet(bank: str, head_lift: float = 0.0) -> HarnessStation:
+    """The grommet in the rear baffle, which stands against the heads: it moves out with them."""
     sign = -1 if bank == "R" else 1
     x, y, z = HR.PASSAGES[sign]
+    y += sign * head_lift
     front, rear = ("1U", "3U") if bank == "R" else ("2U", "4U")
     return HarnessStation(
         f"baffle_grommet_{bank}", "grommet", "C172P rear vertical baffle (bolted to the engine)",
@@ -84,13 +87,13 @@ def baffle_grommet(bank: str) -> HarnessStation:
         evidence="reconstructed", source="harness_routes.PASSAGES (c172p_baffles.REAR_GROMMET_YZ)")
 
 
-def rocker_clip(clip: str) -> HarnessStation:
+def rocker_clip(clip: str, head_lift: float = 0.0) -> HarnessStation:
     import build123d as bd
 
     cyl, _ = HR.ROCKER_CLIPS[clip]
     bank = bank_of(cyl)
-    entry, exit_ = HR.clip_points(clip, bd.Vector(*baffle_grommet(bank).origin))
-    *_, up_dir, _, centre = HR.rocker_clip(clip)
+    entry, exit_ = HR.clip_points(clip, bd.Vector(*baffle_grommet(bank, head_lift).origin), head_lift)
+    *_, up_dir, _, centre = HR.rocker_clip(clip, head_lift)
     t = unit(tuple(exit_ - entry))
     n = tuple(up_dir)
     return HarnessStation(
@@ -99,24 +102,24 @@ def rocker_clip(clip: str) -> HarnessStation:
         source="harness_routes.ROCKER_CLIPS")
 
 
-def _plug(number: int, upper: bool):
+def _plug(number: int, upper: bool, head_lift: float):
     from families.lycoming_parallel_valve.placement import connector as _connector
     from families.lycoming_parallel_valve import cylinder_assembly
 
-    target, approach = _connector(I.CYLINDERS[number], cylinder_assembly.spark_connector(1 if upper else -1))
+    target, approach = _connector(with_head_lift(I.CYLINDERS, head_lift)[number], cylinder_assembly.spark_connector(1 if upper else -1))
     return target + approach * 0.18, approach
 
 
-def plug_terminal(number: int) -> HarnessStation:
-    tip, approach = _plug(number, True)
+def plug_terminal(number: int, head_lift: float = 0.0) -> HarnessStation:
+    tip, approach = _plug(number, True, head_lift)
     a = unit(tuple(approach))
     return HarnessStation(
         f"plug_terminal_{number}", "terminal", f"cylinder {number} upper spark plug", tuple(tip), scale(a, -1.0),
         _square(a), hardware="REM38E terminal", evidence="derived", source="cylinder_assembly.spark_connector")
 
 
-def lower_elbow(number: int) -> HarnessStation:
-    tip, approach = _plug(number, False)
+def lower_elbow(number: int, head_lift: float = 0.0) -> HarnessStation:
+    tip, approach = _plug(number, False, head_lift)
     corner = tip + approach * HR.ELBOW_DROP
     axis = HR.elbow_axis(number)
     return HarnessStation(
@@ -132,25 +135,25 @@ def _square(a):
     return unit(v)
 
 
-def lead_stations(number: int, upper: bool) -> list[HarnessStation]:
+def lead_stations(number: int, upper: bool, head_lift: float = 0.0) -> list[HarnessStation]:
     """A lead's stations in route order, magneto socket first, each turned to the direction this lead runs."""
     if upper:
         clip = next((c for c, (cyl, _) in HR.ROCKER_CLIPS.items() if cyl == number), None)
-        mid = [baffle_grommet(bank_of(number))] + ([rocker_clip(clip)] if clip else [])
-        return [magneto_socket(number, True), *mid, plug_terminal(number)]
+        mid = [baffle_grommet(bank_of(number), head_lift)] + ([rocker_clip(clip, head_lift)] if clip else [])
+        return [magneto_socket(number, True), *mid, plug_terminal(number, head_lift)]
     cross = rear_crossover_clamp()
     if bank_of(number) == "L":  # 2L and 4L cross toward +Y
         cross = cross.reversed()
-    return [magneto_socket(number, False), cross, rail_clamp(bank_of(number)), lower_elbow(number)]
+    return [magneto_socket(number, False), cross, rail_clamp(bank_of(number)), lower_elbow(number, head_lift)]
 
 
-@lru_cache(maxsize=1)
-def harness_stations() -> dict[str, HarnessStation]:
+@lru_cache(maxsize=4)
+def harness_stations(head_lift: float = 0.0) -> dict[str, HarnessStation]:
     """Every station on the engine, by name."""
     out = {}
     for n in I.CYLINDERS:
         for upper in (True, False):
-            for st in lead_stations(n, upper):
+            for st in lead_stations(n, upper, head_lift):
                 out.setdefault(st.name, st)
     return out
 

@@ -18,6 +18,7 @@ checked. The real leads are flexible and are clipped where the line drawing in t
 
 from __future__ import annotations
 
+from core.engine_interface import with_head_lift
 from engines.lycoming_o320_d2j import interfaces as I
 from engines.lycoming_o320_d2j.spec import S
 
@@ -62,7 +63,7 @@ CLIP_RUN = 9.0  # straight lead each side of the loop centre, mm (`illustrative`
 CLIP_LEAD_OUT = 10.0  # further straight run out of the clip before the router takes over, mm (`illustrative`)
 
 
-def rocker_clip(tag: str):
+def rocker_clip(tag: str, head_lift: float = 0.0):
     """World pose of a top clip on its rocker cover screw.
 
     Returns (hole, out, up, along, centre): the screw hole centre on the cover flange's outer face, the screw's
@@ -77,7 +78,7 @@ def rocker_clip(tag: str):
 
     cyl, hole_index = ROCKER_CLIPS[tag]
     seat = CA.cover_screw_seat(hole_index - 1)
-    st = I.CYLINDERS[cyl]
+    st = with_head_lift(I.CYLINDERS, head_lift)[cyl]
     hole, out = _connector(st, (seat, bd.Vector(0, 0, 1)))  # xyz-ok: unit axis in the cylinder frame, not a point
     _, up = _connector(st, (seat, bd.Vector(0, 1, 0)))  # xyz-ok: unit axis in the cylinder frame, not a point
     _, along = _connector(st, (seat, bd.Vector(1, 0, 0)))  # xyz-ok: unit axis in the cylinder frame, not a point
@@ -90,12 +91,12 @@ def clip_arm_height() -> float:
     return CLIP_REACH - (LEAD_OD + 1.0 + 3.0) / 2 - CLIP_TAB_T / 2
 
 
-def clip_points(tag: str, entry_from=None):
+def clip_points(tag: str, entry_from=None, head_lift: float = 0.0):
     """(entry, exit) of the lead's straight run through a top clip.
 
     The lead runs through the loop along `along`, from the end nearer `entry_from` (the grommet side).
     """
-    _, _, _, along, c = rocker_clip(tag)
+    _, _, _, along, c = rocker_clip(tag, head_lift)
     a, b = c - along * CLIP_RUN, c + along * CLIP_RUN
     if entry_from is not None and (b - entry_from).length < (a - entry_from).length:
         a, b = b, a
@@ -159,26 +160,26 @@ def _np(v):
     return np.asarray(tuple(v), float)
 
 
-def station_runs(number: int, upper: bool) -> list[tuple]:
+def station_runs(number: int, upper: bool, head_lift: float = 0.0) -> list[tuple]:
     """(start, end) of the lead's straight run through each of its stations, in route order, world mm."""
     from engines.lycoming_o320_d2j import harness_stations as HS
 
     t = HS.tag(number, upper)
     out = []
-    for st in HS.lead_stations(number, upper):
+    for st in HS.lead_stations(number, upper, head_lift):
         before, after = RUNS[st.kind]
         a, b = st.run(t, before, after)
         out.append((_np(a), _np(b)))
     return out
 
 
-def span_ends(number: int, upper: bool) -> list[tuple]:
+def span_ends(number: int, upper: bool, head_lift: float = 0.0) -> list[tuple]:
     """(start, end) SpanEnds of each span of a lead: where it leaves one station's run and reaches the next's."""
     from core.routing.harness import SpanEnd
     from engines.lycoming_o320_d2j import harness_stations as HS
 
-    stations = HS.lead_stations(number, upper)
-    runs = station_runs(number, upper)
+    stations = HS.lead_stations(number, upper, head_lift)
+    runs = station_runs(number, upper, head_lift)
     return [(SpanEnd(tuple(runs[k][1]), sa.tangent), SpanEnd(tuple(runs[k + 1][0]), sb.tangent))
             for k, (sa, sb) in enumerate(zip(stations, stations[1:]))]
 
@@ -233,7 +234,7 @@ def trunk_points(name: str) -> list:
     return span_points(s, e, d["lead_out"], d["lead_in"], d["points"])
 
 
-def lead_path(number: int, upper: bool, socket_forward: float = 0.0) -> tuple[list, list[float]]:
+def lead_path(number: int, upper: bool, socket_forward: float = 0.0, head_lift: float = 0.0) -> tuple[list, list[float]]:
     """The lead's polyline as numpy points, station runs joined by the stored spans and trunks, and the bend radius
     at each point: BEND_R, except on a trunk, where the lead's corners run concentric with the trunk's.
 
@@ -242,16 +243,23 @@ def lead_path(number: int, upper: bool, socket_forward: float = 0.0) -> tuple[li
     adapter): the lead leaves the plate earlier and joins the same route where the lead-out ends. A `(dx, dy, dz)`
     instead moves the start by all of it, for a socket in another place (a Bendix harness cap): the lead leaves the
     socket straight aft for `SOCKET_STUB` and then runs straight to the route's next corner past its lead-out, so it
-    takes up the sideways step in one shallow bend."""
+    takes up the sideways step in one shallow bend.
+
+    `head_lift` (mm) is how much further out the engine's heads stand than the O-320's: the plugs and top clips move,
+    and the spans follow their ends."""
     import numpy as np
 
     from core.routing.harness import offset_lead, offset_radii, span_points
     from engines.lycoming_o320_d2j import harness_stations as HS
 
     t = HS.tag(number, upper)
-    runs = station_runs(number, upper)
-    ends = span_ends(number, upper)
+    runs = station_runs(number, upper, head_lift)
+    ends = span_ends(number, upper, head_lift)
     spans = route_data()["leads"][t]
+    # When the heads stand further out, an upper lead's first span is stretched and turns its first corner a little more
+    # than it was routed for, and the routed straight before it is only just long enough: half a millimetre more keeps
+    # the bend at BEND_R.
+    slack = 0.5 if head_lift and upper else 0.0
     shift = np.asarray(socket_forward if isinstance(socket_forward, (tuple, list)) else (socket_forward, 0.0, 0.0),
                        float)
     start = runs[0][0] + shift
@@ -271,7 +279,7 @@ def lead_path(number: int, upper: bool, socket_forward: float = 0.0) -> tuple[li
             seg = offset_lead(trunk, oa, ob)
             rad = offset_radii(trunk, seg, TRUNK_BEND_R)
         else:
-            seg = span_points(ends[k][0], ends[k][1], span["lead_out"], span["lead_in"], span["points"])
+            seg = span_points(ends[k][0], ends[k][1], span["lead_out"] + (slack if k == 0 else 0.0), span["lead_in"], span["points"])
             rad = [BEND_R] * len(seg)
         pts.extend(seg[1:-1])
         radii.extend(rad[1:-1])
@@ -286,12 +294,12 @@ def lead_path(number: int, upper: bool, socket_forward: float = 0.0) -> tuple[li
     return out, out_r
 
 
-def lead_polyline(number: int, upper: bool, socket_forward: float = 0.0) -> list:
+def lead_polyline(number: int, upper: bool, socket_forward: float = 0.0, head_lift: float = 0.0) -> list:
     """The lead's polyline as numpy points (`lead_path` without the radii)."""
-    return lead_path(number, upper, socket_forward)[0]
+    return lead_path(number, upper, socket_forward, head_lift)[0]
 
 
-def lead_fillet(number: int, upper: bool, socket_forward: float = 0.0):
+def lead_fillet(number: int, upper: bool, socket_forward: float = 0.0, head_lift: float = 0.0):
     """The lead's centreline rounded: BEND_R, concentric with its trunk's bends on a trunk
     (`core.routing.harness.Fillet`).
 
@@ -300,7 +308,7 @@ def lead_fillet(number: int, upper: bool, socket_forward: float = 0.0):
     """
     from core.routing.harness import fillet
 
-    pts, radii = lead_path(number, upper, socket_forward)
+    pts, radii = lead_path(number, upper, socket_forward, head_lift)
     radii = list(radii)
     f = fillet(pts, radii)
     for _ in range(6):
@@ -318,11 +326,11 @@ def lead_fillet(number: int, upper: bool, socket_forward: float = 0.0):
     return f
 
 
-def route_points(number: int, upper: bool, socket_forward: float = 0.0):
+def route_points(number: int, upper: bool, socket_forward: float = 0.0, head_lift: float = 0.0):
     """Corner points of one lead as build123d vectors, magneto socket to plug terminal or elbow corner."""
     import build123d as bd
 
-    return [bd.Vector(*map(float, q)) for q in lead_polyline(number, upper, socket_forward)]
+    return [bd.Vector(*map(float, q)) for q in lead_polyline(number, upper, socket_forward, head_lift)]
 
 
 def stale_stations() -> list:

@@ -1,0 +1,63 @@
+{
+  "engine_id": "lycoming_o360_a4m",
+  "id": "factory-build",
+  "title": "O-360-A4M as built (PC-306-A4M)",
+  "purpose": "educational_accessory_configuration",
+  "sources": [
+    {
+      "publication": "Lycoming PC-306-A4M O-360-A4M Series Illustrated Parts Catalog (November 2012)",
+      "locator": "Fig. 4 (11B20061-1SH crankcase), Fig. 6 (13B47134 crankshaft, starter ring support), Fig. 9 (LW-11750-S rod), Fig. 10 (LW-12427 cylinder), Fig. 14 (70485 intake pipes), Fig. 16 (78915 sump), Fig. 19 (LW-15472 fuel pump), Fig. 23 (61C26046 MA-4-5 carburetor), Slick magnetos 4371 and 4370"
+    },
+    {
+      "publication": "Lycoming 60297-12 O-360 Operator's Manual",
+      "locator": "Section 1, Table 1 (magnetos 4371 and 4370, MA-4-5 carburetor, 24.59 x 33.37 x 29.56 in); Section 2 (180 hp at 2700 rpm, 5.125 x 4.375 in, 8.50:1)"
+    }
+  ],
+  "effectivity": "The A4M with Slick magnetos and the engine-driven fuel pump. The catalogue also lists the engine with the pump pad covered. Verify a specific engine's data plate and logbook.",
+  "stations": {
+    "magneto_left": {
+      "variant_id": "champion:4371",
+      "release": null,
+      "placement": "unverified"
+    },
+    "magneto_right": {
+      "variant_id": "champion:4370",
+      "release": null,
+      "placement": "unverified"
+    }
+  },
+  "installation_parts": [
+    {
+      "part_number": "60096",
+      "name": "Fuel pump gasket",
+      "quantity": 1
+    },
+    {
+      "part_number": "LW-15472",
+      "name": "Fuel pump, low pressure, dual diaphragm",
+      "quantity": 1
+    },
+    {
+      "part_number": "61544",
+      "name": "Fuel pump plunger, long (PC-306-A4M Fig. 7)",
+      "quantity": 1
+    }
+  ],
+  "pending_stations": {
+    "crankcase": "11B20061-1SH is built as the family's wide-deck case with deeper reliefs for the longer throw; no photograph shows the inside of an O-360 case.",
+    "crankshaft": "The 2.125 in crankpin is reconstructed from photographs of a 77037, not of the 13B47134 itself.",
+    "cylinders": "The 14.4 mm of extra height is all put in the barrel.",
+    "carburetor": "The MA-4-5 is the family's MA-4SPA drawing made 40.4 mm deeper, from the published engine heights, with its float bowl and controls enlarged in step. No drawing of it was found.",
+    "starter_ring_support": "Drawn as the family's 74414. PC-306-A4M lists LW-16064, LW-16471 or 31M21308.",
+    "alternator": "Drawn with the D2J's 28 V Prestolite; PC-306-A4M Fig. 28 lists several 12 V and 24 V alternators of its own.",
+    "oil_filler": "The tube is the D2J's 56C23075, 10-9/16 in long there and 15-1/8 in in PC-306-A4M Fig. 15.",
+    "parts_list_hardware": "Its catalogue's small hardware has not been read into a hardware list, so none is fitted.",
+    "mount": "A 30 degree Type 1 mount is reconstructed: SSP-110-3 says only dynafocal."
+  },
+  "fit_review": {
+    "model": "engines/lycoming_o320_d2j/assemblies/standalone_engine.py",
+    "entrypoint": "standalone_groups(engine_id='lycoming_o360_a4m')",
+    "evidence": "engines/lycoming_o360_a4m/spec.py",
+    "placement_status": "static_cad_draft"
+  }
+}
