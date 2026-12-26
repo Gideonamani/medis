@@ -93,7 +93,11 @@ REFERENCE: dict[str, Claim] = {
     "barrel_fin_radius": mm_claim("barrel_fin_radius", 80.5, REC, "Two LW-12416 14DA0 views fitted to the stud pattern; three taller cylinders agree, one of them cut in half (research/06)"),
     "barrel_fin_pitch": mm_claim("barrel_fin_pitch", 4.4, REC, "LW-12416 14DA0 rocker-side view fitted to the stud pattern (research/06)"),
     "barrel_fin_thickness": mm_claim("barrel_fin_thickness", 1.45, REC, "LW12416 14DA0 lateral photo; provisional fin section"),
-    "barrel_fin_count": scalar_claim("barrel_fin_count", 16, "count", REC, "LW-12416 14DA0 rocker-side view: 15 in sight and one behind the head; 16 to 18 on three taller cylinders"),
+    "barrel_fin_count": scalar_claim("barrel_fin_count", 16, "count", REC, "LW-12416 14DA0 rocker-side view: 15 in sight and one behind the head"),
+    # The taller barrel (`LW-12427`: O-360 and O-540, heads 14.4 mm further out) has more fins, not wider gaps
+    "tall_barrel_fin_count": scalar_claim("tall_barrel_fin_count", 18, "count", REC, "Counted in Lycoming 60297-43 Fig. 2 (printed p. 4) and Fig. 1 (p. 15); 18 on both cut faces in NTSB report 24-089 (research/06)"),
+    "tall_barrel_fin_pitch": mm_claim("tall_barrel_fin_pitch", 4.45, REC, "60297-43 Fig. 1 (printed p. 15), scaled by the 33.37 in width (research/06)"),
+    "tall_barrel_lowest_fin": mm_claim("tall_barrel_lowest_fin", 47.6, REC, "60297-43 Fig. 1 (printed p. 15): middle of the lowest fin from the flange seat (research/06)"),
     "head_joint_station": mm_claim("head_joint_station", 116, REC, "60297-30 Fig. 7-7 and 60297-31 Fig. 7-6 (research/07); first fin of the head, 113 to 116 mm"),
     "head_lower_fin_count": scalar_claim("head_lower_fin_count", 10, "count", REC, "LW12416 14DA0 port face; visible lower bank"),
     "head_lower_fin_pitch": mm_claim("head_lower_fin_pitch", 4.4, REC, "LW12416 14DA0 lateral band ratios; perspective-limited"),
