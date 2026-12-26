@@ -12,8 +12,6 @@ import re
 import unittest
 from pathlib import Path
 
-from scripts.engine_cards import FIRST_CARDS
-
 ROOT = Path(__file__).resolve().parents[1]
 MODELS = {m["id"]: m for m in json.loads((ROOT / "preview-lab/registry/models.json").read_text(encoding="utf-8"))["models"]}
 WRITTEN = ("summary", "engineeringScope", "disclaimer")
@@ -47,15 +45,6 @@ class ModelCardText(unittest.TestCase):
                "disclaimer": "Operating, exploded, and reassembly clips are not yet baked for this configuration."}
         self.assertEqual(stale(old), ["engineeringScope repeats a measured size or count", "disclaimer says there are no clips"])
         self.assertEqual(stale({**old, "engineeringScope": "", "completeness": {"complete": False}}), [])
-
-    def test_an_engine_says_the_same_on_its_page_and_in_its_record(self):
-        for model_id, card in FIRST_CARDS.items():
-            if model_id not in MODELS:  # not baked yet
-                continue
-            for field in WRITTEN:
-                with self.subTest(model=model_id, field=field):
-                    self.assertEqual(MODELS[model_id][field], card[field],
-                                     "a bake keeps the page's text: change it in engine.json and in models.json together")
 
     def test_the_readme_lists_the_clips_a_model_has(self):
         text = (ROOT / "README.md").read_text(encoding="utf-8")

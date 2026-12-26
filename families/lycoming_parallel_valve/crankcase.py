@@ -33,6 +33,7 @@ from core import castings as C
 from core.materials import paint_faces, style
 from core.part_roles import with_role
 from core.shared_parts import Datums, shared
+from families.lycoming_parallel_valve import mount_flange
 from families.lycoming_parallel_valve.pushrod_line import SHROUD, shroud_line
 from families.lycoming_parallel_valve.reference_spec import R as CYLINDER
 
@@ -383,7 +384,7 @@ def _build_main_barrel_and_nose(v: Variant, side: int) -> bd.Solid:
     z_top = 160.0        # Slender peaked dorsal parting fin ridge height
     u_min = -3.0         # Staggered pre-split margin (zero coplanar seams!)
 
-    # --- 1. Main Barrel Cross-Section (X = -104 .. 22 mm ahead of the rear face) ---
+    # --- 1. Main Barrel Cross-Section (X = -106 .. 22 mm ahead of the rear face) ---
     # Heavy u=99 flank -> crisp shoulder above cylinder decks -> stepped-in narrow cam gallery
     # (u=58 -> 42 -> 22) UNCOVERING all 8 bold horizontal tappet tunnels -> slender dorsal fin!
     barrel_pts = [
@@ -401,7 +402,7 @@ def _build_main_barrel_and_nose(v: Variant, side: int) -> bd.Solid:
         (u_min, +157.0),
     ]
     barrel_face = _make_spline_half_face_yz(side, barrel_pts, x_rear + 22.0)
-    barrel_main = bd.extrude(barrel_face, amount=-104.0 - (x_rear + 22.0), dir=(1, 0, 0))
+    barrel_main = bd.extrude(barrel_face, amount=-106.0 - (x_rear + 22.0), dir=(1, 0, 0))
 
     # --- 2. Shouldered Front Bulkhead -> Stepped Sand-Cast Nose Cone (X = -26 .. -106 mm) ---
     # Holds crisp structural shoulder ahead of Cyl #1 (-84), then steps cleanly down into Ø102 snout!
@@ -635,85 +636,17 @@ def _build_rear_sump_skirt(v: Variant, side: int) -> bd.Solid:
 def _build_rear_accessory_flange_and_dynafocal(
     v: Variant, side: int, mount_stock: bd.Solid | None = None,
 ) -> bd.Solid:
-    """Build the 100% solid sculpted rear accessory flange with:
-    - Authentic lean 12.0 mm thick hourglass perimeter flange (X = -506..-494) keeping
-      Cyl #4's aft wide-deck pad (-492.85) & rear thru-studs 100% intact & unobstructed!
-    - Four integral 18-deg No. 2 Dynafocal corner mount bosses tucked FLUSH inside X=-506
-      (overall length exact 506.0 mm, ZERO aft protrusion!)
-    - Unobstructed circular camshaft bearing collar (`Ø46 mm`)
-    - Compact circular rear main boss (`Ø92 mm`) pinched cleanly into TWO distinct
-      angled idler-gear mounting pads (`10:30` Left `75072` & `4:00` Right `74996`)
-      inside a deep 20.5 mm recessed cast cavity with sharp radiating ribs.
+    """The rear flange with its mount ears (`mount_flange`), the camshaft collar, the rear main boss (92 mm) pinched into the
+    two angled idler gear pads (10:30 left `75072`, 4:00 right `74996`), and the ribs in the recess behind them.
     """
     I, S = v.interfaces, v.spec
     x_rear = I.X_CRANKCASE_REAR  # -506.0
-    z_sump = I.SUMP_FLANGE_Z     # -152.0
     u_min = -3.6                 # Staggered pre-split margin
 
-    # --- 1. Lean Authentic 12.0 mm Hourglass Rear Flange Plate (X = -507.5 .. -494.0) ---
-    # Ends cleanly at X = -494.0 so Cyl #4's aft deck pad (-492.85) & thru-studs stay 100% intact!
-    rear_outer_uz = [
-        (u_min, -134.0),          # Open stepped-up rear bottom center (-134 mm, ZERO bottom bar!)
-        (102.0, -134.0),
-        (108.0, z_sump - 1.5),    # Steps cleanly down to lower dynafocal feet (-152 mm)
-        (166.0, z_sump - 1.5),
-        (170.0, -124.0),
-        (160.0, -96.0),
-        (124.0, -68.0),           # Pronounced hourglass waist pinch flanking rear cylinder decks!
-        (132.0, -22.0),
-        (145.0, +42.0),
-        (151.0, +88.0),
-        (172.0, +126.0),          # Upper dynafocal corner bulge
-        (164.0, +150.0),
-        (82.0, +164.0),
-        (u_min, S.crankcase_rear_peak_z),
-    ]
-    rear_plate = _extrude_uz_x(side, rear_outer_uz, x_rear - 1.5, x_rear + 12.0, corner_r=10.0, skip_u0=True)
+    # --- 1. The flange with its four mount ears ---
+    flange = mount_stock or mount_flange.rear_flange(x_rear, I.SUMP_FLANGE_Z, S.crankcase_rear_peak_z, side)
 
-    # --- 2. Solid Watertight Transition Loft (Strictly <= u=99 in deck zone |Z|<=86!) ---
-    rear_blend_back = [
-        (u_min, -134.0),
-        (150.0, -134.0),
-        (146.0, -98.0),
-        (99.0, -82.0),            # Drops strictly inside u=99 so Cyl #4 deck is 100% clear!
-        (99.0, +82.0),
-        (134.0, +104.0),          # Buttresses upper dynafocal ring strictly above Cyl #4 deck!
-        (146.0, +128.0),
-        (134.0, +148.0),
-        (68.0, +158.0),
-        (u_min, +166.0),
-    ]
-    rear_blend_fwd = [
-        (u_min, -134.0),
-        (136.0, -134.0),
-        (128.0, -106.0),
-        (99.0, -72.0),
-        (99.0, +74.0),
-        (84.0, +90.0),
-        (58.0, +112.0),
-        (42.0, +132.0),
-        (22.0, +148.0),
-        (u_min, +158.0),
-    ]
-    sec_back = _make_filleted_face_yz(side, rear_blend_back, x_rear + 11.5, corner_r=6.0)
-    sec_fwd = _make_filleted_face_yz(side, rear_blend_fwd, x_rear + 32.0, corner_r=6.0)
-    rear_blend = bd.loft([sec_back, sec_fwd], ruled=True)
-
-    # --- 3. Integral 18-deg No. 2 Dynafocal Corner Mount Bosses (FLUSH inside X = -506.0!) ---
-    # Aft rim tip sits at X = -491.5 - 6.0*0.951 - 28*0.309 = -505.85 mm (<= -506.0 -> ZERO aft protrusion!)
-    dyna_barrels: list[bd.Solid] = []
-    for is_upper in (True, False) if mount_stock is None else ():
-        axis = _dynafocal_axis(v, side, is_upper)
-        center = _dynafocal_center(v, side, is_upper)
-        p_fwd = center - axis * I.DYNAFOCAL_BARREL_FWD
-        p_aft = center + axis * I.DYNAFOCAL_BARREL_AFT
-        dyna_barrels.append(C.cyl_along(p_fwd, p_aft, I.DYNAFOCAL_BARREL_OD))
-        # Smooth drafted cast gusset collar blending mount barrel organically into corner ear & sump wall
-        p_root_a = center - axis * 14.5
-        cone_gusset = bd.Cone(34.0, 29.0, 14.5, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
-        dyna_barrels.append(C.locate(cone_gusset, p_root_a, axis))
-
-    # --- 4. Unobstructed Camshaft Collar + Compact Rear Main + Distinct Pinched Idler Pads ---
+    # --- 2. Camshaft Collar + Compact Rear Main + Distinct Pinched Idler Pads ---
     cam_collar = C.cyl_x(x_rear + 2.0, x_rear + 30.0, 46.0, y=0.0, z=S.camshaft_z)
 
     # Compact circular rear main boss (Ø92 mm, X = -500.0) cleanly necked-in to distinct idler pads (X = -501.0)
@@ -782,8 +715,15 @@ def _build_rear_accessory_flange_and_dynafocal(
         C.cyl_x(x_rear + 8.5, x_rear + 26.0, 18.0, y=side * 58.0, z=-94.0),
     ]
 
-    rear_stock = [rear_plate, rear_blend] if mount_stock is None else [mount_stock]
-    return C.fuse_all([*rear_stock, cam_collar, main_boss, *dyna_barrels, *idler_pieces, *plug_bosses, *ribs])
+    return C.fuse_all([flange, cam_collar, main_boss, *idler_pieces, *plug_bosses, *ribs])
+
+
+def _legacy_seats(v: Variant, side: int) -> list[mount_flange.Seat]:
+    """The IO-320's two mount seats on this half. Its J-9613-19 isolators clamp the ear from both sides, so each ear has a
+    seat at the back and another at the front, 62 mm biscuit and 1 mm of air across."""
+    ears = [v.interfaces.dynafocal_ear(side, is_upper) for is_upper in (True, False)]
+    aft, fwd = v.interfaces.DYNAFOCAL_BARREL_AFT, v.interfaces.DYNAFOCAL_BARREL_FWD
+    return [mount_flange.Seat(ear.point_along(-aft), ear.axis, (aft + fwd, 64.0)) for ear in ears]
 
 
 def _tappet_mouth(guide: I.TappetGuide) -> bd.Plane:
@@ -1009,10 +949,12 @@ def _build_decks_tappets_and_side_bosses(v: Variant, side: int, *, legacy_filler
 # ---------------------------------------------------------------------------
 
 # Rod big-end sweep under the closed forward belly (research/05): the throws ahead of the sump swing their rod caps to
-# ~Z -97.6 (nut corners) at crank 90 / 270 deg, below the -88 forward bay floor. A local relief trough
-# (floor -100.5, |Y| <= 36) is cut under each forward throw and backed by a 4.5 mm cast blister (bottom -105).
+# ~Z -97.6 (nut corners) at crank 90 / 270 deg, below the -88 forward bay floor. A round relief follows the arc the bolt
+# ends sweep, 1.1 mm outside it, one crankpin wide under each forward throw. A 4 mm cast blister backs it (bottom -105).
+# It used to be a square trough 36 mm to each side, whose edge the nuts of cylinders 1 and 2 ran into 20 to 40 degrees
+# either side of the bottom.
+_ROD_REACH = 51.7             # from the crankpin's centre to the relief; the rod's bolt ends reach 50.6
 _ROD_SWEEP_HALF_Y = 36.0
-_ROD_SWEEP_FLOOR_Z = -100.5
 _ROD_BLISTER_Z = -105.0
 _BASE_CLEARANCE = 1.5         # around a cylinder's base flange, where the case rises past its deck (`reconstructed`)
 _BASE_NUT_ROOM = 30.0         # the base studs stand 27.5 mm proud of the deck
@@ -1037,36 +979,50 @@ def _rod_sweep_blisters(v: Variant, side: int) -> list[bd.Solid]:
     return out
 
 
-def _long_rod_reliefs(v: Variant, side: int) -> list[bd.Solid]:
-    """Room for the rods of an engine with a longer throw than the O-320's, one crankpin wide at each throw.
-
-    Under the closed forward belly the big end sweeps an arc: its bolt ends reach the throw plus 50.6 mm from the crank
-    axis, and the relief is 1.1 mm wider. Beside every throw, on the side its cap faces, the bolt ends and the cap's back
-    need the wall 93.2 mm out, which fits between the blind deck studs (they start at u 93.5, 49.5 mm above the axis).
-    """
-    I, width, reach = v.interfaces, v.spec.crankpin_width, v.spec.crank_radius + 51.7
+def rod_relief_uz(v: Variant) -> list[tuple[float, float]]:
+    """The section of the relief a rod's big end sweeps under the closed belly."""
+    reach = v.spec.crank_radius + _ROD_REACH
     arc = [(reach * math.cos(math.radians(a)), reach * math.sin(math.radians(a))) for a in range(-32, -91, -2)]
+    return [(-8.0, -70.0), (60.0, -40.0), *arc, (-8.0, -reach)]
+
+
+def _rod_reliefs(v: Variant, side: int) -> list[bd.Solid]:
+    """Room for the rods, one crankpin wide at each throw: the round relief under the closed belly and, for a throw longer
+    than the O-320's, the wall beside every throw on the side its cap faces. There the bolt ends and the cap's back need
+    93.2 mm, which fits between the blind deck studs (they start at u 93.5, 49.5 mm above the axis).
+    """
+    I, width = v.interfaces, v.spec.crankpin_width
     out: list[bd.Solid] = []
     for st in I.CYLINDERS.values():
         x0, x1 = st.x - 0.5 * width, st.x + 0.5 * width
         if st in _over_belly(I):
-            out.append(_extrude_uz_x(side, [(-8.0, -70.0), (60.0, -40.0), *arc, (-8.0, -reach)], x0, x1, corner_r=0.0, skip_u0=True))
-        if st.bank_sign != side:
+            out.append(_extrude_uz_x(side, rod_relief_uz(v), x0, x1, corner_r=0.0, skip_u0=True))
+        if _longer_throw(v) and st.bank_sign != side:
             out.append(_extrude_uz_x(side, [(60.0, -46.0), (93.2, -46.0), (93.2, 46.0), (60.0, 46.0)], x0, x1, corner_r=3.0, skip_u0=True))
     return out
 
 
-def _rod_sweep_troughs(v: Variant, side: int) -> list[bd.Solid]:
-    if _longer_throw(v):
-        return _long_rod_reliefs(v, side)
-    I = v.interfaces
-    out: list[bd.Solid] = []
-    for cylinder in _over_belly(I):
-        x = cylinder.x
-        box = bd.Box(v.spec.crankpin_width, _ROD_SWEEP_HALF_Y + 9.0, -_ROD_SWEEP_FLOOR_Z - 80.0,
-                     align=(bd.Align.CENTER, bd.Align.MIN if side > 0 else bd.Align.MAX, bd.Align.MIN))
-        out.append(box.moved(bd.Location((x, -side * 9.0, _ROD_SWEEP_FLOOR_Z))))
-    return out
+def _bay_wall_u(v: Variant) -> float:
+    """The crank bays' side walls stop 3 mm short of the blind deck studs (u 93.5); a longer throw's cheeks get the rest
+    from a round relief, which passes between the studs."""
+    return min(88.0 + _longer_throw(v), 90.5)
+
+
+def belly_bay_uz(v: Variant) -> list[tuple[float, float]]:
+    """The section of a crank and cam bay over the closed belly, before its 9 mm corners."""
+    u_cav, u_wall = -8.0, _bay_wall_u(v)
+    return [
+        (u_cav, -88.0),    # Solid 12 mm cast belly wall above Z=-100 outer belly (+3.3 mm below crank!)
+        (46.0, -86.0),
+        (76.0, -74.0),
+        (u_wall, -58.0),   # 88.0 (was 86.5): rod cap at crank 180 deg reaches |Y| 86.6 (research/05)
+        (u_wall, +58.0),
+        (76.0, +74.0),
+        (44.0, +104.0),    # Narrowed cam gallery cavity leaving 14+ mm solid wall under tappet tunnels!
+        (36.0, +124.0),
+        (22.0, +138.0),
+        (u_cav, +138.0),
+    ]
 
 
 def _build_internal_cavities(v: Variant, side: int, joint_land: bd.Solid | None = None) -> list[bd.Solid]:
@@ -1081,24 +1037,10 @@ def _build_internal_cavities(v: Variant, side: int, joint_land: bd.Solid | None 
     z_sump = I.SUMP_FLANGE_Z             # -152.0
     u_cav = -8.0                         # Strictly clears ALL staggered pre-split margins!
     cavities: list[bd.Solid] = []
-    # The bays' side walls stop 3 mm short of the blind deck studs (u 93.5); a longer throw's cheeks get the rest from a
-    # round relief, which passes between the studs.
-    longer = _longer_throw(v)
-    u_wall = min(88.0 + longer, 90.5)
+    longer, u_wall = _longer_throw(v), _bay_wall_u(v)
 
     # --- 1. Crank & Cam Bay Over the Closed Belly (Clears crank cheeks to u=86.5 AND front thrust fillet -141.5!) ---
-    bay_fwd_uz = [
-        (u_cav, -88.0),    # Solid 12 mm cast belly wall above Z=-100 outer belly (+3.3 mm below crank!)
-        (46.0, -86.0),
-        (76.0, -74.0),
-        (u_wall, -58.0),   # 88.0 (was 86.5): rod cap at crank 180 deg reaches |Y| 86.6 (research/05)
-        (u_wall, +58.0),
-        (76.0, +74.0),
-        (44.0, +104.0),    # Narrowed cam gallery cavity leaving 14+ mm solid wall under tappet tunnels!
-        (36.0, +124.0),
-        (22.0, +138.0),
-        (u_cav, +138.0),
-    ]
+    bay_fwd_uz = belly_bay_uz(v)
 
     # --- 2. Crank & Cam Bay Over the Sump (Clears crank cheeks to u=86.5 + 1.5 mm axial cheek reliefs!) ---
     bay_aft_uz = [
@@ -1145,11 +1087,11 @@ def _build_internal_cavities(v: Variant, side: int, joint_land: bd.Solid | None 
         -68.0, corner_r=12.0, skip_u0=False,
     )
     sump_loft = bd.loft([sump_f0, sump_f1, sump_f2, sump_f3], ruled=True)
-    # Protect the lower dynafocal corner boss wall (Ø66 mm solid shield) so the lower dynafocal bore
+    # Protect the lower dynafocal corner boss wall (Ø72 mm solid shield, 4 mm round the front seat) so the lower dynafocal bore
     # NEVER breaches into the wet oil sump cavity — creates authentic curved solid rear sump corners!
     lo_axis = _dynafocal_axis(v, side, False)
     lo_center = _dynafocal_center(v, side, False)
-    lo_dyna_shield = C.cyl_along(lo_center - lo_axis * 28.0, lo_center + lo_axis * 18.0, 66.0)
+    lo_dyna_shield = C.cyl_along(lo_center - lo_axis * 36.0, lo_center + lo_axis * 18.0, 72.0)
     cavities.append(C.cut_all(sump_loft, [lo_dyna_shield]))
 
     # Open the central sump split-seam cavity cleanly, preserving all 3 split-seam bolt lugs
@@ -1678,7 +1620,7 @@ def build_crankcase_half(
         blank = C.fuse_all([blank, *decks_and_bosses[mid:]])
 
         # Carve watertight internal sand-core cavities
-        cavities = _build_internal_cavities(v, side, joint_land) + _rod_sweep_troughs(v, side)
+        cavities = _build_internal_cavities(v, side, joint_land) + _rod_reliefs(v, side)
         cast_shell = C.cut_all(blank, cavities)
 
         # ==================================================================
@@ -1718,8 +1660,7 @@ def build_crankcase_half(
         )
         part = C.cut_all(part, primary_bores)
         part = C.cut_all(part, fastener_holes)
-        if rear_mount:
-            part = rear_mount.machine(part, side)
+        part = rear_mount.machine(part, side) if rear_mount else mount_flange.mill_seats(part, _legacy_seats(v, side))
     finally:
         C.BOP_CHECK = prev_bop
 
@@ -2230,7 +2171,7 @@ def build_crankcase_hardware(v: Variant) -> list[bd.Solid]:
 HALF_DATUMS = (
     "ACCESSORY_CASE_BOLT_YZ", "ALT_AFT_PAD_X_RANGE", "ALT_AFT_PAD_Z", "ALT_FWD_PAD_X_RANGE", "ALT_FWD_PAD_Z",
     "ALT_PAD_BOLT_XS", "ALT_PAD_BOLT_Y", "ALT_PAD_Y_OUTER", "CENTER_MAINS", "CLOSED_BELLY_BOLT_XZS", "CYLINDERS",
-    "DYNAFOCAL_BARREL_AFT", "DYNAFOCAL_BARREL_FWD", "DYNAFOCAL_BARREL_OD", "DYNAFOCAL_BORE_LAND",
+    "DYNAFOCAL_BARREL_AFT", "DYNAFOCAL_BARREL_FWD", "DYNAFOCAL_BORE_LAND",
     "DYNAFOCAL_COUNTERBORE", "FILLER", "FRONT_MAIN_CLAMP_BOLT_XZS", "IDLER_GEAR_CENTERS_YZ",
     "NOSE_SLOPE_BOLT_XZS", "OIL_FILLER_AXIS", "OIL_FILLER_BOSS_PROFILE", "OIL_FILLER_BOSS_XYZ",
     "REAR_CASTING_BOLT_CLEARANCE", "STARTER_PAD_TILT_DEG", "STARTER_PAD_X_RANGE", "STARTER_PAD_Y_RANGE",

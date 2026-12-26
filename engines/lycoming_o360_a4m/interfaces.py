@@ -42,4 +42,7 @@ CRANK_FORGING_LABEL = "crankshaft_forging_13B47134"
 CONROD_PART_NUMBER = "LW-11750-S"  # PC-306-A4M Fig. 9 item 1
 MAGNETOS = ("4371", "4370")  # PC-306-A4M: 66GC20SFNN (4371) on the left, plain 4370 on the right
 FUEL_PUMP = "LW-15472"  # PC-306-A4M Fig. 19 item 2, with the 61544 plunger and 75072 idler (Fig. 7 items 1 and 4)
+# PC-306-A4M Fig. 20 items 7-13: the 61098 adapter, 61183 and 8313 gaskets and 72970 gear on the vacuum pad. The pump on it
+# belongs to the aircraft (`illustrative`): the family's Airborne 211CC. The catalogue's own 60430 cover is for no pump.
+VACUUM_PUMP = "211CC"
 ACCESSORY_HOUSING_OPTIONS = replace(_FAMILY_HOUSING, fuel_pump_pad=PadMode.OPEN)  # the pump's pad, uncovered
