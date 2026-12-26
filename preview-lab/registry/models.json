@@ -670,8 +670,8 @@
       "lastUpdated": "2026-12-26",
       "featured": false,
       "summary": "Fuel-injected Lycoming IO-320-B1A engine configured with the Piper PA-30 9525 accessory suite: RSA-5AD1 fuel servo, flow divider, stainless injector lines, dual magnetos, propeller governor, and crankcase reference finish.",
-      "engineeringScope": "Lycoming PC-303, 60297-31, 60294-7-13, research dossiers 01–23. Includes operating-cycle, exploded and reassembly animations.",
-      "disclaimer": "Under review. The Electro MZ-6222 starter is drawn from photographs, and its spacing from the ring gear is not confirmed. Not for airworthiness or maintenance certification.",
+      "engineeringScope": "Lycoming PC-303, 60297-31, 60294-7-13, research dossiers 01–23. Compressed with meshopt, keeping each part a separate node.",
+      "disclaimer": "Packaging and visual study under engineering review. The starter's size is illustrative, and some tight ignition lead bends and small part overlaps are unresolved. Not for airworthiness or maintenance certification.",
       "thumbnail": "./thumbnails/lycoming-io320-b1a-0b3d125.png",
       "thumbnailAsset": {
         "file": "lycoming-io320-b1a-0b3d125.png",
