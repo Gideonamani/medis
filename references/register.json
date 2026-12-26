@@ -2174,7 +2174,8 @@
         "engines/lycoming_o360_a4m/research/01_model_choice_and_differences.md",
         "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md",
         "engines/lycoming_o540_a4e5/spec.py",
-        "engines/lycoming_o540_a4e5/research/04_sizes_and_stations.md"
+        "engines/lycoming_o540_a4e5/research/04_sizes_and_stations.md",
+        "engines/lycoming_o540_a4e5/research/10_governor_drive_and_front_end.md"
       ]
     },
     {
@@ -2316,7 +2317,11 @@
         "engines/lycoming_o540_a4e5/research/08_counterweights.md",
         "engines/lycoming_o540_a4e5/spec.py",
         "families/lycoming_parallel_valve/wide_deck/six_interfaces.py",
-        "engines/lycoming_o540_a4e5/research/09_magnetos_and_drives.md"
+        "engines/lycoming_o540_a4e5/research/09_magnetos_and_drives.md",
+        "engines/lycoming_o540_a4e5/research/10_governor_drive_and_front_end.md",
+        "families/lycoming_parallel_valve/wide_deck/six_governor_drive.py",
+        "families/lycoming_parallel_valve/wide_deck/six_starter_ring.py",
+        "families/lycoming_parallel_valve/wide_deck/six_fittings.py"
       ]
     },
     {
@@ -2354,7 +2359,10 @@
         "engines/lycoming_o540_a4e5/research/03_case_pads_and_openings.md",
         "engines/lycoming_o540_a4e5/spec.py",
         "families/lycoming_parallel_valve/wide_deck/six_interfaces.py",
-        "engines/lycoming_o540_a4e5/research/04_sizes_and_stations.md"
+        "engines/lycoming_o540_a4e5/research/04_sizes_and_stations.md",
+        "engines/lycoming_o540_a4e5/research/10_governor_drive_and_front_end.md",
+        "families/lycoming_parallel_valve/wide_deck/six_gear_train.py",
+        "families/lycoming_parallel_valve/wide_deck/six_starter_ring.py"
       ]
     },
     {

@@ -566,9 +566,11 @@ def ear_places(interfaces, spec) -> list[tuple[float, float]]:
 def _check_shared_body(interfaces, spec) -> None:
     """Refuse a variant whose crank-body stations differ from the shared B1A forging."""
     longer = I.X_REAR_PILOT_SEAT - interfaces.X_REAR_PILOT_SEAT if hasattr(interfaces, "CENTER_MAINS") else 0.0
+    ahead = I.DATUMS.x_crankcase_nose - getattr(interfaces, "X_CRANKCASE_NOSE", I.DATUMS.x_crankcase_nose)
     for name in _SHARED_BODY_STATIONS:
         theirs = getattr(interfaces, name, None)
-        moved = longer if name.startswith(_REAR_STATIONS) else 0.0  # more bays put the same rear end further back
+        # More bays put the same rear end further back, and a longer case nose the same slinger further forward.
+        moved = longer if name.startswith(_REAR_STATIONS) else ahead if name.startswith("X_OIL_SLINGER") else 0.0
         if theirs is not None and abs(float(theirs) + moved - float(getattr(I, name))) > 1e-6:
             raise ValueError(
                 f"build_crankshaft: {interfaces.__name__}.{name}={theirs} differs from the "

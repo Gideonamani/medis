@@ -10,7 +10,7 @@
 - At rest, no part stands in another by more than `OVERLAP_MM3`.
 
 Measured on meshes 0.1 mm true to the solids. Not covered: the governor's
-gears, the harnesses and the magnetos' insides, which are not modelled.
+gears (`check_o540_a4e5_front.py`), the harnesses and the magnetos' insides, which are not modelled.
 """
 
 from __future__ import annotations

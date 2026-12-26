@@ -89,6 +89,12 @@ class O540A4E5Test(unittest.TestCase):
         for name in ("dynafocal_ear", "DATUMS", "OIL_FILLER_BOSS_PROFILE", "CRANK_GEAR_TEETH", "X_CENTER_MAIN_START", "SUMP_CASE_BOLT_XY"):
             self.assertFalse(hasattr(I, name), name)
 
+    def test_the_whole_front_end_stands_further_forward_together(self) -> None:
+        for name in ("X_CRANKCASE_NOSE", "X_OIL_SLINGER_FWD", "X_OIL_SLINGER_AFT", "X_FRONT_MAIN_START", "X_PROP_FLANGE_FRONT"):
+            self.assertAlmostEqual(getattr(I, name) - getattr(FOUR, name), 17.0, msg=name)
+        self.assertAlmostEqual(I.X_PROP_FLANGE_FRONT - I.X_PROP_FLANGE_BACK, I._FT)
+        self.assertEqual(I.X_FRONT_MAIN_END, FOUR.X_FRONT_MAIN_END)
+
     def test_one_propeller_bushing_marks_the_flange(self) -> None:
         self.assertEqual([b.clock_cw_from_pin1_deg for b in I.PROP_FLANGE_BUSHINGS], [60.0 * k for k in range(6)])
         self.assertEqual([b.part_no for b in I.PROP_FLANGE_BUSHINGS if b.indexed], ["72060-S"])
