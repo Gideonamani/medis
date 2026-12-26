@@ -10,6 +10,7 @@ from core.evidence import EvidenceStatus
 from engines.lycoming_o360_a4m import interfaces as I
 from engines.lycoming_o360_a4m.spec import S, SPEC
 from families.lycoming_parallel_valve.wide_deck import interfaces as W
+from families.lycoming_parallel_valve.variants import variant
 from families.lycoming_parallel_valve.wide_deck.spec import S as WIDE, WIDE_DECK
 
 HAS_CAD = importlib.util.find_spec("build123d") is not None
@@ -41,25 +42,37 @@ class O360A4MTest(unittest.TestCase):
         self.assertEqual(SPEC["cylinder_head_lift"].status, EvidenceStatus.DERIVED)
 
     @unittest.skipUnless(HAS_CAD, "build123d required (runs in the cad CI job)")
-    def test_the_rod_clears_the_camshaft_and_the_case_floor(self) -> None:
+    def test_the_rod_clears_the_camshaft_and_the_case_at_every_angle(self) -> None:
+        """The big end's nuts ran into the corner of the old square trough, off the bottom, which a floor check missed."""
         import numpy as np
+        from shapely import points as to_points
+        from shapely.geometry import Polygon
 
         from families.lycoming_parallel_valve import crankcase as case
         from families.lycoming_parallel_valve.cranktrain.piston_rod import conrod_parts, rod_part_number, rod_values
         from families.lycoming_parallel_valve.valvetrain.camshaft import CORE_R
 
-        points = np.array([(p.Y, p.Z) for part in conrod_parts(rod_values(S), rod_part_number(I))
-                           for p in part.tessellate(0.1, 0.2)[0] if p.Y < 100.0])
-        cam, floor = [], []
-        for degrees in range(0, 360, 2):  # one rod is enough: the four are alike, and so is the mirrored bank
-            pin = S.crank_radius * np.array([math.cos(math.radians(degrees)), math.sin(math.radians(degrees))])
-            along = np.array([math.sqrt(S.conrod_length**2 - pin[1] ** 2), -pin[1]]) / S.conrod_length
-            at = pin + points[:, :1] * along + points[:, 1:] * np.array([-along[1], along[0]])
-            cam.append(np.hypot(at[:, 0], at[:, 1] - S.camshaft_z).min())
-            floor.append(at[:, 1].min())
-        self.assertGreater(min(cam), CORE_R + 0.4)
-        deeper = S.crank_radius - case._O320_CRANK_RADIUS
-        self.assertGreater(min(floor), case._ROD_SWEEP_FLOOR_Z - deeper + 1.0)
+        for engine_id in ("lycoming_io320_b1a", "lycoming_o320_d2j", "lycoming_o360_a4m"):
+            with self.subTest(engine_id):
+                datums, spec = variant(engine_id).interfaces, variant(engine_id).spec
+                v = case.Variant(datums, spec)
+                parts = conrod_parts(rod_values(spec), rod_part_number(datums))
+                points = np.array([(p.Y, p.Z) for part in parts for p in part.tessellate(0.1, 0.2)[0] if p.Y < 100.0])
+                # The room for a rod under the closed belly, both halves of it: the bay with its 9 mm corners, and the relief.
+                bay = Polygon(case.belly_bay_uz(v)).buffer(-9.0).buffer(9.0).union(Polygon(case.rod_relief_uz(v)))
+                room = bay.union(Polygon([(-y, z) for y, z in bay.exterior.coords])).buffer(-0.5)
+                cam, outside = [], {}
+                for degrees in range(0, 360, 3):  # one rod is enough: the four are alike, and so is the mirrored bank
+                    pin = spec.crank_radius * np.array([math.cos(math.radians(degrees)), math.sin(math.radians(degrees))])
+                    along = np.array([math.sqrt(spec.conrod_length**2 - pin[1] ** 2), -pin[1]]) / spec.conrod_length
+                    at = pin + points[:, :1] * along + points[:, 1:] * np.array([-along[1], along[0]])
+                    cam.append(np.hypot(at[:, 0], at[:, 1] - spec.camshaft_z).min())
+                    under = at[at[:, 1] < -46.0]  # above that the spigot and the wall reliefs give the rod its room
+                    count = int((~room.contains(to_points(under))).sum())
+                    if count:
+                        outside[degrees] = count
+                self.assertGreater(min(cam), CORE_R + 0.4)
+                self.assertEqual(outside, {})
 
 
 if __name__ == "__main__":

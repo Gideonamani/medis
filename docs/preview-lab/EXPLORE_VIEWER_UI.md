@@ -18,8 +18,11 @@ The FigCraft design file is in the same folder and is recorded there too.
 ## Selection and sheets
 
 - Dock: **Parts / Assemblies / Systems** (names what a click or tap selects), Motions, Views, Report.
-- Panel tabs, in order: **Selection, Systems, Teardown**. Picker: **Part / Assembly / System**. Breadcrumbs and widening the selection are not part of this work.
-- A model with no system data shows only Selection (46).
+- One picker, under the search: **Part / Assembly / System / Teardown**. The title above says which: Part Selection, Assembly Selection, System Selection or Teardown Interaction. This replaces the row of tabs (Selection, Systems, Teardown), from the mock-up the owner approved on 26 December 2026. Breadcrumbs are not part of this work.
+- The panel opens on Part the first time, then on the last pick, remembered on the device. A shared link opens on what its sender had in hand.
+- **Visible (N)** beside the search appears once something is hidden, and lists only the parts on screen.
+- An upright phone's sheet stands on the keyboard while the search is typed into. There, and at its shortest, the picker gives its room to the parts.
+- A model with no teardown layers has no Teardown in the picker.
 - A part with features says how many in the list. Picking from the list shrinks the sheet to a short action bar with a way back to the same results (42).
 - **Features is no longer a picker option.** A selected part with modelled features gets a **Features · 12** button, which isolates it and lists its features with an eye for each label; five are on by default (58, 59, D10, D11). Only the crankshaft has features today.
 - Back closes the top layer (popover, sheet, selection) before leaving the viewer.

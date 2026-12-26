@@ -104,3 +104,10 @@ test('explicit starter targets survive a caption change in both D2J exports', ()
     assert.deepEqual(stage.focusParts, focusParts);
   }
 });
+
+test('a sixth cylinder is followed like the first four', () => {
+  const ids = [2, 6].map(n => `Cylinder_${n}__exhaust_valve_17B23936`);
+  const stage = motionStage(installed, 'exhaust-flow', { progress: 8, label: '60° · Cyl 6 Exhaust' }, ids);
+  assert.deepEqual(stage.focusParts, [ids[1]]);
+  assert.equal(Math.sign(stage.cameraDir[2]), -1);
+});

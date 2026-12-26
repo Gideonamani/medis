@@ -24,10 +24,12 @@ from __future__ import annotations
 import build123d as bd
 from cad import model
 
+from accessories.airborne_211cc import geometry as pump_geo
 from core.engine_interface import PropFlangeBushingSpec, with_head_lift
 from core.leaves import moved_leaf
 from core.part_motion import on_cylinder
 from core.part_roles import with_role
+from core.shape_ops import single_solid, styled
 from core.shared_parts import shared
 from families.lycoming_parallel_valve.valvetrain.camshaft import build_valvetrain
 from families.lycoming_parallel_valve.cranktrain.crankshaft import build_crankshaft
@@ -38,7 +40,7 @@ from families.lycoming_parallel_valve.cylinder_assembly import (
 )
 from families.lycoming_parallel_valve.cranktrain.piston_rod import build_piston_rod_at_cylinder
 from engines.lycoming_io320_b1a.spec import S as S_B1A
-from engines.lycoming_o320_d2j import interfaces as I_D2J
+from engines.lycoming_o320_d2j import interfaces as I_D2J, ports
 from engines.lycoming_o320_d2j.spec import S as S_D2J
 from families.lycoming_parallel_valve import placement
 from families.lycoming_parallel_valve.variants import variant
@@ -293,6 +295,13 @@ def group_fuel_pump(crank_deg: float = 30.0, engine_id: str = D2J_ID, include_pl
     return [*parts, *(fuel_pump.build_fuel_pump_plunger(crank_deg) if include_plunger else [])]
 
 
+def group_vacuum_pump() -> list[bd.Shape]:
+    """The Airborne 211CC on its 61098 drive adapter, gaskets, studs and nuts, on the housing's vacuum pad: what an engine
+    whose interfaces say `VACUUM_PUMP = "211CC"` carries. The same stack as the C172P's (`accessories/airborne_211cc`)."""
+    items, _ = pump_geo.build_installed_parts(ports.installed_housing().port("vacuum_pad"))
+    return with_role([styled(single_solid(shape, name), name, color) for name, shape, color in items], "vacuum_pump")
+
+
 # Each group with the clearances of the engine's own parts-list hardware cut into it. Written out one by one, so the
 # geometry cache sees which builder each one calls and rebuilds it when that builder changes. The group itself is
 # `shared`, so a change to the hardware cuts it again without building it again.
@@ -382,6 +391,7 @@ def standalone_groups(
         ("harness", group_harness, (engine_id,)),
         *([("fuel_pump", group_fuel_pump, (crank_deg, engine_id, include_core_and_cylinders))]
           if fuel_pump_drive(engine_id) else []),
+        *([("vacuum_pump", group_vacuum_pump, ())] if getattr(v.interfaces, "VACUUM_PUMP", None) else []),
     ]
     if engine_id not in ipc_hardware.LISTS or include_crankcase_hardware or not include_core_and_cylinders:
         return groups

@@ -48,8 +48,11 @@ PUMP: dict[str, Claim] = {
                               f"{PHOTOS}: drive-end neck behind the flange, kept inside the four stud nuts on the "
                               "40 mm stud square so they can be fitted and torqued (62 mm scaled from the photos "
                               "buried the nuts)"),
-    "neck_length": mm_claim("neck_length", 9.0, REC, PHOTOS),
-    "stator_length": mm_claim("stator_length", 66.0, REC, f"{PHOTOS}: stator housing"),
+    "neck_length": mm_claim("neck_length", 14.0, REC,
+                            f"{PHOTOS}: gap between the flange and the stator. The catalogued 25C-22 studs (2.75 in, "
+                            "PC-O-320-D2J Fig. 15 item 3) stand 20.3 mm proud of the pump face, so with the 7 mm flange "
+                            "the gap must be over 13.3 mm (it was 9 mm, and they ran into the stator)"),
+    "stator_length": mm_claim("stator_length", 61.0, REC, f"{PHOTOS}: stator housing, up to the end cover at 82 mm"),
     "fin_count": Claim("fin_count", 7, "count", REC, f"215CC comparison only, seven fins reconstructed"),
     "fin_depth": mm_claim("fin_depth", 4.5, REC, PHOTOS),
     "cover_diameter": mm_claim("cover_diameter", 80.0, REC, f"{PHOTOS}: rear end cover"),

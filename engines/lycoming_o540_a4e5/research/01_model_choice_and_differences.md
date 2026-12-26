@@ -1,6 +1,6 @@
 # O-540-A4E5: why this model, and what it shares with the O-360-A4M
 
-Issue [#547](https://github.com/Gideonamani/medis/issues/547). It covers steps 1 and 2 of [how an engine is built](../../../docs/engine-construction.md). **Research only: there is no geometry and no `spec.py` here yet.**
+Issue [#547](https://github.com/Gideonamani/medis/issues/547). It covers steps 1 and 2 of [how an engine is built](../../../docs/engine-construction.md). The sizes and stations taken from it are in [dossier 04](04_sizes_and_stations.md).
 
 ## Recommendation
 
@@ -29,7 +29,7 @@ It is **kind C**: the same family with other proportions, here another number of
 | Tappets | Roller, `LRT23381` | The catalogue lists nothing else |
 | Magnetos | Two alike, impulse: Slick 6351 | PC-515-A4E5 Fig. 21. The installation manual says S6LN-21 instead (open point 5) |
 | Carburetor | MA-4-5, setting 10-4404-1 (`61C26134`) | Fig. 19. The A4M has the same type with other settings |
-| Propeller governor pad | Fitted, with its cover `72378` | Fig. 2. The pad is on the front left of the case; the governor belongs to the installation |
+| Propeller governor pad | Fitted, with its cover `72378`. Built: [dossier 03](03_case_pads_and_openings.md) | Fig. 2. The pad is on the front left of the case; the governor belongs to the installation |
 | Exhaust | Left out | The manual's drawings show one, but it is not in the engine catalogue |
 
 ## Sources
@@ -138,14 +138,14 @@ The shared housing gasket means the rear joint has the same outline.
 | Camshaft | `LW-18840` or `15M23452` | `15N23374` | Twelve lobes, or fewer if some are shared, and a gear for the governor drive | Fig. 6 |
 | Idler gears | `74996` | `71668` ×2 | They turn the magnetos at 1.5 to 1 | Fig. 6 |
 | Governor drive | None | `LW-10442`, `LW-10541`, `LW-14021`, cover `72378` | New | Fig. 2 |
-| Sump | `78915` | `LW-13901`, gasket `06B21326` | New casting: longer, six intake outlets, carburetor on its rear, bosses for two mounts | Fig. 14; side and front views |
+| Sump | `78915` | `LW-13901`, gasket `06B21326` | New casting: longer, six intake outlets, carburetor under its front half, pads for two mounts. Done ([dossier 05](05_oil_sump.md)) | Fig. 14; photograph 15 |
 | Accessory housing | `21A21533-05` | `21C21539-02` | Same outline, other gear bosses | Fig. 15 |
-| Engine mounts | Four on the case | Two at the top rear of the case, two at the rear of the sump | New arrangement | 60297-43 printed pp. 1 and 16 |
+| Engine mounts | Four on the case | Two at the top rear of the case, two at the rear of the sump | Brackets and case pads done ([dossier 02](02_engine_mount_brackets.md)), the sump's pads too ([dossier 05](05_oil_sump.md)) | 60297-43 printed pp. 1, 4, 15 and 16 |
 | Dipstick | Rear | On the case's side, `LW-18482` | New | Fig. 13 |
 | Oil drain, cylinder 2 | `68759` or `68761` | `71737` | Routed round the front | Fig. 11 |
 | Magneto drives | Gear on the magneto | Gears `LW-19096`, `LW-19100` in ball bearings, rubber cushions, adapters `LW-12707` | New | Fig. 21 |
 | Magnetos, harness | Slick 4371, 4370 | Six-cylinder Slick 6351 ×2, harnesses `67U20638`, `67U20639` | The 4371's body with a six-lead cap | Fig. 21 |
-| Carburetor | MA-4-5 | MA-4-5 | Turned to face the sump's rear. Ours is the O-320's MA-4SPA made deeper; the real one is a larger type with six bowl screws instead of four | Fig. 19; side view; the MA-4-5 dossier |
+| Carburetor | MA-4-5 | MA-4-5 | Under the front half of the sump, as on the fours (this table first said on its rear: [dossier 05](05_oil_sump.md)). Ours is the O-320's MA-4SPA made deeper; the real one is a larger type with six bowl screws instead of four | Fig. 19; Fig. 14; the MA-4-5 dossier |
 
 ## Open points, most useful first
 
@@ -154,7 +154,7 @@ The shared housing gasket means the rear joint has the same outline.
 3. **Gear teeth, partly.** Not published for `13S19647`, `71668` or the camshaft gear. On an IO-540 the upper row of a crankshaft idler has **36** (33 in sight, room for 3 behind its hub). A loose gear sold as an IO-540-C4B5 camshaft gear has **34**, but nothing confirms which gear it is. The idler's lower row and the crankshaft gear are too hidden to count. The camshaft at half speed and the magnetos at 1.5 to 1 must both come out before any count is used.
 4. **Propeller flange bushings.** The catalogue lists `75656-S` ×4, `72155-S` and `75657-S`. SI 1098Q gives `72062-S` and `72061-S` for this model. Both may be current at different dates.
 5. **Magneto.** 6351 in the catalogue (April 2012), S6LN-21 in the manual (June 2012), and the harness is called Slick M-2961/M-2962. The body is assumed alike.
-6. **Mount positions.** Type 1 at 31° is documented; do not carry over the four-cylinder 30°. Where the four brackets sit is only in the installation drawing we do not hold. Measure them from the side and front views.
+6. **Mount positions, mostly settled.** The brackets and the pads on the case are in [dossier 02](02_engine_mount_brackets.md). They are separate castings, not the four-cylinder ears, so `mount_flange.py`'s ears must not be used for a six. The case's rear face is settled too: 99.5 mm behind the last cylinder ([dossier 04](04_sizes_and_stations.md)). Still open: the sump's two pads.
 7. **Crankpin.** Settled together with the A4M's.
 8. **Carburetor.** The MA-4-5 dossier leaves the bore, the flange thickness, the lower flange and the outside sizes open, and gives two weights (7 lb boxed, 3.05 lb). It shows what looks like one photograph under two part numbers (10-5284-1 and 10-4893-1), so do not use it to tell them apart. A real MA-4-5 would serve the O-360-A4M as well as this engine.
 
@@ -193,7 +193,7 @@ Nineteen photographs, `lyc-540-photos-2026-12-26`, with the page each came from.
 
 **For the shared crankshaft (#551):** its layout for a six is the real one. The counterweight lugs are not drawn yet.
 
-**For the case (step 2):** two inner walls instead of one, and the sump opening moves back by a pair of cylinders relative to the front.
+**For the case (step 2):** two inner walls instead of one. The sump opening starts behind the front pair of cylinders, as on our four-cylinder cases, and is one pair longer.
 
 None of the photographs has a ruler in it, so no size was taken from them. The cylinder spacing stays the one measured on Lycoming's drawing.
 
@@ -203,23 +203,27 @@ Checked by reading the code on 26 December 2026. The shared layout (`core/engine
 
 | Where | What is fixed |
 |---|---|
-| `cranktrain/crankshaft.py` | Done (#551): pins, mains and webs follow the cylinders. Its rear gear and dowel are still the O-320's |
+| `cranktrain/crankshaft.py` | Done (#551): pins, mains and webs follow the cylinders. Its dowel follows the rear end (#572). Its rear gear is still the O-320's, and is refused for a six |
 | `cranktrain/piston_rod.py` | Done (#551) |
 | `valvetrain/camshaft.py` | Done (#551): journals and lobes follow the cylinders and firing order. Its gear, the idlers and the tappets' positions are still the O-320's |
-| `crankcase.py` | Two inside bays, one centre wall, bolt rows, deck pads |
-| `scripts/web_system_flows.py` and the engine and motion checks | `(1, 2, 3, 4)` in many places |
+| `crankcase.py` | Done (#555): bays, inner walls, bearings, deck pads and tie-bars follow the cylinders and `CENTER_MAINS`; the rear end follows the rear face and the belly follows the sump. Still the O-320's: outline, front end, starter and alternator pads, mount corners |
+| `scripts/web_system_flows.py`, `scripts/check_o320_full_assembly.py`, `core/system_membership.py` | Done (#568): strokes, sparks, captions, parts counts and contacts follow the cylinders. The oil gallery and plenum points in the flows are still the IO-320-B1A's; the C172P's routes stay its own |
 
 Order of work proposed, one pull request each. The first three change no existing engine, and that is their check.
 
 1. Crankshaft, rods and camshaft follow the engine's list of cylinders and bearings. **Done, #551:** a test six with this engine's firing order, stroke and crankpins builds as one valid solid.
-2. The case takes its number of bays from the same list.
-3. Checks and web flows read the list too.
-4. The A4E5's `spec.py`, `interfaces.py` and `engine.json`, with clearances inside the case.
-5. New parts: sump, housing, counterweights, governor drive, mounts, side dipstick, magneto drives.
+2. The case takes its number of bays from the same list. **Done, #555:** a test six, the O-320-D2J's case one pair of cylinders longer, builds as one valid solid per half.
+3. Checks and web flows read the list too. **Done, #568:** a test six gets all six cylinders in every flow, caption and parts count, and the fours' flows come out byte for byte the same.
+4. The A4E5's `spec.py`, `interfaces.py` and `engine.json`, with clearances inside the case. **Done, #572** ([dossier 04](04_sizes_and_stations.md)).
+5. New parts: sump (**done, #581**, [dossier 05](05_oil_sump.md)), housing, counterweights, governor drive, mounts, side dipstick, magneto drives.
 6. Assembly, exploded view, motion and preview.
 
 The cost to CI: steps 1 to 3 touch every engine, so they run the full checks once each. After that the O-540 adds its own checks only, and it reuses the A4M's cylinder, rod and piston results where the inputs are the same.
 
 Takeaway from step 1: between two main bearings, a flat engine's crankshaft is always the same block of two pins and three webs, turned to its own angle. Draw the block flat near the origin and then move it. Drawn where it stands, one web's blend came out slightly rough, passed every check while flat, and stopped the crankshaft fusing once it was turned.
+
+Takeaway from step 2: check the turning parts against the case at every angle, not only at the four quarter turns. The test six showed the front pair's rod nuts cutting the edge of the relief in the case floor between 110 and 130 degrees of crank. The O-320-D2J at `5a44e9b` does the same (up to 216 mm³ at 120 degrees, exact cut of case half and rod), so the fault was older than the six. It is fixed for every engine of the family in #559. The crankshaft (2.6 mm) and the camshaft (2.5 mm) clear the test six's case through a full turn, and the rods of the two pairs over the sump by 4 mm, checked every 15 degrees.
+
+Takeaway from step 3: a four's strokes all end exactly where the 720 degree clip ends, so nothing ever had to run past it. A six fires every 120 degrees and some strokes do. Its markers now carry on from the start of the loop; the test checks that no marker jumps there.
 
 Takeaway for the next engine: look for the installation manual of the exact model, not only its parts catalogue. Its line drawings are to scale and settled a fin count that photographs had left open. Test one arrow against another before trusting any of them.

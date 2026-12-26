@@ -90,6 +90,11 @@ jobs:
           MEDIS_REQUIRE_MODELS: '1'
         run: node --test tests/arcade-model.test.mjs tests/features-model.test.mjs
 
+      # Only a report, in the run's summary: a pull request that changes the questions sees what they now miss.
+      - name: List what the Arcade questions miss
+        continue-on-error: true
+        run: node preview-lab/scripts/arcade-coverage.mjs >> "$GITHUB_STEP_SUMMARY"
+
       - name: Generate Pipeline activity
         working-directory: preview-lab
         env:

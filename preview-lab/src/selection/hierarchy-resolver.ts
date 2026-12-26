@@ -138,7 +138,7 @@ export function inferSystemFromName(subassemblyRaw: string, partRaw: string): { 
   if (/\b(prop|propeller|spinner|blade|hub|bulkhead prop|crankshaft|ring gear|flywheel)\b/.test(combined)) {
     return { id: 'crankshaft_propeller', label: 'Crankshaft & Propeller' };
   }
-  if (/\b(cylinder|cyl\s*[1-4]|piston|conrod|connecting rod|rocker|valve|pushrod|shroud|tappet|barrel|cast head)\b/.test(combined)) {
+  if (/\b(cylinder|cyl\s*\d+|piston|conrod|connecting rod|rocker|valve|pushrod|shroud|tappet|barrel|cast head)\b/.test(combined)) {
     return { id: 'cylinders_valvetrain', label: 'Cylinders, Pistons & Valvetrain' };
   }
   if (/\b(crankcase|camshaft|sump|oil pump|accessory housing|suction screen|oil filter|drain)\b/.test(combined)) {

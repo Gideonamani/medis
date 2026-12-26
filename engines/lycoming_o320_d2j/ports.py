@@ -30,13 +30,16 @@ from core.part import Part
 from core.ports import BoltPattern, Frame, Port, SurfaceAnchor, Vec3, sub, unit
 from engines.lycoming_o320_d2j import interfaces as I
 from engines.lycoming_o320_d2j.spec import S
+from families.lycoming_parallel_valve.wide_deck import housing_stations as H
 
-# Magneto pad face: the 21A21533-05 register seat the pilot adapter bears on, aft of the housing back face, mm
-# (the `RearStack` mount station build_dual_slick_4371 has always used).
-MAGNETO_PAD_STANDOFF = 7.08
-MAGNETO_STUD_PCD = 86.0  # two studs 43 mm from the register centre, at the register clock +-90 deg
+HOUSING_FACE_X = I.X_CRANKCASE_REAR - I.REAR_CASTING_GASKET  # depths on the casting are measured back from here
+# Magneto pad face: the 21A21533-05 register seat the pilot adapter bears on.
+MAGNETO_PAD_X = HOUSING_FACE_X - H.MAGNETO_PAD_DEPTH
+MAGNETO_STUD_PCD = H.MAGNETO_STUD_PCD  # two studs, at the register clock +-90 deg
 MAGNETO_STUD_D = 7.2
-ADAPTER_DEPTH = 12.0  # existing illustrative pilot adapter, mm
+# The LW-12706 impulse adapter's thickness is what the longer studs allow for: 31C-19 (2.375 in) with it, 31C-12
+# (1.5 in) without (PC-203-6 Fig. 15; `derived`).
+ADAPTER_DEPTH = (2.375 - 1.5) * 25.4
 MAGNETO_TOWER_AFT_OF_PAD = ADAPTER_DEPTH + MAG.SOCKET_Z
 
 
@@ -65,11 +68,9 @@ def socket_center(number, upper):
 
 
 # Vacuum pump pad and tach drive boss on the housing back, as the casting builds them (accessory_housing pad_defs).
-VACUUM_PAD_PROJECTION = 12.0  # pad face aft of X_ACCESSORY_BACK
-VACUUM_PAD_ANGLE_DEG = -8.0   # stud square turned about +X
-VACUUM_PAD_THROUGH = 32.0
+VACUUM_PAD_ANGLE_DEG = H.VACUUM_TILT_DEG   # stud square turned about +X
+VACUUM_PAD_THROUGH = H.VACUUM_BORE_D
 VACUUM_STUD_HOLE = 6.8
-TACH_BOSS_PROJECTION = 13.0
 TACH_BORE = 13.0
 
 # LW-10828 sump (step 2 of the port rollout): the carburetor pad and the four 78914 intake pipe connections.
@@ -121,9 +122,10 @@ def params() -> PilotParams:
 # clearance field of the C172P bay on 2026-12-15). The crossover clamp stands down and aft from the bottom of the
 # housing's aft face, below the sump flange: higher up, the leads leaving it sideways run into the governor and fuel
 # pump pads (under 1 mm at the first spot tried), and here every lead has at least 8 mm as it leaves.
+# It stands to starboard of the centre: on the real pad the E2D's fuel pump reaches down beside it (issue #584).
 # (foot on the part's surface, clamp centre), world mm, measured from the part's own datums so they move with it.
-HARNESS_CROSSOVER_CLAMP = ((I.X_ACCESSORY_BACK, 0.0, I.SUMP_FLANGE_Z + 8.0),
-                           (I.X_ACCESSORY_BACK - 20.0, 0.0, I.SUMP_FLANGE_Z - 6.0))
+HARNESS_CROSSOVER_CLAMP = ((I.X_ACCESSORY_BACK, H.LEAD_CLIP_Y, I.SUMP_FLANGE_Z + 8.0),
+                           (I.X_ACCESSORY_BACK - 20.0, H.LEAD_CLIP_Y, I.SUMP_FLANGE_Z - 6.0))
 HARNESS_RAIL_CLAMPS = {
     "R": ((I.X_CRANKCASE_REAR + 64.4, -165.0, I.SUMP_FLANGE_Z + 32.4),
           (I.X_CRANKCASE_REAR + 71.0, -175.0, I.SUMP_FLANGE_Z + 29.0)),
@@ -171,23 +173,22 @@ def accessory_housing() -> Part:
     case_face = Port("case_face", Frame((I.X_CRANKCASE_REAR, 0.0, 0.0), _FWD, _UP), kind="flange", bolts=case_bolts)
     pads = []
     for (y, z, clock), side in zip(I.MAGNETO_MOUNTS_YZC, ("left", "right"), strict=True):
-        frame = Frame((I.X_ACCESSORY_BACK - MAGNETO_PAD_STANDOFF, y + dy, z + dz), _AFT, _clock_axis(clock))
+        frame = Frame((MAGNETO_PAD_X, y + dy, z + dz), _AFT, _clock_axis(clock))
         pads.append(Port(
             f"magneto_pad_{side}", frame, kind="pad", size=61.0,
             bolts=BoltPattern.circular(2, MAGNETO_STUD_PCD, MAGNETO_STUD_D, start_deg=90.0),
-            source="rear_casting_traces housing_service_view (reconstructed)",
+            source="wide_deck/housing_stations (reconstructed)",
         ))
     # The vacuum pump pad and the tachometer drive: where the C172P's 211CC pump (on its 61098 drive adapter) and the
-    # tach cable attach. Same faces and holes as the casting's pad_defs and tach boss in
-    # families/lycoming_parallel_valve/accessory_housing.py; the pad's studs are turned -8 deg about +X there.
+    # tach cable attach. Same faces and bores as the casting (`wide_deck/housing_stations`).
     vy, vz = I.VACUUM_MOUNT_YZ
     vac_clock = math.radians(VACUUM_PAD_ANGLE_DEG)
-    vac_frame = Frame((I.X_ACCESSORY_BACK - VACUUM_PAD_PROJECTION, vy, vz), _AFT,
+    vac_frame = Frame((HOUSING_FACE_X - H.VACUUM_DEPTH, vy, vz), _AFT,
                       (0.0, math.cos(vac_clock), math.sin(vac_clock)))
     vacuum = Port("vacuum_pad", vac_frame, kind="pad", size=VACUUM_PAD_THROUGH,
                   bolts=BoltPattern(((20.0, 20.0), (-20.0, 20.0), (-20.0, -20.0), (20.0, -20.0)), VACUUM_STUD_HOLE),
-                  source="families accessory_housing pad_defs (vacuum)")
-    tach = Port("tach_drive", Frame((I.X_ACCESSORY_BACK - TACH_BOSS_PROJECTION, 0.0, S.camshaft_z), _AFT, _UP),
+                  source="wide_deck/housing_stations (reconstructed)")
+    tach = Port("tach_drive", Frame((HOUSING_FACE_X - H.TACH_DEPTH, 0.0, S.camshaft_z), _AFT, _UP),
                 kind="boss", size=TACH_BORE, source="families accessory_housing tach boss (camshaft axis)")
     # The housing's lower face, in the sump flange plane, and the two oil cooler lands on its back.
     sump_face = Port("sump_face", Frame((0.0, 0.0, I.SUMP_FLANGE_Z), _DOWN, _FWD), kind="flange",
@@ -196,7 +197,7 @@ def accessory_housing() -> Part:
                      source="families datums accessory_sump_bolt_xy")
     lands = [
         Port(f"oil_cooler_{flow.lower()}", Frame((I.X_ACCESSORY_BACK - projection, y, z), _AFT, _UP), kind="fluid",
-             size=diameter, source="spec COOLER_LANDS (reconstructed casing study)")
+             size=diameter, source="wide_deck/housing_stations (reconstructed)")
         for flow, ((y, z), diameter, projection) in I.REBUILT_COOLER_LANDS.items()
     ]
     foot, centre = HARNESS_CROSSOVER_CLAMP
@@ -320,7 +321,7 @@ def clamp_standoff(name: str) -> float:
 
 __all__ = [
     "CARB_STUD_OFFSETS_XY",
-    "MAGNETO_PAD_STANDOFF",
+    "MAGNETO_PAD_X",
     "socket_center",
     "PilotParams",
     "accessory_housing",

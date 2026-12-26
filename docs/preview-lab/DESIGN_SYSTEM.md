@@ -45,14 +45,14 @@ The names in the design file and in `theme.css` differ in form only (`surface/el
 | Button (Primary, Secondary, Ghost) | `.button-primary` (styles.css), `.button-outline` (arcade.css), `.text-button` (styles.css) | Primary is 52 px high. In a card the button fills the card's inner width. The model page's bottom bar (`.action-bar`) holds Open in 3D and, beside it in outline, Take it apart when the model has a Teardown order activity. |
 | Icon button | `.icon-link` (styles.css) | 44 × 44. |
 | Home hero, View button | `.home-hero`, `.home-stage`, `.home-view` (home.css), `home-carousel.ts` | The views change by themselves every 4 seconds. Pressing one holds it, a press anywhere else lets them go on, and reduced motion keeps them still. One row on a phone, a list on a computer. The rest of the page is `.home-tile` and `.home-card`. From the mock-up the owner approved on 25 December 2026, not yet drawn in the design file. |
-| Filter chip | `.chip` (styles.css) | Pressed is the selected look (rule 2). |
+| Filter chip | `.chip` (styles.css) | Pressed is the selected look (rule 2). `.v-visible-only` beside the parts search is outlined when off, so it stands apart from the box. |
 | Isolate chip | `.v-motion-isolate` (viewer.css) | Outlined chip with the isolate icon; an icon button in the one-row player. Pressed is the selected look and reads Unisolate, short enough for a phone's row. |
 | Speed chip | `.v-motion-speed` (viewer.css) | Beside the mode toggle. Each tap goes 1×, 0.5×, 0.25×; slowed is the selected look. The one-row player has no room for it, so it writes the speed first in its second line. From the mock-up the owner approved on 25 December 2026, not yet drawn in the design file. |
 | Sheet, Sheet header | `.sheet`, `.sheet-header` (styles.css) | |
 | Toast | `.toast` (styles.css) | |
 | Status badge | `.badge-*` (styles.css) | |
 | Switch (in a Switch row) | `.switch` (viewer.css) | The design's switch is 52 × 32; the code's is 48 × 28. |
-| Segmented control | `.v-segmented`, `.v-playback-modes` (viewer.css) | The mode toggle in the player is the same look. |
+| Segmented control | `.v-segmented`, `.v-playback-modes` (viewer.css) | The mode toggle in the player is the same look. The parts panel has one, `.v-parts-picker`, and its title names the pick. From the mock-up the owner approved on 26 December 2026, not yet drawn in the design file. |
 | Quiz choice | `.quiz-choice` (arcade.css) | Default, Correct, Wrong. |
 | Part tile, Result card | `.missing-part`, `.missing-card` (arcade.css) | Missing Parts. From the mock-up the owner approved on 23 December 2026, not yet drawn in the design file. |
 | Dock, Dock tile, Teardown sheet | `.teardown-dock`, `.teardown-part`, `.teardown-sheet` (arcade.css) | Teardown order, with the Result card. From the mock-up the owner approved on 24 December 2026, not yet drawn in the design file. |

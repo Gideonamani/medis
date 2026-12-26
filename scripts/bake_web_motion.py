@@ -213,7 +213,9 @@ class Bake:
         self.parts.append({"id": name, "label": label, "group": group, "description": description})
         return index
 
-    def operating(self, core=None):
+    def operating(self, core=None, cylinders=None):
+        from web_system_flows import CYLINDERS, operating_stages
+
         steps = 72
         times = tuple(DURATION * i / steps for i in range(steps + 1))
         spins = [(math.sin(2*math.pi*i/steps), 0, 0, math.cos(2*math.pi*i/steps))
@@ -231,16 +233,7 @@ class Bake:
                 tracks.append((index, "translation", times, [rotate(spin, position) for spin in spins], "LINEAR"))
         if len(tracks) < 9:
             raise ValueError("Incomplete propeller drive binding")
-        stages = [
-            {"progress": 0, "label": "0° · Cyl 1 Firing TDC",
-             "note": "Cyl 1 begins power stroke; Cyl 2 intake, Cyl 3 compression, Cyl 4 exhaust."},
-            {"progress": 25, "label": "180° · Cyl 3 Firing TDC",
-             "note": "Cyl 3 begins power stroke; Cyl 4 intake, Cyl 2 compression, Cyl 1 exhaust."},
-            {"progress": 50, "label": "360° · Cyl 2 Firing TDC",
-             "note": "Cyl 2 begins power stroke; Cyl 1 intake, Cyl 4 compression, Cyl 3 exhaust."},
-            {"progress": 75, "label": "540° · Cyl 4 Firing TDC",
-             "note": "Cyl 4 begins power stroke; Cyl 3 intake, Cyl 1 compression, Cyl 2 exhaust."},
-        ]
+        stages = operating_stages(cylinders or CYLINDERS)
         if core is None:
             self.operating_tracks = list(tracks)
             self.clip("operating-cycle", "Crank and propeller drive", tracks, True, degrees=720, stages=stages)
@@ -277,10 +270,10 @@ class Bake:
         self.clip("exploded", "Exploded overview", tracks)
         self.motions[-1:] = contract_motions(plan)
 
-    def systems(self, injected, centerlines_mm=None):
+    def systems(self, injected, centerlines_mm=None, cylinders=None):
         from web_system_flows import SystemFlowBuilder
 
-        builder = SystemFlowBuilder(self, centerlines_mm=centerlines_mm)
+        builder = SystemFlowBuilder(self, centerlines_mm=centerlines_mm, cylinders=cylinders)
         builder.build_all(injected=injected, operating_tracks=getattr(self, "operating_tracks", None))
         self.system_specs = builder.systems
 

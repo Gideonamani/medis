@@ -109,6 +109,18 @@ def _finish(name: str, rgb: tuple[float, float, float]) -> tuple[str, float, flo
         if "0500118" in low:
             return "Plumbing · bare aluminium tube", 0.88, 0.32
         return "Plumbing · cast aluminium strainer", 0.55, 0.45
+    if low.startswith("vacuum__"):
+        if "clamp" in low or "locator" in low:
+            return "Hardware · plated steel", 0.85, 0.35
+        if "hose" in low:
+            return "Vacuum hose · rubber", 0.0, 0.8
+        if "exhaust_tube" in low:
+            return "Vacuum tube · cadmium plated", 0.8, 0.35
+        if any(k in low for k in ("elbow", "neck", "washer", "nut")):
+            return "Vacuum fitting · machined metal", 0.8, 0.35
+        return "Vacuum pump · black anodized", 0.45, 0.5
+    if low.startswith("tach__"):
+        return ("Tachometer cable · black sheath", 0.0, 0.7) if "drive_cable" in low else ("Hardware · plated steel", 0.85, 0.35)
     if any(k in low for k in ("bolt", "nut", "washer", "stud", "screw")):
         return "Hardware · plated steel", 0.85, 0.35
     if any(k in low for k in ("crankshaft", "camshaft", "valve", "pushrod", "piston", "conrod", "pin", "gear")):
@@ -289,7 +301,7 @@ LAYER_LABELS = {
     "baffles": "Baffles (Fig. 71B) and 8406R oil cooler",
     "intake_exhaust": "Intake (airbox, filter, carburetor, runners) and exhaust",
     "harness_tubing": "Ignition harness, spark plugs and tubing",
-    "accessories": "Accessories (magnetos, alternator, starter, oil filter)",
+    "accessories": "Accessories (magnetos, vacuum pump, alternator, starter, oil filter)",
     "cylinders": "Cylinder assemblies, pistons and rods",
     "crankcase": "Crankcase, camshaft, sump and accessory housing",
     "crankshaft_propeller": "Crankshaft, starter ring gear, propeller and spinner",
@@ -308,7 +320,8 @@ def build_contract(parts: list[Part], glb: Path, plan: Plan, story: dict | None 
             "spinner, Fig. 67A cowling, 0553006-207 firewall, 0551023-1 Type 1 mount with J-9613-49 "
             "isolators, 24 V battery bay, Fig. 71B baffles with 8406R oil cooler, airbox, filter, "
             "Fig. 70 1754001 end-entry exhaust and 0554001-9 shroud, Fig. 74 SCAT ducts and 0753011-1 "
-            "valve box, -8 oil cooler hoses, breather, 0756005-8 fuel strainer and engine controls. "
+            "valve box, -8 oil cooler hoses, breather, 0756005-8 fuel strainer, engine controls, the Airborne 211CC "
+            "vacuum pump with its inlet hose and exhaust tube, and the tachometer cable. "
             "The exploded clip takes it apart around the crankshaft, from the propeller and cowling "
             "inwards; reassembly plays it backwards."
         ),

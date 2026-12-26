@@ -6,7 +6,7 @@
   "sources": [
     {
       "publication": "Lycoming PC-306-A4M O-360-A4M Series Illustrated Parts Catalog (November 2012)",
-      "locator": "Fig. 4 (11B20061-1SH crankcase), Fig. 6 (13B47134 crankshaft, starter ring support), Fig. 9 (LW-11750-S rod), Fig. 10 (LW-12427 cylinder), Fig. 14 (70485 intake pipes), Fig. 16 (78915 sump), Fig. 19 (LW-15472 fuel pump), Fig. 23 (61C26046 MA-4-5 carburetor), Slick magnetos 4371 and 4370"
+      "locator": "Fig. 4 (11B20061-1SH crankcase), Fig. 6 (13B47134 crankshaft, starter ring support), Fig. 9 (LW-11750-S rod), Fig. 10 (LW-12427 cylinder), Fig. 14 (70485 intake pipes), Fig. 16 (78915 sump), Fig. 19 (LW-15472 fuel pump), Fig. 20 (61098 vacuum pump drive), Fig. 23 (61C26046 MA-4-5 carburetor), Slick magnetos 4371 and 4370"
     },
     {
       "publication": "Lycoming 60297-12 O-360 Operator's Manual",
@@ -40,6 +40,26 @@
     {
       "part_number": "61544",
       "name": "Fuel pump plunger, long (PC-306-A4M Fig. 7)",
+      "quantity": 1
+    },
+    {
+      "part_number": "61183",
+      "name": "Vacuum pump adapter gasket (PC-306-A4M Fig. 20)",
+      "quantity": 1
+    },
+    {
+      "part_number": "61098",
+      "name": "Vacuum pump drive adapter",
+      "quantity": 1
+    },
+    {
+      "part_number": "8313",
+      "name": "Vacuum pump gasket",
+      "quantity": 1
+    },
+    {
+      "part_number": "211CC",
+      "name": "Airborne dry air pump (the aircraft's, illustrative)",
       "quantity": 1
     }
   ],

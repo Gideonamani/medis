@@ -118,7 +118,7 @@ function stageTargets(clip: string, label: string, ids: readonly string[], cylin
 
 export function motionStage(model: string, clip: string, stage: ContractMotionStage, ids: readonly string[]): Stage {
   const label = String(stage.label ?? '');
-  const cylinder = /\bCyl(?:inder)? ([1-4])\b/i.exec(label)?.[1];
+  const cylinder = /\bCyl(?:inder)? (\d+)\b/i.exec(label)?.[1];
   const reference = ['c172p-o320-d2j-installation', 'lycoming-o320-d2j', 'lycoming-io320-b1a', 'pa30-io320-b1a-left'].includes(model);
   const focusParts = Array.isArray(stage.focusParts)
     ? stage.focusParts.filter(id => typeof id === 'string')

@@ -1,9 +1,8 @@
-"""Parameterized rear accessory housing builder for Lycoming parallel-valve 4-cylinder engines.
+"""The IO-320-B1A's rear accessory housing (`76112`, open fuel-pump and governor pads) on the shared `73818` gasket and
+12-bolt crankcase joint, and the oil pump inside every parallel-valve housing.
 
-Supports both the IO-320-B1A (`76112`, open machined fuel-pump and governor pads)
-and O-320-D2J (`21A21533-05`, blanked fuel-pump cover `03D23350` and governor
-cover `69106` per PC-O-320-D2J Figs. 15, 17, 18) on the shared `73818` gasket
-and 12-bolt crankcase rear interface.
+The wide-deck engines' casting is `wide_deck/rear_housing.py`, built from measured outlines. This one is still a plain
+box with pads.
 """
 
 from __future__ import annotations
@@ -47,7 +46,7 @@ _PUMP_OIL_IN_YZ = (-13.0, -40.0)
 
 @dataclass(frozen=True)
 class AccessoryHousingCasting:
-    """Variant shell and seal with the same pump and drive interfaces."""
+    """The shell and seal, and what is fused on afterwards."""
 
     shell: bd.Solid
     gasket: bd.Solid
@@ -101,7 +100,7 @@ def _pad(yz, size, through, spacing, start, end, inner_back, angle=0.0, mode=Pad
     return stock, cuts
 
 
-def _cover_plate(yz, size, start, thickness, angle, label):
+def cover_plate(yz, size, start, thickness, angle, label):
     y, z = yz
     half_y, half_z = (w / 2.0 for w in size)
     corners = [(-half_y, -half_z), (half_y, -half_z), (half_y, half_z), (-half_y, half_z)]
@@ -167,12 +166,10 @@ def build_accessory_housing_components(
     datums,
     spec,
     options: AccessoryHousingOptions | None = None,
-    *,
-    casting: AccessoryHousingCasting | None = None,
 ):
     """Build the rear accessory housing, 73818 gasket, oil pump body, drive shaft, and optional covers."""
     opts = options or AccessoryHousingOptions()
-    casting = casting or _default_casting(datums, spec)
+    casting = _default_casting(datums, spec)
     z_flange = datums.sump_flange_z
     x_front = datums.x_crankcase_rear - datums.rear_casting_gasket
     back = datums.x_accessory_back
@@ -201,7 +198,7 @@ def build_accessory_housing_components(
         stock.append(boss)
         drills.extend(pad_cuts)
         if mode == PadMode.COVERED:
-            covers.append(_cover_plate(yz, size, back - projection - 0.5, 6.0, angle, cover_label))
+            covers.append(cover_plate(yz, size, back - projection - 0.5, 6.0, angle, cover_label))
 
     for yz, diameter, hole, projection in (
         ((35.0, 140.0), 27.0, 11.5, 9.0),

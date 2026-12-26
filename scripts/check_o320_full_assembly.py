@@ -46,45 +46,49 @@ from core.assembly_audit import (
 )
 from core.engine_registry import as_drawn
 from core.hardware_names import parse as parse_hardware
-from engines.lycoming_io320_b1a import interfaces as I_B1A
 from scripts.proofs import Proofs, code_of
 
-O320_BOM_RULES: list[BomRule] = [
-    BomRule("crankcase_halves", r"Crankcase_(Left|Right)_Half", 2, "LW-18402-2 crankcase halves"),
-    BomRule("crankshaft", r"^Crankshaft__", 4, "Forged crankshaft + bushings/gear"),
-    BomRule("camshaft_and_tappets", r"^Valvetrain__", 20, "Camshaft, 8 hydraulic tappets & gear train"),
-    BomRule("pistons_and_rods", r"^PistonRod_Cyl[1-4]__", 16, "4 pistons, rings, pins & conrods"),
-    BomRule("cylinders_and_valves", r"^Cylinder_[1-4]__nitrided_barrel", 4, "4 parallel-valve cylinders"),
-    BomRule("spark_plugs", r"^SparkPlug__REM38E_cyl_[1-4]_(upper|lower)_terminal", 8, "8 REM38E spark plugs"),
-    BomRule("spark_plug_bnuts", r"^Harness_bnut_cyl_[1-4]_(upper|lower)$", 8, "8 5/8-24 harness B-nut collars"),
-    BomRule("ignition_leads", r"^Harness_lead_cyl_[1-4]_(upper|lower)$", 8, "8 ignition harness leads"),
-    BomRule("harness_clamps", r"^Support_(rear_crossover_clamp|rail_clamp_[LR])_clamp_stay$", 3,
-            "3 engine-grounded lower harness clamp stays: the rear crossover clamp and a rail clamp per case half (#116)"),
-    BomRule("harness_rocker_clips", r"^Support_[LR]_top_rocker_box_screw_STD-1874$", 2,
-            "2 top harness clips on rocker box screws (01P19762-1-43 bag)"),
-    BomRule("starter_ring_gear", r"^StarterRing__", 2, "74414 support & 72566 149T ring gear"),
-    BomRule("starter_motor", r"^MZ_6222_", 9, "Photo-derived 9-solid Electro MZ-6222 starter"),
-    BomRule("accessory_housing", r"^AccHousing__21A21533-05_Accessory_housing_casting$", 1, "21A21533-05 casting"),
-    BomRule("accessory_gasket", r"^AccHousing__73818_Accessory_housing_gasket$", 1, "73818 gasket"),
-    BomRule("oil_pump", r"^AccHousing__78528_Oil_pump_body$", 1, "78528 oil pump"),
-    BomRule("oil_sump", r"^LW-10828_Oil_sump_casting$", 1, "LW-10828 rear-bay oil sump"),
-    BomRule("sump_gasket", r"^LW-13353_Oil_sump_gasket$", 1, "LW-13353 20-bolt sump gasket"),
-    BomRule("carburetor", r"^10-5217_updraft_air_body$", 1, "10-5217 MA-4SPA updraft carb"),
-    BomRule("carb_gasket", r"^66224_Carburetor_gasket$", 1, "66224 carb gasket"),
-    BomRule("magnetos", r"^(Slick_4(37[01]|25[01])|Bendix_S4LN-2[01])_(left|right)_distributor_housing$", 2,
-            "Dual magnetos: Slick 4300-series (4371 impulse; E2D right 4370 plain), Slick 4200-series (D2G 4251 and "
-            "4250) or Bendix S-20 (S4LN-21, S4LN-20)"),
-    BomRule("alternator_frames", r"^C172P_28V_alternator_(drive|rear)_end_casting$", 2, "ALX-8403 front/rear castings"),
-    BomRule("alternator_fan_pulley_belt", r"^C172P_(28V_alternator_external_cooling_fan|28V_alternator_v_belt_pulley_study|alternator_belt)$", 3, "Fan, pulley & V-belt"),
-    BomRule("oil_filler_dipstick", r"^(56C23075_Oil_filler_tube|72059_Oil_filler_gasket|74065_Oil_gage_seal|LW-14798_Oil_level_gage)$", 4, "PC-O-320-D2J Fig. 13 oil filler/dipstick"),
-    BomRule("oil_filter", r"(oil_filter|spin_on_canister)", 2, "PC-O-320-D2J Fig. 16 oil filter"),
-    BomRule("breather", r"breather_draft_elbow", 1, "Crankcase breather elbow"),
-    BomRule("intake_runners", r"^D2J_induction_pipe_cyl_[1-4]$", 4, "4x 74084 intake pipes"),
-    BomRule("intake_flanges", r"^73346_intake_flange_cyl_[1-4]$", 4, "4x 73346 68-deg intake flanges"),
-    BomRule("intake_bolts", r"^73346_intake_bolt_cyl_[1-4]_[12]$", 8, "8x coaxial intake flange bolts"),
-    BomRule("oil_drainbacks", r"^(68759|68760|68761)_oil_drain_tube_cyl_[1-4]$", 4, "4x oil drainback tubes"),
-    BomRule("oil_drain_hoses", r"^STD-2180_drain_hose_cyl_[1-4]$", 4, "4x STD-2180 drain hoses on the sump nipples"),
-]
+
+def bom_rules(cylinders) -> list[BomRule]:
+    """The parts the engine must have; those that come with a cylinder are counted from its own `cylinders`."""
+    count, cyl = len(cylinders), f"({'|'.join(map(str, sorted(cylinders)))})"
+    return [
+        BomRule("crankcase_halves", r"Crankcase_(Left|Right)_Half", 2, "LW-18402-2 crankcase halves"),
+        BomRule("crankshaft", r"^Crankshaft__", 4, "Forged crankshaft + bushings/gear"),
+        BomRule("camshaft_and_tappets", r"^Valvetrain__", 20, "Camshaft, hydraulic tappets & gear train"),
+        BomRule("tappets", r"^Valvetrain__tappet_body_", 2 * count, f"{2 * count} hydraulic tappets"),
+        BomRule("pistons_and_rods", rf"^PistonRod_Cyl{cyl}__", 4 * count, f"{count} pistons, rings, pins & conrods"),
+        BomRule("cylinders_and_valves", rf"^Cylinder_{cyl}__nitrided_barrel", count, f"{count} parallel-valve cylinders"),
+        BomRule("spark_plugs", rf"^SparkPlug__REM38E_cyl_{cyl}_(upper|lower)_terminal", 2 * count, f"{2 * count} REM38E spark plugs"),
+        BomRule("spark_plug_bnuts", rf"^Harness_bnut_cyl_{cyl}_(upper|lower)$", 2 * count, f"{2 * count} 5/8-24 harness B-nut collars"),
+        BomRule("ignition_leads", rf"^Harness_lead_cyl_{cyl}_(upper|lower)$", 2 * count, f"{2 * count} ignition harness leads"),
+        BomRule("harness_clamps", r"^Support_(rear_crossover_clamp|rail_clamp_[LR])_clamp_stay$", 3,
+                "3 engine-grounded lower harness clamp stays: the rear crossover clamp and a rail clamp per case half (#116)"),
+        BomRule("harness_rocker_clips", r"^Support_[LR]_top_rocker_box_screw_STD-1874$", 2,
+                "2 top harness clips on rocker box screws (01P19762-1-43 bag)"),
+        BomRule("starter_ring_gear", r"^StarterRing__", 2, "74414 support & 72566 149T ring gear"),
+        BomRule("starter_motor", r"^MZ_6222_", 9, "Photo-derived 9-solid Electro MZ-6222 starter"),
+        BomRule("accessory_housing", r"^AccHousing__21A21533-05_Accessory_housing_casting$", 1, "21A21533-05 casting"),
+        BomRule("accessory_gasket", r"^AccHousing__73818_Accessory_housing_gasket$", 1, "73818 gasket"),
+        BomRule("oil_pump", r"^AccHousing__78528_Oil_pump_body$", 1, "78528 oil pump"),
+        BomRule("oil_sump", r"^LW-10828_Oil_sump_casting$", 1, "LW-10828 rear-bay oil sump"),
+        BomRule("sump_gasket", r"^LW-13353_Oil_sump_gasket$", 1, "LW-13353 20-bolt sump gasket"),
+        BomRule("carburetor", r"^10-5217_updraft_air_body$", 1, "10-5217 MA-4SPA updraft carb"),
+        BomRule("carb_gasket", r"^66224_Carburetor_gasket$", 1, "66224 carb gasket"),
+        BomRule("magnetos", r"^(Slick_4(37[01]|25[01])|Bendix_S4LN-2[01])_(left|right)_distributor_housing$", 2,
+                "Dual magnetos: Slick 4300-series (4371 impulse; E2D right 4370 plain), Slick 4200-series (D2G 4251 and "
+                "4250) or Bendix S-20 (S4LN-21, S4LN-20)"),
+        BomRule("alternator_frames", r"^C172P_28V_alternator_(drive|rear)_end_casting$", 2, "ALX-8403 front/rear castings"),
+        BomRule("alternator_fan_pulley_belt", r"^C172P_(28V_alternator_external_cooling_fan|28V_alternator_v_belt_pulley_study|alternator_belt)$", 3, "Fan, pulley & V-belt"),
+        BomRule("oil_filler_dipstick", r"^(56C23075_Oil_filler_tube|72059_Oil_filler_gasket|74065_Oil_gage_seal|LW-14798_Oil_level_gage)$", 4, "PC-O-320-D2J Fig. 13 oil filler/dipstick"),
+        BomRule("oil_filter", r"(oil_filter|spin_on_canister)", 2, "PC-O-320-D2J Fig. 16 oil filter"),
+        BomRule("breather", r"breather_draft_elbow", 1, "Crankcase breather elbow"),
+        BomRule("intake_runners", rf"^D2J_induction_pipe_cyl_{cyl}$", count, f"{count}x 74084 intake pipes"),
+        BomRule("intake_flanges", rf"^73346_intake_flange_cyl_{cyl}$", count, f"{count}x 73346 68-deg intake flanges"),
+        BomRule("intake_bolts", rf"^73346_intake_bolt_cyl_{cyl}_[12]$", 2 * count, f"{2 * count}x coaxial intake flange bolts"),
+        BomRule("oil_drainbacks", rf"^(68759|68760|68761)_oil_drain_tube_cyl_{cyl}$", count, f"{count}x oil drainback tubes"),
+        BomRule("oil_drain_hoses", rf"^STD-2180_drain_hose_cyl_{cyl}$", count, f"{count}x STD-2180 drain hoses on the sump nipples"),
+    ]
 
 
 def o320_subsystem(name: str) -> str:
@@ -158,7 +162,7 @@ def alternator_bracket_rules(engine_id: str) -> list[PairContactRule]:
     return rules
 
 
-def build_o320_contact_rules(engine_id: str = "lycoming_o320_d2j") -> list[PairContactRule]:
+def build_o320_contact_rules(engine_id: str, cylinders) -> list[PairContactRule]:
     rules: list[PairContactRule] = [
         PairContactRule("73818 gasket <-> crankcase", r"73818_Accessory_housing_gasket", r"Crankcase_Left", 1.5),
         PairContactRule("LW-13353 gasket <-> crankcase", r"LW-13353_Oil_sump_gasket", r"Crankcase_Left", 1.5),
@@ -185,7 +189,7 @@ def build_o320_contact_rules(engine_id: str = "lycoming_o320_d2j") -> list[PairC
         PairContactRule("L rail clamp stay <-> crankcase", r"Support_rail_clamp_L_clamp_stay", r"Crankcase_Left", 2.5),
         PairContactRule("L rail clamp stay <-> cushion", r"Support_rail_clamp_L_clamp_stay", r"Support_rail_clamp_L_Harness_clamp_cushion", 2.5),
     ]
-    for n in (1, 2, 3, 4):
+    for n in sorted(cylinders):
         rules.extend([
             PairContactRule(f"Cyl {n} upper B-nut <-> plug barrel", f"Harness_bnut_cyl_{n}_upper", f"REM38E_cyl_{n}_upper_shell", 1.5),
             PairContactRule(f"Cyl {n} upper B-nut <-> harness wire", f"Harness_bnut_cyl_{n}_upper", f"Harness_lead_cyl_{n}_upper", 2.0),
@@ -200,10 +204,9 @@ def build_o320_contact_rules(engine_id: str = "lycoming_o320_d2j") -> list[PairC
     return rules
 
 
-def build_o320_kinematic_rules() -> list[KinematicRule]:
+def build_o320_kinematic_rules(cylinders) -> list[KinematicRule]:
     rules: list[KinematicRule] = []
-    for cyl_no in (1, 2, 3, 4):
-        st = I_B1A.CYLINDERS[cyl_no]
+    for cyl_no, st in sorted(cylinders.items()):
         rules.append(
             KinematicRule(
                 f"Cyl {cyl_no} piston in bore",
@@ -346,6 +349,9 @@ def main() -> int:
     parser.add_argument("--json-out", type=Path, default=None, help="Optional JSON path for audit report")
     args = parser.parse_args()
 
+    from families.lycoming_parallel_valve.variants import variant
+
+    cylinders = variant(args.engine).interfaces.CYLINDERS
     t0 = time.monotonic()
     glb = args.glb
     if glb is not None:
@@ -354,8 +360,6 @@ def main() -> int:
         parts = None
         print(f"Loaded {len(meshes)} meshes from {glb} in {time.monotonic() - t0:.0f} s", flush=True)
     else:
-        from families.lycoming_parallel_valve.variants import variant
-
         meshes, glb, parts = _meshes_from_model(args.crank_deg, args.write_glb, args.prune_cache, args.engine)
         target = f"standalone {variant(args.engine).model} model (crank {args.crank_deg:g} deg)"
     if args.zones_out is not None and glb is None:
@@ -386,7 +390,6 @@ def main() -> int:
                                  f"{len(fitted)} parts from another engine's list"))
 
     if parts is not None:
-        from families.lycoming_parallel_valve.variants import variant
         from core.part_motion import stated_motion
         from core.part_roles import stated_role
         from engine_motion import running_gear
@@ -405,7 +408,7 @@ def main() -> int:
     contacts = Proofs("contact", code_of(mesh_contact)) if stored else None
     paths = Proofs("explode", code_of(explode_paths)) if stored else None
     report = AuditReport(target=target, part_count=len(meshes))
-    report.gates.append(audit_gate1_bom(part_names, O320_BOM_RULES))
+    report.gates.append(audit_gate1_bom(part_names, bom_rules(cylinders)))
     if parts is not None:
         report.gates.append(audit_gate1_solid_validity(parts))
     else:
@@ -432,18 +435,18 @@ def main() -> int:
             max_center_err_mm=2.5,
             max_bolt_gap_mm=1.5,
         )
-        for n in (1, 2, 3, 4)
+        for n in sorted(cylinders)
     ]
     report.gates.append(
         audit_gate3_interfaces(
             meshes,
-            build_o320_contact_rules(args.engine),
+            build_o320_contact_rules(args.engine, cylinders),
             flange_rules=flange_rules,
             extra_checks=extra_checks,
             remember=contacts,
         )
     )
-    report.gates.append(audit_gate5_kinematics(meshes, build_o320_kinematic_rules()))
+    report.gates.append(audit_gate5_kinematics(meshes, build_o320_kinematic_rules(cylinders)))
     if parts is not None:
         from published_sizes import published_gate
 
