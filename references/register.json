@@ -2311,9 +2311,10 @@
         "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md",
         "engines/lycoming_o540_a4e5/research/02_engine_mount_brackets.md",
         "engines/lycoming_o540_a4e5/research/03_case_pads_and_openings.md",
+        "engines/lycoming_o540_a4e5/research/04_sizes_and_stations.md",
+        "engines/lycoming_o540_a4e5/research/08_counterweights.md",
         "engines/lycoming_o540_a4e5/spec.py",
-        "families/lycoming_parallel_valve/wide_deck/six_interfaces.py",
-        "engines/lycoming_o540_a4e5/research/04_sizes_and_stations.md"
+        "families/lycoming_parallel_valve/wide_deck/six_interfaces.py"
       ]
     },
     {
@@ -2615,8 +2616,9 @@
         "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md",
         "engines/lycoming_o540_a4e5/research/02_engine_mount_brackets.md",
         "engines/lycoming_o540_a4e5/research/03_case_pads_and_openings.md",
-        "engines/lycoming_o540_a4e5/spec.py",
-        "engines/lycoming_o540_a4e5/research/04_sizes_and_stations.md"
+        "engines/lycoming_o540_a4e5/research/04_sizes_and_stations.md",
+        "engines/lycoming_o540_a4e5/research/08_counterweights.md",
+        "engines/lycoming_o540_a4e5/spec.py"
       ]
     },
     {
@@ -2732,6 +2734,102 @@
       "integrity_check": "2026-12-26: hash, bytes and pages computed from the Drive copy.",
       "cited_by": [
         "engines/lycoming_o320_d2j/research/08_rear_joint_and_housing_casting.md"
+      ]
+    },
+    {
+      "id": "lyc-si-1012l",
+      "doc_no": "SI 1012L",
+      "title": "Counterweights and Rollers on Engine Models",
+      "publisher": "Lycoming Engines",
+      "kind": "service-instruction",
+      "edition": "Revision L, 8 April 2020",
+      "applicability": "All Lycoming engines with counterweights",
+      "purpose": "Which counterweights and rollers each engine has and where they hang; the counterweights' hole height, least weight and outline (Table A-2, Fig. A-1).",
+      "supports": [
+        "lycoming_o540_a4e5"
+      ],
+      "source": {
+        "landing_url": "https://www.lycoming.com/sites/default/files/attachments/SI1012L%2520Counterweights%2520and%2520Rollers.pdf",
+        "retrieved": "2026-12-26",
+        "provenance": "Downloaded from Lycoming's own site"
+      },
+      "file": {
+        "name": "Lycoming_SI-1012L_Counterweights_and_Rollers.pdf",
+        "bytes": 469750,
+        "pages": 15,
+        "sha256": "176ec1b60213443c0352e1b0791df6e4f0077c313d61f8b31638c55b361b6075"
+      },
+      "drive": {
+        "id": "1yBP7WcfD007t0Xn2q8Q0PlfgM-4g4j7j",
+        "path": "MEDIS/Reference/Lycoming/Lycoming_SI-1012L_Counterweights_and_Rollers.pdf"
+      },
+      "integrity_check": "2026-12-26: Hash computed from the copy uploaded; Drive reports the same byte count.",
+      "cited_by": [
+        "engines/lycoming_o540_a4e5/research/08_counterweights.md"
+      ]
+    },
+    {
+      "id": "lyc-si-1143c",
+      "doc_no": "SI 1143C",
+      "title": "Counterweight Bushing Inspection, Replacement, and Special Tooling Upgrades",
+      "publisher": "Lycoming Engines",
+      "kind": "service-instruction",
+      "edition": "Revision C, 10 November 2011",
+      "applicability": "All Lycoming engines with dynamic counterweights",
+      "purpose": "The counterweight bushings' bore and outside, the gauge that gives the two hole spacings, and where the centre of gravity is.",
+      "supports": [
+        "lycoming_o540_a4e5"
+      ],
+      "source": {
+        "landing_url": "https://www.lycoming.com/sites/default/files/attachments/Counterweight%2520Bushing%2520Inspection%252C%2520Replacement%252Cand%2520Special%2520Tooling%2520Upgrades.pdf",
+        "retrieved": "2026-12-26",
+        "provenance": "Downloaded from Lycoming's own site"
+      },
+      "file": {
+        "name": "Lycoming_SI-1143C_Counterweight_Bushings.pdf",
+        "bytes": 1138025,
+        "pages": 19,
+        "sha256": "03df1a9834939aea8bfc3e92a1172e0919b34bb2dacfe1d1e18142d30b5f2c39"
+      },
+      "drive": {
+        "id": "1gFl9ITNJNmZ0mf5KSnU35aK0lUn2pIl6",
+        "path": "MEDIS/Reference/Lycoming/Lycoming_SI-1143C_Counterweight_Bushings.pdf"
+      },
+      "integrity_check": "2026-12-26: Hash computed from the copy uploaded; Drive reports the same byte count.",
+      "cited_by": [
+        "engines/lycoming_o540_a4e5/research/08_counterweights.md"
+      ]
+    },
+    {
+      "id": "lyc-si-1535",
+      "doc_no": "SI 1535",
+      "title": "Counterweight and Roller Removal, Inspection, and Installation",
+      "publisher": "Lycoming Engines",
+      "kind": "service-instruction",
+      "edition": "31 October 2011",
+      "applicability": "All Lycoming engines with counterweights",
+      "purpose": "The rollers' outside diameters by part number, and the retaining rings.",
+      "supports": [
+        "lycoming_o540_a4e5"
+      ],
+      "source": {
+        "landing_url": "https://www.lycoming.com/sites/default/files/attachments/Counterweight%2520and%2520Roller%2520Removal%252C%2520Inspection%252C%2520and%2520Installation.pdf",
+        "retrieved": "2026-12-26",
+        "provenance": "Downloaded from Lycoming's own site"
+      },
+      "file": {
+        "name": "Lycoming_SI-1535_Counterweight_and_Roller_Installation.pdf",
+        "bytes": 362971,
+        "pages": 7,
+        "sha256": "5759fca8a8dd9cec279f5085fecf3ff92c173943ab4bee60fcb0bb9861a11de3"
+      },
+      "drive": {
+        "id": "1S7YuizcvjMsNGqI15ZrOnH6oYar7R9Xp",
+        "path": "MEDIS/Reference/Lycoming/Lycoming_SI-1535_Counterweight_and_Roller_Installation.pdf"
+      },
+      "integrity_check": "2026-12-26: Hash computed from the copy uploaded; Drive reports the same byte count.",
+      "cited_by": [
+        "engines/lycoming_o540_a4e5/research/08_counterweights.md"
       ]
     }
   ]

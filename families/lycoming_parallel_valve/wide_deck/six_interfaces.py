@@ -49,6 +49,7 @@ def tappet_guide_at(station: CylinderStation, index: int) -> TappetGuide:
 
 X_CYL5, X_CYL6 = FOUR.X_CYL3 - PITCH, FOUR.X_CYL4 - PITCH
 CENTER_MAINS = tuple((FOUR.X_CENTER_MAIN_START - k * PITCH, FOUR.X_CENTER_MAIN_END - k * PITCH) for k in (0, 1))
+COUNTERWEIGHT_BAYS = (2,)  # documented: PC-515-A4E5 Fig. 5 and SI 1012L Fig. 2, on the web between crankpins 5 and 6
 
 # The crankshaft's rear end: one pitch further back, no more (documented: SB 475C Fig. 7, 21.094 - 13.962 = 7.132 in).
 # Its gear's teeth stand where the four's do, 7 to 19 mm behind it (SB 475C Fig. 5, at the scale of its own dimensions).
