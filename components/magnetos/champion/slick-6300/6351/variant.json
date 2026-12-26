@@ -14,15 +14,17 @@
     "module": "accessories.slick_6300.geometry",
     "entrypoint": "slick_6351",
     "family_builder": "build_magneto",
+    "explore_entrypoint": "build_parts",
+    "explore_model": "slick-6351-magneto",
     "evidence": "PC-515-A4E5 Fig. 21, April 2012, p. 40",
-    "limitations": "Reconstructed exterior and drive coupling on the 4300 series' case size. No released fit dimensions; the inside is not modelled."
+    "limitations": "Reconstructed inside and out; sizes scaled from the maker's exploded view (about 3 mm). Not for fit or maintenance."
   },
   "identity_source": {
     "publication": "Lycoming PC-515-A4E5",
     "locator": "April 2012, Figure 21 item 8, p. 41, 66LC35SDNN",
     "url": "https://www.lycoming.com/sites/default/files/attachments/O-540-A4E5%2520Parts%2520Catalog%2520PC-515-A4E5.pdf"
   },
-  "dossier": "engines/lycoming_o540_a4e5/research/09_magnetos_and_drives.md",
+  "dossier": "accessories/slick_6300/research/01_slick_6351.md",
   "interfaces": {
     "mount": {
       "type": "mechanical",

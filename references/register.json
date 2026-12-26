@@ -2560,6 +2560,7 @@
       },
       "integrity_check": "2026-12-26: Hash computed from the copy uploaded; Drive reports the same byte count.",
       "cited_by": [
+        "accessories/slick_6300/research/01_slick_6351.md",
         "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md"
       ]
     },
@@ -2621,6 +2622,70 @@
       "drive": {
         "id": "1vfi0pGfRLCzVwvMIZnCzcfYakiHzwC47",
         "path": "MEDIS/Reference/Accessory makers/MEDIS_Hartzell_B-4-2_Research_Dossier.pdf"
+      },
+      "integrity_check": "2026-12-26: Hash computed from the copy uploaded; Drive reports the same byte count.",
+      "cited_by": [
+        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md"
+      ]
+    },
+    {
+      "id": "medis-f-4-13-dossier",
+      "doc_no": "F-4-13 research dossier",
+      "title": "Component Research Dossier: Hartzell F-4-13 Propeller Governor",
+      "publisher": "Compiled for MEDIS; supplied by the owner",
+      "kind": "research-dossier",
+      "edition": "Compiled 27 December 2026",
+      "applicability": "Hartzell F-4-13 governor, as listed for the Piper PA-28-235 with a wide-deck O-540-B and its 0.947 to 1 drive; the O-540-A4E5 has the same drive but is not named there",
+      "purpose": "A compiled guide, not a primary source: the governor for a wide-deck 0.947 to 1 drive, its settings, pump capacity, motions, torques and what it shares with the B-4-2. Its sizes are open. Check a value at its source before a model relies on it.",
+      "supports": [
+        "lycoming_o540_a4e5"
+      ],
+      "source": {
+        "landing_url": null,
+        "retrieved": "2026-12-26",
+        "provenance": "Supplied by the owner on 26 December 2026; who compiled it was not recorded"
+      },
+      "file": {
+        "name": "MEDIS_Hartzell_F-4-13_Research_Dossier.pdf",
+        "bytes": 1044461,
+        "pages": 7,
+        "sha256": "30318970ede5e8f412b3c3fae48d3cf1e55a0565211a2660ff76d9f92064cca6"
+      },
+      "drive": {
+        "id": "12HAdnVeOqjc83xXqAaL0uOBAtwMQkMAP",
+        "path": "MEDIS/Reference/Accessory makers/MEDIS_Hartzell_F-4-13_Research_Dossier.pdf"
+      },
+      "integrity_check": "2026-12-26: Hash computed from the copy uploaded; Drive reports the same byte count.",
+      "cited_by": [
+        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md"
+      ]
+    },
+    {
+      "id": "medis-m-2962-m-2961-dossier",
+      "doc_no": "M-2962 and M-2961 research dossier",
+      "title": "Component Research Dossier: Slick M-2962 and M-2961 Ignition Harnesses",
+      "publisher": "Compiled for MEDIS; supplied by the owner",
+      "kind": "research-dossier",
+      "edition": "Compiled 27 December 2026",
+      "applicability": "Slick harnesses M-2962 (Lycoming 67U20638, right) and M-2961 (67U20639, left), six leads each, for Lycoming 540 engines with 5/8-24 plugs",
+      "purpose": "A compiled guide, not a primary source: the harnesses' caps, leads, plug ends, clamps and the addresses of the maker's documents. Lead lengths and which tower feeds which plug are open. Check a value at its source before a model relies on it.",
+      "supports": [
+        "lycoming_o540_a4e5"
+      ],
+      "source": {
+        "landing_url": null,
+        "retrieved": "2026-12-26",
+        "provenance": "Supplied by the owner on 26 December 2026; who compiled it was not recorded"
+      },
+      "file": {
+        "name": "MEDIS_Slick_M-2962_M-2961_Research_Dossier.pdf",
+        "bytes": 823200,
+        "pages": 7,
+        "sha256": "1c6b3fa3ba33386dfbeea0be1f05cae62add06147d39bd96f6dd63d755c06c15"
+      },
+      "drive": {
+        "id": "1ql-GJPys3SSIvuvDdx2Ycru4-NcX2LKs",
+        "path": "MEDIS/Reference/Accessory makers/MEDIS_Slick_M-2962_M-2961_Research_Dossier.pdf"
       },
       "integrity_check": "2026-12-26: Hash computed from the copy uploaded; Drive reports the same byte count.",
       "cited_by": [
