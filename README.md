@@ -39,7 +39,7 @@ Explore all published models directly in your browser on phone or desktop—no i
 
 | Model | Scope | Parts | Motion Clips | Live Link |
 |---|---|---:|---|---|
-| **Cessna 172P Powerplant Installation** | C172P (S/N 17274010) firewall-forward + O-320-D2J, cowl, mount, baffles, exhaust, ducts, harness | 1,557 | Operating · Exploded · Reassembly | [Open in 3D](https://gideonamani.github.io/medis/#/viewer/c172p-o320-d2j-installation) |
+| **Cessna 172P Powerplant Installation** | C172P (S/N 17274010) firewall-forward + O-320-D2J, cowl, mount, baffles, exhaust, ducts, harness | 1,595 | Operating · Exploded · Reassembly | [Open in 3D](https://gideonamani.github.io/medis/#/viewer/c172p-o320-d2j-installation) |
 | **Lycoming O-320-D2J Engine** | 160 HP wide-deck carbureted engine, operating internals, Slick 4371 magnetos, LW-10828 sump | 1,135 | Operating · Exploded · Reassembly | [Open in 3D](https://gideonamani.github.io/medis/#/viewer/lycoming-o320-d2j) |
 | **Lycoming IO-320-B1A Engine** | 160 HP fuel-injected engine (32 subassemblies, 23 research dossiers) | 590 | Operating · Exploded · Reassembly | [Open in 3D](https://gideonamani.github.io/medis/#/viewer/lycoming-io320-b1a) |
 | **Piper PA-30 Left Powerplant Study** | Twin Comanche left nacelle (S/N 30-1231): IO-320-B1A, Tiger Shark cowl, mount, baffles, exhaust, Hartzell HC-E2YL-2BS prop | 814 | Operating · Exploded · Reassembly | [Open in 3D](https://gideonamani.github.io/medis/#/viewer/pa30-io320-b1a-left) |
