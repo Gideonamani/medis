@@ -29,9 +29,11 @@ sys.path[:0] = [str(ROOT)]
 import manifold3d as m3  # noqa: E402
 
 from core import castings as C  # noqa: E402
+from core.shared_parts import sharing  # noqa: E402
 from engines.lycoming_o540_a4e5 import interfaces as I  # noqa: E402
 from engines.lycoming_o540_a4e5.subassemblies import oil_sump as O  # noqa: E402
 from scripts.check_o540_a4e5_case import MESH_MM, arrays, as_arrays, mesh  # noqa: E402
+from scripts.part_store import once  # noqa: E402
 
 OIL_LITRES = 11.36   # 12 US quarts, 60297-43 App. A
 LEVEL_MM = 15.0      # above the flange; the dipstick's pad on the case starts about there, and the crankshaft swings 60 mm above it
@@ -41,11 +43,13 @@ MOVES_WITH = 2.0     # mm by which a bounding box is grown before two parts are 
 
 
 def sound() -> list[str]:
-    return [] if C.is_sound(O.sump_casting(), True) else ["LW-13901 is not a sound solid"]
+    with sharing(once):
+        return [] if C.is_sound(next(p for p in once(O.sump_parts) if p.label.startswith("LW-13901")), True) else ["LW-13901 is not a sound solid"]
 
 
 def sump() -> tuple[list[tuple[str, list]], list[str]]:
-    parts = [*O.sump_parts(), *O.mount_parts()]
+    with sharing(once):
+        parts = [*once(O.sump_parts), *once(O.mount_parts)]
     faults = [f"{p.label}: not one valid solid" for p in parts if len(p.solids()) != 1 or not p.is_valid]
     return [(p.label, as_arrays(p.solids())) for p in parts], faults
 
