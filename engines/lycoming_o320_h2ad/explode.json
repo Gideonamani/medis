@@ -98,6 +98,12 @@
       "b": "OilSystem__oil_level_gage_",
       "max_mm3": 500,
       "reason": "The dipstick's blade grazes the case below the filler neck as it lifts. The real blade is bent to suit; its shape is drawn nowhere."
+    },
+    {
+      "a": ".*[Cc]yl(inder)?\\d__conrod_cap_",
+      "b": ".*[Cc]yl(inder)?\\d__conrod_bolt_\\d",
+      "max_mm3": 450,
+      "reason": "The clip slides each piston and rod along the cylinder's axis, but at rest the rods lean, so the bolts leave the cap's holes at a slant and cut into their walls. A mechanic draws the cap off along the rod; the clip only slides parts."
     }
   ]
 }

@@ -114,7 +114,7 @@ class FamilyCranktrainTest(unittest.TestCase):
             self.assertLess(0.0 if overlap is None else overlap.volume, 0.01, label)
         self.assertLess(min(p.distance_to(pin) for p in parts.values()), 0.2)
         eye = forging.bounding_box().max.Y - spec.conrod_length
-        self.assertAlmostEqual(eye, P.S.piston_pin_dia / 2 + 8.9, delta=0.5)
+        self.assertAlmostEqual(eye, P.S.piston_pin_dia / 2 + 1.6 + 2.7, delta=0.5)
         self.assertGreater(cap.volume, 0)
 
     def test_the_e2d_piston_crown_sits_lower_by_the_crown_drop(self) -> None:

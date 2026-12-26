@@ -59,9 +59,7 @@ def check_solids(fails: list[str]) -> dict:
     out: dict[str, dict] = {}
     for name, group in groups.items():
         for part in _solids(group):
-            # Known fault of the rod model all engines share: the bolt's shank stops 0.4 mm short of its head.
-            count = 2 if part.label.startswith("conrod_bolt_") else 1
-            if not part.is_valid or part.volume <= 0 or len(part.solids()) != count:
+            if not part.is_valid or part.volume <= 0 or len(part.solids()) != 1:
                 fails.append(f"{name}/{part.label}: valid {part.is_valid}, volume {part.volume:.1f}, solids {len(part.solids())}")
             box = part.bounding_box()
             out[f"{name}/{part.label}"] = {"volume_mm3": round(part.volume, 1),

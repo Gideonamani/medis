@@ -70,9 +70,9 @@ def _shank_profile_sketch(plane: bd.Plane, L: float, inset: float = 0.0, growth:
         (86.0, 12.6 - inset),
         (124.0, 10.6 - inset),
         (136.0, 11.4 - inset),
-        (145.5, 14.7 - inset),
-        (152.5, 19.3 - inset),
-        (L - 6.5, 19.3 - inset),
+        (145.5, 13.2 - inset),
+        (152.5, 15.8 - inset),
+        (L - 6.5, 16.6 - inset),
     ]
     longer = L - _B1A_ROD[0]
     upper_pts = [*((_along_shank(y, longer, growth), z) for y, z in upper_pts[:-1]), upper_pts[-1]]
@@ -95,10 +95,10 @@ def _hbeam_pocket_sketch(
     growth: float = 0.0,
 ) -> bd.Sketch:
     """Create a tapered forged H-beam lightening pocket profile in YZ."""
-    y0 = 46.0 + growth + inset
-    y1 = L - 29.0 - inset
-    z0 = 10.2 - inset
-    z1 = 5.8 - inset
+    y0 = 42.0 + growth + inset
+    y1 = L - 25.0 - inset
+    z0 = 12.4 - inset
+    z1 = 7.6 - inset
     r_end = max(3.0, z1 - 0.4)
 
     with bd.BuildSketch(plane) as sk:
@@ -146,21 +146,22 @@ def build_conrod_unit(rod: RodValues = _B1A_ROD, part_number: str = B1A_ROD_PART
     r_big_bore = big_end_bore / 2.0            # 29.048 mm
     growth = r_big_bore - _B1A_ROD[1] / 2.0    # 0: the big end keeps its wall and bolt clearance around another bore
     r_pin_crank = crankpin_dia / 2.0           # 26.9875 mm
-    r_big_od = r_big_bore + 8.3                # 37.35 mm
+    r_big_od = r_big_bore + 5.6                # 34.65 mm, from the same photograph as the bolts
     # Keep machined cheek width just inside crankpin web clearance (±17.5 mm)
     w_big = big_end_width - 0.6       # 34.8 mm
 
     r_small_id = pin_dia / 2.0        # 14.28 mm
-    r_small_bush_od = r_small_id + 2.4         # 16.68 mm
-    r_small_od = r_small_bush_od + 6.5         # 23.18 mm
+    r_small_bush_od = r_small_id + 1.6         # 15.9 mm
+    r_small_od = r_small_bush_od + 2.7         # 18.6 mm, from the photograph
     w_small = small_end_width         # 32.0 mm
 
-    # 3.0 in rod-bolt centres (±38.1 mm), the usual proportion for the 2.287 in big-end bore; the old
-    # 3.19 in spacing put the cap bolts / nuts 102 mm from the crank axis at BDC-down, through the
-    # closed forward belly of the crankcase (research/05)
-    bolt_z = 1.5 * 25.4 + growth               # 38.1 mm bolt center from axis
+    # Bolt circle, boss and seats read from the photograph of a real rod by a fitted camera (IO-320 dossier 05 section 6, `reconstructed`,
+    # about 1 mm): bolts at ±33.7 mm, bosses out to ±42, nut seats at Y -22.6, boss ends at +22, bolt ends at -32.5.
+    # The bolts nearly touch the bore, so they are drawn at the closest spacing that leaves 0.5 mm of steel.
+    bolt_z = 34.5 + growth
     r_bolt = bolt_dia / 2.0           # 4.7625 mm
-    pad_y = 16.5                               # Machined bolt-head / nut spot-face Y distance
+    r_boss = 8.0                      # round boss along each bolt
+    seat_cap_y, seat_rod_y = -22.4, 22.0       # nut seat, bolt-head seat
     split_half = 0.15                          # 0.30 mm crisp parting groove at Y=0
 
     # --- 1. Master Forged Connecting Rod + Cap Body (split cleanly at Y=0 afterward) ---
@@ -171,10 +172,10 @@ def build_conrod_unit(rod: RodValues = _B1A_ROD, part_number: str = B1A_ROD_PART
         # 1b. Stepped forged stiffening arch rib around the cap back (-Y side, Fig 7 item 1)
         with bd.BuildPart() as cap_rib_bp:
             for x_pos, r_rib in [
-                (-9.2, r_big_od + 0.8),
-                (-7.8, r_big_od + 2.1),
-                (+7.8, r_big_od + 2.1),
-                (+9.2, r_big_od + 0.8),
+                (-9.2, r_big_od + 0.5),
+                (-7.8, r_big_od + 1.5),
+                (+7.8, r_big_od + 1.5),
+                (+9.2, r_big_od + 0.5),
             ]:
                 with bd.BuildSketch(bd.Plane.YZ.offset(x_pos)):
                     bd.Circle(radius=r_rib)
@@ -186,35 +187,10 @@ def build_conrod_unit(rod: RodValues = _B1A_ROD, part_number: str = B1A_ROD_PART
             bd.extrude(amount=24.0, mode=bd.Mode.SUBTRACT)
         bd.add(cap_rib_bp.part)
 
-        # 1c. Sculpted bolt bosses + distinct alignment shoulder ears at Y=0 (both ±Z)
+        # 1c. Round bolt bosses along the rod axis, one each side
         for sz in (+1, -1):
-            # Main forged bolt boss cheek (drafted along X, smoothly rounded)
-            with bd.BuildPart() as boss_bp:
-                for x_pos, dy, dz, rad in [
-                    (-12.0, 32.8, 15.2, 4.2),
-                    (-10.8, 34.4, 16.6, 4.8),
-                    (+10.8, 34.4, 16.6, 4.8),
-                    (+12.0, 32.8, 15.2, 4.2),
-                ]:
-                    with bd.BuildSketch(bd.Plane.YZ.offset(x_pos)):
-                        with bd.Locations((0.0, sz * (bolt_z - 0.6))):
-                            bd.RectangleRounded(dy, dz, radius=rad)
-                bd.loft(ruled=True)
-            bd.add(boss_bp.part)
-
-            # Distinct stepped alignment shoulder ears flanking the Y=0 parting plane
-            with bd.BuildPart() as ear_bp:
-                for x_pos, dy, dz, rad in [
-                    (-13.8, 7.6, 17.6, 2.0),
-                    (-12.6, 9.2, 19.0, 2.4),
-                    (+12.6, 9.2, 19.0, 2.4),
-                    (+13.8, 7.6, 17.6, 2.0),
-                ]:
-                    with bd.BuildSketch(bd.Plane.YZ.offset(x_pos)):
-                        with bd.Locations((0.0, sz * (bolt_z - 0.3))):
-                            bd.RectangleRounded(dy, dz, radius=rad)
-                bd.loft(ruled=True)
-            bd.add(ear_bp.part)
+            with bd.Locations((0.0, 0.5 * (seat_cap_y + seat_rod_y), sz * bolt_z)):
+                bd.Cylinder(radius=r_boss, height=seat_rod_y - seat_cap_y, rotation=(90, 0, 0))
 
         # 1d. Small-end eye with chamfered ±X faces
         bd.add(_chamfered_ring_x((L, 0.0), r_small_od, w_small, chamfer=0.8))
@@ -244,25 +220,13 @@ def build_conrod_unit(rod: RodValues = _B1A_ROD, part_number: str = B1A_ROD_PART
         ]
         bd.add(bd.loft(pkt_neg_secs, ruled=True), mode=bd.Mode.SUBTRACT)
 
-        # 1g. Machined spot-faced bolt-head (+Y) & nut (-Y) seating flats on rod & cap cheeks
+        # 1g. Seats for the bolt heads (+Y) and nuts (-Y), and the bolt holes
         for sz in (+1, -1):
-            # Rod side (+Y) spot-face clearing Y > +pad_y
-            with bd.BuildSketch(bd.Plane.XZ.offset(-(pad_y + 18.0))):
-                with bd.Locations((0.0, sz * bolt_z)):
-                    bd.Circle(radius=9.5)
-            bd.extrude(amount=18.0, mode=bd.Mode.SUBTRACT)
-
-            # Cap side (-Y) spot-face clearing Y < -pad_y
-            with bd.BuildSketch(bd.Plane.XZ.offset(pad_y)):
-                with bd.Locations((0.0, sz * bolt_z)):
-                    bd.Circle(radius=9.5)
-            bd.extrude(amount=18.0, mode=bd.Mode.SUBTRACT)
-
-            # Bolt through-bore across split line
-            with bd.BuildSketch(bd.Plane.XZ.offset(-26.0)):
-                with bd.Locations((0.0, sz * bolt_z)):
-                    bd.Circle(radius=r_bolt + 0.15)
-            bd.extrude(amount=52.0, mode=bd.Mode.SUBTRACT)
+            for y0, y1 in ((seat_rod_y, seat_rod_y + 18.0), (seat_cap_y - 18.0, seat_cap_y)):
+                with bd.Locations((0.0, 0.5 * (y0 + y1), sz * bolt_z)):
+                    bd.Cylinder(radius=9.0, height=y1 - y0, rotation=(90, 0, 0), mode=bd.Mode.SUBTRACT)
+            with bd.Locations((0.0, 0.5 * (seat_cap_y + seat_rod_y), sz * bolt_z)):
+                bd.Cylinder(radius=r_bolt + 0.15, height=60.0, rotation=(90, 0, 0), mode=bd.Mode.SUBTRACT)
 
         # 1h. Big-end bearing bore + bearing shell tang locating pocket at Z = +r_big_bore
         with bd.BuildSketch(bd.Plane.YZ.offset(-w_big / 2.0 - 2.0)):
@@ -353,41 +317,27 @@ def build_conrod_unit(rod: RodValues = _B1A_ROD, part_number: str = B1A_ROD_PART
 
     # --- 4. Two 3/8-24 Connecting Rod Bolts & Copper-Bronze Nuts (74646 / LW-12186) ---
     children: list[bd.Shape] = [rod_solid, cap_solid, *shell_children, bush_solid]
-    washer_h = 1.6
-    nut_h = 7.6
-    bolt_tip_y = -(pad_y + washer_h + nut_h + 2.5)  # ~2.5 mm threaded tip beyond nut (real photo!)
+    nut_h, head_h, chamfer = 7.6, 4.0, 0.8
+    bolt_tip_y = seat_cap_y - nut_h - 2.5      # the threads show about 2.5 mm beyond the nut
     for idx, sz in enumerate((+1, -1), 1):
-        # Bolt shank along Y from spot-face (+pad_y) cleanly past nut (-28.2 mm)
-        shank_len = pad_y - bolt_tip_y
-        shank_mid_y = 0.5 * (pad_y + bolt_tip_y)
         with bd.BuildPart() as bolt_bp:
-            # Integral washer shoulder seated dead-flush on rod spot-face pad (+pad_y)
-            with bd.Locations((0.0, pad_y + washer_h / 2.0, sz * bolt_z)):
-                bd.Cylinder(radius=8.1, height=washer_h, rotation=(90, 0, 0))
-            # Hex bolt head seated on washer shoulder
-            head = hex_head(across_flats=14.3, height=6.6, chamfer_top=1.0)
-            bd.add(head.rotate(bd.Axis.X, -90.0).moved(bd.Location((0.0, pad_y + washer_h, sz * bolt_z))))
-            # Bolt shank + chamfered tip
-            with bd.Locations((0.0, shank_mid_y, sz * bolt_z)):
-                bd.Cylinder(radius=r_bolt, height=shank_len - 0.8, rotation=(90, 0, 0))
-            with bd.Locations((0.0, bolt_tip_y + 0.4, sz * bolt_z)):
-                bd.Cone(
-                    bottom_radius=r_bolt,
-                    top_radius=r_bolt - 0.8,
-                    height=0.8,
-                    rotation=(90, 0, 0),
-                )
+            with bd.Locations((0.0, 0.5 * (seat_rod_y + bolt_tip_y + chamfer), sz * bolt_z)):
+                bd.Cylinder(radius=r_bolt, height=seat_rod_y - bolt_tip_y - chamfer, rotation=(90, 0, 0))
+            with bd.Locations((0.0, bolt_tip_y + chamfer / 2.0, sz * bolt_z)):
+                bd.Cone(bottom_radius=r_bolt, top_radius=r_bolt - chamfer, height=chamfer, rotation=(90, 0, 0))
+            # Low round head, flat on the side of the shank so that it cannot turn
+            with bd.Locations((0.0, seat_rod_y + head_h / 2.0, sz * bolt_z)):
+                bd.Cylinder(radius=7.6, height=head_h, rotation=(90, 0, 0))
+            with bd.Locations((0.0, seat_rod_y + head_h / 2.0, sz * (bolt_z - 10.6))):
+                bd.Box(20.0, head_h, 10.0, mode=bd.Mode.SUBTRACT)
         children.append(label_shape(bolt_bp.part, f"conrod_bolt_{idx}", Palette.FASTENER_BLACK))
 
-        # Copper-tinted flange nut on cap spot-face (-pad_y) — iconic detail from real 78030-S photo!
+        # Copper-coloured nut on its seat on the cap
         with bd.BuildPart() as nut_bp:
-            with bd.Locations((0.0, -(pad_y + washer_h / 2.0), sz * bolt_z)):
-                bd.Cylinder(radius=8.1, height=washer_h, rotation=(90, 0, 0))
             nut = hex_head(across_flats=14.3, height=nut_h, chamfer_top=1.2)
-            bd.add(nut.rotate(bd.Axis.X, 90.0).moved(bd.Location((0.0, -(pad_y + washer_h), sz * bolt_z))))
-            # Central threaded bore so dark steel bolt tip projects cleanly through nut
-            with bd.Locations((0.0, -(pad_y + (washer_h + nut_h) / 2.0), sz * bolt_z)):
-                bd.Cylinder(radius=r_bolt + 0.08, height=washer_h + nut_h + 2.0, rotation=(90, 0, 0), mode=bd.Mode.SUBTRACT)
+            bd.add(nut.rotate(bd.Axis.X, 90.0).moved(bd.Location((0.0, seat_cap_y, sz * bolt_z))))
+            with bd.Locations((0.0, seat_cap_y - nut_h / 2.0, sz * bolt_z)):
+                bd.Cylinder(radius=r_bolt + 0.08, height=nut_h + 2.0, rotation=(90, 0, 0), mode=bd.Mode.SUBTRACT)
         children.append(with_role(label_shape(nut_bp.part, f"conrod_nut_{idx}_74646", Palette.COPPER_GASKET),
                                   "crankshaft"))
 

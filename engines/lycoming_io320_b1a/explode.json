@@ -15,5 +15,13 @@
       },
       "reason": "The lower left clamp stay sits under a cooling fin of the number 4 head: the harness eases aft past it before it lifts."
     }
+  ],
+  "accepted": [
+    {
+      "a": ".*[Cc]yl(inder)?\\d__conrod_cap_",
+      "b": ".*[Cc]yl(inder)?\\d__conrod_bolt_\\d",
+      "max_mm3": 450,
+      "reason": "The clip slides each piston and rod along the cylinder's axis, but at rest the rods lean, so the bolts leave the cap's holes at a slant and cut into their walls. A mechanic draws the cap off along the rod; the clip only slides parts."
+    }
   ]
 }
