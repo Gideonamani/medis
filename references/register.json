@@ -2260,7 +2260,8 @@
       "integrity_check": "2026-12-26: Hash computed from the copy uploaded; Drive reports the same byte count.",
       "cited_by": [
         "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md",
-        "engines/lycoming_o540_a4e5/research/02_engine_mount_brackets.md"
+        "engines/lycoming_o540_a4e5/research/02_engine_mount_brackets.md",
+        "engines/lycoming_o540_a4e5/research/03_case_pads_and_openings.md"
       ]
     },
     {
@@ -2294,7 +2295,8 @@
       "integrity_check": "2026-12-26: Hash computed from a copy downloaded from lycoming.com; the owner's Drive copy has the same byte count.",
       "cited_by": [
         "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md",
-        "engines/lycoming_o540_a4e5/research/02_engine_mount_brackets.md"
+        "engines/lycoming_o540_a4e5/research/02_engine_mount_brackets.md",
+        "engines/lycoming_o540_a4e5/research/03_case_pads_and_openings.md"
       ]
     },
     {
@@ -2556,7 +2558,8 @@
       "integrity_check": "2026-12-26: hash computed from the copy the owner attached; the copy the owner uploaded to Drive has the same byte count.",
       "cited_by": [
         "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md",
-        "engines/lycoming_o540_a4e5/research/02_engine_mount_brackets.md"
+        "engines/lycoming_o540_a4e5/research/02_engine_mount_brackets.md",
+        "engines/lycoming_o540_a4e5/research/03_case_pads_and_openings.md"
       ]
     }
   ]
