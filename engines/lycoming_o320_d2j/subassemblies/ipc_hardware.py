@@ -24,6 +24,7 @@ import build123d as bd
 
 from accessories.airborne_211cc import geometry as pump_geo
 from core import castings as C
+from core.cast_part import CastPart
 from engines.lycoming_o320_d2j import drain_routes, hardware_list as d2j_list, ports as P
 from engines.lycoming_o320_e2d import hardware_list as e2d_list
 from families.lycoming_parallel_valve import cylinder_assembly as CA, placement
@@ -590,7 +591,7 @@ def _filter_and_cooler(k: Kit) -> None:
     adapter = "engine_oil_filter_77852_style_cast_adapter"
     land_x = P.HOUSING_FACE_X - H.FILTER_DEPTH
     aft_x = land_x - 0.08 - 7.0
-    gasket = rear_housing.Casting(P.HOUSING_FACE_X).block(H.FILTER_PAD, H.FILTER_DEPTH, H.FILTER_DEPTH + 0.8, corner=5.0, edge=0.0)
+    gasket = CastPart.rear(P.HOUSING_FACE_X).block(H.FILTER_PAD, H.FILTER_DEPTH, H.FILTER_DEPTH + 0.8, corner=5.0, edge=0.0)
     for spots, d in ((H.FILTER_PORTS_YZ, 13.4), (H.FILTER_SCREWS_YZ, 6.6)):
         gasket = gasket.cut(*[C.cyl_x(land_x - 2.0, land_x + 1.0, d, *yz) for yz in spots])
     k.add("filter.gasket", "filter_adapter_gasket", gasket, GASKET_TAN)

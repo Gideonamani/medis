@@ -18,9 +18,9 @@ from core.shape_ops import styled
 from engines.lycoming_o320_d2j import interfaces as I, ports as P
 from engines.lycoming_o320_d2j.spec import S
 from engines.lycoming_o320_d2j.subassemblies.oil_sump_lw10828 import sump_components
-from engines.lycoming_o320_d2j.subassemblies.rear_casting import make_gasket, sump_foot
+from engines.lycoming_o320_d2j.subassemblies.rear_casting import make_gasket
 from families.lycoming_parallel_valve.accessory_housing import build_pump_components, cover_plate, oil_pump_face_x
-from families.lycoming_parallel_valve.sump_interface import GASKET_COLOR
+from families.lycoming_parallel_valve.sump_interface import GASKET_COLOR, pickup_joint_xy
 from families.lycoming_parallel_valve.wide_deck import housing_stations as H, rear_housing
 
 COVER_GASKET = 0.5
@@ -31,7 +31,10 @@ GOVERNOR_COVER = ((H.GOVERNOR_COVER_SIDE, H.GOVERNOR_COVER_SIDE), H.GOVERNOR_TIL
 @memo
 def _casting(fuel_pump: PadMode, governor: PadMode, magnetos_yz, part_number: str) -> bd.Solid:
     _, sump_gasket, *_ = sump_components()
-    return rear_housing.build(I.DATUMS, sump_foot(sump_gasket), magnetos_yz, fuel_pump, governor, part_number, oil_pump_face_x(I.DATUMS, S))
+    d, face_x = I.DATUMS, P.HOUSING_FACE_X
+    fit = rear_housing.Fit(face_x, d.sump_flange_z, d.accessory_sump_bolt_xy, pickup_joint_xy(d), face_x - oil_pump_face_x(d, S),
+                           d.rear_casting_bolt_clearance, magnetos_yz, fuel_pump, governor)
+    return rear_housing.build(fit, rear_housing.sump_foot(sump_gasket, face_x, d.sump_flange_z), part_number)
 
 
 @memo

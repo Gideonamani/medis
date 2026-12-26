@@ -11,6 +11,7 @@ import build123d as bd
 import numpy as np
 from shapely.geometry import Polygon, box
 
+from families.lycoming_parallel_valve import sump_interface
 from families.lycoming_parallel_valve.datums import REAR_JOINT_BOLTS_YZ, REAR_JOINT_DOWELS_YZ
 from families.lycoming_parallel_valve.wide_deck.interfaces import SUMP_FLANGE_Z as SUMP_Z
 from families.lycoming_parallel_valve.wide_deck.rear_casting_traces import REAR_GASKET_TRACE
@@ -18,6 +19,8 @@ from families.lycoming_parallel_valve.wide_deck.rear_casting_traces import REAR_
 PEAK_Z = 178.5  # over the 73818 gasket, whose outline tops out at 176 with its margin
 LAND_MARGIN_MM = 3.0
 CASE_LAND_DEPTH_MM = 9.0
+
+DOWEL_HOLE_D, OIL_OPENING_D = 8.4, 12.5  # Superior L01-02 Fig. 2; the 73818 photograph
 
 
 def bolt_centers(side: int) -> tuple[tuple[float, float], ...]:
@@ -81,6 +84,14 @@ def joint_land() -> Polygon:
     return seal_profile().buffer(LAND_MARGIN_MM, quad_segs=2).simplify(0.45).intersection(
         box(-220, SUMP_Z - 1.5, 220, 220)
     )
+
+
+def make_gasket(x0: float, x1: float, bolt_clearance: float) -> bd.Solid:
+    """The 73818 gasket between the housing's face `x0` and the case's `x1`."""
+    *oil, _ = REAR_GASKET_TRACE["oil_opening_px"]
+    holes = [(yz, bolt_clearance) for yz in BOLT_CENTERS] + [(yz, DOWEL_HOLE_D) for yz in REAR_JOINT_DOWELS_YZ] + [(project(oil), OIL_OPENING_D)]
+    gasket = extrusion(seal_profile(), x0, x1).cut(*(sump_interface.x_cylinder(yz, x0 - 1.0, x1 + 1.0, d) for yz, d in holes))
+    return sump_interface.single(gasket, "photo-led 73818 gasket")
 
 
 def case_land(side: int, x_rear: float) -> bd.Solid:

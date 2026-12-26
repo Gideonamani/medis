@@ -31,7 +31,7 @@ MEDIS makes good models of engines, powerplants and accessories. What people do 
 1. **Research Before Sketching**
    - Before sketching a component, use the [research protocol](skills/engine-component-research/SKILL.md) and [dossier template](docs/component-research-dossier-template.md). Record which interfaces are ready to model, which geometry is provisional, and which missing measurements block an interface or verification.
    - Use applicable manufacturer and regulator publications for dimensions, clearances, bolt patterns, and part numbers. Check the project manifest for an archived copy. If the copy is missing, inaccessible, or unsuitable, retrieve the publication online and record the revision, applicability, and exact locator. Archive verified references in the Reference library of the project's Drive and add each one to [the reference register](references/README.md) with its source, hash and the design purpose it was fetched for. Inspect the relevant figures and use identified hardware photos for features they can show.
-   - For photo-based geometry, follow [the photo-to-CAD skill](skills/photo-to-cad/SKILL.md) and compare reopened exports against multiple reference views.
+   - For photo-based geometry, follow [the photo-to-CAD skill](skills/photo-to-cad/SKILL.md) and compare reopened exports against multiple reference views. For a casting, follow [the measured-casting skill](skills/measured-casting/SKILL.md).
    - Tag every numerical parameter in `spec.py` with an explicit evidence category: `documented`, `derived`, `measured`, `reconstructed`, `illustrative`, or `unresolved`, along with exact source locators (document, section, table, page, or figure).
 
 2. **Single Source of Truth & Shared Interfaces**

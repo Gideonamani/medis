@@ -9,12 +9,12 @@ except ModuleNotFoundError:  # the fast suite's Python has neither
     np = None
 
 from families.lycoming_parallel_valve.datums import REAR_JOINT_BOLTS_YZ
-from families.lycoming_parallel_valve.wide_deck import housing_stations as H
+from families.lycoming_parallel_valve.wide_deck import housing_stations as H, housing_stations_six as H6
 
 try:
-    from families.lycoming_parallel_valve.wide_deck import rear_joint
+    from families.lycoming_parallel_valve.wide_deck import rear_housing, rear_joint
 except ModuleNotFoundError:
-    rear_joint = None
+    rear_joint = rear_housing = None
 
 
 @unittest.skipIf(np is None, "needs numpy and shapely")
@@ -30,6 +30,15 @@ class HousingStations(unittest.TestCase):
         on(H.VACUUM_PAD, H.VACUUM_STUDS_YZ, 4.0)
         on(H.FILTER_PAD, (*H.FILTER_SCREWS_YZ, *H.FILTER_PORTS_YZ), 5.0)
         on(H.FUEL_PUMP_PAD, [(H.FUEL_PUMP_YZ[0] + y, H.FUEL_PUMP_YZ[1] + z) for y, z in H.FUEL_PUMP_SCREWS], 5.0)
+
+        on(H6.FILTER_PAD, (*H6.FILTER_SCREWS_YZ, *H6.FILTER_PORTS_YZ), 4.0)
+
+    def test_the_sixs_passage_clears_the_magneto_stud(self) -> None:
+        (y0, z0, d0), (y1, z1, d1) = H6.FILTER_TO_ENGINE
+        y, z = -H6.MAGNETO_STUDS_YZ[0][0], H6.MAGNETO_STUDS_YZ[0][1]
+        t = (y - y0) / (y1 - y0)
+        self.assertLess(abs(z0 + t * (z1 - z0) - z), H6.PASSAGE_BORE_D)  # it does cross the stud's line
+        self.assertGreater(H6.MAGNETO_PAD_DEPTH - 11.3 - (d0 + t * (d1 - d0)), H6.PASSAGE_BORE_D / 2 + 0.5)
 
     def test_magneto_studs_are_where_the_register_clock_puts_them(self) -> None:
         for (y, z), turn in zip(H.MAGNETO_STUDS_YZ, (270.0, 90.0)):
@@ -51,6 +60,16 @@ class RearJoint(unittest.TestCase):
         off = [np.hypot(*(np.array(rear_joint.project(p)) - q)) for p, q in zip(px, yz)]
         self.assertEqual(len(off), 14)
         self.assertLess(max(off), 0.8)
+
+    def test_the_long_bolts_are_at_the_foot(self) -> None:
+        """Fig. 16 of PC-O-320-D2J and PC-515-A4E5: the hardware lists count on this order, two long, one medium, nine short."""
+        lugs = list(rear_housing.lug_depths().items())
+        self.assertEqual(len(lugs), 12)
+        self.assertEqual({yz for yz, _ in lugs}, set(rear_joint.BOLT_CENTERS))
+        self.assertEqual([yz[1] for yz, _ in lugs[:3]], [-117.2, -117.2, -61.6])
+        self.assertEqual(len({depth for _, depth in lugs[3:]}), 1)
+        self.assertGreater(lugs[0][1], lugs[2][1])
+        self.assertGreater(lugs[2][1], lugs[3][1])
 
     def test_the_gasket_holds_every_bolt(self) -> None:
         seal = rear_joint.seal_profile()
