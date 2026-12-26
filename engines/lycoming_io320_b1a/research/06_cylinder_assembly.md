@@ -250,20 +250,30 @@ The revised cylinder STEP reopened with 63 valid solids. A static audit at crank
 
 ## Barrel fins measured again (26 December 2026)
 
-The barrel was drawn with fins of 148 mm diameter, 3.6 mm apart. Four views of three cylinders say otherwise.
+The barrel was drawn with fins of 148 mm diameter, 3.6 mm apart. Photographs of four cylinders say otherwise.
 
 | Cylinder | Fin diameter | Spacing | Fins | How it was scaled |
 |---|---:|---:|---:|---|
 | `LW-12416` S/N 14DA0, rocker and port views fitted together | 161 mm (±2) | 4.4 mm | 15 in sight | Camera fitted to the eight-stud pattern, about 1 pixel |
 | Superior `SL36006W-A21P`, an O-360 replacement cylinder | 162 mm | 5.3 mm | 16 or 17 | Pilot 138.4 mm wide; pilot is 0.855 of the fins |
 | Unidentified taller parallel-valve cylinder, side view | 163 mm | 5.1 mm | 17 | Same; pilot is 0.851 of the fins |
+| Unidentified taller parallel-valve cylinder, **cut in half** beside an inch scale | 161 and 162 mm | 4.6 to 4.8 mm | 17 or 18 | The 130.2 mm bore, in the cut face |
 
 The port view alone does not fix the spacing; the rocker view does (4.3 mm alone, 4.4 with both). The scale of the last two rests on our pilot, which is itself measured from a photograph, but the pilot cannot be much smaller: a 130.2 mm bore has to fit inside it.
 
-The shared barrel now has 16 fins of 161 mm, 4.4 mm apart, `reconstructed`. On a taller cylinder the same fins are spread over the extra height. For the O-360-A4M that gives 5.3 mm, which is what the two taller cylinders show.
+The shared barrel now has 16 fins of 161 mm, 4.4 mm apart, `reconstructed`. On a taller cylinder the same fins are spread over the extra height. For the O-360-A4M that gives 5.3 mm. The three taller cylinders range from 4.6 to 5.3 mm, so this is at the wide end, and its own `LW-12427` could have two fins more.
+
+The cut cylinder also checks sizes that were provisional. Measured from the base flange's seat, on both sides of both halves of one cylinder:
+
+| | Cut cylinder | Ours, at the O-360's height |
+|---|---:|---:|
+| Flange thickness | 10 to 12 mm | 11 mm |
+| Pilot length | 21 to 23 mm | 23 mm |
+| Lowest fin | 41 to 45 mm | 45.6 mm |
+| Head's first fin | 132 to 134 mm on three sides, 125 on the fourth | 130.4 mm |
 
 **Still different from the photographs:** the real rocker box overhangs the fins on the pushrod side, where ours stands straight up, and the barrel flares into its flange, where ours meets it square.
 
 Takeaway: read a ratio inside one photograph (pilot to fins) before trusting a scale carried in from outside. It needed no camera model and agreed on two unrelated cylinders.
 
-The two taller cylinders are `case-cylinder-photos-2026-12-26` in the [reference register](../../../references/register.json).
+The taller cylinders are `case-cylinder-photos-2026-12-26` and `cylinder-section-photos-2026-12-26` in the [reference register](../../../references/register.json).
