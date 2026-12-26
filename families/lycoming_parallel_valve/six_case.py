@@ -45,6 +45,7 @@ GEAR_ROOM = ((-99.0, -43.5), 57.5, (48.0, 100.0))  # x range, depth from the par
 IDLER_POCKET = ((-99.0, -81.0), 47.5)              # room round the idler's spur gear: x range, diameter
 CAM_GEAR_ROOM, CAM_GEAR_ROOM_R = (-101.5, -86.0), 44.4   # round the camshaft's front gear, in both halves
 CAM_DOME = ((-146.0, 24.0), (-128.0, 37.0), (-110.0, 48.5), (-94.5, 51.8), (-80.0, 48.0), (-66.0, 36.0), (-54.0, 20.0), (-47.0, 2.0))   # its smooth outside: x, radius
+CAM_LOBE_ROOM_D = 48.0                             # the lobes reach 21.2 mm from the camshaft's middle
 GOV_SHAFT_D = 25.4                                 # the driven gear's journal
 IDLER_SHAFT_D, IDLER_SHAFT_HEAD_D, IDLER_SHAFT_X = 12.7, 17.4, (-111.0, -67.0, -34.5)  # rear end, shoulder, front end
 IDLER_BUSHING_D = 16.0                             # `72158`, in the case behind the room
@@ -169,19 +170,21 @@ def governor_cover_parts() -> list[bd.Shape]:
     return parts
 
 
-def _cam_dome(side: int) -> bd.Solid:
-    """The smooth swelling over the camshaft's front gear, on this half (photographs 04 and 18)."""
+def _cam_dome(side: int, bay_x: float) -> bd.Solid:
+    """The smooth swelling over the camshaft's front gear, on this half (photographs 04 and 18). Its rear end lies over the first
+    crank bay, which ends at `bay_x`: there it leaves the camshaft's lobes their room."""
     skin = bd.Edge.make_spline([bd.Vector(x, side * r, 0.0) for x, r in CAM_DOME])
     (x0, r0), (x1, r1) = CAM_DOME[0], CAM_DOME[-1]
     rest = bd.Wire.make_polygon([(x1, side * r1, 0.0), (x1, 0.0, 0.0), (x0, 0.0, 0.0), (x0, side * r0, 0.0)], close=False)
     dome = bd.Solid.revolve(bd.Face(bd.Wire([skin, *rest.edges()])), 360.0, bd.Axis.X).moved(bd.Location((0.0, *CAM_YZ)))
-    return dome.intersect(_box((x0 - 1.0, x1 + 1.0), (0.0, side * 60.0), (0.0, 200.0))).solid()
+    half = dome.intersect(_box((x0 - 1.0, x1 + 1.0), (0.0, side * 60.0), (0.0, 200.0))).solid()
+    return single_solid(half.cut(C.cyl_x(x0 - 1.0, bay_x, CAM_LOBE_ROOM_D, y=CAM_YZ[0], z=CAM_YZ[1])), "camshaft gear's dome")
 
 
 def _cam_gear_cuts() -> list[bd.Solid]:
-    """The gear's room, and the camshaft's bore carried on into it."""
+    """The gear's room, and the camshaft's bore opened again through the dome."""
     (x0, x1), (y, z) = CAM_GEAR_ROOM, CAM_YZ
-    return [C.cyl_x(x0, x1, 2.0 * CAM_GEAR_ROOM_R, y=y, z=z), C.cyl_x(-115.0, x0 + 1.0, S.camshaft_case_bore, y=y, z=z)]
+    return [C.cyl_x(x0, x1, 2.0 * CAM_GEAR_ROOM_R, y=y, z=z), C.cyl_x(CAM_DOME[0][0] - 2.0, x0 + 1.0, S.camshaft_case_bore, y=y, z=z)]
 
 
 # --- the flat side pads, the ridge --------------------------------------------------------------------------------
@@ -355,7 +358,7 @@ def dress(v: crankcase.Variant, half: bd.Solid, side: int) -> bd.Solid:
     metal, pockets = _sump_nuts(datums, side)
     skin, room = _blister(datums, side)
     bosses, bores = _magneto_bosses(datums, side)
-    for piece in [*add, *metal, skin, _cam_dome(side)]:
+    for piece in [*add, *metal, skin, _cam_dome(side, datums.X_FRONT_MAIN_END + 2.5)]:
         body = single_solid(body.fuse(piece), "case half with the six's pads")
     body = single_solid(body.cut(room).fuse(*bosses), "case half with its magneto bosses")
     cuts += pockets + bores + _cam_gear_cuts()

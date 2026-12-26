@@ -31,7 +31,7 @@ The six's nose, slinger and propeller flange had been taken from the four's mode
 | Shafts, bushings, room in the housing | Fig. 2 at the scale of its own seam bolts | `reconstructed`, about 2 mm |
 | Plug, set screw, gasket | 3/4-16; No. 10-32 x 5/16; 25/32 x 1-1/8 x 1/16 in | `documented` in the list |
 
-The idler runs on the shaft `LW-14021`, put in from the front with its rear end in the bushing `72158` (Fig. 3), held by a set screw from the parting face and closed off by the plug `LW-13896`. The bevel teeth are true ones: laid out on the back cone (Tredgold's rule) and lofted to the point where the axes meet.
+The idler runs on the shaft `LW-14021`, put in from the front with its rear end in the bushing `72158` (Fig. 3), held by a set screw from the parting face and closed off by the plug `LW-13896`. The bevel teeth are true ones: laid out on the back cone (Tredgold's rule) and lofted to the point where the axes meet. How the dowels `STD-19` and `STD-798` hold the bushings is `illustrative`.
 
 **The case** gained the room for these gears, both shafts' bores and a dome on each side over the camshaft's gear. Photographs 04 and 18 show that swelling. Its outline is `illustrative`.
 
@@ -45,11 +45,11 @@ The top view in the same manual draws a smaller pulley, 192 mm across against 25
 
 ## Oil gage, filler and straps
 
-- **Gage** (Fig. 13): gasket `LW-18481`, adapter `LW-18482` on three studs, gasket `72059`, tube `75735`, ring `74068`, gage `LW-16783-5`. The tube is 6-5/16 in long (`documented`); the rest is scaled from it. How far the stick reaches is `illustrative`: it stops in the oil above the pan's floor.
+- **Gage** (Fig. 13): gasket `LW-18481`, adapter `LW-18482` on three studs, gasket `72059`, tube `75735`, ring `74068`, gage `LW-16783-5`. The tube is 6-5/16 in long (`documented`); the rest is scaled from it. How far the stick reaches is `illustrative`: it stops short of the oil suction screen, which stands in its way.
 - **Filler**: only its gasket `70457` is listed, in the gasket set. The side view gives its place, 496.7 mm behind the four's nose face against our 494, and its outline. The yellow cap is on photograph 04.
 - **Lifting straps**: two `60803` on the first and last bolts of the top seam (Fig. 7), with their 1-3/4 in bolts.
 
-Pictures, in Drive: the drive laid out `1DcGrsiWI7KcGuHTxTuEAnp4Hgy7k3odi`, sha256 `3c1246e12345007f6ae93e1c7b8bd3a9e594cb502a7716184831e4d6f21db5d5`; the case with the ring, gage, filler and straps `1x9KfYQUZchpj3LKfpinMKJfI1TQGTgBh`, sha256 `cdc78099d7d2a586a67feaa12463f13c6e8ba371369491685808113673d1af8a`.
+Pictures, in Drive: the drive laid out `1CYtBQXWnX0NAAmHmWxkf-M5UZI7f4S4H`, sha256 `1a49a67411c9bb65de0b07ffddd529a95378c5943c5570489ceeb700d963dbc7`; the case with the ring, gage, filler and straps `1vwrghiAummkHLtUArc09CsgGLX_RXcSv`, sha256 `10af4b0377ce067c6eb9d2738b3733a19d29e29dca9d2e9de56440aad24fb59c`.
 
 ## Checks
 

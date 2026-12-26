@@ -119,9 +119,10 @@ def idler() -> list[bd.Shape]:
     bushes, pins = [], []
     ends = ((SPUR_X[0] + 0.1, SPUR_X[0] + 0.1 + BUSH_T), (HUB_END - 0.1 - BUSH_T, HUB_END - 0.1))
     for n, ((x0, x1), number, length) in enumerate(zip(ends, ("STD-798", "STD-19"), (9 / 32 * 25.4, 7 / 32 * 25.4)), 1):
-        # Fig. 2 shows the dowels upright beside the gear. They are drawn as pins through the metal into each bushing.
-        px, low = (x0 + x1) / 2, Z0 + K.IDLER_SHAFT_D / 2 + 0.6
-        pins.append((number, C.cyl_along((px, Y0, low), (px, Y0, low + length), 3 / 32 * 25.4)))
+        # Fig. 2 does not show how the dowels lie. They are longer than the metal is thick, so they are laid along the joint, half
+        # in the bushing and half in the gear, where they stop the bushing turning.
+        middle = (x0 + x1) / 2
+        pins.append((number, C.cyl_x(middle - length / 2, middle + length / 2, 3 / 32 * 25.4, y=Y0, z=Z0 + BUSH_D / 2)))
         bushes.append(_x(x0, x1, BUSH_D).cut(_x(x0 - 1, x1 + 1, K.IDLER_SHAFT_D + 0.05), pins[-1][1]).solid())
     gear = single_solid(gear.cut(*(p for _, p in pins)), "LW-10541")
     parts = [styled(gear, "LW-10541_Governor_Idler_Gear", STEEL),

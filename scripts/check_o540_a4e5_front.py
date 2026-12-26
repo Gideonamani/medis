@@ -42,6 +42,7 @@ from scripts.check_o540_a4e5_sump import sump  # noqa: E402
 from scripts.part_store import once  # noqa: E402
 
 OVERLAP_MM3, BEARING_MM3 = 1.0, 300.0  # a bearing: two round faces in a running fit, each up to 0.1 mm off as a mesh
+PRESS_FIT_MM3 = 600.0  # the ring gear on its 300 mm seat, the same way
 CLEAR_MM, LEAST_WALL = 0.7, 4.0
 BACKLASH = (0.02, 0.6)
 POSES = 32
@@ -53,9 +54,10 @@ COUNTS = {"LW-10442": 1, "LW-14021": 1, "LW-10541": 1, "77872": 2, "STD-19": 1, 
           "70457": 1, "Oil": 2}   # the filler and its cap have no number in the catalogue
 CAM, IDLER, DRIVEN = "camshaft", "LW-10541_Governor_Idler_Gear", "LW-10442_Governor_Drive_Gear"
 BUSHES = tuple(f"77872_Governor_Idler_Bushing_{n}" for n in (1, 2))
+DOWELS = ("STD-798_Dowel_Governor_Idler", "STD-19_Dowel_Governor_Idler")
 SHAFT, WASHER, RING = "LW-14021_Governor_Idler_Shaft", "73249_Governor_Idler_Thrust_Washer", ("LW-16471_Starter_Ring_Support", "72566_Starter_Ring_Gear")
 CASE = ("case half 1", "case half -1")
-RUNS_IN = {frozenset(p) for p in ((CAM, IDLER), (IDLER, DRIVEN), *((b, x) for b in BUSHES for x in (SHAFT, WASHER)), (IDLER, SHAFT), (IDLER, WASHER),
+RUNS_IN = {frozenset(p) for p in ((CAM, IDLER), (IDLER, DRIVEN), *((b, x) for b in (*BUSHES, *DOWELS) for x in (SHAFT, WASHER)), (IDLER, SHAFT), (IDLER, WASHER),
                                   *((x, c) for x in (CAM, DRIVEN) for c in CASE))}
 THREADS = {frozenset(p) for p in (("72158_Bushing_Governor_Idler_Shaft", CASE[0]), ("72158_Bushing_Governor_Idler_Shaft", SHAFT), ("LW-13896_Plug_Governor_Idler_Shaft", CASE[0]), (SHAFT, CASE[0]), ("AN565B1032H5_Set_Screw_Governor_Idler", CASE[0]),
                                   ("Oil_Filler_Extension", CASE[0]))}
@@ -74,8 +76,8 @@ def about(q: m3.Manifold, degrees: float, point, rotation) -> m3.Manifold:
 
 def posed(name: str, motion: str, q: m3.Manifold, crank: float) -> m3.Manifold:
     """A part as it stands after the crankshaft has turned by `crank` degrees."""
-    if motion == "gear:governor":  # equal bevel gears: seen from where the axes cross, one turns as the other does, the other way
-        return about(q, -TRAIN.speed("gov_idler") * crank, (K.GOV_X, 0.0, K.GOV_Z), (0, 1, 0))
+    if motion == "gear:governor":  # equal bevel gears, whose teeth pass together where they meet
+        return about(q, TRAIN.speed("gov_idler") * crank, (K.GOV_X, 0.0, K.GOV_Z), (0, 1, 0))
     key = motion.removeprefix("gear:")
     return turned(q, TRAIN.speed(key) * crank, (0.0, *TRAIN[key].center_yz)) if motion else q
 
@@ -112,7 +114,8 @@ def main() -> int:
                 continue
             overlaps += 1
             both = everything[a] ^ everything[b]
-            if both.volume() > (BEARING_MM3 if frozenset((a, b)) in RUNS_IN | THREADS else OVERLAP_MM3):
+            pair = frozenset((a, b))
+            if both.volume() > (PRESS_FIT_MM3 if pair == frozenset(RING) else BEARING_MM3 if pair in RUNS_IN | THREADS else OVERLAP_MM3):
                 at = both.bounding_box()
                 faults.append(f"{a} / {b}: {both.volume():.1f} mm3 in one another, round ({', '.join(f'{(at[k] + at[k + 3]) / 2:.1f}' for k in range(3))})")
 

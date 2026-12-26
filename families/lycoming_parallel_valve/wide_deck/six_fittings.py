@@ -21,7 +21,7 @@ TUBE_LENGTH, TUBE_END, TUBE_D, TUBE_BORE = 6.3125 * 25.4, 12.0, 28.0, 22.0
 PLATE_T, NECK_TOP, NECK_D = 6.0, 22.0, 41.0
 COLLAR_D, COLLAR_T, HEX_AF = 41.0, 8.0, 31.0
 HEX_Z = ((70.0, 88.0), (124.0, 136.0))   # two bands of flats, from the tube's collar
-STICK_D, STICK_END_Z = 4.8, -236.0       # it stops clear above the pan's floor (illustrative)
+STICK_D, STICK_END_Z = 4.8, -196.0       # it stops short of the suction screen (illustrative)
 NO10 = (4.83, 9.5, 3.2)                  # No. 10-32: thread, across flats, nut height
 YELLOW = "#d9a514"
 
