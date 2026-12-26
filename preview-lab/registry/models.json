@@ -1,6 +1,6 @@
 {
   "schema": "medis.preview-registry/v1",
-  "generatedAt": "2026-12-25T23:54:11Z",
+  "generatedAt": "2026-12-26T00:43:25Z",
   "repository": "Gideonamani/medis",
   "releaseTag": "preview-latest",
   "assetBaseUrl": "./assets/models/",
@@ -15,7 +15,7 @@
       "name": "Cessna 172P Powerplant Installation",
       "designation": "C172P (S/N 17274010) · Lycoming O-320-D2J",
       "category": "Powerplant Installation",
-      "revision": "rev-2026.12.26-02d982f",
+      "revision": "rev-2026.12.26-c8edfad",
       "status": "Under Review",
       "evidenceTier": "reconstructed",
       "lastUpdated": "2026-12-26",
@@ -23,12 +23,12 @@
       "summary": "Explore the Cessna 172P firewall-forward installation. Inspect the redesigned cowling and raised intake filter, revised heat ducts, harness clips and Champion oil filter around the operating O-320-D2J.",
       "engineeringScope": "Cessna P696-12 IPC Figs. 64, 67A, 68C, 71B; Cessna D2065-3-13 Secs. 11 & 13; Lycoming PC-O-320-D2J & SI-1098Q; FAA TCDS P-910. Includes operating-cycle, layered exploded, and reassembly animations.",
       "disclaimer": "Reconstructed educational preview. Separation paths are illustrative. Cooling, dynamic clearances and maintenance procedures remain unverified.",
-      "thumbnail": "./thumbnails/c172p-o320-d2j-installation-02d982f.png",
+      "thumbnail": "./thumbnails/c172p-o320-d2j-installation-c8edfad.png",
       "thumbnailAsset": {
-        "file": "c172p-o320-d2j-installation-02d982f.png",
+        "file": "c172p-o320-d2j-installation-c8edfad.png",
         "bytes": 98132,
         "sha256": "83c348c7d9887a64d5a74c1f5d7695516931886bcfb220da7bf29d6a101abfb9",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/c172p-o320-d2j-installation-02d982f.png"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/c172p-o320-d2j-installation-c8edfad.png"
       },
       "sourcePath": "powerplants/c172p_17274010_lycoming_o320_d2j/",
       "trackingIssues": [
@@ -39,40 +39,40 @@
       ],
       "productionTarget": "4212PistonEngine / c172p-o320-d2j",
       "asset": {
-        "file": "c172p-17274010-installation-story-02d982f.glb.gz",
-        "transferBytes": 9773263,
-        "decodedBytes": 20611884,
-        "sha256": "c0566df2a86aa65ddaf03b59b56e6b5ccfb26041371681e5f47efc1ef3e33089",
-        "decodedSha256": "cfbcdc7601b7fe8e20f711688111a93fffe97439d9260d88ab21745401aa4f01",
+        "file": "c172p-17274010-installation-story-c8edfad.glb.gz",
+        "transferBytes": 9729756,
+        "decodedBytes": 20483204,
+        "sha256": "f956d87fea8577aad402fc66004c956d1847b5e111bb88bc8cf174da11d0da16",
+        "decodedSha256": "b8a8a04053a1aeebe75aa54eda9ae1f865ad36348e4356d0acf637d07ef99065",
         "encoding": "gzip",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/c172p-17274010-installation-story-02d982f.glb.gz"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/c172p-17274010-installation-story-c8edfad.glb.gz"
       },
       "contract": {
-        "file": "c172p-17274010-installation-story-02d982f-contract.json",
-        "bytes": 2638295,
-        "sha256": "4820b2ec28650943acea7f65225005fe0f957a0cc2f4de3f1e39080260f4c6b4",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/c172p-17274010-installation-story-02d982f-contract.json"
+        "file": "c172p-17274010-installation-story-c8edfad-contract.json",
+        "bytes": 2625751,
+        "sha256": "7a2b897944794a50af741ea84c9b0ec53c5af56f8ee0a64442141a5d8ba827f9",
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/c172p-17274010-installation-story-c8edfad-contract.json"
       },
       "archives": [
         {
-          "revision": "rev-2026.12.26-02d982f",
-          "label": "Web model (1565 parts, 02d982f)",
+          "revision": "rev-2026.12.26-c8edfad",
+          "label": "Web model (1557 parts, c8edfad)",
           "format": "GLB.gz",
-          "bytes": 9773263,
-          "sha256": "c0566df2a86aa65ddaf03b59b56e6b5ccfb26041371681e5f47efc1ef3e33089",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/c172p-17274010-installation-story-02d982f.glb.gz",
+          "bytes": 9729756,
+          "sha256": "f956d87fea8577aad402fc66004c956d1847b5e111bb88bc8cf174da11d0da16",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/c172p-17274010-installation-story-c8edfad.glb.gz",
           "publicAccess": true,
-          "note": "Baked from main 02d982f by the Preview Lab bake workflow: 1565 parts, clips operating-cycle, exploded, reassembly (reverse), starting-system, electrical-charging, cooling-airflow, oil-flow, fuel-flow, ignition-and-spark, exhaust-flow, airflow-induction, airflow-four-stroke, valve-train, propeller-drive, environmental-heat, controls-indicating, fire-protection."
+          "note": "Baked from main c8edfad by the Preview Lab bake workflow: 1557 parts, clips operating-cycle, exploded, reassembly (reverse), starting-system, electrical-charging, cooling-airflow, oil-flow, fuel-flow, ignition-and-spark, exhaust-flow, airflow-induction, airflow-four-stroke, valve-train, propeller-drive, environmental-heat, controls-indicating, fire-protection."
         },
         {
-          "revision": "rev-2026.12.26-02d982f",
+          "revision": "rev-2026.12.26-c8edfad",
           "label": "Animated study contract",
           "format": "Contract JSON",
-          "bytes": 2638295,
-          "sha256": "4820b2ec28650943acea7f65225005fe0f957a0cc2f4de3f1e39080260f4c6b4",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/c172p-17274010-installation-story-02d982f-contract.json",
+          "bytes": 2625751,
+          "sha256": "7a2b897944794a50af741ea84c9b0ec53c5af56f8ee0a64442141a5d8ba827f9",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/c172p-17274010-installation-story-c8edfad-contract.json",
           "publicAccess": true,
-          "note": "4212.animated-study/v1 contract hash-bound to the 02d982f GLB."
+          "note": "4212.animated-study/v1 contract hash-bound to the c8edfad GLB."
         },
         {
           "revision": "rev-2026.12.23-34767f7",
@@ -241,25 +241,25 @@
         }
       ],
       "metrics": {
-        "nodeCount": 2265,
-        "meshCount": 1755,
-        "triangleCount": 1937593,
+        "nodeCount": 2257,
+        "meshCount": 1747,
+        "triangleCount": 1930537,
         "materialCount": 334,
         "textureCount": 0,
-        "partsCount": 1565
+        "partsCount": 1557
       },
       "animations": [
         {
           "name": "operating-cycle",
           "role": "operating",
           "durationSec": 6,
-          "channels": 338
+          "channels": 322
         },
         {
           "name": "exploded",
           "role": "exploded",
           "durationSec": 18.8,
-          "channels": 1536
+          "channels": 1528
         },
         {
           "name": "reassembly (reverse)",
@@ -271,7 +271,7 @@
           "name": "starting-system",
           "role": "other",
           "durationSec": 8,
-          "channels": 407
+          "channels": 391
         },
         {
           "name": "electrical-charging",
@@ -301,37 +301,37 @@
           "name": "ignition-and-spark",
           "role": "other",
           "durationSec": 8,
-          "channels": 394
+          "channels": 378
         },
         {
           "name": "exhaust-flow",
           "role": "other",
           "durationSec": 8,
-          "channels": 436
+          "channels": 420
         },
         {
           "name": "airflow-induction",
           "role": "other",
           "durationSec": 8,
-          "channels": 416
+          "channels": 400
         },
         {
           "name": "airflow-four-stroke",
           "role": "other",
           "durationSec": 8,
-          "channels": 441
+          "channels": 425
         },
         {
           "name": "valve-train",
           "role": "other",
           "durationSec": 8,
-          "channels": 424
+          "channels": 408
         },
         {
           "name": "propeller-drive",
           "role": "other",
           "durationSec": 8,
-          "channels": 508
+          "channels": 492
         },
         {
           "name": "environmental-heat",
@@ -343,7 +343,7 @@
           "name": "controls-indicating",
           "role": "other",
           "durationSec": 8,
-          "channels": 389
+          "channels": 373
         },
         {
           "name": "fire-protection",
@@ -363,14 +363,14 @@
         "elevationDeg": 18,
         "distanceScale": 2.4
       },
-      "sourceCommit": "02d982fbdf359a7fbd3105860a877f40e5961e25"
+      "sourceCommit": "c8edfad2b3544da0c6b84975d253c2ce76242dea"
     },
     {
       "id": "lycoming-o320-d2j",
       "name": "Lycoming O-320-D2J Engine",
       "designation": "O-320-D2J · 160 HP Wide-Deck Carbureted",
       "category": "Piston Engine",
-      "revision": "rev-2026.12.26-02d982f",
+      "revision": "rev-2026.12.26-c8edfad",
       "status": "Validated",
       "evidenceTier": "reconstructed",
       "lastUpdated": "2026-12-26",
@@ -378,12 +378,12 @@
       "summary": "This standalone Lycoming O-320-D2J CAD model includes a redesigned LW-18402-2 Type 1 dynafocal crankcase & accessory housing, LW-18817-S/LW-18815-S prop bushings, Champion CH48000 spin-on oil filter, 56C23075 oil filler & LW-14798 gage, updated harness rocker-box clips, and Electro MZ-6222 starter.",
       "engineeringScope": "Lycoming PC-O-320-D2J, Operator's Manual 60297-30, SSP-1776-5 Chart G**, SI-1098Q. 66% spec claims documented/derived/measured; 6/6 MEDIS static gates passed (28/28 BOM, 0.00 mm³ pushrod/tappet overlap).",
       "disclaimer": "Validated staging build with operating-cycle and exploded animations (reverse playback for reassembly). Tappet guide elevation remains unresolved in spec.py; not for airworthiness or maintenance certification.",
-      "thumbnail": "./thumbnails/lycoming-o320-d2j-02d982f.png",
+      "thumbnail": "./thumbnails/lycoming-o320-d2j-c8edfad.png",
       "thumbnailAsset": {
-        "file": "lycoming-o320-d2j-02d982f.png",
-        "bytes": 229986,
-        "sha256": "7d6d794350a544f467dbc7f6f509317fb852545f14d21d0f33c2c37f9f66f21d",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-d2j-02d982f.png"
+        "file": "lycoming-o320-d2j-c8edfad.png",
+        "bytes": 229998,
+        "sha256": "2aacca2a54011dd76572c21a06ef72b281f99bdebe207452e16a81ebf6192bbe",
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-d2j-c8edfad.png"
       },
       "sourcePath": "engines/lycoming_o320_d2j/",
       "trackingIssues": [
@@ -393,34 +393,34 @@
       ],
       "productionTarget": "4212PistonEngine / lycoming-o320-d2j",
       "asset": {
-        "file": "lycoming-o320-de-library-d2j-02d982f.glb.gz",
-        "transferBytes": 3085925,
-        "decodedBytes": 6563472,
-        "sha256": "5f340c989255c74b7957c6b6b62c8429727a66e722553fb64f1aca5038980363",
-        "decodedSha256": "653d13582e06d3186cd18350fd9a41eae7c4bd7eca1b610268b706199b9f2062",
+        "file": "lycoming-o320-de-library-d2j-c8edfad.glb.gz",
+        "transferBytes": 3084438,
+        "decodedBytes": 6549428,
+        "sha256": "507055fe7ef69dba2bf7dc16707461bb361fd20d3466cd959a5383523454b94b",
+        "decodedSha256": "1494496406bc821d48f11f0303da82ddf1e8f7214c1e05a2f3d6e6e606fa2518",
         "encoding": "gzip",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-de-library-d2j-02d982f.glb.gz"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-de-library-d2j-c8edfad.glb.gz"
       },
       "archives": [
         {
-          "revision": "rev-2026.12.26-02d982f",
-          "label": "Web model (1135 parts, 02d982f)",
+          "revision": "rev-2026.12.26-c8edfad",
+          "label": "Web model (1135 parts, c8edfad)",
           "format": "GLB.gz",
-          "bytes": 3085925,
-          "sha256": "5f340c989255c74b7957c6b6b62c8429727a66e722553fb64f1aca5038980363",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-de-library-d2j-02d982f.glb.gz",
+          "bytes": 3084438,
+          "sha256": "507055fe7ef69dba2bf7dc16707461bb361fd20d3466cd959a5383523454b94b",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-de-library-d2j-c8edfad.glb.gz",
           "publicAccess": true,
-          "note": "Baked from main 02d982f by the Preview Lab bake workflow: 1135 parts, clips operating-cycle, exploded, reassembly (reverse), starting-system. The file holds this engine's own parts of the lycoming-o320-de-library part library; it is drawn with the library's base, lycoming-o320-de-library-base-02d982f.glb.gz, which the family's other engines share."
+          "note": "Baked from main c8edfad by the Preview Lab bake workflow: 1135 parts, clips operating-cycle, exploded, reassembly (reverse), starting-system. The file holds this engine's own parts of the lycoming-o320-de-library part library; it is drawn with the library's base, lycoming-o320-de-library-base-c8edfad.glb.gz, which the family's other engines share."
         },
         {
-          "revision": "rev-2026.12.26-02d982f",
+          "revision": "rev-2026.12.26-c8edfad",
           "label": "Animated study contract",
           "format": "Contract JSON",
           "bytes": 567239,
-          "sha256": "53a998428c0bd6c3df9d2107efc3a2267aad132493598851427d9ee3787fdbed",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-d2j-operating-internals-02d982f-contract.json",
+          "sha256": "58490eca82262e50eeef6f447a7b41e81e5d65b2a15e2f19cc676238652a9b7c",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-d2j-operating-internals-c8edfad-contract.json",
           "publicAccess": true,
-          "note": "4212.animated-study/v1 contract hash-bound to the 02d982f GLB."
+          "note": "4212.animated-study/v1 contract hash-bound to the c8edfad GLB."
         },
         {
           "revision": "rev-2026.12.23-34767f7",
@@ -591,7 +591,7 @@
       "metrics": {
         "nodeCount": 1152,
         "meshCount": 1142,
-        "triangleCount": 1538915,
+        "triangleCount": 1531859,
         "materialCount": 158,
         "textureCount": 0,
         "partsCount": 1135
@@ -634,28 +634,28 @@
         "distanceScale": 2.45
       },
       "contract": {
-        "file": "lycoming-o320-d2j-operating-internals-02d982f-contract.json",
+        "file": "lycoming-o320-d2j-operating-internals-c8edfad-contract.json",
         "bytes": 567239,
-        "sha256": "53a998428c0bd6c3df9d2107efc3a2267aad132493598851427d9ee3787fdbed",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-d2j-operating-internals-02d982f-contract.json"
+        "sha256": "58490eca82262e50eeef6f447a7b41e81e5d65b2a15e2f19cc676238652a9b7c",
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-d2j-operating-internals-c8edfad-contract.json"
       },
-      "sourceCommit": "02d982fbdf359a7fbd3105860a877f40e5961e25",
+      "sourceCommit": "c8edfad2b3544da0c6b84975d253c2ce76242dea",
       "familyVariant": {
         "key": "lycoming-o320-d2j",
         "manifest": {
-          "file": "lycoming-o320-de-library-02d982f.manifest.json",
+          "file": "lycoming-o320-de-library-c8edfad.manifest.json",
           "bytes": 2037,
-          "sha256": "1834a3b5d821e699c8bf5a85d79a608a5d050ed51f6221ea301fab7ba4f37ee8",
-          "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-de-library-02d982f.manifest.json"
+          "sha256": "fee691228b550b9a22c031b4729ca899f5ca0b403a196630aa6b2ffc9c5cba50",
+          "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-de-library-c8edfad.manifest.json"
         },
         "base": {
-          "file": "lycoming-o320-de-library-base-02d982f.glb.gz",
-          "transferBytes": 1785964,
-          "decodedBytes": 3220932,
-          "sha256": "57ffb6ee76f88e7cc92d7135a97c656361482bd0a72e2c6f3cca7a9b9f336c7d",
-          "decodedSha256": "88aa219b712d77f2c1b17bb4863919570a31232df1c846bfe16db02e0de517d1",
+          "file": "lycoming-o320-de-library-base-c8edfad.glb.gz",
+          "transferBytes": 1776109,
+          "decodedBytes": 3209608,
+          "sha256": "5dd8a2e7d0b6c3683c73474550e1c8d473db1e19f0be52624e6f38d6b7032ce0",
+          "decodedSha256": "f45b721d34d0e22e64371a2563774b46267cb2df7878f2d7202692684400877b",
           "encoding": "gzip",
-          "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-de-library-base-02d982f.glb.gz"
+          "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-de-library-base-c8edfad.glb.gz"
         }
       }
     },
@@ -664,20 +664,20 @@
       "name": "Lycoming IO-320-B1A Engine",
       "designation": "IO-320-B1A · Fuel-Injected (PA-30 9525 Spec)",
       "category": "Piston Engine",
-      "revision": "rev-2026.12.25-02d982f",
+      "revision": "rev-2026.12.26-c8edfad",
       "status": "Under Review",
       "evidenceTier": "reconstructed",
-      "lastUpdated": "2026-12-25",
+      "lastUpdated": "2026-12-26",
       "featured": false,
       "summary": "Fuel-injected Lycoming IO-320-B1A engine configured with the Piper PA-30 9525 accessory suite: RSA-5AD1 fuel servo, flow divider, stainless injector lines, dual magnetos, propeller governor, and crankcase reference finish.",
       "engineeringScope": "Lycoming PC-303, 60297-31, 60294-7-13, research dossiers 01–23. Lossless meshopt pack (26.1 MB raw -> 5.77 MB gzip transfer) preserving all 239 individual part nodes.",
       "disclaimer": "Packaging and visual study under engineering review. Operating, exploded, and reassembly clips are not yet baked for this configuration; starter envelope remains provisional.",
-      "thumbnail": "./thumbnails/lycoming-io320-b1a-02d982f.png",
+      "thumbnail": "./thumbnails/lycoming-io320-b1a-c8edfad.png",
       "thumbnailAsset": {
-        "file": "lycoming-io320-b1a-02d982f.png",
+        "file": "lycoming-io320-b1a-c8edfad.png",
         "bytes": 246430,
         "sha256": "f818e0c3e3ff1355a1077aef7d7b711b9ab00c9070da30644cb946bfc238c9e2",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-io320-b1a-02d982f.png"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-io320-b1a-c8edfad.png"
       },
       "sourcePath": "engines/lycoming_io320_b1a/",
       "trackingIssues": [
@@ -688,34 +688,34 @@
       ],
       "productionTarget": "4212PistonEngine / lycoming-io320-b1a",
       "asset": {
-        "file": "lycoming-io320-b1a-operating-internals-02d982f.glb.gz",
-        "transferBytes": 9133251,
-        "decodedBytes": 15210872,
-        "sha256": "8948edc23ee374770ad94843b8e9b47cb2aacbae6fba539ede9c4a9642e5c504",
-        "decodedSha256": "fa5f86640acc4bf35e42481ebd8f72b762a2260787ea5b1d4b5fbf9cbd8880c6",
+        "file": "lycoming-io320-b1a-operating-internals-c8edfad.glb.gz",
+        "transferBytes": 9090199,
+        "decodedBytes": 15111944,
+        "sha256": "5d9e45701f31ebbe63bab5b7e61f13e8105400f981110ffcc68f99df30e5b8b4",
+        "decodedSha256": "1dec4c231c57b19ecb8d332b12fd2d6765d37c063f5cca1bf3b92f35ccd851a9",
         "encoding": "gzip",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-io320-b1a-operating-internals-02d982f.glb.gz"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-io320-b1a-operating-internals-c8edfad.glb.gz"
       },
       "archives": [
         {
-          "revision": "rev-2026.12.25-02d982f",
-          "label": "Web model (590 parts, 02d982f)",
+          "revision": "rev-2026.12.26-c8edfad",
+          "label": "Web model (590 parts, c8edfad)",
           "format": "GLB.gz",
-          "bytes": 9133251,
-          "sha256": "8948edc23ee374770ad94843b8e9b47cb2aacbae6fba539ede9c4a9642e5c504",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-io320-b1a-operating-internals-02d982f.glb.gz",
+          "bytes": 9090199,
+          "sha256": "5d9e45701f31ebbe63bab5b7e61f13e8105400f981110ffcc68f99df30e5b8b4",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-io320-b1a-operating-internals-c8edfad.glb.gz",
           "publicAccess": true,
-          "note": "Baked from main 02d982f by the Preview Lab bake workflow: 590 parts, clips operating-cycle, exploded, reassembly (reverse)."
+          "note": "Baked from main c8edfad by the Preview Lab bake workflow: 590 parts, clips operating-cycle, exploded, reassembly (reverse)."
         },
         {
-          "revision": "rev-2026.12.25-02d982f",
+          "revision": "rev-2026.12.26-c8edfad",
           "label": "Animated study contract",
           "format": "Contract JSON",
           "bytes": 253558,
-          "sha256": "6e0f18a71304d9c0c9ac3d3419b87d4cc24931992f938214bb71a4a11e776aab",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-io320-b1a-operating-internals-02d982f-contract.json",
+          "sha256": "3f3c20d54c64d87f387c0fd235534a7f5846ec5aecb8114679c8a155881bc390",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-io320-b1a-operating-internals-c8edfad-contract.json",
           "publicAccess": true,
-          "note": "4212.animated-study/v1 contract hash-bound to the 02d982f GLB."
+          "note": "4212.animated-study/v1 contract hash-bound to the c8edfad GLB."
         },
         {
           "revision": "rev-2026.12.23-34767f7",
@@ -743,7 +743,7 @@
       "metrics": {
         "nodeCount": 590,
         "meshCount": 590,
-        "triangleCount": 1798792,
+        "triangleCount": 1791736,
         "materialCount": 141,
         "textureCount": 0,
         "partsCount": 590
@@ -779,12 +779,12 @@
         "elevationDeg": 20,
         "distanceScale": 2.45
       },
-      "sourceCommit": "02d982fbdf359a7fbd3105860a877f40e5961e25",
+      "sourceCommit": "c8edfad2b3544da0c6b84975d253c2ce76242dea",
       "contract": {
-        "file": "lycoming-io320-b1a-operating-internals-02d982f-contract.json",
+        "file": "lycoming-io320-b1a-operating-internals-c8edfad-contract.json",
         "bytes": 253558,
-        "sha256": "6e0f18a71304d9c0c9ac3d3419b87d4cc24931992f938214bb71a4a11e776aab",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-io320-b1a-operating-internals-02d982f-contract.json"
+        "sha256": "3f3c20d54c64d87f387c0fd235534a7f5846ec5aecb8114679c8a155881bc390",
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-io320-b1a-operating-internals-c8edfad-contract.json"
       }
     },
     {
@@ -792,20 +792,20 @@
       "name": "Piper PA-30 Left Powerplant Study",
       "designation": "PA-30 Twin Comanche (S/N 30-1231) · Left IO-320-B1A",
       "category": "Powerplant Installation",
-      "revision": "rev-2026.12.25-02d982f",
+      "revision": "rev-2026.12.26-c8edfad",
       "status": "Experimental",
       "evidenceTier": "illustrative",
-      "lastUpdated": "2026-12-25",
+      "lastUpdated": "2026-12-26",
       "featured": false,
       "summary": "Study how the left Lycoming IO-320-B1A engine, ducting, mounts and accessories fit inside the Piper PA-30 Twin Comanche nacelle.",
       "engineeringScope": "Piper PA-30 Service & Parts publications, dossier 13, and PA-30 nacelle studies. Lossless meshopt pack (28.2 MB raw -> 6.25 MB gzip transfer).",
       "disclaimer": "Experimental study model. Cowl, firewall, ducts, and Type 2 (18 deg) dynafocal mount supports remain in active redesign under issues #9 and #10; illustrative geometry only.",
-      "thumbnail": "./thumbnails/pa30-io320-b1a-left-02d982f.png",
+      "thumbnail": "./thumbnails/pa30-io320-b1a-left-c8edfad.png",
       "thumbnailAsset": {
-        "file": "pa30-io320-b1a-left-02d982f.png",
+        "file": "pa30-io320-b1a-left-c8edfad.png",
         "bytes": 108185,
         "sha256": "4b6edd092d8221a99bacf33494fbbf0904b33d2df7699639c26fb330fdca1078",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/pa30-io320-b1a-left-02d982f.png"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/pa30-io320-b1a-left-c8edfad.png"
       },
       "sourcePath": "powerplants/pa30_30_1231_left_lycoming_io320_b1a/",
       "trackingIssues": [
@@ -815,34 +815,34 @@
       ],
       "productionTarget": "4212PistonEngine / pa30-io320-b1a-left",
       "asset": {
-        "file": "pa30-30-1231-left-installation-story-02d982f.glb.gz",
-        "transferBytes": 6408420,
-        "decodedBytes": 11217076,
-        "sha256": "b378e7abcba034b330a5beb5b3c0b0b3593179df6557746d566afb049380dd73",
-        "decodedSha256": "48fa68e5d0dcdd165099358b5ac76e4729b803580e8714b0e745c8f434bd7a7a",
+        "file": "pa30-30-1231-left-installation-story-c8edfad.glb.gz",
+        "transferBytes": 6371975,
+        "decodedBytes": 11143076,
+        "sha256": "8682453d8c327f1f8b30405eb0e4110eb0669f7f7ca12f0c652f9c9d71b0743f",
+        "decodedSha256": "a328f744540059db76a7b019e2faedfe2de84677d61ce3c02126db72c7539d2a",
         "encoding": "gzip",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/pa30-30-1231-left-installation-story-02d982f.glb.gz"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/pa30-30-1231-left-installation-story-c8edfad.glb.gz"
       },
       "archives": [
         {
-          "revision": "rev-2026.12.25-02d982f",
-          "label": "Web model (814 parts, 02d982f)",
+          "revision": "rev-2026.12.26-c8edfad",
+          "label": "Web model (814 parts, c8edfad)",
           "format": "GLB.gz",
-          "bytes": 6408420,
-          "sha256": "b378e7abcba034b330a5beb5b3c0b0b3593179df6557746d566afb049380dd73",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/pa30-30-1231-left-installation-story-02d982f.glb.gz",
+          "bytes": 6371975,
+          "sha256": "8682453d8c327f1f8b30405eb0e4110eb0669f7f7ca12f0c652f9c9d71b0743f",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/pa30-30-1231-left-installation-story-c8edfad.glb.gz",
           "publicAccess": true,
-          "note": "Baked from main 02d982f by the Preview Lab bake workflow: 814 parts, clips operating-cycle, exploded, reassembly (reverse)."
+          "note": "Baked from main c8edfad by the Preview Lab bake workflow: 814 parts, clips operating-cycle, exploded, reassembly (reverse)."
         },
         {
-          "revision": "rev-2026.12.25-02d982f",
+          "revision": "rev-2026.12.26-c8edfad",
           "label": "Animated study contract",
           "format": "Contract JSON",
           "bytes": 381341,
-          "sha256": "f522f55ce132fafaa972ab7fd71a0437c84129a345d08ed3ba3c13338124390f",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/pa30-30-1231-left-installation-story-02d982f-contract.json",
+          "sha256": "c53014971bcfa460a9b602d40632510b7c424807eeff7ec2d996ddd28b1ba95f",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/pa30-30-1231-left-installation-story-c8edfad-contract.json",
           "publicAccess": true,
-          "note": "4212.animated-study/v1 contract hash-bound to the 02d982f GLB."
+          "note": "4212.animated-study/v1 contract hash-bound to the c8edfad GLB."
         },
         {
           "revision": "rev-2026.12.23-34767f7",
@@ -881,7 +881,7 @@
       "metrics": {
         "nodeCount": 814,
         "meshCount": 814,
-        "triangleCount": 1177107,
+        "triangleCount": 1171395,
         "materialCount": 110,
         "textureCount": 0,
         "partsCount": 814
@@ -917,12 +917,12 @@
         "elevationDeg": 18,
         "distanceScale": 2.45
       },
-      "sourceCommit": "02d982fbdf359a7fbd3105860a877f40e5961e25",
+      "sourceCommit": "c8edfad2b3544da0c6b84975d253c2ce76242dea",
       "contract": {
-        "file": "pa30-30-1231-left-installation-story-02d982f-contract.json",
+        "file": "pa30-30-1231-left-installation-story-c8edfad-contract.json",
         "bytes": 381341,
-        "sha256": "f522f55ce132fafaa972ab7fd71a0437c84129a345d08ed3ba3c13338124390f",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/pa30-30-1231-left-installation-story-02d982f-contract.json"
+        "sha256": "c53014971bcfa460a9b602d40632510b7c424807eeff7ec2d996ddd28b1ba95f",
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/pa30-30-1231-left-installation-story-c8edfad-contract.json"
       }
     },
     {
@@ -946,30 +946,30 @@
         "elevationDeg": 20,
         "distanceScale": 2.3
       },
-      "revision": "rev-2026.12.25-02d982f",
-      "sourceCommit": "02d982fbdf359a7fbd3105860a877f40e5961e25",
-      "lastUpdated": "2026-12-25",
+      "revision": "rev-2026.12.26-c8edfad",
+      "sourceCommit": "c8edfad2b3544da0c6b84975d253c2ce76242dea",
+      "lastUpdated": "2026-12-26",
       "asset": {
-        "file": "airborne-211cc-02d982f.glb.gz",
+        "file": "airborne-211cc-c8edfad.glb.gz",
         "transferBytes": 91044,
         "decodedBytes": 163076,
         "sha256": "6bb971deeaa47e4a06d28dfdebed1e2326b26340081b859de106fd2f33db3169",
         "decodedSha256": "96f73eb7fc14cc18383daf4422621f7e2e2903c55e0a2e863f2268fbc8a6a4ab",
         "encoding": "gzip",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/airborne-211cc-02d982f.glb.gz"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/airborne-211cc-c8edfad.glb.gz"
       },
       "contract": {
-        "file": "airborne-211cc-02d982f-contract.json",
+        "file": "airborne-211cc-c8edfad-contract.json",
         "bytes": 4261,
         "sha256": "4916cd5c0a8d807df1756036de73e27325fd4bd2c59d4b351a04ebaa7d98a0bc",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/airborne-211cc-02d982f-contract.json"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/airborne-211cc-c8edfad-contract.json"
       },
-      "thumbnail": "./thumbnails/airborne-211cc-02d982f.png",
+      "thumbnail": "./thumbnails/airborne-211cc-c8edfad.png",
       "thumbnailAsset": {
-        "file": "airborne-211cc-02d982f.png",
+        "file": "airborne-211cc-c8edfad.png",
         "bytes": 156173,
         "sha256": "96b647f1cc160dc66c332ad02502b8243d86f26597dd2f159f18261898176f34",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/airborne-211cc-02d982f.png"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/airborne-211cc-c8edfad.png"
       },
       "metrics": {
         "nodeCount": 19,
@@ -1007,24 +1007,24 @@
       },
       "archives": [
         {
-          "revision": "rev-2026.12.25-02d982f",
-          "label": "Web model (19 parts, 02d982f)",
+          "revision": "rev-2026.12.26-c8edfad",
+          "label": "Web model (19 parts, c8edfad)",
           "format": "GLB.gz",
           "bytes": 91044,
           "sha256": "6bb971deeaa47e4a06d28dfdebed1e2326b26340081b859de106fd2f33db3169",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/airborne-211cc-02d982f.glb.gz",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/airborne-211cc-c8edfad.glb.gz",
           "publicAccess": true,
-          "note": "Baked from main 02d982f by the Preview Lab bake workflow: 19 parts, clips operating-cycle, exploded, reassembly (reverse)."
+          "note": "Baked from main c8edfad by the Preview Lab bake workflow: 19 parts, clips operating-cycle, exploded, reassembly (reverse)."
         },
         {
-          "revision": "rev-2026.12.25-02d982f",
+          "revision": "rev-2026.12.26-c8edfad",
           "label": "Animated study contract",
           "format": "Contract JSON",
           "bytes": 4261,
           "sha256": "4916cd5c0a8d807df1756036de73e27325fd4bd2c59d4b351a04ebaa7d98a0bc",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/airborne-211cc-02d982f-contract.json",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/airborne-211cc-c8edfad-contract.json",
           "publicAccess": true,
-          "note": "4212.animated-study/v1 contract hash-bound to the 02d982f GLB."
+          "note": "4212.animated-study/v1 contract hash-bound to the c8edfad GLB."
         },
         {
           "revision": "rev-2026.12.22-62073c4",
@@ -1071,30 +1071,30 @@
         "elevationDeg": 20,
         "distanceScale": 2.3
       },
-      "revision": "rev-2026.12.25-02d982f",
-      "sourceCommit": "02d982fbdf359a7fbd3105860a877f40e5961e25",
-      "lastUpdated": "2026-12-25",
+      "revision": "rev-2026.12.26-c8edfad",
+      "sourceCommit": "c8edfad2b3544da0c6b84975d253c2ce76242dea",
+      "lastUpdated": "2026-12-26",
       "asset": {
-        "file": "bendix-s20-magneto-02d982f.glb.gz",
+        "file": "bendix-s20-magneto-c8edfad.glb.gz",
         "transferBytes": 281388,
         "decodedBytes": 497480,
         "sha256": "6082efcc292d734bb267b6220e13628666d6018045b1500f3645ea19e391f96f",
         "decodedSha256": "417273c56e5a6ab3e661a83f706928ddf59c1c44dd69f6c3f65b5003c3925b08",
         "encoding": "gzip",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/bendix-s20-magneto-02d982f.glb.gz"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/bendix-s20-magneto-c8edfad.glb.gz"
       },
       "contract": {
-        "file": "bendix-s20-magneto-02d982f-contract.json",
+        "file": "bendix-s20-magneto-c8edfad-contract.json",
         "bytes": 18652,
         "sha256": "379d0691527649b496215576b155a523ea916d07353b4ca0541d6d37113c49f4",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/bendix-s20-magneto-02d982f-contract.json"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/bendix-s20-magneto-c8edfad-contract.json"
       },
-      "thumbnail": "./thumbnails/bendix-s20-magneto-02d982f.png",
+      "thumbnail": "./thumbnails/bendix-s20-magneto-c8edfad.png",
       "thumbnailAsset": {
-        "file": "bendix-s20-magneto-02d982f.png",
+        "file": "bendix-s20-magneto-c8edfad.png",
         "bytes": 64481,
         "sha256": "d336b5e651843e9d8116379903d08f5de30a4bee5a36d342822ca8b8e5a94107",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/bendix-s20-magneto-02d982f.png"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/bendix-s20-magneto-c8edfad.png"
       },
       "metrics": {
         "nodeCount": 76,
@@ -1132,24 +1132,24 @@
       },
       "archives": [
         {
-          "revision": "rev-2026.12.25-02d982f",
-          "label": "Web model (76 parts, 02d982f)",
+          "revision": "rev-2026.12.26-c8edfad",
+          "label": "Web model (76 parts, c8edfad)",
           "format": "GLB.gz",
           "bytes": 281388,
           "sha256": "6082efcc292d734bb267b6220e13628666d6018045b1500f3645ea19e391f96f",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/bendix-s20-magneto-02d982f.glb.gz",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/bendix-s20-magneto-c8edfad.glb.gz",
           "publicAccess": true,
-          "note": "Baked from main 02d982f by the Preview Lab bake workflow: 76 parts, clips operating-cycle, exploded, reassembly (reverse)."
+          "note": "Baked from main c8edfad by the Preview Lab bake workflow: 76 parts, clips operating-cycle, exploded, reassembly (reverse)."
         },
         {
-          "revision": "rev-2026.12.25-02d982f",
+          "revision": "rev-2026.12.26-c8edfad",
           "label": "Animated study contract",
           "format": "Contract JSON",
           "bytes": 18652,
           "sha256": "379d0691527649b496215576b155a523ea916d07353b4ca0541d6d37113c49f4",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/bendix-s20-magneto-02d982f-contract.json",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/bendix-s20-magneto-c8edfad-contract.json",
           "publicAccess": true,
-          "note": "4212.animated-study/v1 contract hash-bound to the 02d982f GLB."
+          "note": "4212.animated-study/v1 contract hash-bound to the c8edfad GLB."
         },
         {
           "revision": "rev-2026.12.22-62073c4",
@@ -1240,30 +1240,30 @@
         "elevationDeg": 20,
         "distanceScale": 2.2
       },
-      "revision": "rev-2026.12.25-02d982f",
-      "sourceCommit": "02d982fbdf359a7fbd3105860a877f40e5961e25",
-      "lastUpdated": "2026-12-25",
+      "revision": "rev-2026.12.26-c8edfad",
+      "sourceCommit": "c8edfad2b3544da0c6b84975d253c2ce76242dea",
+      "lastUpdated": "2026-12-26",
       "asset": {
-        "file": "champion-ch48110-1-oil-filter-02d982f.glb.gz",
-        "transferBytes": 370153,
-        "decodedBytes": 563392,
-        "sha256": "d1d009d609e84866036182211645dafd724a8a1153da8dc79b541e699fbe2bc0",
-        "decodedSha256": "c7744b793b799cfe726351f6ee2f076c9c713c451785b53a32357a66006bcaac",
+        "file": "champion-ch48110-1-oil-filter-c8edfad.glb.gz",
+        "transferBytes": 370121,
+        "decodedBytes": 563348,
+        "sha256": "43f47a94bc992ef60b243b8212e47cb943b76d57f2e207aec174c5d164c69ea5",
+        "decodedSha256": "4e6781772f8b5a307544e763efad65c29871e2a35042b0c11d5bf8b5c0a36267",
         "encoding": "gzip",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/champion-ch48110-1-oil-filter-02d982f.glb.gz"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/champion-ch48110-1-oil-filter-c8edfad.glb.gz"
       },
       "contract": {
-        "file": "champion-ch48110-1-oil-filter-02d982f-contract.json",
+        "file": "champion-ch48110-1-oil-filter-c8edfad-contract.json",
         "bytes": 5065,
-        "sha256": "84bc87e3702fdc982aa5e13e0568d41a94d1225e92c20950d4f90c5c30f211b5",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/champion-ch48110-1-oil-filter-02d982f-contract.json"
+        "sha256": "5700b19840b46ecbd19d67428673b81683f4de38a764fef875c937196e2a79c8",
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/champion-ch48110-1-oil-filter-c8edfad-contract.json"
       },
-      "thumbnail": "./thumbnails/champion-ch48110-1-oil-filter-02d982f.png",
+      "thumbnail": "./thumbnails/champion-ch48110-1-oil-filter-c8edfad.png",
       "thumbnailAsset": {
-        "file": "champion-ch48110-1-oil-filter-02d982f.png",
+        "file": "champion-ch48110-1-oil-filter-c8edfad.png",
         "bytes": 117569,
         "sha256": "6386708fe4ebbb111c02001f622d1ad0216f55fe899b9c767b4a932b36a8ba80",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/champion-ch48110-1-oil-filter-02d982f.png"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/champion-ch48110-1-oil-filter-c8edfad.png"
       },
       "metrics": {
         "nodeCount": 18,
@@ -1301,24 +1301,24 @@
       },
       "archives": [
         {
-          "revision": "rev-2026.12.25-02d982f",
-          "label": "Web model (18 parts, 02d982f)",
+          "revision": "rev-2026.12.26-c8edfad",
+          "label": "Web model (18 parts, c8edfad)",
           "format": "GLB.gz",
-          "bytes": 370153,
-          "sha256": "d1d009d609e84866036182211645dafd724a8a1153da8dc79b541e699fbe2bc0",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/champion-ch48110-1-oil-filter-02d982f.glb.gz",
+          "bytes": 370121,
+          "sha256": "43f47a94bc992ef60b243b8212e47cb943b76d57f2e207aec174c5d164c69ea5",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/champion-ch48110-1-oil-filter-c8edfad.glb.gz",
           "publicAccess": true,
-          "note": "Baked from main 02d982f by the Preview Lab bake workflow: 18 parts, clips operating-cycle, exploded, reassembly (reverse)."
+          "note": "Baked from main c8edfad by the Preview Lab bake workflow: 18 parts, clips operating-cycle, exploded, reassembly (reverse)."
         },
         {
-          "revision": "rev-2026.12.25-02d982f",
+          "revision": "rev-2026.12.26-c8edfad",
           "label": "Animated study contract",
           "format": "Contract JSON",
           "bytes": 5065,
-          "sha256": "84bc87e3702fdc982aa5e13e0568d41a94d1225e92c20950d4f90c5c30f211b5",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/champion-ch48110-1-oil-filter-02d982f-contract.json",
+          "sha256": "5700b19840b46ecbd19d67428673b81683f4de38a764fef875c937196e2a79c8",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/champion-ch48110-1-oil-filter-c8edfad-contract.json",
           "publicAccess": true,
-          "note": "4212.animated-study/v1 contract hash-bound to the 02d982f GLB."
+          "note": "4212.animated-study/v1 contract hash-bound to the c8edfad GLB."
         },
         {
           "revision": "rev-2026.12.22-62073c4",
@@ -1409,30 +1409,30 @@
         "elevationDeg": 20,
         "distanceScale": 2.2
       },
-      "revision": "rev-2026.12.25-02d982f",
-      "sourceCommit": "02d982fbdf359a7fbd3105860a877f40e5961e25",
-      "lastUpdated": "2026-12-25",
+      "revision": "rev-2026.12.26-c8edfad",
+      "sourceCommit": "c8edfad2b3544da0c6b84975d253c2ce76242dea",
+      "lastUpdated": "2026-12-26",
       "asset": {
-        "file": "champion-ch48111-1-oil-filter-02d982f.glb.gz",
-        "transferBytes": 362624,
-        "decodedBytes": 555260,
-        "sha256": "46a194fdd3257b1665f56af91433fb395e29542084b971039914b891657bc995",
-        "decodedSha256": "bacb57425a8f2911618024bb70e5b00a4f10d5258f93190557046f378b2ae5ee",
+        "file": "champion-ch48111-1-oil-filter-c8edfad.glb.gz",
+        "transferBytes": 362753,
+        "decodedBytes": 555308,
+        "sha256": "e03e4d763e31b7a17e768e367eb94715981fcc76ad6140e3a19c8c3b993f0a42",
+        "decodedSha256": "896b7260acc55e6c4df2e1b49be34970f95df64d432d89c6c07f4c682d95bafd",
         "encoding": "gzip",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/champion-ch48111-1-oil-filter-02d982f.glb.gz"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/champion-ch48111-1-oil-filter-c8edfad.glb.gz"
       },
       "contract": {
-        "file": "champion-ch48111-1-oil-filter-02d982f-contract.json",
+        "file": "champion-ch48111-1-oil-filter-c8edfad-contract.json",
         "bytes": 5064,
-        "sha256": "69c7a845d113f8329d7dadcbf37cad20dc9f11f02b74eb0cd2a04d4f7c0ff509",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/champion-ch48111-1-oil-filter-02d982f-contract.json"
+        "sha256": "f57cebb5840132057ebaf7371cbcb6835923f53be461548b079f26130d02bd5e",
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/champion-ch48111-1-oil-filter-c8edfad-contract.json"
       },
-      "thumbnail": "./thumbnails/champion-ch48111-1-oil-filter-02d982f.png",
+      "thumbnail": "./thumbnails/champion-ch48111-1-oil-filter-c8edfad.png",
       "thumbnailAsset": {
-        "file": "champion-ch48111-1-oil-filter-02d982f.png",
+        "file": "champion-ch48111-1-oil-filter-c8edfad.png",
         "bytes": 120229,
         "sha256": "cc5f19ed732ac44f0b64c50e63747e3da6d8d57a2ffb96d00fe21c8c2c9ac3a6",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/champion-ch48111-1-oil-filter-02d982f.png"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/champion-ch48111-1-oil-filter-c8edfad.png"
       },
       "metrics": {
         "nodeCount": 18,
@@ -1470,24 +1470,24 @@
       },
       "archives": [
         {
-          "revision": "rev-2026.12.25-02d982f",
-          "label": "Web model (18 parts, 02d982f)",
+          "revision": "rev-2026.12.26-c8edfad",
+          "label": "Web model (18 parts, c8edfad)",
           "format": "GLB.gz",
-          "bytes": 362624,
-          "sha256": "46a194fdd3257b1665f56af91433fb395e29542084b971039914b891657bc995",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/champion-ch48111-1-oil-filter-02d982f.glb.gz",
+          "bytes": 362753,
+          "sha256": "e03e4d763e31b7a17e768e367eb94715981fcc76ad6140e3a19c8c3b993f0a42",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/champion-ch48111-1-oil-filter-c8edfad.glb.gz",
           "publicAccess": true,
-          "note": "Baked from main 02d982f by the Preview Lab bake workflow: 18 parts, clips operating-cycle, exploded, reassembly (reverse)."
+          "note": "Baked from main c8edfad by the Preview Lab bake workflow: 18 parts, clips operating-cycle, exploded, reassembly (reverse)."
         },
         {
-          "revision": "rev-2026.12.25-02d982f",
+          "revision": "rev-2026.12.26-c8edfad",
           "label": "Animated study contract",
           "format": "Contract JSON",
           "bytes": 5064,
-          "sha256": "69c7a845d113f8329d7dadcbf37cad20dc9f11f02b74eb0cd2a04d4f7c0ff509",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/champion-ch48111-1-oil-filter-02d982f-contract.json",
+          "sha256": "f57cebb5840132057ebaf7371cbcb6835923f53be461548b079f26130d02bd5e",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/champion-ch48111-1-oil-filter-c8edfad-contract.json",
           "publicAccess": true,
-          "note": "4212.animated-study/v1 contract hash-bound to the 02d982f GLB."
+          "note": "4212.animated-study/v1 contract hash-bound to the c8edfad GLB."
         },
         {
           "revision": "rev-2026.12.22-62073c4",
@@ -1578,30 +1578,30 @@
         "elevationDeg": 20,
         "distanceScale": 2.2
       },
-      "revision": "rev-2026.12.25-02d982f",
-      "sourceCommit": "02d982fbdf359a7fbd3105860a877f40e5961e25",
-      "lastUpdated": "2026-12-25",
+      "revision": "rev-2026.12.26-c8edfad",
+      "sourceCommit": "c8edfad2b3544da0c6b84975d253c2ce76242dea",
+      "lastUpdated": "2026-12-26",
       "asset": {
-        "file": "electro-mz-6222-starter-02d982f.glb.gz",
+        "file": "electro-mz-6222-starter-c8edfad.glb.gz",
         "transferBytes": 91014,
         "decodedBytes": 184164,
         "sha256": "b21c4b357289f0a56dc9c4d871ff3cc8cfca8ef8f046ec650ee2e2e0839971a8",
         "decodedSha256": "ba9a16249ab1e7f285377805b111872e23966b29bbfe5625752de15343094e98",
         "encoding": "gzip",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/electro-mz-6222-starter-02d982f.glb.gz"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/electro-mz-6222-starter-c8edfad.glb.gz"
       },
       "contract": {
-        "file": "electro-mz-6222-starter-02d982f-contract.json",
+        "file": "electro-mz-6222-starter-c8edfad-contract.json",
         "bytes": 10460,
         "sha256": "ef36dee249db575f74c6de31979a0194c39bcc3c4b8df537d9d51f4691097e1e",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/electro-mz-6222-starter-02d982f-contract.json"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/electro-mz-6222-starter-c8edfad-contract.json"
       },
-      "thumbnail": "./thumbnails/electro-mz-6222-starter-02d982f.png",
+      "thumbnail": "./thumbnails/electro-mz-6222-starter-c8edfad.png",
       "thumbnailAsset": {
-        "file": "electro-mz-6222-starter-02d982f.png",
+        "file": "electro-mz-6222-starter-c8edfad.png",
         "bytes": 102592,
         "sha256": "f51b09985ec49af6b2ed7aa59a6e0a0652f41ba0a60115dd249a6ece331be329",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/electro-mz-6222-starter-02d982f.png"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/electro-mz-6222-starter-c8edfad.png"
       },
       "metrics": {
         "nodeCount": 44,
@@ -1639,24 +1639,24 @@
       },
       "archives": [
         {
-          "revision": "rev-2026.12.25-02d982f",
-          "label": "Web model (44 parts, 02d982f)",
+          "revision": "rev-2026.12.26-c8edfad",
+          "label": "Web model (44 parts, c8edfad)",
           "format": "GLB.gz",
           "bytes": 91014,
           "sha256": "b21c4b357289f0a56dc9c4d871ff3cc8cfca8ef8f046ec650ee2e2e0839971a8",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/electro-mz-6222-starter-02d982f.glb.gz",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/electro-mz-6222-starter-c8edfad.glb.gz",
           "publicAccess": true,
-          "note": "Baked from main 02d982f by the Preview Lab bake workflow: 44 parts, clips operating-cycle, exploded, reassembly (reverse)."
+          "note": "Baked from main c8edfad by the Preview Lab bake workflow: 44 parts, clips operating-cycle, exploded, reassembly (reverse)."
         },
         {
-          "revision": "rev-2026.12.25-02d982f",
+          "revision": "rev-2026.12.26-c8edfad",
           "label": "Animated study contract",
           "format": "Contract JSON",
           "bytes": 10460,
           "sha256": "ef36dee249db575f74c6de31979a0194c39bcc3c4b8df537d9d51f4691097e1e",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/electro-mz-6222-starter-02d982f-contract.json",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/electro-mz-6222-starter-c8edfad-contract.json",
           "publicAccess": true,
-          "note": "4212.animated-study/v1 contract hash-bound to the 02d982f GLB."
+          "note": "4212.animated-study/v1 contract hash-bound to the c8edfad GLB."
         },
         {
           "revision": "rev-2026.12.22-62073c4",
@@ -1747,30 +1747,30 @@
         "elevationDeg": 22,
         "distanceScale": 2.2
       },
-      "revision": "rev-2026.12.25-02d982f",
-      "sourceCommit": "02d982fbdf359a7fbd3105860a877f40e5961e25",
-      "lastUpdated": "2026-12-25",
+      "revision": "rev-2026.12.26-c8edfad",
+      "sourceCommit": "c8edfad2b3544da0c6b84975d253c2ce76242dea",
+      "lastUpdated": "2026-12-26",
       "asset": {
-        "file": "plane-power-10-1051-alternator-02d982f.glb.gz",
+        "file": "plane-power-10-1051-alternator-c8edfad.glb.gz",
         "transferBytes": 160611,
         "decodedBytes": 275368,
         "sha256": "dbb7fbad372a7e4f70a8762790dd34fd0ca0a847d87d585b70b2c5086a61085d",
         "decodedSha256": "8591425e9611c8528566f5031f29b5b7ef70e8ebf2b3242507c17e8257ce1e84",
         "encoding": "gzip",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/plane-power-10-1051-alternator-02d982f.glb.gz"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/plane-power-10-1051-alternator-c8edfad.glb.gz"
       },
       "contract": {
-        "file": "plane-power-10-1051-alternator-02d982f-contract.json",
+        "file": "plane-power-10-1051-alternator-c8edfad-contract.json",
         "bytes": 10780,
         "sha256": "683fc43b6315d1a462bec3970c65a932fa8df4a0107ba8b576f2f7ae81c30b6d",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/plane-power-10-1051-alternator-02d982f-contract.json"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/plane-power-10-1051-alternator-c8edfad-contract.json"
       },
-      "thumbnail": "./thumbnails/plane-power-10-1051-alternator-02d982f.png",
+      "thumbnail": "./thumbnails/plane-power-10-1051-alternator-c8edfad.png",
       "thumbnailAsset": {
-        "file": "plane-power-10-1051-alternator-02d982f.png",
-        "bytes": 97125,
-        "sha256": "36342a0a91088c3804239d751256e1adf2000ca9808bf69c0df22adb26d08666",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/plane-power-10-1051-alternator-02d982f.png"
+        "file": "plane-power-10-1051-alternator-c8edfad.png",
+        "bytes": 99166,
+        "sha256": "78baed8c031d8ad768a414a7a6f2536faee48eafdca7f818412e46368c02d464",
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/plane-power-10-1051-alternator-c8edfad.png"
       },
       "metrics": {
         "nodeCount": 47,
@@ -1808,24 +1808,24 @@
       },
       "archives": [
         {
-          "revision": "rev-2026.12.25-02d982f",
-          "label": "Web model (47 parts, 02d982f)",
+          "revision": "rev-2026.12.26-c8edfad",
+          "label": "Web model (47 parts, c8edfad)",
           "format": "GLB.gz",
           "bytes": 160611,
           "sha256": "dbb7fbad372a7e4f70a8762790dd34fd0ca0a847d87d585b70b2c5086a61085d",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/plane-power-10-1051-alternator-02d982f.glb.gz",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/plane-power-10-1051-alternator-c8edfad.glb.gz",
           "publicAccess": true,
-          "note": "Baked from main 02d982f by the Preview Lab bake workflow: 47 parts, clips operating-cycle, exploded, reassembly (reverse)."
+          "note": "Baked from main c8edfad by the Preview Lab bake workflow: 47 parts, clips operating-cycle, exploded, reassembly (reverse)."
         },
         {
-          "revision": "rev-2026.12.25-02d982f",
+          "revision": "rev-2026.12.26-c8edfad",
           "label": "Animated study contract",
           "format": "Contract JSON",
           "bytes": 10780,
           "sha256": "683fc43b6315d1a462bec3970c65a932fa8df4a0107ba8b576f2f7ae81c30b6d",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/plane-power-10-1051-alternator-02d982f-contract.json",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/plane-power-10-1051-alternator-c8edfad-contract.json",
           "publicAccess": true,
-          "note": "4212.animated-study/v1 contract hash-bound to the 02d982f GLB."
+          "note": "4212.animated-study/v1 contract hash-bound to the c8edfad GLB."
         },
         {
           "revision": "rev-2026.12.22-62073c4",
@@ -1916,30 +1916,30 @@
         "elevationDeg": 20,
         "distanceScale": 2.3
       },
-      "revision": "rev-2026.12.25-02d982f",
-      "sourceCommit": "02d982fbdf359a7fbd3105860a877f40e5961e25",
-      "lastUpdated": "2026-12-25",
+      "revision": "rev-2026.12.26-c8edfad",
+      "sourceCommit": "c8edfad2b3544da0c6b84975d253c2ce76242dea",
+      "lastUpdated": "2026-12-26",
       "asset": {
-        "file": "slick-4373-magneto-02d982f.glb.gz",
+        "file": "slick-4373-magneto-c8edfad.glb.gz",
         "transferBytes": 42334,
         "decodedBytes": 92892,
         "sha256": "b37b1a34c8c163df98602bec1e03ab595abc0a373fd563c3e6c32ef862226956",
         "decodedSha256": "75d981bae8a55de4dbb4e18ea827c53418ab069faa9d258d38bb5cbf2e9d9b54",
         "encoding": "gzip",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/slick-4373-magneto-02d982f.glb.gz"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/slick-4373-magneto-c8edfad.glb.gz"
       },
       "contract": {
-        "file": "slick-4373-magneto-02d982f-contract.json",
+        "file": "slick-4373-magneto-c8edfad-contract.json",
         "bytes": 6489,
         "sha256": "e6411453f729a24925717cabcfdc392a0abcff8ed4d9ca18cd768abbd0cfbea8",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/slick-4373-magneto-02d982f-contract.json"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/slick-4373-magneto-c8edfad-contract.json"
       },
-      "thumbnail": "./thumbnails/slick-4373-magneto-02d982f.png",
+      "thumbnail": "./thumbnails/slick-4373-magneto-c8edfad.png",
       "thumbnailAsset": {
-        "file": "slick-4373-magneto-02d982f.png",
-        "bytes": 65640,
-        "sha256": "0321440720762a3a9469c588c43e393225e1db3f199fbadd11722fd1a03f66d7",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/slick-4373-magneto-02d982f.png"
+        "file": "slick-4373-magneto-c8edfad.png",
+        "bytes": 63107,
+        "sha256": "346322fef581e98bb2dd62c3b6c1dd20f49ae61144ffd31dd5a44c64a375bfc4",
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/slick-4373-magneto-c8edfad.png"
       },
       "metrics": {
         "nodeCount": 29,
@@ -1977,24 +1977,24 @@
       },
       "archives": [
         {
-          "revision": "rev-2026.12.25-02d982f",
-          "label": "Web model (29 parts, 02d982f)",
+          "revision": "rev-2026.12.26-c8edfad",
+          "label": "Web model (29 parts, c8edfad)",
           "format": "GLB.gz",
           "bytes": 42334,
           "sha256": "b37b1a34c8c163df98602bec1e03ab595abc0a373fd563c3e6c32ef862226956",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/slick-4373-magneto-02d982f.glb.gz",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/slick-4373-magneto-c8edfad.glb.gz",
           "publicAccess": true,
-          "note": "Baked from main 02d982f by the Preview Lab bake workflow: 29 parts, clips operating-cycle, exploded, reassembly (reverse)."
+          "note": "Baked from main c8edfad by the Preview Lab bake workflow: 29 parts, clips operating-cycle, exploded, reassembly (reverse)."
         },
         {
-          "revision": "rev-2026.12.25-02d982f",
+          "revision": "rev-2026.12.26-c8edfad",
           "label": "Animated study contract",
           "format": "Contract JSON",
           "bytes": 6489,
           "sha256": "e6411453f729a24925717cabcfdc392a0abcff8ed4d9ca18cd768abbd0cfbea8",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/slick-4373-magneto-02d982f-contract.json",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/slick-4373-magneto-c8edfad-contract.json",
           "publicAccess": true,
-          "note": "4212.animated-study/v1 contract hash-bound to the 02d982f GLB."
+          "note": "4212.animated-study/v1 contract hash-bound to the c8edfad GLB."
         },
         {
           "revision": "rev-2026.12.22-62073c4",
@@ -2085,35 +2085,35 @@
         "elevationDeg": 22,
         "distanceScale": 2.45
       },
-      "revision": "rev-2026.12.26-02d982f",
-      "sourceCommit": "02d982fbdf359a7fbd3105860a877f40e5961e25",
+      "revision": "rev-2026.12.26-c8edfad",
+      "sourceCommit": "c8edfad2b3544da0c6b84975d253c2ce76242dea",
       "lastUpdated": "2026-12-26",
       "asset": {
-        "file": "lycoming-o320-de-library-e2d-02d982f.glb.gz",
-        "transferBytes": 3194250,
-        "decodedBytes": 6860060,
-        "sha256": "739a8f9298ab98c218c89e89bb45f97d28334cb9367443cdcc8d860e2b836d6f",
-        "decodedSha256": "e976a6cd3687440d99a0f87b464dc7b12e5eeb8cc31fa543f70d8d66e8f34eff",
+        "file": "lycoming-o320-de-library-e2d-c8edfad.glb.gz",
+        "transferBytes": 3193162,
+        "decodedBytes": 6845372,
+        "sha256": "9b7c38ef420e26e981bbc45d5a68f9b65dbb1bedc18ab832fdcfedb248242544",
+        "decodedSha256": "1c5b344f52417bf43a4992fd69cdf4b589ec0f9dfd6396144d58d765b1a46a01",
         "encoding": "gzip",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-de-library-e2d-02d982f.glb.gz"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-de-library-e2d-c8edfad.glb.gz"
       },
       "contract": {
-        "file": "lycoming-o320-e2d-operating-internals-02d982f-contract.json",
+        "file": "lycoming-o320-e2d-operating-internals-c8edfad-contract.json",
         "bytes": 599947,
-        "sha256": "e5d28cdbf4485fa50de6b494f2981066804421e2fc37afbad239eacf2eb35c78",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-e2d-operating-internals-02d982f-contract.json"
+        "sha256": "23d3a3b8b23559d573bcfa092e3ab71ca74cfe6371eb72f1ef8e881968c1985a",
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-e2d-operating-internals-c8edfad-contract.json"
       },
-      "thumbnail": "./thumbnails/lycoming-o320-e2d-02d982f.png",
+      "thumbnail": "./thumbnails/lycoming-o320-e2d-c8edfad.png",
       "thumbnailAsset": {
-        "file": "lycoming-o320-e2d-02d982f.png",
-        "bytes": 229703,
-        "sha256": "74c5d97f0a30c813d92fab9fe20b8db40fff2bcc0fa13ecb419660ded4680843",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-e2d-02d982f.png"
+        "file": "lycoming-o320-e2d-c8edfad.png",
+        "bytes": 229707,
+        "sha256": "5ed9800fc9a1190be1cab6cc0e9a4d9aa7b21137dec513e24b12d115c542a614",
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-e2d-c8edfad.png"
       },
       "metrics": {
         "nodeCount": 1208,
         "meshCount": 1198,
-        "triangleCount": 1578870,
+        "triangleCount": 1571814,
         "materialCount": 178,
         "textureCount": 0,
         "partsCount": 1191
@@ -2152,24 +2152,24 @@
       },
       "archives": [
         {
-          "revision": "rev-2026.12.26-02d982f",
-          "label": "Web model (1191 parts, 02d982f)",
+          "revision": "rev-2026.12.26-c8edfad",
+          "label": "Web model (1191 parts, c8edfad)",
           "format": "GLB.gz",
-          "bytes": 3194250,
-          "sha256": "739a8f9298ab98c218c89e89bb45f97d28334cb9367443cdcc8d860e2b836d6f",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-de-library-e2d-02d982f.glb.gz",
+          "bytes": 3193162,
+          "sha256": "9b7c38ef420e26e981bbc45d5a68f9b65dbb1bedc18ab832fdcfedb248242544",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-de-library-e2d-c8edfad.glb.gz",
           "publicAccess": true,
-          "note": "Baked from main 02d982f by the Preview Lab bake workflow: 1191 parts, clips operating-cycle, exploded, reassembly (reverse), starting-system. The file holds this engine's own parts of the lycoming-o320-de-library part library; it is drawn with the library's base, lycoming-o320-de-library-base-02d982f.glb.gz, which the family's other engines share."
+          "note": "Baked from main c8edfad by the Preview Lab bake workflow: 1191 parts, clips operating-cycle, exploded, reassembly (reverse), starting-system. The file holds this engine's own parts of the lycoming-o320-de-library part library; it is drawn with the library's base, lycoming-o320-de-library-base-c8edfad.glb.gz, which the family's other engines share."
         },
         {
-          "revision": "rev-2026.12.26-02d982f",
+          "revision": "rev-2026.12.26-c8edfad",
           "label": "Animated study contract",
           "format": "Contract JSON",
           "bytes": 599947,
-          "sha256": "e5d28cdbf4485fa50de6b494f2981066804421e2fc37afbad239eacf2eb35c78",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-e2d-operating-internals-02d982f-contract.json",
+          "sha256": "23d3a3b8b23559d573bcfa092e3ab71ca74cfe6371eb72f1ef8e881968c1985a",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-e2d-operating-internals-c8edfad-contract.json",
           "publicAccess": true,
-          "note": "4212.animated-study/v1 contract hash-bound to the 02d982f GLB."
+          "note": "4212.animated-study/v1 contract hash-bound to the c8edfad GLB."
         },
         {
           "revision": "rev-2026.12.23-34767f7",
@@ -2186,19 +2186,19 @@
       "familyVariant": {
         "key": "lycoming-o320-e2d",
         "manifest": {
-          "file": "lycoming-o320-de-library-02d982f.manifest.json",
+          "file": "lycoming-o320-de-library-c8edfad.manifest.json",
           "bytes": 2037,
-          "sha256": "1834a3b5d821e699c8bf5a85d79a608a5d050ed51f6221ea301fab7ba4f37ee8",
-          "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-de-library-02d982f.manifest.json"
+          "sha256": "fee691228b550b9a22c031b4729ca899f5ca0b403a196630aa6b2ffc9c5cba50",
+          "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-de-library-c8edfad.manifest.json"
         },
         "base": {
-          "file": "lycoming-o320-de-library-base-02d982f.glb.gz",
-          "transferBytes": 1785964,
-          "decodedBytes": 3220932,
-          "sha256": "57ffb6ee76f88e7cc92d7135a97c656361482bd0a72e2c6f3cca7a9b9f336c7d",
-          "decodedSha256": "88aa219b712d77f2c1b17bb4863919570a31232df1c846bfe16db02e0de517d1",
+          "file": "lycoming-o320-de-library-base-c8edfad.glb.gz",
+          "transferBytes": 1776109,
+          "decodedBytes": 3209608,
+          "sha256": "5dd8a2e7d0b6c3683c73474550e1c8d473db1e19f0be52624e6f38d6b7032ce0",
+          "decodedSha256": "f45b721d34d0e22e64371a2563774b46267cb2df7878f2d7202692684400877b",
           "encoding": "gzip",
-          "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-de-library-base-02d982f.glb.gz"
+          "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-de-library-base-c8edfad.glb.gz"
         }
       }
     },
@@ -2223,30 +2223,30 @@
         "elevationDeg": 18,
         "distanceScale": 2.2
       },
-      "revision": "rev-2026.12.25-02d982f",
-      "sourceCommit": "02d982fbdf359a7fbd3105860a877f40e5961e25",
-      "lastUpdated": "2026-12-25",
+      "revision": "rev-2026.12.26-c8edfad",
+      "sourceCommit": "c8edfad2b3544da0c6b84975d253c2ce76242dea",
+      "lastUpdated": "2026-12-26",
       "asset": {
-        "file": "bendix-psh5bd-carburetor-02d982f.glb.gz",
+        "file": "bendix-psh5bd-carburetor-c8edfad.glb.gz",
         "transferBytes": 1916609,
         "decodedBytes": 3666272,
         "sha256": "74031be5a88c378ba9b3ca7c871b73e4f2ab41901e9e47eb05a29de109c93caf",
         "decodedSha256": "23ef69dc9b7e95726e2599a7aef5e2d1c95aacaf12988da541b9e6316fff8c60",
         "encoding": "gzip",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/bendix-psh5bd-carburetor-02d982f.glb.gz"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/bendix-psh5bd-carburetor-c8edfad.glb.gz"
       },
       "contract": {
-        "file": "bendix-psh5bd-carburetor-02d982f-contract.json",
+        "file": "bendix-psh5bd-carburetor-c8edfad-contract.json",
         "bytes": 44409,
         "sha256": "d1c935a0759ccb84a7f017e8c83f7ddc4a2c871033f3d406783bfb82ed1385ce",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/bendix-psh5bd-carburetor-02d982f-contract.json"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/bendix-psh5bd-carburetor-c8edfad-contract.json"
       },
-      "thumbnail": "./thumbnails/bendix-psh5bd-carburetor-02d982f.png",
+      "thumbnail": "./thumbnails/bendix-psh5bd-carburetor-c8edfad.png",
       "thumbnailAsset": {
-        "file": "bendix-psh5bd-carburetor-02d982f.png",
+        "file": "bendix-psh5bd-carburetor-c8edfad.png",
         "bytes": 92204,
         "sha256": "e25273116cf6bc12c7c9150b4ce5ec7e8c397815e77b16964667fff9c12930c7",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/bendix-psh5bd-carburetor-02d982f.png"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/bendix-psh5bd-carburetor-c8edfad.png"
       },
       "metrics": {
         "nodeCount": 291,
@@ -2284,24 +2284,24 @@
       },
       "archives": [
         {
-          "revision": "rev-2026.12.25-02d982f",
-          "label": "Web model (157 parts, 02d982f)",
+          "revision": "rev-2026.12.26-c8edfad",
+          "label": "Web model (157 parts, c8edfad)",
           "format": "GLB.gz",
           "bytes": 1916609,
           "sha256": "74031be5a88c378ba9b3ca7c871b73e4f2ab41901e9e47eb05a29de109c93caf",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/bendix-psh5bd-carburetor-02d982f.glb.gz",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/bendix-psh5bd-carburetor-c8edfad.glb.gz",
           "publicAccess": true,
-          "note": "Baked from main 02d982f by the Preview Lab bake workflow: 157 parts, clips operating-cycle, exploded, reassembly (reverse)."
+          "note": "Baked from main c8edfad by the Preview Lab bake workflow: 157 parts, clips operating-cycle, exploded, reassembly (reverse)."
         },
         {
-          "revision": "rev-2026.12.25-02d982f",
+          "revision": "rev-2026.12.26-c8edfad",
           "label": "Animated study contract",
           "format": "Contract JSON",
           "bytes": 44409,
           "sha256": "d1c935a0759ccb84a7f017e8c83f7ddc4a2c871033f3d406783bfb82ed1385ce",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/bendix-psh5bd-carburetor-02d982f-contract.json",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/bendix-psh5bd-carburetor-c8edfad-contract.json",
           "publicAccess": true,
-          "note": "4212.animated-study/v1 contract hash-bound to the 02d982f GLB."
+          "note": "4212.animated-study/v1 contract hash-bound to the c8edfad GLB."
         }
       ]
     },
@@ -2326,53 +2326,53 @@
         "elevationDeg": 22,
         "distanceScale": 2.45
       },
-      "revision": "rev-2026.12.26-02d982f",
-      "sourceCommit": "02d982fbdf359a7fbd3105860a877f40e5961e25",
+      "revision": "rev-2026.12.26-c8edfad",
+      "sourceCommit": "c8edfad2b3544da0c6b84975d253c2ce76242dea",
       "lastUpdated": "2026-12-26",
       "asset": {
-        "file": "lycoming-o320-de-library-d2g-02d982f.glb.gz",
-        "transferBytes": 2668294,
-        "decodedBytes": 5398708,
-        "sha256": "83dc2bc694d26f1be87df2eef4a8eaf76b7023a3edd032b98b2ada141de1418a",
-        "decodedSha256": "049b0d46ed0bffac078a7a4adff4480d0a4bf84cabc1151134b3c606a688b70c",
+        "file": "lycoming-o320-de-library-d2g-c8edfad.glb.gz",
+        "transferBytes": 2666430,
+        "decodedBytes": 5385160,
+        "sha256": "17fe999778fe6e2ebd0d8184c8fcd7cc78c0c84de4d3dbc577302e8d16b60384",
+        "decodedSha256": "3dc1369c0eea85422e203f2e7d29fd7db5819a6a2ae058f9e9a9e5eeb368c01a",
         "encoding": "gzip",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-de-library-d2g-02d982f.glb.gz"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-de-library-d2g-c8edfad.glb.gz"
       },
       "contract": {
-        "file": "lycoming-o320-d2g-operating-internals-02d982f-contract.json",
+        "file": "lycoming-o320-d2g-operating-internals-c8edfad-contract.json",
         "bytes": 353474,
-        "sha256": "b07850bfe974b9f876267c4954e8ea83e790e660fc2babe545adf75f1e2c678a",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-d2g-operating-internals-02d982f-contract.json"
+        "sha256": "e2fbfbe9256dca4a200ccbbd7adb58cfe28fc81bc2421b27c58dc6d27bc21063",
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-d2g-operating-internals-c8edfad-contract.json"
       },
-      "thumbnail": "./thumbnails/lycoming-o320-d2g-02d982f.png",
+      "thumbnail": "./thumbnails/lycoming-o320-d2g-c8edfad.png",
       "thumbnailAsset": {
-        "file": "lycoming-o320-d2g-02d982f.png",
-        "bytes": 222982,
-        "sha256": "25aaa89275b931bfaee6408e1b3e17f385e423522a06e77ce36af2c0af1f967e",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-d2g-02d982f.png"
+        "file": "lycoming-o320-d2g-c8edfad.png",
+        "bytes": 222963,
+        "sha256": "f1e516c03a49e1d104fd73e3b80e0e8a5b6b62eedb3845865b0f731955f58a1f",
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-d2g-c8edfad.png"
       },
       "familyVariant": {
         "key": "lycoming-o320-d2g",
         "manifest": {
-          "file": "lycoming-o320-de-library-02d982f.manifest.json",
+          "file": "lycoming-o320-de-library-c8edfad.manifest.json",
           "bytes": 2037,
-          "sha256": "1834a3b5d821e699c8bf5a85d79a608a5d050ed51f6221ea301fab7ba4f37ee8",
-          "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-de-library-02d982f.manifest.json"
+          "sha256": "fee691228b550b9a22c031b4729ca899f5ca0b403a196630aa6b2ffc9c5cba50",
+          "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-de-library-c8edfad.manifest.json"
         },
         "base": {
-          "file": "lycoming-o320-de-library-base-02d982f.glb.gz",
-          "transferBytes": 1785964,
-          "decodedBytes": 3220932,
-          "sha256": "57ffb6ee76f88e7cc92d7135a97c656361482bd0a72e2c6f3cca7a9b9f336c7d",
-          "decodedSha256": "88aa219b712d77f2c1b17bb4863919570a31232df1c846bfe16db02e0de517d1",
+          "file": "lycoming-o320-de-library-base-c8edfad.glb.gz",
+          "transferBytes": 1776109,
+          "decodedBytes": 3209608,
+          "sha256": "5dd8a2e7d0b6c3683c73474550e1c8d473db1e19f0be52624e6f38d6b7032ce0",
+          "decodedSha256": "f45b721d34d0e22e64371a2563774b46267cb2df7878f2d7202692684400877b",
           "encoding": "gzip",
-          "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-de-library-base-02d982f.glb.gz"
+          "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-de-library-base-c8edfad.glb.gz"
         }
       },
       "metrics": {
         "nodeCount": 710,
         "meshCount": 700,
-        "triangleCount": 1368510,
+        "triangleCount": 1361454,
         "materialCount": 152,
         "textureCount": 0,
         "partsCount": 693
@@ -2411,24 +2411,24 @@
       },
       "archives": [
         {
-          "revision": "rev-2026.12.26-02d982f",
-          "label": "Web model (693 parts, 02d982f)",
+          "revision": "rev-2026.12.26-c8edfad",
+          "label": "Web model (693 parts, c8edfad)",
           "format": "GLB.gz",
-          "bytes": 2668294,
-          "sha256": "83dc2bc694d26f1be87df2eef4a8eaf76b7023a3edd032b98b2ada141de1418a",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-de-library-d2g-02d982f.glb.gz",
+          "bytes": 2666430,
+          "sha256": "17fe999778fe6e2ebd0d8184c8fcd7cc78c0c84de4d3dbc577302e8d16b60384",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-de-library-d2g-c8edfad.glb.gz",
           "publicAccess": true,
-          "note": "Baked from main 02d982f by the Preview Lab bake workflow: 693 parts, clips operating-cycle, exploded, reassembly (reverse), starting-system. The file holds this engine's own parts of the lycoming-o320-de-library part library; it is drawn with the library's base, lycoming-o320-de-library-base-02d982f.glb.gz, which the family's other engines share."
+          "note": "Baked from main c8edfad by the Preview Lab bake workflow: 693 parts, clips operating-cycle, exploded, reassembly (reverse), starting-system. The file holds this engine's own parts of the lycoming-o320-de-library part library; it is drawn with the library's base, lycoming-o320-de-library-base-c8edfad.glb.gz, which the family's other engines share."
         },
         {
-          "revision": "rev-2026.12.26-02d982f",
+          "revision": "rev-2026.12.26-c8edfad",
           "label": "Animated study contract",
           "format": "Contract JSON",
           "bytes": 353474,
-          "sha256": "b07850bfe974b9f876267c4954e8ea83e790e660fc2babe545adf75f1e2c678a",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-d2g-operating-internals-02d982f-contract.json",
+          "sha256": "e2fbfbe9256dca4a200ccbbd7adb58cfe28fc81bc2421b27c58dc6d27bc21063",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-d2g-operating-internals-c8edfad-contract.json",
           "publicAccess": true,
-          "note": "4212.animated-study/v1 contract hash-bound to the 02d982f GLB."
+          "note": "4212.animated-study/v1 contract hash-bound to the c8edfad GLB."
         }
       ]
     },
@@ -2453,53 +2453,53 @@
         "elevationDeg": 22,
         "distanceScale": 2.45
       },
-      "revision": "rev-2026.12.26-02d982f",
-      "sourceCommit": "02d982fbdf359a7fbd3105860a877f40e5961e25",
+      "revision": "rev-2026.12.26-c8edfad",
+      "sourceCommit": "c8edfad2b3544da0c6b84975d253c2ce76242dea",
       "lastUpdated": "2026-12-26",
       "asset": {
-        "file": "lycoming-o320-de-library-e2h-02d982f.glb.gz",
-        "transferBytes": 2340964,
-        "decodedBytes": 4748548,
-        "sha256": "b02f2d2dfd99c5f7df158916c8c374feae299923ff7b37d879d998e7fcd34bc9",
-        "decodedSha256": "3eeb2ce5733fd72feb6dab39ad928e8477e7656677e45db83a5326c500c86ca2",
+        "file": "lycoming-o320-de-library-e2h-c8edfad.glb.gz",
+        "transferBytes": 2340077,
+        "decodedBytes": 4733108,
+        "sha256": "843122dea96a6ab4a71d4599f473deb657b2c8bb328da7e6fc48dbc325f6642e",
+        "decodedSha256": "24aacf62b39d95d873ed67524deb4927533f09b3ee54d383cd3c48ce3be38d70",
         "encoding": "gzip",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-de-library-e2h-02d982f.glb.gz"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-de-library-e2h-c8edfad.glb.gz"
       },
       "contract": {
-        "file": "lycoming-o320-e2h-operating-internals-02d982f-contract.json",
+        "file": "lycoming-o320-e2h-operating-internals-c8edfad-contract.json",
         "bytes": 304020,
-        "sha256": "33ebd0f8f67e65aeb5205d247407b760aa05fc422a4e9313108014c04c30e120",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-e2h-operating-internals-02d982f-contract.json"
+        "sha256": "4c47a6049ef06bb4a6203b1305c8ebe8545c5c2f221943c39e20e486554a2ef3",
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-e2h-operating-internals-c8edfad-contract.json"
       },
-      "thumbnail": "./thumbnails/lycoming-o320-e2h-02d982f.png",
+      "thumbnail": "./thumbnails/lycoming-o320-e2h-c8edfad.png",
       "thumbnailAsset": {
-        "file": "lycoming-o320-e2h-02d982f.png",
+        "file": "lycoming-o320-e2h-c8edfad.png",
         "bytes": 222449,
-        "sha256": "f464cf458ecaedcd8484c440228fdb364108096b965b4cf71bebde240ba085b4",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-e2h-02d982f.png"
+        "sha256": "12657f984c6ab12deb893e4633ba3a725b982a15739a2ffe392bd92d7ccd86a0",
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-e2h-c8edfad.png"
       },
       "familyVariant": {
         "key": "lycoming-o320-e2h",
         "manifest": {
-          "file": "lycoming-o320-de-library-02d982f.manifest.json",
+          "file": "lycoming-o320-de-library-c8edfad.manifest.json",
           "bytes": 2037,
-          "sha256": "1834a3b5d821e699c8bf5a85d79a608a5d050ed51f6221ea301fab7ba4f37ee8",
-          "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-de-library-02d982f.manifest.json"
+          "sha256": "fee691228b550b9a22c031b4729ca899f5ca0b403a196630aa6b2ffc9c5cba50",
+          "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-de-library-c8edfad.manifest.json"
         },
         "base": {
-          "file": "lycoming-o320-de-library-base-02d982f.glb.gz",
-          "transferBytes": 1785964,
-          "decodedBytes": 3220932,
-          "sha256": "57ffb6ee76f88e7cc92d7135a97c656361482bd0a72e2c6f3cca7a9b9f336c7d",
-          "decodedSha256": "88aa219b712d77f2c1b17bb4863919570a31232df1c846bfe16db02e0de517d1",
+          "file": "lycoming-o320-de-library-base-c8edfad.glb.gz",
+          "transferBytes": 1776109,
+          "decodedBytes": 3209608,
+          "sha256": "5dd8a2e7d0b6c3683c73474550e1c8d473db1e19f0be52624e6f38d6b7032ce0",
+          "decodedSha256": "f45b721d34d0e22e64371a2563774b46267cb2df7878f2d7202692684400877b",
           "encoding": "gzip",
-          "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-de-library-base-02d982f.glb.gz"
+          "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-de-library-base-c8edfad.glb.gz"
         }
       },
       "metrics": {
         "nodeCount": 609,
         "meshCount": 599,
-        "triangleCount": 1280762,
+        "triangleCount": 1273706,
         "materialCount": 122,
         "textureCount": 0,
         "partsCount": 592
@@ -2538,24 +2538,24 @@
       },
       "archives": [
         {
-          "revision": "rev-2026.12.26-02d982f",
-          "label": "Web model (592 parts, 02d982f)",
+          "revision": "rev-2026.12.26-c8edfad",
+          "label": "Web model (592 parts, c8edfad)",
           "format": "GLB.gz",
-          "bytes": 2340964,
-          "sha256": "b02f2d2dfd99c5f7df158916c8c374feae299923ff7b37d879d998e7fcd34bc9",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-de-library-e2h-02d982f.glb.gz",
+          "bytes": 2340077,
+          "sha256": "843122dea96a6ab4a71d4599f473deb657b2c8bb328da7e6fc48dbc325f6642e",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-de-library-e2h-c8edfad.glb.gz",
           "publicAccess": true,
-          "note": "Baked from main 02d982f by the Preview Lab bake workflow: 592 parts, clips operating-cycle, exploded, reassembly (reverse), starting-system. The file holds this engine's own parts of the lycoming-o320-de-library part library; it is drawn with the library's base, lycoming-o320-de-library-base-02d982f.glb.gz, which the family's other engines share."
+          "note": "Baked from main c8edfad by the Preview Lab bake workflow: 592 parts, clips operating-cycle, exploded, reassembly (reverse), starting-system. The file holds this engine's own parts of the lycoming-o320-de-library part library; it is drawn with the library's base, lycoming-o320-de-library-base-c8edfad.glb.gz, which the family's other engines share."
         },
         {
-          "revision": "rev-2026.12.26-02d982f",
+          "revision": "rev-2026.12.26-c8edfad",
           "label": "Animated study contract",
           "format": "Contract JSON",
           "bytes": 304020,
-          "sha256": "33ebd0f8f67e65aeb5205d247407b760aa05fc422a4e9313108014c04c30e120",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-e2h-operating-internals-02d982f-contract.json",
+          "sha256": "4c47a6049ef06bb4a6203b1305c8ebe8545c5c2f221943c39e20e486554a2ef3",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-e2h-operating-internals-c8edfad-contract.json",
           "publicAccess": true,
-          "note": "4212.animated-study/v1 contract hash-bound to the 02d982f GLB."
+          "note": "4212.animated-study/v1 contract hash-bound to the c8edfad GLB."
         }
       ]
     },
@@ -2580,30 +2580,30 @@
         "elevationDeg": 18,
         "distanceScale": 2.2
       },
-      "revision": "rev-2026.12.25-02d982f",
-      "sourceCommit": "02d982fbdf359a7fbd3105860a877f40e5961e25",
-      "lastUpdated": "2026-12-25",
+      "revision": "rev-2026.12.26-c8edfad",
+      "sourceCommit": "c8edfad2b3544da0c6b84975d253c2ce76242dea",
+      "lastUpdated": "2026-12-26",
       "asset": {
-        "file": "lycoming-lw15472-fuel-pump-02d982f.glb.gz",
+        "file": "lycoming-lw15472-fuel-pump-c8edfad.glb.gz",
         "transferBytes": 607241,
         "decodedBytes": 1154364,
         "sha256": "ee32b20fb2b5085a03bd9b073fb24c202a2aec87de0256c0562bb13876d56130",
         "decodedSha256": "8fcbb1687691898805a2391170ff9baa843b8e65ca00d40edca62d6a5017a8e5",
         "encoding": "gzip",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-lw15472-fuel-pump-02d982f.glb.gz"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-lw15472-fuel-pump-c8edfad.glb.gz"
       },
       "contract": {
-        "file": "lycoming-lw15472-fuel-pump-02d982f-contract.json",
+        "file": "lycoming-lw15472-fuel-pump-c8edfad-contract.json",
         "bytes": 23780,
         "sha256": "fe711377a737c1fe17031f1833e3084747fda4ad43d7a3a6ad10594d874cc680",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-lw15472-fuel-pump-02d982f-contract.json"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-lw15472-fuel-pump-c8edfad-contract.json"
       },
-      "thumbnail": "./thumbnails/lycoming-lw15472-fuel-pump-02d982f.png",
+      "thumbnail": "./thumbnails/lycoming-lw15472-fuel-pump-c8edfad.png",
       "thumbnailAsset": {
-        "file": "lycoming-lw15472-fuel-pump-02d982f.png",
+        "file": "lycoming-lw15472-fuel-pump-c8edfad.png",
         "bytes": 63787,
         "sha256": "a25b5b54003ced0090573d86b42808b5625fabe33baf36a4a8dbddc2ec718a7e",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-lw15472-fuel-pump-02d982f.png"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-lw15472-fuel-pump-c8edfad.png"
       },
       "metrics": {
         "nodeCount": 111,
@@ -2641,24 +2641,24 @@
       },
       "archives": [
         {
-          "revision": "rev-2026.12.25-02d982f",
-          "label": "Web model (75 parts, 02d982f)",
+          "revision": "rev-2026.12.26-c8edfad",
+          "label": "Web model (75 parts, c8edfad)",
           "format": "GLB.gz",
           "bytes": 607241,
           "sha256": "ee32b20fb2b5085a03bd9b073fb24c202a2aec87de0256c0562bb13876d56130",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-lw15472-fuel-pump-02d982f.glb.gz",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-lw15472-fuel-pump-c8edfad.glb.gz",
           "publicAccess": true,
-          "note": "Baked from main 02d982f by the Preview Lab bake workflow: 75 parts, clips operating-cycle, exploded, reassembly (reverse)."
+          "note": "Baked from main c8edfad by the Preview Lab bake workflow: 75 parts, clips operating-cycle, exploded, reassembly (reverse)."
         },
         {
-          "revision": "rev-2026.12.25-02d982f",
+          "revision": "rev-2026.12.26-c8edfad",
           "label": "Animated study contract",
           "format": "Contract JSON",
           "bytes": 23780,
           "sha256": "fe711377a737c1fe17031f1833e3084747fda4ad43d7a3a6ad10594d874cc680",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-lw15472-fuel-pump-02d982f-contract.json",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-lw15472-fuel-pump-c8edfad-contract.json",
           "publicAccess": true,
-          "note": "4212.animated-study/v1 contract hash-bound to the 02d982f GLB."
+          "note": "4212.animated-study/v1 contract hash-bound to the c8edfad GLB."
         }
       ]
     },
@@ -2683,30 +2683,30 @@
         "elevationDeg": 18,
         "distanceScale": 2.3
       },
-      "revision": "rev-2026.12.25-02d982f",
-      "sourceCommit": "02d982fbdf359a7fbd3105860a877f40e5961e25",
-      "lastUpdated": "2026-12-25",
+      "revision": "rev-2026.12.26-c8edfad",
+      "sourceCommit": "c8edfad2b3544da0c6b84975d253c2ce76242dea",
+      "lastUpdated": "2026-12-26",
       "asset": {
-        "file": "slick-4250-magneto-02d982f.glb.gz",
+        "file": "slick-4250-magneto-c8edfad.glb.gz",
         "transferBytes": 237301,
         "decodedBytes": 594344,
         "sha256": "184fbc88219593600d3c5a8a60de3dbcacfd4a8d8087efd28d36bf727dae674f",
         "decodedSha256": "bd03174790f37c531634f4337bfd87d806de3bec41618ae714d1bae01f290178",
         "encoding": "gzip",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/slick-4250-magneto-02d982f.glb.gz"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/slick-4250-magneto-c8edfad.glb.gz"
       },
       "contract": {
-        "file": "slick-4250-magneto-02d982f-contract.json",
+        "file": "slick-4250-magneto-c8edfad-contract.json",
         "bytes": 28301,
         "sha256": "47f3ebf42df661f32fc771b41e099621ca296b55a81fb1fb0057ac8bfd942313",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/slick-4250-magneto-02d982f-contract.json"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/slick-4250-magneto-c8edfad-contract.json"
       },
-      "thumbnail": "./thumbnails/slick-4250-magneto-02d982f.png",
+      "thumbnail": "./thumbnails/slick-4250-magneto-c8edfad.png",
       "thumbnailAsset": {
-        "file": "slick-4250-magneto-02d982f.png",
+        "file": "slick-4250-magneto-c8edfad.png",
         "bytes": 66687,
         "sha256": "a17b34d61679d3a0be85d7992ad957fcff9ebe1fab9c163841da010acb319cc9",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/slick-4250-magneto-02d982f.png"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/slick-4250-magneto-c8edfad.png"
       },
       "metrics": {
         "nodeCount": 168,
@@ -2744,24 +2744,24 @@
       },
       "archives": [
         {
-          "revision": "rev-2026.12.25-02d982f",
-          "label": "Web model (106 parts, 02d982f)",
+          "revision": "rev-2026.12.26-c8edfad",
+          "label": "Web model (106 parts, c8edfad)",
           "format": "GLB.gz",
           "bytes": 237301,
           "sha256": "184fbc88219593600d3c5a8a60de3dbcacfd4a8d8087efd28d36bf727dae674f",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/slick-4250-magneto-02d982f.glb.gz",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/slick-4250-magneto-c8edfad.glb.gz",
           "publicAccess": true,
-          "note": "Baked from main 02d982f by the Preview Lab bake workflow: 106 parts, clips operating-cycle, exploded, reassembly (reverse)."
+          "note": "Baked from main c8edfad by the Preview Lab bake workflow: 106 parts, clips operating-cycle, exploded, reassembly (reverse)."
         },
         {
-          "revision": "rev-2026.12.25-02d982f",
+          "revision": "rev-2026.12.26-c8edfad",
           "label": "Animated study contract",
           "format": "Contract JSON",
           "bytes": 28301,
           "sha256": "47f3ebf42df661f32fc771b41e099621ca296b55a81fb1fb0057ac8bfd942313",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/slick-4250-magneto-02d982f-contract.json",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/slick-4250-magneto-c8edfad-contract.json",
           "publicAccess": true,
-          "note": "4212.animated-study/v1 contract hash-bound to the 02d982f GLB."
+          "note": "4212.animated-study/v1 contract hash-bound to the c8edfad GLB."
         }
       ]
     },
@@ -2786,30 +2786,30 @@
         "elevationDeg": 18,
         "distanceScale": 2.3
       },
-      "revision": "rev-2026.12.25-02d982f",
-      "sourceCommit": "02d982fbdf359a7fbd3105860a877f40e5961e25",
-      "lastUpdated": "2026-12-25",
+      "revision": "rev-2026.12.26-c8edfad",
+      "sourceCommit": "c8edfad2b3544da0c6b84975d253c2ce76242dea",
+      "lastUpdated": "2026-12-26",
       "asset": {
-        "file": "slick-4251-magneto-02d982f.glb.gz",
+        "file": "slick-4251-magneto-c8edfad.glb.gz",
         "transferBytes": 261055,
         "decodedBytes": 666264,
         "sha256": "b756ee1593b5842419aea5fe943e8c48ed765690ddb691db170e5caf4071aeeb",
         "decodedSha256": "dbadaf503d4b5b815baa6a31136b80af60dc045168b0dd606bcb81b5ba73c90b",
         "encoding": "gzip",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/slick-4251-magneto-02d982f.glb.gz"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/slick-4251-magneto-c8edfad.glb.gz"
       },
       "contract": {
-        "file": "slick-4251-magneto-02d982f-contract.json",
+        "file": "slick-4251-magneto-c8edfad-contract.json",
         "bytes": 32364,
         "sha256": "42317bf8e425cd0021cfec9aadc6947dd2126f7e1e34faa547a7f23a04924b56",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/slick-4251-magneto-02d982f-contract.json"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/slick-4251-magneto-c8edfad-contract.json"
       },
-      "thumbnail": "./thumbnails/slick-4251-magneto-02d982f.png",
+      "thumbnail": "./thumbnails/slick-4251-magneto-c8edfad.png",
       "thumbnailAsset": {
-        "file": "slick-4251-magneto-02d982f.png",
-        "bytes": 66211,
-        "sha256": "16e38fa407db786294bfce1fbfca54afcedd98c7785f579d0796150c3fb4aa0d",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/slick-4251-magneto-02d982f.png"
+        "file": "slick-4251-magneto-c8edfad.png",
+        "bytes": 65474,
+        "sha256": "9a4bcefd178fbf077804369f60af08a7a53d74d8d3e7a46cd2936302b953cb65",
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/slick-4251-magneto-c8edfad.png"
       },
       "metrics": {
         "nodeCount": 180,
@@ -2847,24 +2847,24 @@
       },
       "archives": [
         {
-          "revision": "rev-2026.12.25-02d982f",
-          "label": "Web model (118 parts, 02d982f)",
+          "revision": "rev-2026.12.26-c8edfad",
+          "label": "Web model (118 parts, c8edfad)",
           "format": "GLB.gz",
           "bytes": 261055,
           "sha256": "b756ee1593b5842419aea5fe943e8c48ed765690ddb691db170e5caf4071aeeb",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/slick-4251-magneto-02d982f.glb.gz",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/slick-4251-magneto-c8edfad.glb.gz",
           "publicAccess": true,
-          "note": "Baked from main 02d982f by the Preview Lab bake workflow: 118 parts, clips operating-cycle, exploded, reassembly (reverse)."
+          "note": "Baked from main c8edfad by the Preview Lab bake workflow: 118 parts, clips operating-cycle, exploded, reassembly (reverse)."
         },
         {
-          "revision": "rev-2026.12.25-02d982f",
+          "revision": "rev-2026.12.26-c8edfad",
           "label": "Animated study contract",
           "format": "Contract JSON",
           "bytes": 32364,
           "sha256": "42317bf8e425cd0021cfec9aadc6947dd2126f7e1e34faa547a7f23a04924b56",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/slick-4251-magneto-02d982f-contract.json",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/slick-4251-magneto-c8edfad-contract.json",
           "publicAccess": true,
-          "note": "4212.animated-study/v1 contract hash-bound to the 02d982f GLB."
+          "note": "4212.animated-study/v1 contract hash-bound to the c8edfad GLB."
         }
       ]
     },
@@ -2889,35 +2889,35 @@
         "elevationDeg": 22,
         "distanceScale": 2.45
       },
-      "revision": "rev-2026.12.25-02d982f",
-      "sourceCommit": "02d982fbdf359a7fbd3105860a877f40e5961e25",
-      "lastUpdated": "2026-12-25",
+      "revision": "rev-2026.12.26-c8edfad",
+      "sourceCommit": "c8edfad2b3544da0c6b84975d253c2ce76242dea",
+      "lastUpdated": "2026-12-26",
       "asset": {
-        "file": "lycoming-o320-h2ad-operating-internals-02d982f.glb.gz",
-        "transferBytes": 5567853,
-        "decodedBytes": 11045752,
-        "sha256": "7951829b0ccf146f4c83b36f41a902086dfc6946a2e28cbbd4e89eb6c3fedce1",
-        "decodedSha256": "df66e8f77e9f74aab83b4ef0e22b274d9480c75286d0421ea374e8794e060da7",
+        "file": "lycoming-o320-h2ad-operating-internals-c8edfad.glb.gz",
+        "transferBytes": 5511754,
+        "decodedBytes": 10935448,
+        "sha256": "21851d0f24fc945f0eaa57ce48e4d90e874d1f4851a20c5f5a5922791c7bf388",
+        "decodedSha256": "05af3a33c39ad4458dccfadbdc9ab826f449ef43c10e98acd811838b4d9a5ca5",
         "encoding": "gzip",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-h2ad-operating-internals-02d982f.glb.gz"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-h2ad-operating-internals-c8edfad.glb.gz"
       },
       "contract": {
-        "file": "lycoming-o320-h2ad-operating-internals-02d982f-contract.json",
+        "file": "lycoming-o320-h2ad-operating-internals-c8edfad-contract.json",
         "bytes": 349524,
-        "sha256": "e5a53fd908cde4ad67bd4357763cd5e27a5e0cc10eb421f78e0c08e8527db244",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-h2ad-operating-internals-02d982f-contract.json"
+        "sha256": "4a96f3f9454bd7995a70aa3ba50d6044d69579d7a5400c0160d7d5bfef7de0d9",
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-h2ad-operating-internals-c8edfad-contract.json"
       },
-      "thumbnail": "./thumbnails/lycoming-o320-h2ad-02d982f.png",
+      "thumbnail": "./thumbnails/lycoming-o320-h2ad-c8edfad.png",
       "thumbnailAsset": {
-        "file": "lycoming-o320-h2ad-02d982f.png",
-        "bytes": 261985,
-        "sha256": "0418ce0a18e38d076978df2d2a9dc3a2a5c856dd44c19ba20ac162f2a17ad748",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-h2ad-02d982f.png"
+        "file": "lycoming-o320-h2ad-c8edfad.png",
+        "bytes": 259738,
+        "sha256": "8edeab48eb3ff0d5966abfc216defcedb8bb3facb3eeea684123240053b51b2a",
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-h2ad-c8edfad.png"
       },
       "metrics": {
         "nodeCount": 832,
         "meshCount": 832,
-        "triangleCount": 1179378,
+        "triangleCount": 1172322,
         "materialCount": 100,
         "textureCount": 0,
         "partsCount": 832
@@ -2950,24 +2950,24 @@
       },
       "archives": [
         {
-          "revision": "rev-2026.12.25-02d982f",
-          "label": "Web model (832 parts, 02d982f)",
+          "revision": "rev-2026.12.26-c8edfad",
+          "label": "Web model (832 parts, c8edfad)",
           "format": "GLB.gz",
-          "bytes": 5567853,
-          "sha256": "7951829b0ccf146f4c83b36f41a902086dfc6946a2e28cbbd4e89eb6c3fedce1",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-h2ad-operating-internals-02d982f.glb.gz",
+          "bytes": 5511754,
+          "sha256": "21851d0f24fc945f0eaa57ce48e4d90e874d1f4851a20c5f5a5922791c7bf388",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-h2ad-operating-internals-c8edfad.glb.gz",
           "publicAccess": true,
-          "note": "Baked from main 02d982f by the Preview Lab bake workflow: 832 parts, clips operating-cycle, exploded, reassembly (reverse)."
+          "note": "Baked from main c8edfad by the Preview Lab bake workflow: 832 parts, clips operating-cycle, exploded, reassembly (reverse)."
         },
         {
-          "revision": "rev-2026.12.25-02d982f",
+          "revision": "rev-2026.12.26-c8edfad",
           "label": "Animated study contract",
           "format": "Contract JSON",
           "bytes": 349524,
-          "sha256": "e5a53fd908cde4ad67bd4357763cd5e27a5e0cc10eb421f78e0c08e8527db244",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-h2ad-operating-internals-02d982f-contract.json",
+          "sha256": "4a96f3f9454bd7995a70aa3ba50d6044d69579d7a5400c0160d7d5bfef7de0d9",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-h2ad-operating-internals-c8edfad-contract.json",
           "publicAccess": true,
-          "note": "4212.animated-study/v1 contract hash-bound to the 02d982f GLB."
+          "note": "4212.animated-study/v1 contract hash-bound to the c8edfad GLB."
         }
       ]
     }
