@@ -36,7 +36,7 @@ In the code, `X_REAR_WALL` is where a four's rear face would be. The bosses, rib
 | Through-studs | X −118.5, −299.6, −480.7, −661.8, in the four bearing walls | `derived`; the last reads −661.8 in Fig. 7 |
 | Bolts along the top seam | X −178, −239, −299, −360, −420, −481, −541, −611; lifting straps on the first and last | `reconstructed`, Fig. 7 and the side view |
 | Split bolts in the sump bay | X −361, −420, −480, −541, −600, −658 | `reconstructed`, Fig. 7 |
-| Sump flange bolts | Front and rear corners as on a four, an even row between | `illustrative` until the sump is drawn |
+| Sump flange and its bolts | Half width 184 mm; the two sides differ | `reconstructed`, [dossier 05](05_oil_sump.md) |
 | Bolts under the closed belly | The four's | Fig. 7 reads (X, Z) −57, −84; −88, −97; −118, −107; −178, −122; −240, −132; −300, −133. Our belly has another slope, so the four's bolts stay until it is redrawn |
 | Idler centres | The four's | Open: this engine has other idlers |
 

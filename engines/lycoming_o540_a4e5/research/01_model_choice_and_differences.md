@@ -138,14 +138,14 @@ The shared housing gasket means the rear joint has the same outline.
 | Camshaft | `LW-18840` or `15M23452` | `15N23374` | Twelve lobes, or fewer if some are shared, and a gear for the governor drive | Fig. 6 |
 | Idler gears | `74996` | `71668` ×2 | They turn the magnetos at 1.5 to 1 | Fig. 6 |
 | Governor drive | None | `LW-10442`, `LW-10541`, `LW-14021`, cover `72378` | New | Fig. 2 |
-| Sump | `78915` | `LW-13901`, gasket `06B21326` | New casting: longer, six intake outlets, carburetor on its rear, bosses for two mounts | Fig. 14; side and front views |
+| Sump | `78915` | `LW-13901`, gasket `06B21326` | New casting: longer, six intake outlets, carburetor under its front half, pads for two mounts. Done ([dossier 05](05_oil_sump.md)) | Fig. 14; photograph 15 |
 | Accessory housing | `21A21533-05` | `21C21539-02` | Same outline, other gear bosses | Fig. 15 |
-| Engine mounts | Four on the case | Two at the top rear of the case, two at the rear of the sump | Brackets and case pads done ([dossier 02](02_engine_mount_brackets.md)); the sump's pads come with the sump | 60297-43 printed pp. 1, 4, 15 and 16 |
+| Engine mounts | Four on the case | Two at the top rear of the case, two at the rear of the sump | Brackets and case pads done ([dossier 02](02_engine_mount_brackets.md)), the sump's pads too ([dossier 05](05_oil_sump.md)) | 60297-43 printed pp. 1, 4, 15 and 16 |
 | Dipstick | Rear | On the case's side, `LW-18482` | New | Fig. 13 |
 | Oil drain, cylinder 2 | `68759` or `68761` | `71737` | Routed round the front | Fig. 11 |
 | Magneto drives | Gear on the magneto | Gears `LW-19096`, `LW-19100` in ball bearings, rubber cushions, adapters `LW-12707` | New | Fig. 21 |
 | Magnetos, harness | Slick 4371, 4370 | Six-cylinder Slick 6351 ×2, harnesses `67U20638`, `67U20639` | The 4371's body with a six-lead cap | Fig. 21 |
-| Carburetor | MA-4-5 | MA-4-5 | Turned to face the sump's rear. Ours is the O-320's MA-4SPA made deeper; the real one is a larger type with six bowl screws instead of four | Fig. 19; side view; the MA-4-5 dossier |
+| Carburetor | MA-4-5 | MA-4-5 | Under the front half of the sump, as on the fours (this table first said on its rear: [dossier 05](05_oil_sump.md)). Ours is the O-320's MA-4SPA made deeper; the real one is a larger type with six bowl screws instead of four | Fig. 19; Fig. 14; the MA-4-5 dossier |
 
 ## Open points, most useful first
 
@@ -215,7 +215,7 @@ Order of work proposed, one pull request each. The first three change no existin
 2. The case takes its number of bays from the same list. **Done, #555:** a test six, the O-320-D2J's case one pair of cylinders longer, builds as one valid solid per half.
 3. Checks and web flows read the list too. **Done, #568:** a test six gets all six cylinders in every flow, caption and parts count, and the fours' flows come out byte for byte the same.
 4. The A4E5's `spec.py`, `interfaces.py` and `engine.json`, with clearances inside the case. **Done, #572** ([dossier 04](04_sizes_and_stations.md)).
-5. New parts: sump, housing, counterweights, governor drive, mounts, side dipstick, magneto drives.
+5. New parts: sump (**done, #581**, [dossier 05](05_oil_sump.md)), housing, counterweights, governor drive, mounts, side dipstick, magneto drives.
 6. Assembly, exploded view, motion and preview.
 
 The cost to CI: steps 1 to 3 touch every engine, so they run the full checks once each. After that the O-540 adds its own checks only, and it reuses the A4M's cylinder, rod and piston results where the inputs are the same.
