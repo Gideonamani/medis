@@ -1,6 +1,6 @@
 # O-540-A4E5: why this model, and what it shares with the O-360-A4M
 
-Issue [#547](https://github.com/Gideonamani/medis/issues/547). It covers steps 1 and 2 of [how an engine is built](../../../docs/engine-construction.md). **Research only: there is no geometry and no `spec.py` here yet.**
+Issue [#547](https://github.com/Gideonamani/medis/issues/547). It covers steps 1 and 2 of [how an engine is built](../../../docs/engine-construction.md). The sizes and stations taken from it are in [dossier 04](04_sizes_and_stations.md).
 
 ## Recommendation
 
@@ -154,7 +154,7 @@ The shared housing gasket means the rear joint has the same outline.
 3. **Gear teeth, partly.** Not published for `13S19647`, `71668` or the camshaft gear. On an IO-540 the upper row of a crankshaft idler has **36** (33 in sight, room for 3 behind its hub). A loose gear sold as an IO-540-C4B5 camshaft gear has **34**, but nothing confirms which gear it is. The idler's lower row and the crankshaft gear are too hidden to count. The camshaft at half speed and the magnetos at 1.5 to 1 must both come out before any count is used.
 4. **Propeller flange bushings.** The catalogue lists `75656-S` ×4, `72155-S` and `75657-S`. SI 1098Q gives `72062-S` and `72061-S` for this model. Both may be current at different dates.
 5. **Magneto.** 6351 in the catalogue (April 2012), S6LN-21 in the manual (June 2012), and the harness is called Slick M-2961/M-2962. The body is assumed alike.
-6. **Mount positions, mostly settled.** The brackets and the pads on the case are in [dossier 02](02_engine_mount_brackets.md). They are separate castings, not the four-cylinder ears, so `mount_flange.py`'s ears must not be used for a six. Still open: the sump's two pads, and the distance from the last cylinder to the case's rear face, which is about 98 to 101 mm here and 86.8 mm on our fours.
+6. **Mount positions, mostly settled.** The brackets and the pads on the case are in [dossier 02](02_engine_mount_brackets.md). They are separate castings, not the four-cylinder ears, so `mount_flange.py`'s ears must not be used for a six. The case's rear face is settled too: 99.5 mm behind the last cylinder ([dossier 04](04_sizes_and_stations.md)). Still open: the sump's two pads.
 7. **Crankpin.** Settled together with the A4M's.
 8. **Carburetor.** The MA-4-5 dossier leaves the bore, the flange thickness, the lower flange and the outside sizes open, and gives two weights (7 lb boxed, 3.05 lb). It shows what looks like one photograph under two part numbers (10-5284-1 and 10-4893-1), so do not use it to tell them apart. A real MA-4-5 would serve the O-360-A4M as well as this engine.
 
@@ -203,7 +203,7 @@ Checked by reading the code on 26 December 2026. The shared layout (`core/engine
 
 | Where | What is fixed |
 |---|---|
-| `cranktrain/crankshaft.py` | Done (#551): pins, mains and webs follow the cylinders. Its rear gear and dowel are still the O-320's |
+| `cranktrain/crankshaft.py` | Done (#551): pins, mains and webs follow the cylinders. Its dowel follows the rear end (#572). Its rear gear is still the O-320's, and is refused for a six |
 | `cranktrain/piston_rod.py` | Done (#551) |
 | `valvetrain/camshaft.py` | Done (#551): journals and lobes follow the cylinders and firing order. Its gear, the idlers and the tappets' positions are still the O-320's |
 | `crankcase.py` | Done (#555): bays, inner walls, bearings, deck pads and tie-bars follow the cylinders and `CENTER_MAINS`; the rear end follows the rear face and the belly follows the sump. Still the O-320's: outline, front end, starter and alternator pads, mount corners |
@@ -214,7 +214,7 @@ Order of work proposed, one pull request each. The first three change no existin
 1. Crankshaft, rods and camshaft follow the engine's list of cylinders and bearings. **Done, #551:** a test six with this engine's firing order, stroke and crankpins builds as one valid solid.
 2. The case takes its number of bays from the same list. **Done, #555:** a test six, the O-320-D2J's case one pair of cylinders longer, builds as one valid solid per half.
 3. Checks and web flows read the list too. **Done, #568:** a test six gets all six cylinders in every flow, caption and parts count, and the fours' flows come out byte for byte the same.
-4. The A4E5's `spec.py`, `interfaces.py` and `engine.json`, with clearances inside the case.
+4. The A4E5's `spec.py`, `interfaces.py` and `engine.json`, with clearances inside the case. **Done, #572** ([dossier 04](04_sizes_and_stations.md)).
 5. New parts: sump, housing, counterweights, governor drive, mounts, side dipstick, magneto drives.
 6. Assembly, exploded view, motion and preview.
 
