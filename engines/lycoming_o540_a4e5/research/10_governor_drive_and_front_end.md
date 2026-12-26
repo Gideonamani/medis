@@ -55,7 +55,12 @@ Pictures, in Drive: the drive laid out `1CYtBQXWnX0NAAmHmWxkf-M5UZI7f4S4H`, sha2
 
 `scripts/check_o540_a4e5_front.py` (shard `o540`): the ratio, part counts, sound solids, both gear pairs over a tooth, clearance over a full turn, overlaps with the case, crankshaft and sump, and the metal over the camshaft's front gear.
 
-RESULTS
+Result, 2026-12-26: no faults. The ratio is 0.9474 to 1. The teeth stand 0.19 mm apart at the camshaft and 0.13 mm apart at the bevel gears, steadily, over a tooth. Nothing that turns comes nearer than 1.6 mm to its neighbours. The dome is 6.3 mm at its thinnest. The case, gears, housing and sump checks, run again on the new case, find no faults either.
+
+Two mistakes the checks caught, worth knowing for the next casting:
+
+- **Sew a lengthened nose on last.** Any later cut or fuse cleans up faces that lie in one surface, and that broke the sewn skin.
+- **A bearing's allowance can hide a real overlap.** The dome's rear end reached into the first crank bay, where a cam lobe passes. The front check forgives up to 300 mm³ between a shaft and its bearings and said nothing; the case check, which looks only in the open bays, found it.
 
 ## Open
 
