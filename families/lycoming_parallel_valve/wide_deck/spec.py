@@ -13,10 +13,13 @@ from families.lycoming_parallel_valve.baseline_spec import BASELINE
 # Former Issue 37, revised filler archive: d2j-revised-filler-checks.json and
 # d2j-revised-filler-installed.glb. Closeout CAD: case-guide-exit-r1.2.step.
 _FILLER_STUDY = "Former Issue 37 revised filler archive (reconstructed CAD, dossier 05)"
-# The study's 58 deg / 58 deg axis put the 56C23075 bead 35.1 mm3 into C172P 8406R mount bolt 2. Tilting it about
-# the same seat to 62 deg elevation and 55 deg aft yaw (4.3 deg) clears that bolt by 2.0 mm and keeps the service
-# cap allowance 1.8 mm from the opened oil door. More aft yaw clears the bolt sooner but runs the cap into the door.
-_FILLER_TILT = _FILLER_STUDY + ", tilted 4.3 deg to clear the C172P 8406R mount bolt 2 (2.0 mm) and the open oil door (1.8 mm)"
+# The study's 58 deg / 58 deg axis put the 56C23075 bead 35.1 mm3 into C172P 8406R mount bolt 2, and 62 deg / 55 deg,
+# which cleared it, ran the tube 187 mm3 into the 0551023-1 mount's upper starboard leg (#155). At 66 deg elevation and
+# 47 deg aft yaw, about the same seat, the tube clears the mount by 8.9 mm and the bolt by 2.2 mm, and the service cap
+# allowance (44 mm; the cap is 33 mm) passes 1.6 mm from the opened oil door. Steeper runs the cap into the door; more
+# outboard or shallower runs the tube into the bolt.
+_FILLER_TILT = _FILLER_STUDY + ", then turned about the same seat to clear the C172P 0551023-1 mount's upper starboard leg, "\
+                "the 8406R mount bolt 2 and the open oil door (#155, dossier 05)"
 _FILLER_STEP = "Former Issue 37 closeout case-guide-exit-r1.2.step (reconstructed CAD, dossier 05)"
 # IPC Fig. 19 draws the 77852 adapter carrying the spin-on canister below its mounting gasket. Dropping the canister
 # axis this far below the pressure-screen land clears the airframe 211CC vacuum pump on the Fig. 18 pad and the
@@ -34,8 +37,8 @@ FILLER = {
     "seat_x": mm_claim("seat_x", -474.9738107142857, EvidenceStatus.RECONSTRUCTED, _FILLER_STUDY),
     "seat_y": mm_claim("seat_y", -164.72664642857143, EvidenceStatus.RECONSTRUCTED, _FILLER_STUDY),
     "seat_z": mm_claim("seat_z", -58.0, EvidenceStatus.RECONSTRUCTED, _FILLER_STUDY),
-    "elevation": Claim("elevation", 62.0, "deg", EvidenceStatus.RECONSTRUCTED, _FILLER_TILT),
-    "aft_yaw": Claim("aft_yaw", 55.0, "deg", EvidenceStatus.RECONSTRUCTED, _FILLER_TILT),
+    "elevation": Claim("elevation", 66.0, "deg", EvidenceStatus.RECONSTRUCTED, _FILLER_TILT),
+    "aft_yaw": Claim("aft_yaw", 47.0, "deg", EvidenceStatus.RECONSTRUCTED, _FILLER_TILT),
     "counterbore_depth": mm_claim("counterbore_depth", 18.0, EvidenceStatus.RECONSTRUCTED, _FILLER_STEP),
     "counterbore_radius": mm_claim("counterbore_radius", 14.0, EvidenceStatus.RECONSTRUCTED, _FILLER_STEP),
     "guide_radius": mm_claim("guide_radius", 6.0, EvidenceStatus.RECONSTRUCTED, _FILLER_STEP),

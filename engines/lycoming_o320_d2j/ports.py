@@ -123,11 +123,12 @@ def params() -> PilotParams:
 # housing's aft face, below the sump flange: higher up, the leads leaving it sideways run into the governor and fuel
 # pump pads (under 1 mm at the first spot tried), and here every lead has at least 8 mm as it leaves.
 # It stands to starboard of the centre: on the real pad the E2D's fuel pump reaches down beside it (issue #584).
+# The right foot stands on the oil filler boss, and moved 2.7 mm when that boss was turned (#155); its clamp did not.
 # (foot on the part's surface, clamp centre), world mm, measured from the part's own datums so they move with it.
 HARNESS_CROSSOVER_CLAMP = ((I.X_ACCESSORY_BACK, H.LEAD_CLIP_Y, I.SUMP_FLANGE_Z + 8.0),
                            (I.X_ACCESSORY_BACK - 20.0, H.LEAD_CLIP_Y, I.SUMP_FLANGE_Z - 6.0))
 HARNESS_RAIL_CLAMPS = {
-    "R": ((I.X_CRANKCASE_REAR + 64.4, -165.0, I.SUMP_FLANGE_Z + 32.4),
+    "R": ((I.X_CRANKCASE_REAR + 62.6, -163.1, I.SUMP_FLANGE_Z + 33.2),
           (I.X_CRANKCASE_REAR + 71.0, -175.0, I.SUMP_FLANGE_Z + 29.0)),
     "L": ((I.X_CRANKCASE_REAR + 67.0, 150.0, I.SUMP_FLANGE_Z + 34.9),
           (I.X_CRANKCASE_REAR + 71.0, 168.0, I.SUMP_FLANGE_Z + 29.0)),
