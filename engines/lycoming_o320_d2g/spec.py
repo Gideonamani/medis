@@ -9,11 +9,11 @@ claims with what 60297-30 gives differently: the 281 lb dry weight and 22.99 in 
 from __future__ import annotations
 
 from core.evidence import Claim, EvidenceStatus, in_claim
-from engines.lycoming_o320_d2j.spec import SPEC as D2J_SPEC
+from families.lycoming_parallel_valve.wide_deck.spec import O320_ENVELOPE, WIDE_DECK
 
 D = EvidenceStatus.DOCUMENTED
 
-SPEC: dict[str, Claim] = dict(D2J_SPEC)
+SPEC: dict[str, Claim] = {**WIDE_DECK, **O320_ENVELOPE}
 SPEC.update({
     "overall_height": in_claim("overall_height", 22.99, D, "60297-30 Table 1 (-D2G, -D2H, -D3G row)"),
     "engine_dry_weight_lb": Claim(

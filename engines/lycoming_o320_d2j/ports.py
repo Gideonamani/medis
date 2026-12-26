@@ -187,7 +187,7 @@ def accessory_housing() -> Part:
     vacuum = Port("vacuum_pad", vac_frame, kind="pad", size=VACUUM_PAD_THROUGH,
                   bolts=BoltPattern(((20.0, 20.0), (-20.0, 20.0), (-20.0, -20.0), (20.0, -20.0)), VACUUM_STUD_HOLE),
                   source="families accessory_housing pad_defs (vacuum)")
-    tach = Port("tach_drive", Frame((I.X_ACCESSORY_BACK - TACH_BOSS_PROJECTION, 0.0, I.S.camshaft_z), _AFT, _UP),
+    tach = Port("tach_drive", Frame((I.X_ACCESSORY_BACK - TACH_BOSS_PROJECTION, 0.0, S.camshaft_z), _AFT, _UP),
                 kind="boss", size=TACH_BORE, source="families accessory_housing tach boss (camshaft axis)")
     # The housing's lower face, in the sump flange plane, and the two oil cooler lands on its back.
     sump_face = Port("sump_face", Frame((0.0, 0.0, I.SUMP_FLANGE_Z), _DOWN, _FWD), kind="flange",

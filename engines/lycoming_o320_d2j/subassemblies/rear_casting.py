@@ -11,11 +11,12 @@ from shapely.geometry import Polygon, box
 
 from core import castings
 from core.image_sketch import ImageSketch
-from engines.lycoming_o320_d2j import interfaces as I, ports, rear_mount_datums
+from engines.lycoming_o320_d2j import interfaces as I, ports
 from engines.lycoming_o320_d2j.interfaces import SUMP_FLANGE_HALF_WIDTH_Y, SUMP_FLANGE_Z, X_CRANKCASE_REAR
-from engines.lycoming_o320_d2j.rear_casting_traces import REAR_GASKET_TRACE
+from families.lycoming_parallel_valve.wide_deck.rear_casting_traces import REAR_GASKET_TRACE
 from engines.lycoming_o320_d2j.spec import S
 from families.lycoming_parallel_valve import accessory_housing, crankcase, sump_interface
+from families.lycoming_parallel_valve.wide_deck import rear_mount_datums
 
 # The calibrated port outlines and chamfer lines come from Superior Fig. 3-4.
 MOUNT_SKETCH = rear_mount_datums.MOUNT_SKETCH

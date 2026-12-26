@@ -293,12 +293,12 @@
         "docs/vector_ipc_catalog.md",
         "engines/lycoming_o320_d2j/engine.py",
         "engines/lycoming_o320_d2j/harness_routes.py",
-        "engines/lycoming_o320_d2j/interfaces.py",
+        "families/lycoming_parallel_valve/wide_deck/interfaces.py",
         "engines/lycoming_o320_d2j/research/01_d2j_and_c172p.md",
         "engines/lycoming_o320_d2j/research/02_crankcase_and_type1_mounts.md",
         "engines/lycoming_o320_d2j/research/03_crankshaft_and_accessory_housing.md",
         "engines/lycoming_o320_d2j/research/04_lw10828_sump_and_ma4spa_carb.md",
-        "engines/lycoming_o320_d2j/spec.py",
+        "families/lycoming_parallel_valve/wide_deck/spec.py",
         "engines/lycoming_o320_d2j/subassemblies/accessories_and_plumbing.py",
         "engines/lycoming_o320_d2j/subassemblies/accessory_housing.py",
         "engines/lycoming_o320_d2j/subassemblies/carburetor_ma4spa.py",
@@ -414,7 +414,7 @@
         "engines/lycoming_o320_d2j/research/02_crankcase_and_type1_mounts.md",
         "engines/lycoming_o320_d2j/research/03_crankshaft_and_accessory_housing.md",
         "engines/lycoming_o320_d2j/research/04_lw10828_sump_and_ma4spa_carb.md",
-        "engines/lycoming_o320_d2j/spec.py",
+        "families/lycoming_parallel_valve/wide_deck/spec.py",
         "powerplants/c172p_17274010_lycoming_o320_d2j/research/12_c172p_ignition_harness.md",
         "preview-lab/src/arcade/arcade-parts.ts",
         "studies/engine-mounts/research/01_mount_types.md",
@@ -568,7 +568,7 @@
         "engines/lycoming_io320_b1a/research/crankcase.md",
         "engines/lycoming_io320_b1a/spec.py",
         "engines/lycoming_o320_d2j/research/02_crankcase_and_type1_mounts.md",
-        "engines/lycoming_o320_d2j/spec.py",
+        "families/lycoming_parallel_valve/wide_deck/spec.py",
         "engines/lycoming_o320_h2ad/research/01_architecture_and_sources.md",
         "families/lycoming_parallel_valve/valvetrain/camshaft.py",
         "skills/engine-component-research/SKILL.md",
@@ -619,9 +619,9 @@
         "engines/lycoming_io320_b1a/research/10_pa30_9525_accessory_fit.md",
         "engines/lycoming_io320_b1a/spec.py",
         "families/lycoming_parallel_valve/cranktrain/crankshaft.py",
-        "engines/lycoming_o320_d2j/interfaces.py",
+        "families/lycoming_parallel_valve/wide_deck/interfaces.py",
         "engines/lycoming_o320_d2j/research/03_crankshaft_and_accessory_housing.md",
-        "engines/lycoming_o320_d2j/spec.py",
+        "families/lycoming_parallel_valve/wide_deck/spec.py",
         "skills/engine-component-research/SKILL.md",
         "engines/lycoming_o360_a4m/research/01_model_choice_and_differences.md"
       ]
@@ -1693,7 +1693,7 @@
       "cited_by": [
         "powerplants/c172p_17274010_lycoming_o320_d2j/research/12_c172p_ignition_harness.md",
         "engines/lycoming_o320_d2j/harness_routes.py",
-        "engines/lycoming_o320_d2j/spec.py"
+        "families/lycoming_parallel_valve/wide_deck/spec.py"
       ]
     },
     {

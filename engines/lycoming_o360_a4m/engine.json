@@ -1,0 +1,15 @@
+{
+  "schema": "medis.engine/v1",
+  "order": 70,
+  "model": "O-360-A4M",
+  "family": "lycoming_parallel_valve",
+  "type_certificate": "E-286",
+  "parts_catalogue": "PC-306-A4M",
+  "notes": "180 hp, fixed pitch; the O-320's case and piston with a longer stroke, rod and cylinder.",
+  "draft": "Sizes, stations and the clearances inside the case only. Its sump, carburetor, intake pipes and full assembly are still to come (#101).",
+  "model_id": "lycoming-o360-a4m",
+  "short": "a4m",
+  "part_names": "o320",
+  "running_gear": "parallel_valve",
+  "size_gaps": {}
+}

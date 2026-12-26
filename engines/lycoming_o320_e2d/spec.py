@@ -18,7 +18,7 @@ from __future__ import annotations
 
 from core.evidence import Claim, EvidenceStatus, in_claim, mm_claim, scalar_claim
 from engines.lycoming_io320_b1a.spec import S as S_B1A
-from engines.lycoming_o320_d2j.spec import SPEC as D2J_SPEC
+from families.lycoming_parallel_valve.wide_deck.spec import O320_ENVELOPE, WIDE_DECK
 
 D = EvidenceStatus.DOCUMENTED
 ILL = EvidenceStatus.ILLUSTRATIVE
@@ -32,7 +32,7 @@ _LOW_RATIO = 7.0
 _STROKE = 3.875 * 25.4
 CROWN_DROP = _STROKE * (1.0 / (_LOW_RATIO - 1.0) - 1.0 / (_HIGH_RATIO - 1.0))  # 3.28 mm
 
-SPEC: dict[str, Claim] = dict(D2J_SPEC)
+SPEC: dict[str, Claim] = {**WIDE_DECK, **O320_ENVELOPE}
 SPEC.update({
     "compression_ratio": scalar_claim("compression_ratio", _LOW_RATIO, ":1", D, "PC-203-6 Fig. 7 item 6 (14D23915, 7.00:1); TCDS E-274 via " + _NOTE),
     "rated_hp": scalar_claim("rated_hp", 150.0, "hp", D, "TCDS E-274 (O-320-E2D 150 hp at 2700 rpm); " + _NOTE),

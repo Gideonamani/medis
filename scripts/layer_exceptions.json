@@ -21,12 +21,6 @@
   "engines/lycoming_io320_b1a/assemblies/standalone_engine.py": {
     "engines.lycoming_o320_d2j.assemblies.standalone_engine": "The shared assembly code still sits in the O-320-D2J; it should be family code."
   },
-  "engines/lycoming_o320_d2g/interfaces.py": {
-    "engines.lycoming_o320_d2j.interfaces": "Takes the unchanged datums from its sibling; they belong in the family."
-  },
-  "engines/lycoming_o320_d2g/spec.py": {
-    "engines.lycoming_o320_d2j.spec": "Takes the unchanged claims from its sibling's spec; they belong in the family."
-  },
   "engines/lycoming_o320_d2j/assemblies/standalone_engine.py": {
     "engines.lycoming_io320_b1a.spec": "Uses a part or value first modelled for the IO-320-B1A; it should be family code or an accessory.",
     "engines.lycoming_o320_e2d.subassemblies.fuel_pump": "The group list builds the E2D's fuel pump for any engine that fits it; the pump should be family code."
@@ -43,18 +37,13 @@
   "engines/lycoming_o320_e2d/assemblies/standalone_engine.py": {
     "engines.lycoming_o320_d2j.assemblies.standalone_engine": "The shared assembly code still sits in the O-320-D2J; it should be family code."
   },
-  "engines/lycoming_o320_e2d/interfaces.py": {
-    "engines.lycoming_o320_d2j.interfaces": "Takes the unchanged datums from its sibling; they belong in the family."
-  },
   "engines/lycoming_o320_e2d/spec.py": {
-    "engines.lycoming_io320_b1a.spec": "Takes the unchanged claims from its sibling's spec; they belong in the family.",
-    "engines.lycoming_o320_d2j.spec": "Takes the unchanged claims from its sibling's spec; they belong in the family."
+    "engines.lycoming_io320_b1a.spec": "Takes the unchanged claims from its sibling's spec; they belong in the family."
   },
   "engines/lycoming_o320_e2d/subassemblies/crankcase.py": {
     "engines.lycoming_o320_d2j.subassemblies.rear_casting": "The E2D uses the D2J's Type 1 rear mount; it should be family code."
   },
   "engines/lycoming_o320_e2h/interfaces.py": {
-    "engines.lycoming_o320_d2j.interfaces": "Takes the unchanged datums from its sibling; they belong in the family.",
     "engines.lycoming_o320_e2d.interfaces": "Takes the unchanged datums from its sibling; they belong in the family."
   },
   "engines/lycoming_o320_e2h/spec.py": {
