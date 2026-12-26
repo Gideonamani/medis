@@ -51,12 +51,23 @@ class O540A4E5Test(unittest.TestCase):
         self.assertEqual(len(I.CENTER_MAINS), 2)
         for x, (fwd, aft) in zip(I.THRU_STUD_BULKHEAD_XS[1:3], I.CENTER_MAINS):
             self.assertAlmostEqual(x, (fwd + aft) / 2, delta=1.0)
-        along = [x for x, _ in I.SUMP_CASE_BOLT_XY]
-        self.assertEqual(along, sorted(along, reverse=True))
-        self.assertGreater(min(along), I.X_CRANKCASE_REAR)
+
+    def test_the_sump_is_held_as_the_catalogue_counts(self) -> None:
+        # PC-515-A4E5 Fig. 14: 14 studs 25C-11, 7 bolts LW-25-1.13 with nuts, 6 bolts LW-25-1.00 into the housing
+        kinds = [kind for row in I.SUMP_FASTENERS.values() for *_, kind in row]
+        self.assertEqual((kinds.count("stud"), kinds.count("bolt"), 2 * len(I.ACCESSORY_SUMP_BOLT_XY)), (14, 7, 6))
+        self.assertEqual({side: len(row) for side, row in I.SUMP_FASTENERS.items()}, {1: 10, -1: 11})
+        for row in I.SUMP_FASTENERS.values():
+            for x, y, _ in row:
+                self.assertTrue(I.X_CRANKCASE_REAR + 8.0 < x < I.SUMP_FLANGE_X_MAX - 8.0, (x, y))
+                self.assertLessEqual(y, I.SUMP_FLANGE_HALF_WIDTH_Y - 8.0)
+            for i, a in enumerate(row):
+                for b in row[i + 1:]:
+                    self.assertGreater(math.dist(a[:2], b[:2]), 25.0)
+        self.assertTrue(all(x < I.X_CRANKCASE_REAR - 8.0 for x, _ in I.ACCESSORY_SUMP_BOLT_XY))
 
     def test_what_a_six_has_not_is_left_out(self) -> None:
-        for name in ("dynafocal_ear", "DATUMS", "OIL_FILLER_BOSS_PROFILE", "CRANK_GEAR_TEETH", "X_CENTER_MAIN_START"):
+        for name in ("dynafocal_ear", "DATUMS", "OIL_FILLER_BOSS_PROFILE", "CRANK_GEAR_TEETH", "X_CENTER_MAIN_START", "SUMP_CASE_BOLT_XY"):
             self.assertFalse(hasattr(I, name), name)
 
     def test_one_propeller_bushing_marks_the_flange(self) -> None:

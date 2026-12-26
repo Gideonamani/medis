@@ -83,6 +83,18 @@ def chamber_gaps(case: m3.Manifold, side: int) -> list[str]:
     return gaps
 
 
+def as_arrays(solids) -> list[tuple]:
+    """(points, triangles) of each solid, closed along its edges."""
+    out = []
+    for solid in solids:
+        points, faces = solid.tessellate(MESH_MM, 0.25)
+        vertices, index = np.unique(np.round([(p.X, p.Y, p.Z) for p in points], 5), axis=0, return_inverse=True)
+        faces = index.reshape(-1)[np.array(faces)]
+        faces = faces[(faces[:, 0] != faces[:, 1]) & (faces[:, 1] != faces[:, 2]) & (faces[:, 0] != faces[:, 2])]
+        out.append((vertices, faces.astype(np.uint64)))
+    return out
+
+
 def arrays(name: str, *args) -> tuple[list[tuple], list[str]]:
     """One part as plain arrays, which a worker can send back, and what is wrong with it."""
     with sharing(once):
@@ -95,14 +107,7 @@ def arrays(name: str, *args) -> tuple[list[tuple], list[str]]:
             faults.append(f"half {args}: {len(solids)} solids")
         if abs(solids[0].bounding_box().min.X - I.X_CRANKCASE_REAR) > 0.01:
             faults.append(f"half {args}: does not end at the rear face")
-    out = []
-    for solid in solids:
-        points, faces = solid.tessellate(MESH_MM, 0.25)
-        vertices, index = np.unique(np.round([(p.X, p.Y, p.Z) for p in points], 5), axis=0, return_inverse=True)
-        faces = index.reshape(-1)[np.array(faces)]
-        faces = faces[(faces[:, 0] != faces[:, 1]) & (faces[:, 1] != faces[:, 2]) & (faces[:, 0] != faces[:, 2])]
-        out.append((vertices, faces.astype(np.uint64)))
-    return out, faults
+    return as_arrays(solids), faults
 
 
 def mesh(parts: list[tuple]) -> m3.Manifold:

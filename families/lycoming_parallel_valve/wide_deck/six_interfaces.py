@@ -24,7 +24,7 @@ LEFT_OUT = ("DATUMS", "ALT_ADJUSTING_BOSS", "X_CENTER_MAIN_CENTER", "X_CENTER_MA
             "X_TIMING_GEAR_CENTER", "GOVERNOR_MOUNT_YZ", "FUEL_PUMP_MOUNT_YZ", "VACUUM_MOUNT_YZ", "GOV_OIL_BOSS_XYZ",
             "FILLER", "COOLER_LANDS", "OIL_COOLER_PORTS", "OIL_SCREEN_MOUNT_YZ", "REAR_GASKET_TRACE",
             "CRANK_GEAR_TEETH", "IDLER_GEAR_TEETH", "CAM_GEAR_TEETH", "CRANK_GEAR_PD", "IDLER_GEAR_PD", "CAM_GEAR_PD",
-            "X_ACCESSORY_BACK", "ACCESSORY_HOUSING_OPTIONS", "OIL_RELIEF_BOSS_XYZ", "PROP_FLANGE_BUSHINGS")
+            "SUMP_CASE_BOLT_XY", "X_ACCESSORY_BACK", "ACCESSORY_HOUSING_OPTIONS", "OIL_RELIEF_BOSS_XYZ", "PROP_FLANGE_BUSHINGS")
 LEFT_OUT_STARTS = ("DYNAFOCAL", "X_DYNAFOCAL", "LEGACY", "OIL_FILLER", "MAGNETO", "REBUILT_COOLER")
 globals().update({n: getattr(FOUR, n) for n in FOUR.__all__
                   if n.isupper() and n not in LEFT_OUT and not n.startswith(LEFT_OUT_STARTS)})
@@ -69,14 +69,23 @@ TOP_SPINE_BOLT_XS = (-178.0, -239.0, -299.0, -360.0, -420.0, -481.0, -541.0, -61
 LIFTING_STRAP_BOLT_XS = (TOP_SPINE_BOLT_XS[0], TOP_SPINE_BOLT_XS[-1])
 SUMP_BAY_SPLIT_BOLT_XS = (-361.0, -420.0, -480.0, -541.0, -600.0, -658.0)  # the last one is in the rear bearing's wall
 
-# illustrative until the sump is drawn: the four's bolts at the front and the rear corner, and an even row between them
-_SIDE_FROM, _SIDE_TO, _GAPS = FOUR.SUMP_CASE_BOLT_XY[3][0], X_CRANKCASE_REAR + 46.0, 6
-SUMP_CASE_BOLT_XY = (
-    *FOUR.SUMP_CASE_BOLT_XY[:3],
-    *((_SIDE_FROM + (_SIDE_TO - _SIDE_FROM) * k / _GAPS, FOUR.SUMP_CASE_BOLT_XY[3][1]) for k in range(_GAPS + 1)),
-    (X_CRANKCASE_REAR + 9.5, FOUR.SUMP_CASE_BOLT_XY[-1][1]),
-)
-ACCESSORY_SUMP_BOLT_XY = tuple((x - FOUR.X_CRANKCASE_REAR + X_CRANKCASE_REAR, u) for x, u in FOUR.ACCESSORY_SUMP_BOLT_XY)
+# --- the sump joint (dossier 05 of the O-540-A4E5) ---
+# reconstructed: PC-515-A4E5 Fig. 14, scaled by the front row and the four rear holes, and a photograph of the LW-13901.
+# The two sides differ, and the flange is wider than a four's. Each entry is x ahead of the rear face, |y|, and what
+# holds there: a stud in the sump, or a bolt from below with a nut on the case.
+SUMP_FLANGE_HALF_WIDTH_Y = 184.0
+_FRONT, _SIDE, _REAR_CORNER = 381.3, 176.0, (28.0, 130.0, "stud")
+SUMP_FASTENERS = {side: tuple((X_CRANKCASE_REAR + x, y, kind) for x, y, kind in (*front, (_FRONT - 2.0, 157.0, "stud"), *along, _REAR_CORNER))
+                  for side, front, along in (
+    (1, ((_FRONT, 38.0, "bolt"), (_FRONT, 102.0, "bolt")),
+     ((338.0, _SIDE, "bolt"), (274.0, _SIDE, "stud"), (215.0, _SIDE, "bolt"), (152.0, _SIDE, "stud"), (102.0, _SIDE, "stud"), (49.0, _SIDE, "stud"))),
+    (-1, ((_FRONT, 38.0, "bolt"), (_FRONT, 102.0, "stud")),
+     ((316.5, _SIDE, "stud"), (277.0, _SIDE, "stud"), (238.0, _SIDE, "bolt"), (179.0, _SIDE, "stud"), (137.0, _SIDE, "stud"),
+      (101.5, _SIDE, "bolt"), (53.0, _SIDE, "stud"))),
+)}
+SUMP_CASE_BOLTS = {side: tuple((x, y) for x, y, _ in row) for side, row in SUMP_FASTENERS.items()}
+ACCESSORY_SUMP_BOLT_XY = ((X_CRANKCASE_REAR - 48.0, 25.0), (X_CRANKCASE_REAR - 48.0, 72.0), (X_CRANKCASE_REAR - 9.5, 92.0))
+SUMP_PICKUP_XY = (X_CRANKCASE_REAR - 59.0, 0.0)  # the oil's way up from the suction screen to the housing
 
 __all__ = ["cylinders", "tappet_guide_at", *sorted(n for n in globals() if n.isupper() and n[0] != "_"
                                                    and n not in ("S", "FOUR", "LEFT_OUT", "LEFT_OUT_STARTS"))]

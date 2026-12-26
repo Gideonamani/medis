@@ -590,6 +590,11 @@ def _build_main_barrel_and_nose(v: Variant, side: int) -> bd.Solid:
     return C.fuse_all([core_hull, *bolt_ears])
 
 
+def sump_bolts(I, side: int) -> tuple[tuple[float, float], ...]:
+    """(x, |y|) of one half's sump bolts. An engine whose two halves differ states them by side in `SUMP_CASE_BOLTS`."""
+    return I.SUMP_CASE_BOLTS[side] if hasattr(I, "SUMP_CASE_BOLTS") else I.SUMP_CASE_BOLT_XY
+
+
 def _build_rear_sump_skirt(v: Variant, side: int) -> bd.Solid:
     """Build the watertight softly flared rear-half oil sump bay with a thin scalloped
     (~15 mm wide, ~9.5 mm thick) perimeter gasket flange (X = -310..-506, Z = -152).
@@ -611,7 +616,7 @@ def _build_rear_sump_skirt(v: Variant, side: int) -> bd.Solid:
     sump_flange = _extrude_xy_z(side, flange_xu, z_sump - 1.5, z_sump + 9.5, corner_r=30.0, skip_u0=True)
 
     scallops: list[bd.Solid] = []
-    for sx, su in I.SUMP_CASE_BOLT_XY:
+    for sx, su in sump_bolts(I, side):
         scallops.append(C.cyl_along((sx, side * su, z_sump - 1.5), (sx, side * su, z_sump + 10.5), 18.5))
 
     # 2. Smooth 7-station curved cast sump skirt (sweeps organically from horizontal sump flange into
@@ -1433,7 +1438,7 @@ def _build_precision_bores(
         holes.append(C.cyl_x(x_rear - 2.0, x_rear + 14.0, I.REAR_CASTING_BOLT_CLEARANCE, y=y, z=z))
 
     # --- 9. Oil Sump Perimeter Bolt Holes (matched exactly to scalloped flange ears!) ---
-    for sx, su in I.SUMP_CASE_BOLT_XY:
+    for sx, su in sump_bolts(I, side):
         holes.append(C.cyl_along((sx, side * su, I.SUMP_FLANGE_Z - 4.0), (sx, side * su, I.SUMP_FLANGE_Z + 14.0), I.REAR_CASTING_BOLT_CLEARANCE))
 
     # --- 10. Asymmetric Accessory Pad Holes & Boss Bores ---
@@ -2194,7 +2199,7 @@ HALF_DATUMS = (
     "DYNAFOCAL_COUNTERBORE", "FILLER", "FRONT_MAIN_CLAMP_BOLT_XZS", "IDLER_GEAR_CENTERS_YZ",
     "NOSE_SLOPE_BOLT_XZS", "OIL_FILLER_AXIS", "OIL_FILLER_BOSS_PROFILE", "OIL_FILLER_BOSS_XYZ",
     "REAR_CASTING_BOLT_CLEARANCE", "STARTER_PAD_TILT_DEG", "STARTER_PAD_X_RANGE", "STARTER_PAD_Y_RANGE",
-    "STARTER_PAD_Z_INNER", "SUMP_BAY_SPLIT_BOLT_XS", "SUMP_CASE_BOLT_XY", "SUMP_FLANGE_HALF_WIDTH_Y",
+    "STARTER_PAD_Z_INNER", "SUMP_BAY_SPLIT_BOLT_XS", "SUMP_CASE_BOLTS", "SUMP_CASE_BOLT_XY", "SUMP_FLANGE_HALF_WIDTH_Y",
     "SUMP_FLANGE_INNER_HALF_Y", "SUMP_FLANGE_X_MAX", "SUMP_FLANGE_Z", "TAPPET_BOSS_DX", "TAPPET_BOSS_Z", "THRU_STUD_BULKHEAD_XS", "THRU_STUD_Z", "TOP_SPINE_BOLT_XS", "WIDE_DECK_STUD_PATTERN",
     "X_CENTER_MAIN_END", "X_CENTER_MAIN_START", "X_CRANKCASE_REAR", "X_FRONT_MAIN_END",
     "X_FRONT_MAIN_START", "X_REAR_MAIN_START", "X_REAR_WALL",
