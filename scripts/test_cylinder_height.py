@@ -15,7 +15,7 @@ class CylinderHeight(unittest.TestCase):
 
         self.CA, self.I = cylinder_assembly, reference_interfaces
 
-    def test_the_barrel_grows_at_its_top_and_keeps_its_fin_spacing(self) -> None:
+    def test_the_barrel_grows_at_its_top_and_spreads_its_fins(self) -> None:
         drawn, longer = self.CA._barrel(), self.CA._barrel(LIFT)
         self.assertTrue(longer.is_valid)
         self.assertEqual(len(longer.solids()), 1)
@@ -23,12 +23,16 @@ class CylinderHeight(unittest.TestCase):
         self.assertAlmostEqual(b.min.Z, a.min.Z, places=6)
         self.assertAlmostEqual(b.max.Z, a.max.Z + LIFT, places=6)
 
-        def lowest_fin(barrel):
+        def fins(barrel):
             r = self.CA.S.barrel_fin_radius
-            return min(f.center().Z for f in barrel.faces() if f.geom_type.name == "CYLINDER" and r - 1.1 < f.radius < r + .1)
+            return sorted(f.center().Z for f in barrel.faces() if f.geom_type.name == "CYLINDER" and r - 1.1 < f.radius < r + .1)
 
-        # The extra fins fill the extra length, so the plain part above the flange stays as long, within half a pitch.
-        self.assertLess(abs(lowest_fin(longer) - lowest_fin(drawn)), self.CA.S.barrel_fin_pitch / 2)
+        # Same number of fins, further apart: the plain part above the flange stays as long, and so does the gap under the head.
+        short, tall = fins(drawn), fins(longer)
+        self.assertEqual(len(short), int(self.CA.S.barrel_fin_count))
+        self.assertEqual(len(tall), len(short))
+        self.assertAlmostEqual(tall[0], short[0], places=6)
+        self.assertAlmostEqual(tall[1] - tall[0], self.CA.S.barrel_fin_pitch + LIFT / len(short), places=6)
 
     def test_the_tube_in_the_head_and_its_seat_in_the_case_share_one_line(self) -> None:
         import build123d as bd

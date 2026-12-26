@@ -2145,6 +2145,39 @@
       "cited_by": [
         "engines/lycoming_o360_a4m/research/01_model_choice_and_differences.md"
       ]
+    },
+    {
+      "id": "case-cylinder-photos-2026-12-26",
+      "doc_no": "Case and cylinder photos",
+      "title": "Open crankcases and parallel-valve cylinders, four photographs",
+      "publisher": "Not recorded; supplied by the owner",
+      "kind": "photo-set",
+      "edition": "Undated, collected 26 December 2026",
+      "applicability": "1: Superior XP-360 case half with a camshaft. 2: Superior SL36006W-A21P cylinder. Both as identified by the supplier of the photographs; they are replacement parts, not Lycoming's. 3: an unidentified six-throw engine that looks like a Continental, not for Lycoming sizes. 4: an unidentified parallel-valve cylinder, side view.",
+      "purpose": "Barrel fin diameter, spacing and count, where the O-360's extra cylinder height goes, and the height and thickness of the camshaft.",
+      "supports": [
+        "lycoming_o360_a4m",
+        "lycoming_io320_b1a"
+      ],
+      "source": {
+        "landing_url": null,
+        "retrieved": "2026-12-26",
+        "provenance": "Collected and supplied by the owner; the page of each photograph was not recorded. Third-party photographs, kept for reference only."
+      },
+      "file": {
+        "name": "Case_and_cylinder_photos_2026-12-26.zip",
+        "bytes": 290035,
+        "sha256": "3c81f415b8b7cfb1bc48a97c3cc2ed9c4984afa313c362a97f26b6a25961e600"
+      },
+      "drive": {
+        "id": "1vqzZ3OyEELaGBcaT1rLfB8UO29XQtSdY",
+        "path": "MEDIS/Reference/Lycoming/Case_and_cylinder_photos_2026-12-26.zip"
+      },
+      "integrity_check": "2026-12-26: hash computed from the archive uploaded; Drive reports the same byte count.",
+      "cited_by": [
+        "engines/lycoming_o360_a4m/research/01_model_choice_and_differences.md",
+        "engines/lycoming_io320_b1a/research/06_cylinder_assembly.md"
+      ]
     }
   ]
 }
