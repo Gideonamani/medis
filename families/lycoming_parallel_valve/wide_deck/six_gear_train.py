@@ -4,11 +4,12 @@
       -> 26T front row of the left idler 71668 -> 26T camshaft gear          (camshaft 0.5 to 1)
       -> 26T front row of the right idler 71668
     36T rear row of either idler -> 12T magneto gear                         (magnetos 1.5 to 1)
+    36T gear at the camshaft's front -> 19T governor idler LW-10541, then a pair of equal bevel gears  (governor 0.947 to 1)
 
 A six turns its magnetos half as fast again as a four, so each idler has a second, larger row for them. Lycoming 60294-7-13
 Fig. 2-8 draws the train and gives the ratios, but no tooth counts. These are the whole numbers that give every published
 ratio at once: 0.500, 1.500, 1.300 for a vacuum pump (26 on 10) and 1.385 for a hydraulic pump (36 on 13). The 36 was also
-counted on a photograph of an idler. Dossier 07 of the O-540-A4E5 has the working.
+counted on a photograph of an idler, and the governor's 19 on its figure. Dossiers 07 and 10 of the O-540-A4E5 have the working.
 
 Importing this builds no solid.
 """
@@ -42,6 +43,10 @@ CAM_YZ = (0.0, S.camshaft_z)
 # against 97.0 there and 98.6 on photograph 01. The right magneto mirrors the left, and the right idler meets it.
 IDLER_LEFT_YZ = _between((0.0, 0.0), CRANK_TO_IDLER, CAM_YZ, IDLER_TO_CAM, -1)
 MAGNETO_YZ = (IDLER_LEFT_YZ[0] + sqrt(IDLER_TO_MAGNETO ** 2 - (16.0 - IDLER_LEFT_YZ[1]) ** 2), 16.0)
+GOV_DRIVER_T, GOV_IDLER_T, GOV_BEVEL_T, GOV_MODULE = 36, 19, 17, 25.4 / 12.0  # the 12 pitch and the 17 are reconstructed
+GOVERNOR_XZ = (-65.5, 69.0)   # reconstructed: the governor's axis, across the engine (`six_case`)
+# derived: on the governor's axis, where its spur gear meets the camshaft's: 36.6 mm left of the split, 33 on PC-515-A4E5 Fig. 2
+GOV_IDLER_YZ = (sqrt(((GOV_DRIVER_T + GOV_IDLER_T) * GOV_MODULE / 2.0) ** 2 - (S.camshaft_z - GOVERNOR_XZ[1]) ** 2), GOVERNOR_XZ[1])
 IDLER_RIGHT_YZ = _between((0.0, 0.0), CRANK_TO_IDLER, (-MAGNETO_YZ[0], MAGNETO_YZ[1]), IDLER_TO_MAGNETO, 1)
 
 
@@ -52,6 +57,8 @@ def gear_train(crank_sign: int) -> GearTrain:
         Gear("idler_ul", ("71668_idler_gear_left",), IDLER_LEFT_YZ, IDLER_T, "crank", evidence=f"derived: {fig}; rear row 36T, counted"),
         Gear("idler_lr", ("71668_idler_gear_right",), IDLER_RIGHT_YZ, IDLER_T, "crank", evidence=f"derived: {fig}; rear row 36T, counted"),
         Gear("cam", ("15n23374_camshaft",), CAM_YZ, CAM_T, "idler_ul", evidence=f"derived: 0.50 to 1, {fig}"),
+        Gear("gov_idler", ("lw-10541",), GOV_IDLER_YZ, GOV_IDLER_T, "cam", driver_teeth=GOV_DRIVER_T,
+             evidence="derived: 0.947 to 1, Lycoming 60297-43 App. A; 19T counted on PC-515-A4E5 Fig. 2"),
         *(Gear(key, (number,), (side * MAGNETO_YZ[0], MAGNETO_YZ[1]), MAGNETO_T, idler, driver_teeth=IDLER_MAGNETO_T,
                evidence=f"derived: 1.50 to 1 from 36T, {fig}")
           for key, number, side, idler in (("mag_left", "lw-19096", 1, "idler_ul"), ("mag_right", "lw-19100", -1, "idler_lr"))),

@@ -8,6 +8,7 @@ import build123d as bd
 from cad import model
 from cad.build123d import memo
 
+from core.shape_ops import single_solid
 from engines.lycoming_o540_a4e5 import interfaces as I
 from engines.lycoming_o540_a4e5.spec import S
 from families.lycoming_parallel_valve import crankcase, mount_bracket, six_case
@@ -21,7 +22,8 @@ def _mount_stock(side: int) -> bd.Solid:
 
 
 def _machine(case: bd.Solid, side: int) -> bd.Solid:
-    return mount_bracket.finish_pad(six_case.dress(crankcase.Variant(I, S), case, side), PADS[side])
+    machined = mount_bracket.finish_pad(six_case.dress(crankcase.Variant(I, S), case, side), PADS[side])
+    return six_case.longer_nose(single_solid(machined, "case half with its mount pad"), I.X_CRANKCASE_NOSE)
 
 
 def _case_land(side: int) -> bd.Solid:

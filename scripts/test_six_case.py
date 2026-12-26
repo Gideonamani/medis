@@ -74,6 +74,16 @@ class SixCaseTest(unittest.TestCase):
         for u, v in X.dipstick_studs():
             self.assertGreater(math.hypot(u, v) - X.DIP_BORE / 2 - X.DIP_STUD_D / 2, 6.0)
 
+    def test_the_governors_gears_fit_their_room(self) -> None:
+        from families.lycoming_parallel_valve.wide_deck import six_gear_train as T, six_governor_drive as G
+
+        X, tip = self.X, 0.92 * T.GOV_MODULE
+        self.assertAlmostEqual(abs(T.gear_train(1).speed("gov_idler")), 0.947, places=3)   # 60297-43 App. A
+        self.assertAlmostEqual(math.dist(T.CAM_YZ, T.GOV_IDLER_YZ), (T.GOV_DRIVER_T + T.GOV_IDLER_T) * T.GOV_MODULE / 2, places=6)
+        self.assertGreater(X.CAM_GEAR_ROOM_R - (T.GOV_DRIVER_T * T.GOV_MODULE / 2 + tip), 2.0)
+        self.assertGreater(X.IDLER_POCKET[1] / 2 - (T.GOV_IDLER_T * T.GOV_MODULE / 2 + tip), 1.0)
+        self.assertGreater(X.GEAR_ROOM[1] - (T.GOV_IDLER_YZ[0] + G.R_BEVEL), 2.0)
+
     def test_the_ridge_carries_the_front_bolt(self) -> None:
         X = self.X
         (x, z), low = X.NOSE_BOLT_XZS

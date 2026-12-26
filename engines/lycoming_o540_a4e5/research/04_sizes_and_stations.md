@@ -42,6 +42,8 @@ In the code, `X_REAR_WALL` is where a four's rear face would be. The bosses, rib
 
 ## Propeller flange
 
+The case's nose, the slinger and the flange stand 17 mm further forward than the four's model has them ([dossier 10](10_governor_drive_and_front_end.md)).
+
 SI-1098Q, Table 1, for this model: flange 0.38 in thick, 1/2 in bolts. One `72060-S` in the indexed hole, one `72061-S` opposite it and four `72062-S`. We letter from the indexed hole, as on the A4M; the table calls that hole F. The parts catalogue lists other bushings (dossier 01, open point 4).
 
 ## Checked

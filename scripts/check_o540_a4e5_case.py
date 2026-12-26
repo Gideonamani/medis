@@ -38,12 +38,10 @@ from engines.lycoming_o540_a4e5.subassemblies import crankcase as CC  # noqa: E4
 from families.lycoming_parallel_valve import six_case  # noqa: E402
 from families.lycoming_parallel_valve.wide_deck.six_gear_train import MAGNETO_YZ  # noqa: E402
 from families.lycoming_parallel_valve.crankcase import CHAMBER_SIDE_UZ, CHAMBER_WALL, crank_bays  # noqa: E402
-from engines.lycoming_o540_a4e5.subassemblies import counterweights as Q  # noqa: E402
+from engines.lycoming_o540_a4e5.subassemblies import counterweights as Q, rear_gears as R  # noqa: E402
 from families.lycoming_parallel_valve.cranktrain import counterweights as W, piston_rod as P  # noqa: E402
 from families.lycoming_parallel_valve.cranktrain.crankshaft import build_crankshaft  # noqa: E402
 from families.lycoming_parallel_valve.datums import REAR_JOINT_DOWELS_YZ  # noqa: E402
-from families.lycoming_parallel_valve.valvetrain import camshaft as K  # noqa: E402
-from families.lycoming_parallel_valve.valvetrain.cam_layout import cam_journals, cam_lobes  # noqa: E402
 from families.lycoming_parallel_valve.wide_deck import rear_joint  # noqa: E402
 from scripts.part_store import once  # noqa: E402
 
@@ -66,9 +64,7 @@ def crank() -> list[bd.Shape]:
 
 
 def cam() -> list[bd.Shape]:
-    lobes, _ = cam_lobes(I.CYLINDERS, I.TAPPET_BOSS_DX, I.CRANK_ROTATION_SIGN)
-    journals = cam_journals(-110.0, tuple((b, a) for a, b, _ in crank_bays(I)), I.X_REAR_WALL)
-    return [K._cam_body(0.0, journals, lobes, (I.X_REAR_WALL - 0.45, I.X_REAR_WALL + 1.8))]
+    return [R.cam_body()]
 
 
 def rod() -> list[bd.Shape]:

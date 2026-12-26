@@ -46,11 +46,8 @@ The round boss under the right mount pad on photograph 18 is already on our case
 - A 34 mm tube along the dipstick's axis passes cylinder 5's head with 1.6 mm to spare. The real tube's size and length are not known well enough to call that a clearance.
 - The rear face is 157 mm behind cylinder 5 on photograph 18, so 99 mm behind cylinder 6. That is the third source to give 98 to 101 mm ([dossier 02](02_engine_mount_brackets.md)).
 
-## Still to build
+## Then built
 
-1. **The governor's gears** (Fig. 2). The housing has their room and the driven gear's bore. The manual gives the ratio, 0.947 to 1 (`documented`), and says a spur gear on the camshaft drives them. No source held shows that gear or the tooth counts, so they wait for the six's camshaft.
-2. **The dipstick** (Fig. 13): adapter `LW-18482`, tube `75735`, gage `LW-16783-5`. **The oil filler** extension and cap.
-3. **The second lifting strap.** The side view puts them at X −178 and −611. The shared hardware places one.
-4. **Ridge bolts.** The side view shows them at X −178, −239, −299, −360, −420, −481, −541 and −611. Done: they are in the family's `six_interfaces.py`.
+The governor's gears, the dipstick, the oil filler, both lifting straps and the starter ring: [dossier 10](10_governor_drive_and_front_end.md). The ridge bolts' stations are in the family's `six_interfaces.py`.
 
 Takeaway: a new variant made by stretching an old one inherits the old one's features and misses its own. Compare a bare-case photograph from each side before calling a case done.

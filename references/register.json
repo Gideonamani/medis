@@ -2174,7 +2174,8 @@
         "engines/lycoming_o360_a4m/research/01_model_choice_and_differences.md",
         "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md",
         "engines/lycoming_o540_a4e5/spec.py",
-        "engines/lycoming_o540_a4e5/research/04_sizes_and_stations.md"
+        "engines/lycoming_o540_a4e5/research/04_sizes_and_stations.md",
+        "engines/lycoming_o540_a4e5/research/10_governor_drive_and_front_end.md"
       ]
     },
     {
@@ -2316,7 +2317,11 @@
         "engines/lycoming_o540_a4e5/research/08_counterweights.md",
         "engines/lycoming_o540_a4e5/spec.py",
         "families/lycoming_parallel_valve/wide_deck/six_interfaces.py",
-        "engines/lycoming_o540_a4e5/research/09_magnetos_and_drives.md"
+        "engines/lycoming_o540_a4e5/research/09_magnetos_and_drives.md",
+        "engines/lycoming_o540_a4e5/research/10_governor_drive_and_front_end.md",
+        "families/lycoming_parallel_valve/wide_deck/six_governor_drive.py",
+        "families/lycoming_parallel_valve/wide_deck/six_starter_ring.py",
+        "families/lycoming_parallel_valve/wide_deck/six_fittings.py"
       ]
     },
     {
@@ -2354,7 +2359,10 @@
         "engines/lycoming_o540_a4e5/research/03_case_pads_and_openings.md",
         "engines/lycoming_o540_a4e5/spec.py",
         "families/lycoming_parallel_valve/wide_deck/six_interfaces.py",
-        "engines/lycoming_o540_a4e5/research/04_sizes_and_stations.md"
+        "engines/lycoming_o540_a4e5/research/04_sizes_and_stations.md",
+        "engines/lycoming_o540_a4e5/research/10_governor_drive_and_front_end.md",
+        "families/lycoming_parallel_valve/wide_deck/six_gear_train.py",
+        "families/lycoming_parallel_valve/wide_deck/six_starter_ring.py"
       ]
     },
     {
@@ -2517,6 +2525,102 @@
       "drive": {
         "id": "1DehAE465JwXNnKmC2ZNfew9PP4Qwi45N",
         "path": "MEDIS/Reference/Accessory makers/MEDIS_MA-4-5_Research_Dossier.pdf"
+      },
+      "integrity_check": "2026-12-26: Hash computed from the copy uploaded; Drive reports the same byte count.",
+      "cited_by": [
+        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md"
+      ]
+    },
+    {
+      "id": "medis-slick-6351-dossier",
+      "doc_no": "Slick 6351 research dossier",
+      "title": "Component Research Dossier: Champion / Slick 6351 Magneto",
+      "publisher": "Compiled for MEDIS; supplied by the owner",
+      "kind": "research-dossier",
+      "edition": "Compiled 27 December 2026",
+      "applicability": "Slick 6351 (`66LC35SDNN`), both magnetos of the O-540-A4E5",
+      "purpose": "A compiled guide, not a primary source: the 6351's parts list, inner parts, limits, motions and the addresses of the maker's documents. Its outside sizes and tooth counts are open. Check a value at its source before a model relies on it.",
+      "supports": [
+        "lycoming_o540_a4e5"
+      ],
+      "source": {
+        "landing_url": null,
+        "retrieved": "2026-12-26",
+        "provenance": "Supplied by the owner on 26 December 2026; who compiled it was not recorded"
+      },
+      "file": {
+        "name": "MEDIS_Slick_6351_Research_Dossier.pdf",
+        "bytes": 1721944,
+        "pages": 11,
+        "sha256": "5863986a8f18efc965c04b9513070177d9088147bbbbc8a80b23321907304f9f"
+      },
+      "drive": {
+        "id": "1UNbIkwZZlx4Nl1DcZDCvaHvjb595j3Gc",
+        "path": "MEDIS/Reference/Accessory makers/MEDIS_Slick_6351_Research_Dossier.pdf"
+      },
+      "integrity_check": "2026-12-26: Hash computed from the copy uploaded; Drive reports the same byte count.",
+      "cited_by": [
+        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md"
+      ]
+    },
+    {
+      "id": "medis-erb-8011-dossier",
+      "doc_no": "ERB-8011 research dossier",
+      "title": "Component Research Dossier: Hartzell ERB-8011 Starter (24 V)",
+      "publisher": "Compiled for MEDIS; supplied by the owner",
+      "kind": "research-dossier",
+      "edition": "Compiled 27 December 2026",
+      "applicability": "Hartzell ERB-8011 (`31B26040`), the starter of the O-540-A4E5",
+      "purpose": "A compiled guide, not a primary source: the starter's identity, pinion, inner parts, motions and the addresses of the maker's documents. It calls the 12 V ERZ-8011 the same outside. Its outside sizes, mounting pattern and inner ratio are open. Check a value at its source before a model relies on it.",
+      "supports": [
+        "lycoming_o540_a4e5"
+      ],
+      "source": {
+        "landing_url": null,
+        "retrieved": "2026-12-26",
+        "provenance": "Supplied by the owner on 26 December 2026; who compiled it was not recorded"
+      },
+      "file": {
+        "name": "MEDIS_Hartzell_ERB-8011_Research_Dossier.pdf",
+        "bytes": 672646,
+        "pages": 6,
+        "sha256": "149ab69e5aef13fb37ea2eca73ea142cd6107e4ed33f7dd0e9ed22b90b1b294c"
+      },
+      "drive": {
+        "id": "1hKYm-Vmw3bUuwHj3V9MLK4Gcn74GpEgE",
+        "path": "MEDIS/Reference/Accessory makers/MEDIS_Hartzell_ERB-8011_Research_Dossier.pdf"
+      },
+      "integrity_check": "2026-12-26: Hash computed from the copy uploaded; Drive reports the same byte count.",
+      "cited_by": [
+        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md"
+      ]
+    },
+    {
+      "id": "medis-b-4-2-dossier",
+      "doc_no": "B-4-2 research dossier",
+      "title": "Component Research Dossier: Hartzell B-4-2 Propeller Governor",
+      "publisher": "Compiled for MEDIS; supplied by the owner",
+      "kind": "research-dossier",
+      "edition": "Compiled 27 December 2026",
+      "applicability": "Hartzell B-4-2 governor, as listed for the Piper PA-24-250 with the O-540-A1A and its 0.895 to 1 drive; not listed there for the O-540-A4E5, whose drive is 0.947 to 1",
+      "purpose": "A compiled guide, not a primary source: the governor's outside, inner parts, motions, torques and the addresses of the maker's documents. Its sizes are open. Check a value at its source before a model relies on it.",
+      "supports": [
+        "lycoming_o540_a4e5"
+      ],
+      "source": {
+        "landing_url": null,
+        "retrieved": "2026-12-26",
+        "provenance": "Supplied by the owner on 26 December 2026; who compiled it was not recorded"
+      },
+      "file": {
+        "name": "MEDIS_Hartzell_B-4-2_Research_Dossier.pdf",
+        "bytes": 1181572,
+        "pages": 8,
+        "sha256": "ab1c46b3076d98f0492c0fccfb1278bdf4703a4b8166cd6b984e3acd7589420e"
+      },
+      "drive": {
+        "id": "1vfi0pGfRLCzVwvMIZnCzcfYakiHzwC47",
+        "path": "MEDIS/Reference/Accessory makers/MEDIS_Hartzell_B-4-2_Research_Dossier.pdf"
       },
       "integrity_check": "2026-12-26: Hash computed from the copy uploaded; Drive reports the same byte count.",
       "cited_by": [
