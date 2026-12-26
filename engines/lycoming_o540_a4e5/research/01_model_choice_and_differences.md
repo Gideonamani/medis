@@ -133,7 +133,7 @@ The shared housing gasket means the rear joint has the same outline.
 |---|---|---|---|---|
 | Crankcase | `11B20061-1SH` | `11E24101-S1-S` | One more bay; governor pad on the front left | Figs. 3 and 7; side and top views |
 | Crankshaft | `13B47134` | `13E47622` | Six throws; ears for two counterweights at the rear web; hollow nose with a plug, for the propeller oil | Fig. 5 |
-| Counterweights | None | `LW-19227` ×2, on rollers | New. They swing, so they must be separate parts | Fig. 5 |
+| Counterweights | None | `LW-19227` ×2, on rollers | Done, separate parts ([dossier 08](08_counterweights.md)) | Fig. 5 |
 | Crankshaft gear | `13S19646` | `13S19647` | Tooth count not published | Fig. 5 |
 | Camshaft | `LW-18840` or `15M23452` | `15N23374` | Twelve lobes, or fewer if some are shared, and a gear for the governor drive | Fig. 6 |
 | Idler gears | `74996` | `71668` ×2 | They turn the magnetos at 1.5 to 1 | Fig. 6 |
@@ -150,7 +150,7 @@ The shared housing gasket means the rear joint has the same outline.
 ## Open points, most useful first
 
 1. **Photographs.** Mostly answered by the owner's set of 26 December 2026 (below). Still useful: the crankshaft square from the side with a ruler, the rear of the engine square on with the housing off, and the camshaft with its gear.
-2. **Counterweights.** The parts list has two rollers of the 6.3 order and two of the 5.1. The manual says "one 5th order and one 6th order". How far each swings is not published; draw them at rest. Photographs show where they hang: both on the long web between crankpins 5 and 6.
+2. **Counterweights, settled** in [dossier 08](08_counterweights.md). The parts list has two rollers of the 6.3 order and two of the 5.1. The manual says "one 5th order and one 6th order". How far each swings is not published; draw them at rest. Photographs show where they hang: both on the long web between crankpins 5 and 6.
 3. **Gear teeth, partly.** Not published for `13S19647`, `71668` or the camshaft gear. On an IO-540 the upper row of a crankshaft idler has **36** (33 in sight, room for 3 behind its hub). A loose gear sold as an IO-540-C4B5 camshaft gear has **34**, but nothing confirms which gear it is. The idler's lower row and the crankshaft gear are too hidden to count. The camshaft at half speed and the magnetos at 1.5 to 1 must both come out before any count is used.
 4. **Propeller flange bushings.** The catalogue lists `75656-S` ×4, `72155-S` and `75657-S`. SI 1098Q gives `72062-S` and `72061-S` for this model. Both may be current at different dates.
 5. **Magneto.** 6351 in the catalogue (April 2012), S6LN-21 in the manual (June 2012), and the harness is called Slick M-2961/M-2962. The body is assumed alike.
@@ -191,7 +191,7 @@ Nineteen photographs, `lyc-540-photos-2026-12-26`, with the page each came from.
 | 01, 17: IO-540 from below | The sump opening spans the two rear pairs of cylinders and ends behind the front pair, where the case is closed underneath. Three pairs of open brackets inside, along the split | Shape only |
 | 04, 05: mount eyes | Upper mounts are separate castings bolted to the case. The loose one, sold as `70456`, has a flat round face, one bore and two bolt holes in its foot | `70456` is not in PC-515-A4E5 |
 
-**For the shared crankshaft (#551):** its layout for a six is the real one. The counterweight lugs are not drawn yet.
+**For the shared crankshaft (#551):** its layout for a six is the real one. The counterweight lugs are drawn too ([dossier 08](08_counterweights.md)).
 
 **For the case (step 2):** two inner walls instead of one. The sump opening starts behind the front pair of cylinders, as on our four-cylinder cases, and is one pair longer.
 
@@ -215,7 +215,7 @@ Order of work proposed, one pull request each. The first three change no existin
 2. The case takes its number of bays from the same list. **Done, #555:** a test six, the O-320-D2J's case one pair of cylinders longer, builds as one valid solid per half.
 3. Checks and web flows read the list too. **Done, #568:** a test six gets all six cylinders in every flow, caption and parts count, and the fours' flows come out byte for byte the same.
 4. The A4E5's `spec.py`, `interfaces.py` and `engine.json`, with clearances inside the case. **Done, #572** ([dossier 04](04_sizes_and_stations.md)).
-5. New parts: sump (**done, #581**, [dossier 05](05_oil_sump.md)), housing, counterweights, governor drive, mounts, side dipstick, magneto drives.
+5. New parts: sump (**done, #581**, [dossier 05](05_oil_sump.md)), housing, counterweights (**done, #593**, [dossier 08](08_counterweights.md)), governor drive, mounts, side dipstick, magneto drives.
 6. Assembly, exploded view, motion and preview.
 
 The cost to CI: steps 1 to 3 touch every engine, so they run the full checks once each. After that the O-540 adds its own checks only, and it reuses the A4M's cylinder, rod and piston results where the inputs are the same.

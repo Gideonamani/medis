@@ -8,6 +8,7 @@ import unittest
 
 from core.engine_registry import DRAFTS
 from core.evidence import EvidenceStatus
+from engines.lycoming_o360_a4m import interfaces as A4M_I
 from engines.lycoming_o360_a4m.spec import S as A4M
 from engines.lycoming_o540_a4e5 import interfaces as I
 from engines.lycoming_o540_a4e5.spec import S, SPEC
@@ -106,6 +107,22 @@ class O540A4E5Test(unittest.TestCase):
         boss = X._filler_boss(x, swing + 2.0)
         nearest = min(math.hypot(p.Y, p.Z) for p in boss.tessellate(0.1, 0.2)[0])
         self.assertGreater(nearest, swing + 1.5)
+
+    @unittest.skipUnless(HAS_CAD, "needs build123d")
+    def test_two_rollers_place_the_counterweights_alike(self) -> None:
+        from families.lycoming_parallel_valve.cranktrain import counterweights as W
+
+        places = [W.ORDER[r] ** 2 * W.swing(r) for r in W.ORDER]
+        self.assertAlmostEqual(*places, delta=0.01 * W.PIVOT)
+
+    @unittest.skipUnless(HAS_CAD, "needs build123d")
+    def test_only_the_sixs_crankshaft_has_ears(self) -> None:
+        from families.lycoming_parallel_valve.cranktrain.crankshaft import ear_places, variant_body_values
+
+        (x, turn), = ear_places(I, S)
+        self.assertAlmostEqual(x, (I.CYLINDERS[5].x + I.CYLINDERS[6].x) / 2)
+        self.assertAlmostEqual(abs(turn), 60.0)
+        self.assertNotIn("ear_bays", dict(variant_body_values(A4M_I, A4M)))
 
 
 if __name__ == "__main__":

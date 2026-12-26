@@ -55,7 +55,7 @@ Picture: Drive `1y0sxAgF5YHqlbi_b4iTCK7Ld3cnxOf-n`, sha256 `3125135f5bc497cd4e6f
 - **The pump's body** is the four's photographed 78528 body, which Fig. 16 resembles. `78531`'s own sizes, and the impellers' tooth counts, are not published; 12 teeth each is `illustrative`. The studs are shown shorter than their 2-1/8 in, because that body is thin.
 - **Photograph 01's left idler** has an eccentric for a fuel pump. The A4E5 lists one part number for both idlers and covers its fuel pump pad, so it has none here.
 - **Widths of the tooth rows** are good to about 1.5 mm.
-- Not built: governor gears, magneto gears and adapters, counterweights.
+- Not built: governor gears, magneto gears and adapters.
 
 ## Takeaway
 

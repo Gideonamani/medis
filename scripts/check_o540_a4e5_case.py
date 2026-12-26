@@ -6,8 +6,10 @@
 - Each half is one valid solid that ends at the engine's rear face, and the gear chamber's side wall has no gap in it.
 - The crankshaft, rods, pistons and camshaft, from the engine's own interfaces, turn through a full cycle. Outside the
   bearings nothing may come nearer than `LIMITS` to the case or to each other.
+- The counterweights turn with the crankshaft, thrown out on their rollers, and keep the same distances. Each swings at the
+  order the parts catalogue gives its rollers, weighs what SI 1012L asks, and clears the web when it drops inward at rest.
 
-Measured on meshes 0.1 mm true to the solids, every `--step` degrees of crank. Not covered: the counterweights, gears,
+Measured on meshes 0.1 mm true to the solids, every `--step` degrees of crank. Not covered: the gears (`check_o540_a4e5_gears.py`),
 roller tappets and bearings, which are not modelled for this engine yet, and the front seal's lips.
 """
 
@@ -34,7 +36,8 @@ from engines.lycoming_o540_a4e5 import interfaces as I  # noqa: E402
 from engines.lycoming_o540_a4e5.spec import S  # noqa: E402
 from engines.lycoming_o540_a4e5.subassemblies import crankcase as CC  # noqa: E402
 from families.lycoming_parallel_valve.crankcase import CHAMBER_SIDE_UZ, CHAMBER_WALL, crank_bays  # noqa: E402
-from families.lycoming_parallel_valve.cranktrain import piston_rod as P  # noqa: E402
+from engines.lycoming_o540_a4e5.subassemblies import counterweights as Q  # noqa: E402
+from families.lycoming_parallel_valve.cranktrain import counterweights as W, piston_rod as P  # noqa: E402
 from families.lycoming_parallel_valve.cranktrain.crankshaft import build_crankshaft  # noqa: E402
 from families.lycoming_parallel_valve.datums import REAR_JOINT_DOWELS_YZ  # noqa: E402
 from families.lycoming_parallel_valve.valvetrain import camshaft as K  # noqa: E402
@@ -44,7 +47,8 @@ from scripts.part_store import once  # noqa: E402
 
 MESH_MM = 0.1
 LOOK_MM = 6.0
-LIMITS = {"crank-case": 1.0, "rod-case": 0.9, "cam-case": 1.1, "rod-cam": 0.9, "rod-rod": 2.0}  # mm; the crankshaft's is its end play
+LIMITS = {"crank-case": 1.0, "rod-case": 0.9, "cam-case": 1.1, "rod-cam": 0.9, "rod-rod": 2.0,
+          "weight-case": 1.0, "weight-rod": 0.6, "weight-piston": 2.0, "weight-cam": 1.0}  # mm; the crankshaft's is its end play
 # The skirt touches a web at bottom dead centre, as on the O-360-A4M, which has the same piston, throw and rod (#575).
 KNOWN_PISTON_CRANK_MM3 = 13.0
 CAM = (0.0, 0.0, S.camshaft_z)
@@ -70,6 +74,33 @@ def rod() -> list[bd.Shape]:
 
 def piston() -> list[bd.Shape]:
     return P.piston_parts(P.piston_values(S), P.piston_part_number(I), P.oil_ring_part_number(I))
+
+
+def weights() -> list[bd.Shape]:
+    return Q.counterweight_parts()
+
+
+def weight() -> list[bd.Shape]:
+    """One counterweight without its bushings, as it is drawn."""
+    return [W.counterweight()]
+
+
+def counterweight_faults(crank_mesh: m3.Manifold, parts: list[m3.Manifold]) -> tuple[dict, list[str]]:
+    with sharing(once):
+        body, = once(weight)
+    mass, past = W.mass_and_middle(body)
+    orders = {roller: round(((W.EAR_HOLES_Z + past) / W.swing(roller)) ** 0.5, 2) for roller in W.ORDER}
+    faults = [f"rollers {r}: order {orders[r]}, not {W.ORDER[r]}" for r in W.ORDER if abs(orders[r] - W.ORDER[r]) > 0.05]
+    if not W.LEAST_WEIGHT_KG <= mass <= 1.03 * W.LEAST_WEIGHT_KG:
+        faults.append(f"a counterweight is {mass:.3f} kg, not the {W.LEAST_WEIGHT_KG:.3f} of SI 1012L or a little more")
+    for roller in W.ORDER:
+        drop = W.EAR_HOLES_Z - W.swing(roller) - W.HOLES_TO_FLAT - W.WEB_FLAT_Z
+        if drop < 1.0:
+            faults.append(f"on rollers {roller} a weight at rest stops {drop:.1f} mm from the web")
+    everything = [crank_mesh, *parts]
+    faults += [f"counterweight parts {i} and {k} overlap" for i, a in enumerate(everything) for k in range(i + 1, len(everything))
+               if (a ^ everything[k]).volume() > 1.0]
+    return {"mass_kg": round(mass, 3), "orders": orders}, faults
 
 
 def chamber_gaps(case: m3.Manifold, side: int) -> list[str]:
@@ -137,7 +168,7 @@ def main() -> int:
     parser.add_argument("--step", type=int, default=15)
     args = parser.parse_args()
 
-    jobs = [("crank",), ("half", 1), ("half", -1), ("cam",), ("rod",), ("piston",)]
+    jobs = [("crank",), ("half", 1), ("half", -1), ("cam",), ("rod",), ("piston",), ("weights",)]
     with ProcessPoolExecutor(3, mp_context=get_context("spawn")) as pool:
         futures = {job: pool.submit(arrays, *job) for job in jobs}
         made = {job: future.result() for job, future in futures.items()}
@@ -146,6 +177,10 @@ def main() -> int:
     halves = [part["half", 1], part["half", -1]]
     faults += [gap for side, case in zip((1, -1), halves) for gap in chamber_gaps(case, side)]
     whole_crank, shaft, camshaft = part["crank",], open_part(part["crank",]), open_part(part["cam",])
+
+    hung = part["weights",]
+    counterweight, wrong = counterweight_faults(whole_crank, [mesh([p]) for p in made["weights",][0]])
+    faults += wrong
 
     nearest: dict[str, tuple[float, str]] = {}
     overlap: dict[str, tuple[float, str]] = {}
@@ -156,7 +191,7 @@ def main() -> int:
 
     for angle in range(0, 360, args.step):
         spin = I.CRANK_ROTATION_SIGN * angle
-        at, webs, rods = f"{angle} deg", turned(whole_crank, spin), {}
+        at, webs, rods, swung = f"{angle} deg", turned(whole_crank, spin), {}, turned(hung, spin)
         cams = [turned(camshaft, spin / 2 + half_turn, CAM) for half_turn in (0.0, 180.0)]
         for n, station in I.CYLINDERS.items():
             (y, z), a = station.crankpin_vec_yz, math.radians(spin)
@@ -166,14 +201,19 @@ def main() -> int:
             crown = turned(part["piston",], 180.0 if station.bank_sign < 0 else 0.0, to=(station.x, pin, 0.0))
             touching = round((crown ^ webs).volume(), 2)
             overlap["piston-crank"] = max(overlap.get("piston-crank", (0.0, "")), (touching, f"cylinder {n}, {at}"))
+            look("weight-rod", swung, rods[n], f"cylinder {n}, {at}")
+            look("weight-piston", swung, crown, f"cylinder {n}, {at}")
             for case in halves:
                 look("rod-case", rods[n], case, f"cylinder {n}, {at}")
             for c in cams:
                 look("rod-cam", rods[n], c, f"cylinder {n}, {at}")
         for n in list(rods)[:-1]:
             look("rod-rod", rods[n], rods[n + 1], f"cylinders {n} and {n + 1}, {at}")
+        for c in cams:
+            look("weight-cam", swung, c, at)
         for case in halves:
             look("crank-case", turned(shaft, spin), case, at)
+            look("weight-case", swung, case, at)
             for c in cams:
                 look("cam-case", c, case, at)
 
@@ -181,7 +221,8 @@ def main() -> int:
     volume, where = overlap["piston-crank"]
     if volume > KNOWN_PISTON_CRANK_MM3:
         faults.append(f"piston-crank: {volume} mm3 at {where}, more than the known {KNOWN_PISTON_CRANK_MM3} (#575)")
-    result = {"engine": "lycoming_o540_a4e5", "step_deg": args.step, "nearest_mm": nearest, "overlap_mm3": overlap, "faults": faults}
+    result = {"engine": "lycoming_o540_a4e5", "step_deg": args.step, "nearest_mm": nearest, "overlap_mm3": overlap,
+              "counterweight": counterweight, "faults": faults}
     print(json.dumps(result, indent=1))
     if args.json:
         args.json.parent.mkdir(parents=True, exist_ok=True)
