@@ -29,7 +29,7 @@ It is **kind C**: the same family with other proportions, here another number of
 | Tappets | Roller, `LRT23381` | The catalogue lists nothing else |
 | Magnetos | Two alike, impulse: Slick 6351 | PC-515-A4E5 Fig. 21. The installation manual says S6LN-21 instead (open point 5) |
 | Carburetor | MA-4-5, setting 10-4404-1 (`61C26134`) | Fig. 19. The A4M has the same type with other settings |
-| Propeller governor pad | Fitted, with its cover `72378` | Fig. 2. The pad is on the front left of the case; the governor belongs to the installation |
+| Propeller governor pad | Fitted, with its cover `72378`. Built: [dossier 03](03_case_pads_and_openings.md) | Fig. 2. The pad is on the front left of the case; the governor belongs to the installation |
 | Exhaust | Left out | The manual's drawings show one, but it is not in the engine catalogue |
 
 ## Sources
