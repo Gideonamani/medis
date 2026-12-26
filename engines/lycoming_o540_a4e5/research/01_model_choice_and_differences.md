@@ -46,6 +46,7 @@ It is **kind C**: the same family with other proportions, here another number of
 | Lycoming SI 1060U, SI 1098Q | Pushrods; propeller flange bushings | Tables | `lyc-si-1060u`, `lyc-si-1098q` |
 | MA-4-5 research dossier, compiled for MEDIS, supplied by the owner on 26 December 2026 | Flange pattern, bowl, inner parts and motions of the carburetor. A guide to primary sources, not one itself | Sections 1, 4 and 5 | `medis-ma-4-5-dossier` |
 | Two 540 family references, supplied by the owner | A second opinion on the choice and the sizes | See below | `medis-540-family-reference`, `medis-540-powerplant-reference` |
+| Nineteen photographs of 540 parts, supplied by the owner | Crankshaft, sump, case, gears, mounts | See below | `lyc-540-photos-2026-12-26` |
 | NTSB laboratory report 24-089 | The parallel-valve cylinder in section | Figures | `ntsb-mlfr-24-089` |
 
 **Not held:** type certificate data sheet E-295, and Lycoming's installation drawing, which is sold separately (60297-43 Appendix B). The figures are cited here, not copied.
@@ -148,9 +149,9 @@ The shared housing gasket means the rear joint has the same outline.
 
 ## Open points, most useful first
 
-1. **Photographs.** The best help now would be a bare O-540 crankshaft from the side, the sump from below and from the rear, and the rear of the engine with the magnetos off. A crankshaft photograph would also settle the shape of the counterweight ears.
-2. **Counterweights.** The parts list has two rollers of the 6.3 order and two of the 5.1. The manual says "one 5th order and one 6th order". How far each swings is not published; draw them at rest.
-3. **Gear teeth.** Not published for `13S19647`, `71668` or the camshaft gear. The camshaft at half speed and the magnetos at 1.5 to 1 limit the choices. Count them from Figs. 5 and 6 or a photograph.
+1. **Photographs.** Mostly answered by the owner's set of 26 December 2026 (below). Still useful: the crankshaft square from the side with a ruler, the rear of the engine square on with the housing off, and the camshaft with its gear.
+2. **Counterweights.** The parts list has two rollers of the 6.3 order and two of the 5.1. The manual says "one 5th order and one 6th order". How far each swings is not published; draw them at rest. Photographs show where they hang: both on the long web between crankpins 5 and 6.
+3. **Gear teeth, partly.** Not published for `13S19647`, `71668` or the camshaft gear. On an IO-540 the upper row of a crankshaft idler has **36** (33 in sight, room for 3 behind its hub). A loose gear sold as an IO-540-C4B5 camshaft gear has **34**, but nothing confirms which gear it is. The idler's lower row and the crankshaft gear are too hidden to count. The camshaft at half speed and the magnetos at 1.5 to 1 must both come out before any count is used.
 4. **Propeller flange bushings.** The catalogue lists `75656-S` ×4, `72155-S` and `75657-S`. SI 1098Q gives `72062-S` and `72061-S` for this model. Both may be current at different dates.
 5. **Magneto.** 6351 in the catalogue (April 2012), S6LN-21 in the manual (June 2012), and the harness is called Slick M-2961/M-2962. The body is assumed alike.
 6. **Mount positions.** Type 1 at 31° is documented; do not carry over the four-cylinder 30°. Where the four brackets sit is only in the installation drawing we do not hold. Measure them from the side and front views.
@@ -175,7 +176,26 @@ Two documents the owner supplied on 26 December 2026, both guides and not primar
 | Length of other O-540s | 38.42 and 39.34 in quoted beside 37.22 | Supports the warning above: the length depends on what is counted |
 | Counterweight rollers | One fifth- and one sixth-order damper | Agrees with the manual; the 6.3 and 5.1 orders on the parts list stay open (point 2) |
 
-Neither gives gear teeth, mount positions, sump or crankshaft shapes, so those open points stand.
+Neither gives gear teeth, mount positions, sump or crankshaft shapes; the photographs below help with the shapes.
+
+## What the owner's photographs show
+
+Nineteen photographs, `lyc-540-photos-2026-12-26`, with the page each came from. Two show this engine's own part numbers, as the sellers give them; most others are IO-540s.
+
+| Photograph | Shows | Applies to the A4E5 |
+|---|---|---|
+| 11, 12: crankshaft `13E47622` | Four main bearings, three pairs of opposite crankpins, plain oval webs. Lugs for the counterweights on the long web between crankpins 5 and 6 only | Same part number as PC-515-A4E5 Fig. 4, sold as from an IO-540-C1B5 |
+| 14: TIO-540 crankshaft | The same lugs, close up, and a flat rear end with a shallow recess, a central hole and a dowel hole | Shape only |
+| 15: sump `LW-13901` | The whole underside: carburetor pad with four stud places at the front, three intake pipe stubs on each side, a sloped four-stud pad at each rear corner, a step down to the narrower rear, and the drain at the back | Same part number as PC-515-A4E5 Fig. 14, sold as from an O-540-B4B5 |
+| 08, 18: bare IO-540 case halves | Three cylinder openings a side, two tappet bosses above each, through-stud holes on one side of each opening, a rectangular four-hole pad at each upper rear corner | The case is another casting, so shape only |
+| 01, 17: IO-540 from below | The sump opening spans the two rear pairs of cylinders and ends behind the front pair, where the case is closed underneath. Three pairs of open brackets inside, along the split | Shape only |
+| 04, 05: mount eyes | Upper mounts are separate castings bolted to the case. The loose one, sold as `70456`, has a flat round face, one bore and two bolt holes in its foot | `70456` is not in PC-515-A4E5 |
+
+**For the shared crankshaft (#551):** its layout for a six is the real one. The counterweight lugs are not drawn yet.
+
+**For the case (step 2):** two inner walls instead of one, and the sump opening moves back by a pair of cylinders relative to the front.
+
+None of the photographs has a ruler in it, so no size was taken from them. The cylinder spacing stays the one measured on Lycoming's drawing.
 
 ## What the family code needs first
 
