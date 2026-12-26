@@ -40,7 +40,7 @@ The round boss under the right mount pad on photograph 18 is already on our case
 ## Checked on the test six
 
 - Each half is one valid solid, dressed and with its mount pad.
-- Nothing was added inside the crank's swing, the front bearing or the camshaft bore.
+- Nothing was added inside the front bearing or the camshaft bore. The filler boss did reach just into the crankshaft's swing, which this check missed; corrected in [dossier 04](04_sizes_and_stations.md).
 - The governor cover, gasket, studs, washers and nuts do not overlap each other or the housing.
 - The filler boss stands 5.9 mm from the nearest part, a tappet body.
 - A 34 mm tube along the dipstick's axis passes cylinder 5's head with 1.6 mm to spare. The real tube's size and length are not known well enough to call that a clearance.
@@ -51,6 +51,6 @@ The round boss under the right mount pad on photograph 18 is already on our case
 1. **The governor's gears** (Fig. 2). The housing has their room and the driven gear's bore. The manual gives the ratio, 0.947 to 1 (`documented`), and says a spur gear on the camshaft drives them. No source held shows that gear or the tooth counts, so they wait for the six's camshaft.
 2. **The dipstick** (Fig. 13): adapter `LW-18482`, tube `75735`, gage `LW-16783-5`. **The oil filler** extension and cap.
 3. **The second lifting strap.** The side view puts them at X −178 and −611. The shared hardware places one.
-4. **Ridge bolts.** The side view shows them at X −178, −239, −299, −360, −420, −481, −541 and −611. The test six still has the four's stations with two added. Set them in the A4E5's interfaces.
+4. **Ridge bolts.** The side view shows them at X −178, −239, −299, −360, −420, −481, −541 and −611. Done: they are in the family's `six_interfaces.py`.
 
 Takeaway: a new variant made by stretching an old one inherits the old one's features and misses its own. Compare a bare-case photograph from each side before calling a case done.

@@ -56,6 +56,8 @@ BOLT_SEAT_Y = 15.0
 # --- oil filler opening: left half, behind cylinder 4 ---
 FILLER_BEHIND_CYL, FILLER_Y, FILLER_TOP_Z = 74.8, 84.0, 128.0
 FILLER_BORE = 36.0
+SUMP_RIM_T, NUT_POCKET_D, NUT_ROOM = 10.5, 14.5, 16.0   # the case's sump rim, and the room for a 1/4 in nut and washer above it
+WEB_PAST_PIN = 35.9  # how far a crankshaft web reaches past its crankpin's centre
 
 # --- dipstick pad: right half, behind cylinder 5 ---
 DIP_BEHIND_CYL, DIP_Z, DIP_ANGLE = 107.6, -113.5, 35.0   # it faces outward and up by this angle
@@ -166,11 +168,12 @@ def _ridge_cuts(side: int) -> list[bd.Solid]:
 
 # --- oil filler and dipstick --------------------------------------------------------------------------------------
 
-def _filler_boss(x: float) -> bd.Solid:
-    """One smooth cone rising out of the case's shoulder to a level, threaded opening."""
+def _filler_boss(x: float, swing: float) -> bd.Solid:
+    """One smooth cone rising out of the case's shoulder to a level, threaded opening. It ends outside the crankshaft's
+    swing."""
     low = bd.Plane((x, FILLER_Y - 20.0, 84.0)) * bd.Circle(37.0)
     high = bd.Plane((x, FILLER_Y, FILLER_TOP_Z)) * bd.Circle(25.0)
-    return bd.Solid.make_loft([low.wire(), high.wire()])
+    return bd.Solid.make_loft([low.wire(), high.wire()]).cut(C.cyl_x(x - 50.0, x + 50.0, 2.0 * swing)).solid()
 
 
 def _filler_cuts(x: float) -> list[bd.Solid]:
@@ -222,6 +225,24 @@ def _without_oil_boss(half: bd.Solid, nose: bd.Solid) -> bd.Solid:
 
 # --- the case half ------------------------------------------------------------------------------------------------
 
+def _sump_nuts(datums, side: int) -> tuple[list[bd.Solid], list[bd.Solid]]:
+    """Metal and pockets for the nuts at the front, under the belly, and at the rear corner, inside the rear flange."""
+    metal, pockets = [], []
+    seat = datums.SUMP_FLANGE_Z + SUMP_RIM_T
+    for x, y in crankcase.sump_bolts(datums, side):
+        front, r = x > datums.SUMP_FLANGE_X_MAX - 12.0, NUT_POCKET_D / 2
+        if not front and x > datums.X_CRANKCASE_REAR + 40.0:
+            continue
+        top = seat + NUT_ROOM
+        if y < 150.0:  # the front corner's nut stands outside the case's wall and only grazes it
+            metal.append(C.cyl_along((x, side * y, datums.SUMP_FLANGE_Z), (x, side * y, top + 4.0), NUT_POCKET_D + 7.0))
+        way_out = _box((x, x + 40.0), (side * y - r, side * y + r), (seat, top)) if front else \
+            _box((x - r, x + r), (side * y, side * (y + 70.0)), (seat, top))
+        pockets += [C.cyl_along((x, side * y, seat), (x, side * y, top), NUT_POCKET_D), way_out,
+                    C.cyl_along((x, side * y, seat - 20.0), (x, side * y, seat + 1.0), datums.REAR_CASTING_BOLT_CLEARANCE)]
+    return metal, pockets
+
+
 def dress(v: crankcase.Variant, half: bd.Solid, side: int) -> bd.Solid:
     """Add the six's own pads and openings to one case half.
 
@@ -231,13 +252,16 @@ def dress(v: crankcase.Variant, half: bd.Solid, side: int) -> bd.Solid:
     datums = v.interfaces
     if side > 0:
         body, filler = half, datums.CYLINDERS[4].x - FILLER_BEHIND_CYL
-        add = [_ridge(side), _governor_housing(), _side_pad(side), _filler_boss(filler)]
+        add = [_ridge(side), _governor_housing(), _side_pad(side), _filler_boss(filler, datums.CYLINDERS[4].crank_radius + WEB_PAST_PIN + 2.0)]
         cuts = _governor_cuts() + _filler_cuts(filler)
     else:
         body = _without_oil_boss(half, crankcase._build_main_barrel_and_nose(v, side))
         dip = datums.CYLINDERS[5].x - DIP_BEHIND_CYL
         add = [_ridge(side), _side_pad(side), _dipstick_pad(dip, datums.SUMP_FLANGE_Z)]
         cuts = _dipstick_cuts(dip)
+    metal, pockets = _sump_nuts(datums, side)
+    add += metal
+    cuts += pockets
     for piece in add:
         body = single_solid(body.fuse(piece), "case half with the six's pads")
     return single_solid(body.cut(*cuts, *_side_pad_cuts(side), *_ridge_cuts(side)), "case half with the six's openings")

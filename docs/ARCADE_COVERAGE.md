@@ -10,15 +10,15 @@ that only Quick Fire has says what the game takes it for: when that is not what 
 
 | Model | Questions with a part | Parts with no question | On record, not on the model |
 |---|---|---|---|
-| Cessna 172P Powerplant Installation | 39 of 45 | 122 | 1 |
-| Lycoming O-320-D2J Engine | 29 of 33 | 54 | no record |
-| Lycoming IO-320-B1A Engine | 24 of 33 | 60 | 0 |
-| Piper PA-30 Left Powerplant Study | 26 of 45 | 137 | 0 |
-| Lycoming O-320-E2D Engine | 29 of 33 | 58 | 1 |
-| Lycoming O-320-D2G Engine | 29 of 33 | 36 | 5 |
-| Lycoming O-320-E2H Engine | 28 of 33 | 34 | 5 |
-| Lycoming O-320-H2AD Engine | 2 of 33 | 75 | no record |
-| Lycoming O-360-A4M Engine | 27 of 33 | 52 | 0 |
+| Cessna 172P Powerplant Installation | 40 of 46 | 128 | 0 |
+| Lycoming O-320-D2J Engine | 29 of 34 | 54 | no record |
+| Lycoming IO-320-B1A Engine | 24 of 34 | 60 | 0 |
+| Piper PA-30 Left Powerplant Study | 26 of 46 | 137 | 0 |
+| Lycoming O-320-E2D Engine | 29 of 34 | 58 | 1 |
+| Lycoming O-320-D2G Engine | 29 of 34 | 36 | 5 |
+| Lycoming O-320-E2H Engine | 28 of 34 | 34 | 5 |
+| Lycoming O-320-H2AD Engine | 2 of 34 | 75 | no record |
+| Lycoming O-360-A4M Engine | 27 of 34 | 52 | 0 |
 
 ## Cessna 172P Powerplant Installation
 
@@ -83,6 +83,7 @@ that only Quick Fire has says what the game takes it for: when that is not what 
 - code B removable cover
 - Cold Ram Air Hose
 - cooler bypass plug
+- driven gear
 - Elbow Top Out
 - Engine Ground Strap
 - Ext Power Backplate
@@ -117,6 +118,8 @@ that only Quick Fire has says what the game takes it for: when that is not what 
 - Starter Contactor
 - Strainer Outlet Fitting
 - support strut
+- Tachometer Cable Ferrule
+- Tachometer Drive Cable
 - tachometer drive shaft
 - Throttle Control Cable
 - Top Center
@@ -124,6 +127,9 @@ that only Quick Fire has says what the game takes it for: when that is not what 
 - Top RH
 - Upper LH
 - Upper RH
+- vacuum adapter
+- Vacuum Pump Inlet Hose
+- Vacuum Relief Valve Neck
 - prop bushing (6 pieces): only in Quick Fire, as Crankshaft
 - crankshaft forging: only in Quick Fire, as Crankshaft
 - hydraulic (16 pieces): only in Quick Fire, as Hydraulic tappet
@@ -158,7 +164,7 @@ that only Quick Fire has says what the game takes it for: when that is not what 
 
 ### On record, not on the model
 
-- vacuum pump
+- None
 
 ## Lycoming O-320-D2J Engine
 
@@ -167,6 +173,7 @@ that only Quick Fire has says what the game takes it for: when that is not what 
 - Cylinders
 - Rocker box covers
 - Push rod shroud tubes
+- Vacuum pump
 - Crankcase
 
 ### Parts with no question
@@ -242,6 +249,7 @@ that only Quick Fire has says what the game takes it for: when that is not what 
 - Rocker box covers
 - Push rod shroud tubes
 - Oil return lines
+- Vacuum pump
 - Crankcase
 
 ### Parts with no question
@@ -324,6 +332,7 @@ that only Quick Fire has says what the game takes it for: when that is not what 
 - Push rod shroud tubes
 - Oil return lines
 - Oil cooler
+- Vacuum pump
 - Crankcase
 - Propeller
 - Spinner
@@ -486,6 +495,7 @@ that only Quick Fire has says what the game takes it for: when that is not what 
 - Cylinders
 - Rocker box covers
 - Push rod shroud tubes
+- Vacuum pump
 - Crankcase
 
 ### Parts with no question
@@ -560,6 +570,7 @@ that only Quick Fire has says what the game takes it for: when that is not what 
 - Cylinders
 - Rocker box covers
 - Push rod shroud tubes
+- Vacuum pump
 - Crankcase
 
 ### Parts with no question
@@ -617,6 +628,7 @@ that only Quick Fire has says what the game takes it for: when that is not what 
 - Cylinders
 - Rocker box covers
 - Push rod shroud tubes
+- Vacuum pump
 - Crankcase
 
 ### Parts with no question
@@ -683,6 +695,7 @@ that only Quick Fire has says what the game takes it for: when that is not what 
 - Oil return lines
 - Oil filter
 - Oil dipstick and filler
+- Vacuum pump
 - Accessory housing
 - Crankcase breather
 - Crankshaft
@@ -790,6 +803,7 @@ that only Quick Fire has says what the game takes it for: when that is not what 
 - Cylinders
 - Rocker box covers
 - Push rod shroud tubes
+- Vacuum pump
 - Crankcase
 - Crankshaft
 

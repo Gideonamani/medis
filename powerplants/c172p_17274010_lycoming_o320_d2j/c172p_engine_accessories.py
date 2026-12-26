@@ -42,7 +42,9 @@ from powerplants.geometry import single_solid, styled
 SYSTEM_TAG = "engine_accessories"
 
 TACH_GROMMET_YZ = next((gy, gz) for label, gy, gz, _, _ in FIREWALL_GROMMETS if label.startswith("NAS557-4A"))
-TACH_NUT_OD = 28.0             # knurled cable housing nut, reconstructed: bears on the rim of the 30 mm tach boss
+TACH_NUT_OD = 25.4             # knurled cable housing nut, reconstructed: runs over the 22 mm collar of the tach boss,
+TACH_NUT_REACH = 10.0          # this far, and passes the vacuum pump beside it
+TACH_NUT_BORE = 22.22          # the thread, on the collar
 TACH_NUT_LENGTH = 16.0
 TACH_NUT_COUNTERBORE = (23.0, 2.6)  # (diameter, depth): clears the 22 mm STD-2231 ring that holds the boss's oil seal
 TACH_FERRULE_OD = 14.0
@@ -281,7 +283,8 @@ def tach_cable_parts() -> list[bd.Solid]:
     port = D2J_P.installed_housing().port("tach_drive")
     x0, y0, z0 = port.frame.origin
     bore, depth = TACH_NUT_COUNTERBORE
-    nut = C.cyl_x(x0 - TACH_NUT_LENGTH, x0, TACH_NUT_OD, y0, z0).cut(C.cyl_x(x0 - depth, x0 + 1.0, bore, y0, z0))
+    nut = C.cyl_x(x0 - TACH_NUT_LENGTH, x0 + TACH_NUT_REACH, TACH_NUT_OD, y0, z0).cut(
+        C.cyl_x(x0 - depth, x0, bore, y0, z0), C.cyl_x(x0, x0 + TACH_NUT_REACH + 1.0, TACH_NUT_BORE, y0, z0))
     ferrule = C.cyl_x(x0 - TACH_NUT_LENGTH - TACH_FERRULE_LENGTH, x0 - TACH_NUT_LENGTH, TACH_FERRULE_OD, y0, z0)
     return with_role([
         styled(single_solid(nut, "tach nut"), "Tachometer_Cable_Housing_Nut", NUT_STEEL),

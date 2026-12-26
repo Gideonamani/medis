@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+"""Check the O-540-A4E5's oil sump `LW-13901` on its case (issue #581).
+
+    python scripts/check_o540_a4e5_sump.py [--json OUT.json]
+
+- The casting is one sound solid that does not cut itself.
+- The mixture's way from the carburetor to the six pipes is closed off from the oil, and each pipe is reached.
+- The published oil fits, standing no more than `LEVEL_MM` up in the case's open bottom.
+- The flange carries the studs, bolts and nuts that PC-515-A4E5 Fig. 14 counts.
+- No part of the sump or of its lower mounts stands in another part or in the case, by more than `OVERLAP_MM3`.
+
+Measured on meshes 0.1 mm true to the solids. Not covered: the accessory housing, carburetor and intake pipes, which are
+not modelled for this engine yet, and what turns inside the case (`check_o540_a4e5_case.py`; the sump lies below it).
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from collections import Counter
+from concurrent.futures import ProcessPoolExecutor
+from multiprocessing import get_context
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT)]
+
+import manifold3d as m3  # noqa: E402
+
+from core import castings as C  # noqa: E402
+from engines.lycoming_o540_a4e5 import interfaces as I  # noqa: E402
+from engines.lycoming_o540_a4e5.subassemblies import oil_sump as O  # noqa: E402
+from scripts.check_o540_a4e5_case import MESH_MM, arrays, as_arrays, mesh  # noqa: E402
+
+OIL_LITRES = 11.36   # 12 US quarts, 60297-43 App. A
+LEVEL_MM = 15.0      # above the flange; the dipstick's pad on the case starts about there, and the crankshaft swings 60 mm above it
+OVERLAP_MM3 = 10.0   # threads and seats are drawn to size, so meshes of round parts graze each other
+FASTENERS = {"stud": 14, "bolt": 7, "housing": 6}
+MOVES_WITH = 2.0     # mm by which a bounding box is grown before two parts are compared
+
+
+def sound() -> list[str]:
+    return [] if C.is_sound(O.sump_casting(), True) else ["LW-13901 is not a sound solid"]
+
+
+def sump() -> tuple[list[tuple[str, list]], list[str]]:
+    parts = [*O.sump_parts(), *O.mount_parts()]
+    faults = [f"{p.label}: not one valid solid" for p in parts if len(p.solids()) != 1 or not p.is_valid]
+    return [(p.label, as_arrays(p.solids())) for p in parts], faults
+
+
+def rooms(casting: m3.Manifold, lids: list[m3.Manifold]) -> list[m3.Manifold]:
+    """The separate spaces inside the sump once its top, its pipes and the carburetor's opening are closed."""
+    closed = m3.Manifold.batch_boolean([casting, *lids], m3.OpType.Add)
+    lo, hi = closed.bounding_box()[:3], closed.bounding_box()[3:]
+    box = m3.Manifold.cube([b - a + 20 for a, b in zip(lo, hi)]).translate([a - 10 for a in lo])
+    pieces = sorted((box - closed).decompose(), key=lambda q: -q.volume())
+    return [q for q in pieces[1:] if q.volume() > 1000.0]
+
+
+def lid(centre, axis, d: float, t: float) -> m3.Manifold:
+    a = C.bd.Vector(*axis).normalized()
+    solid = C.cyl_along(C.bd.Vector(*centre), C.bd.Vector(*centre) + a * t, d)
+    return mesh(as_arrays([solid]))
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--json", type=Path)
+    args = parser.parse_args()
+
+    with ProcessPoolExecutor(4, mp_context=get_context("spawn")) as pool:
+        whole, made = pool.submit(sound), pool.submit(sump)
+        halves = [pool.submit(arrays, "half", side) for side in (1, -1)]
+        parts, faults = made.result()
+        case = [mesh(h.result()[0]) for h in halves]
+        faults += whole.result()
+    solids = {label: mesh(data) for label, data in parts}
+    if len(solids) != len(parts):
+        faults.append("two parts have one name")
+
+    counted = Counter(kind for *_, kind in O.fasteners())
+    if counted != FASTENERS:
+        faults.append(f"fasteners {dict(counted)}, Fig. 14 has {FASTENERS}")
+
+    casting = m3.Manifold.batch_boolean([q for name, q in solids.items() if name.startswith(("LW-13901", "71699"))], m3.OpType.Add)
+    lids = [m3.Manifold.cube([700.0, 500.0, 10.0]).translate([I.X_CRANKCASE_REAR - 150.0, -250.0, O.TOP - 0.01]),
+            lid((I.X_CRANKCASE_REAR + O.CARB_X, 0, O.FLOOR_Z - 4.0), (0, 0, 1), O.CARB_BORE + 10.0, 4.01)]
+    lids += [lid((I.X_CRANKCASE_REAR + x, y, O.FLOOR_Z - 10.0), (0, 0, 1), 30.0, 5.0) for x, y in O.DRAINS]
+    lids.append(lid((I.X_CRANKCASE_REAR + O.SCREEN_BACK, 0, O.SCREEN_Z), (1, 0, 0), 32.0, 4.01))
+    ends = {(side, k): O.outlet(side, k) for side in (1, -1) for k in range(3)}
+    lids += [lid(tuple(end - way * 0.01), tuple(way), 60.0, 4.0) for end, way in ends.values()]
+    spaces = rooms(casting, lids)
+    litres = [round(q.volume() / 1e6, 2) for q in spaces]
+
+    def holds(q: m3.Manifold, point) -> bool:
+        return (q ^ m3.Manifold.cube([1.0] * 3, True).translate(list(point))).volume() > 0.5
+
+    air = [q for q in spaces if holds(q, (I.X_CRANKCASE_REAR + O.CARB_X, 0, O.FLOOR_Z + 5.0))]
+    if len(air) != 1:
+        faults.append("the carburetor's opening leads nowhere")
+    else:
+        faults += [f"pipe {key} is cut off from the carburetor" for key, (end, way) in ends.items() if not holds(air[0], tuple(end - way * 5.0))]
+        if holds(air[0], (I.X_CRANKCASE_REAR + 150.0, 0, O.TOP - 5.0)):
+            faults.append("the mixture's way is open to the oil")
+    oil = [q for q in spaces if holds(q, (I.X_CRANKCASE_REAR + 150.0, 0, O.TOP - 5.0))]
+    room = round(oil[0].volume() / 1e6, 2) if oil else 0.0
+    opening = oil[0].project().area() if oil else 1.0  # near enough the area of the open top
+    level = round((OIL_LITRES - room) * 1e6 / opening, 1)
+    if level > LEVEL_MM:
+        faults.append(f"room for {room} l of oil below the flange; {OIL_LITRES} l would stand {level} mm above it")
+
+    everything = [*solids.items(), ("case half 1", case[0]), ("case half -1", case[1])]
+    boxes, overlaps, pairs = [q.bounding_box() for _, q in everything], {}, 0
+    for i, (a, qa) in enumerate(everything):
+        for j in range(i + 1, len(everything)):
+            if any(boxes[i][k] > boxes[j][k + 3] + MOVES_WITH or boxes[j][k] > boxes[i][k + 3] + MOVES_WITH for k in range(3)):
+                continue
+            pairs += 1
+            volume = (qa ^ everything[j][1]).volume()
+            if volume > OVERLAP_MM3:
+                overlaps[f"{a} / {everything[j][0]}"] = round(volume, 1)
+    faults += [f"{pair}: {volume} mm3 in one another" for pair, volume in overlaps.items()]
+    result = {"engine": "lycoming_o540_a4e5", "mesh_mm": MESH_MM, "parts": len(parts), "pairs": pairs, "oil_room_l": room, "oil_above_flange_mm": level,
+              "spaces_l": litres, "fasteners": dict(counted), "faults": faults}
+    print(json.dumps(result, indent=1))
+    if args.json:
+        args.json.parent.mkdir(parents=True, exist_ok=True)
+        args.json.write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
+    return 1 if faults else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

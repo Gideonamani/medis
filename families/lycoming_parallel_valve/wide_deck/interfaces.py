@@ -21,9 +21,9 @@ from core.engine_interface import (
     PropFlangeBushingSpec,
     TappetGuide,
 )
-from families.lycoming_parallel_valve.wide_deck.rear_casting_traces import REAR_GASKET_TRACE
+from families.lycoming_parallel_valve.wide_deck import housing_stations as H
 from families.lycoming_parallel_valve.wide_deck.rear_mount_datums import rebuilt_ear_axes
-from families.lycoming_parallel_valve.wide_deck.spec import COOLER_LANDS, FILLER, FILLER_BOSS_PROFILE as OIL_FILLER_BOSS_PROFILE, S
+from families.lycoming_parallel_valve.wide_deck.spec import FILLER, FILLER_BOSS_PROFILE as OIL_FILLER_BOSS_PROFILE, S
 from families.lycoming_parallel_valve.datums import OIL_COOLER_PORTS, build_lycoming_4cyl_datums
 
 _FT = S.prop_flange_thickness
@@ -56,6 +56,10 @@ _REBUILT_EARS = rebuilt_ear_axes(
 _EARS = tuple(DynafocalEar(ear.name, *_REBUILT_EARS[ear.name]) for ear in LEGACY_DYNAFOCAL_EARS)
 DATUMS = replace(
     _FAMILY_DATUMS,
+    # The accessory housing's pads, where the real casting has them.
+    magneto_mounts_yzc=tuple((side * H.MAGNETO_YZ[0], H.MAGNETO_YZ[1], side * H.MAGNETO_STUD_CLOCK_DEG) for side in (1, -1)),
+    vacuum_mount_yz=H.VACUUM_YZ, governor_mount_yz=H.GOVERNOR_YZ, fuel_pump_mount_yz=H.FUEL_PUMP_YZ,
+    oil_screen_mount_yz=H.FILTER_YZ,
     dynafocal_ears=_EARS,
     x_dynafocal_focal_point=sum(
         e.center[0] + hypot(e.center[1], e.center[2]) / tan(radians(S.dynafocal_cant_deg)) for e in _EARS
@@ -136,23 +140,13 @@ ACCESSORY_SUMP_BOLT_XY = DATUMS.accessory_sump_bolt_xy
 REAR_CASTING_GASKET = DATUMS.rear_casting_gasket
 
 X_ACCESSORY_BACK = DATUMS.x_accessory_back
-LEGACY_MAGNETO_MOUNTS_YZC = DATUMS.magneto_mounts_yzc
-_housing_view = REAR_GASKET_TRACE["housing_service_view"]
-_tach_x, _tach_y = _housing_view["tach_center_px"]
-_service_view_scale = (S.camshaft_z - SUMP_FLANGE_Z) / _housing_view["tach_to_foot_px"]
-MAGNETO_MOUNTS_YZC = tuple(
-    ((x - _tach_x) * _service_view_scale, S.camshaft_z - (y - _tach_y) * _service_view_scale, clock)
-    for (x, y), (_, _, clock) in zip(
-        (_housing_view["port_register_px"], _housing_view["starboard_register_px"]),
-        LEGACY_MAGNETO_MOUNTS_YZC,
-        strict=True,
-    )
-)
-# Reconstructed rear lands from the corrected casing study. The hole
-# diameter, thread and actual seating depth await the stock mapping in #7.
+LEGACY_MAGNETO_MOUNTS_YZC = _FAMILY_DATUMS.magneto_mounts_yzc
+MAGNETO_MOUNTS_YZC = DATUMS.magneto_mounts_yzc
+# The two oil cooler bosses: (Y, Z), boss diameter, how far behind X_ACCESSORY_BACK the face stands.
+_REAR_TO_BACK = X_CRANKCASE_REAR - REAR_CASTING_GASKET - X_ACCESSORY_BACK
 REBUILT_COOLER_LANDS = {
-    flow: ((land["y"].value, land["z"].value), land["diameter"].value, land["aft_projection"].value)
-    for flow, land in COOLER_LANDS.items()
+    "Supply": (H.COOLER_SUPPLY_YZ, H.COOLER_BOSS_D, H.COOLER_SUPPLY_DEPTH - _REAR_TO_BACK),
+    "Return": (H.COOLER_RETURN_YZ, H.COOLER_BOSS_D, H.COOLER_RETURN_DEPTH - _REAR_TO_BACK),
 }
 VACUUM_MOUNT_YZ = DATUMS.vacuum_mount_yz
 GOVERNOR_MOUNT_YZ = DATUMS.governor_mount_yz
