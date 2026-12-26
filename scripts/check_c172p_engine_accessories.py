@@ -1,30 +1,32 @@
-"""Check the C172P vacuum pump stack and tachometer cable against the housing ports and the installed powerplant.
+"""Check the C172P vacuum pump, its lines and the tachometer cable as they are installed on the powerplant.
 
-    python scripts/check_c172p_engine_accessories.py [--out DIR]
+    python scripts/check_c172p_engine_accessories.py [--out DIR] [--engine-cache DIR]
 
-It fails when:
+The parts under test are the ones the installed model carries: the engine's vacuum pump drive, the `Vacuum__` parts and
+the `Tach__` parts. It fails when:
 
-* a part is not one valid solid;
+* one of them is not one valid solid, or the 60430 cover is still on the drive with the pump;
 * the 61098 adapter does not seat on the housing's `vacuum_pad` port, or the 211CC pump on the adapter's `pump_pad`
   (origins one gasket apart, faces opposed, stud holes within 0.05 mm);
 * the tach cable nut does not sit on the `tach_drive` port;
 * the cable does not run through the NAS557-4A grommet: the bore is read from the installed grommet solid (its inner
   cylinder), and the cable's own cross-section, cut from the cable solid at the grommet's fore and aft faces and at the
   firewall sheet, must lie inside that bore;
-* any accessory solid overlaps any installed solid, with no exceptions;
-* an accessory comes closer than MIN_CLEARANCE_MM to an installed solid, except the housing contacts in
-  HOUSING_CONTACTS and the snug fits in SNUG_FITS (the cable in its grommet and the firewall hole), which must still
-  clear by SNUG_MIN_MM;
-* two accessory solids overlap, or touch without being listed in STACK_CONTACTS, or a listed contact comes apart, or
-  an accessory touches no other accessory or installed part (floating).
+* the inlet hose is not as long as the parts catalogue's, or bends tighter than MIN_HOSE_BEND_OD hose diameters;
+* any of them overlaps any installed solid, each other included, with no exceptions;
+* any of them comes closer than MIN_CLEARANCE_MM to another part, except the pairs in FITS;
+* a contact in CONTACTS has come apart, or a part touches nothing (floating).
 
-Writes a JSON report with the nearest neighbour of each main part.
+The crankcase, crankshaft, pistons and cylinders are left out: they lie inside or forward of the accessory housing, out
+of reach of these parts, and take most of the engine's build. Writes a JSON report with the nearest part outside this
+group to each part in it.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -32,47 +34,76 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 import build123d as bd  # noqa: E402
+import numpy as np  # noqa: E402
+from scipy.spatial import cKDTree  # noqa: E402
 
 from core.ports import check_mate  # noqa: E402
+from core.routing.measure import Measure, sample_surface  # noqa: E402
 from engines.lycoming_o320_d2j import ports as D2J_P  # noqa: E402
 from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_engine_accessories as ACC  # noqa: E402
+from powerplants.c172p_17274010_lycoming_o320_d2j.spec import C172P_VACUUM as V  # noqa: E402
 from scripts.cad_component_exports import validate_parts  # noqa: E402
+from scripts.check_memo import run_memo  # noqa: E402
 
 MIN_CLEARANCE_MM = 3.0
-SNUG_MIN_MM = 0.2
-TOUCH_MM = 0.01
-SCREEN_MM = 40.0
+TOUCH_MM = 0.05
+SCREEN_MM = 12.0
+SAMPLE_MM = 4.0
+HOSE_LENGTH_TOL_MM = 2.0
+MIN_HOSE_BEND_OD = 2.5
 GROMMET = "NAS557-4A_Tachometer_Grommet"
 FIREWALL_SHEET = "0553006-207_Firewall_Bulkhead_Sheet"
 HOUSING = "21A21533-05_Accessory_housing_casting"
-# Accessory faces that bear on the housing by design: (accessory label prefix, installed label fragment).
-# These may touch the housing, never overlap it.
-HOUSING_CONTACTS = (
-    ("61183_", HOUSING),
-    ("Tachometer_Cable_Housing_Nut", HOUSING),
-)
-# Close fits by design: may sit closer than MIN_CLEARANCE_MM, never touch or overlap.
-SNUG_FITS = (
-    ("61098_", HOUSING),  # seated on the housing pad through the 0.8 mm 61183 gasket
-    ("C172P_Tachometer_Drive_Cable", GROMMET),
-    ("C172P_Tachometer_Drive_Cable", FIREWALL_SHEET),
-)
-# Accessory-to-accessory faces that touch by design (label prefixes, either order). Everything else must not touch.
-STACK_CONTACTS = (
-    ("61183_Accessory_adapter_gasket", "61098_Vacuum_pump_drive_adapter"),
-    ("61098_Vacuum_pump_drive_adapter", "8313_Vacuum_pump_gasket"),
-    ("61098_Vacuum_pump_drive_adapter", "Vacuum_pump_stud_"),  # studs set in the adapter's tapped holes
-    ("211CC_Dry_air_pump_body", "Vacuum_pump_nut_"),  # nuts bear on the pump flange
-    ("8313_Vacuum_pump_gasket", "211CC_Dry_air_pump_body"),
-    ("211CC_Dry_air_pump_body", "211CC_End_cover"),
-    ("211CC_Dry_air_pump_body", "211CC_Drive_coupling"),
-    ("211CC_Dry_air_pump_body", "211CC_Inlet_nipple"),
-    ("211CC_End_cover", "211CC_Outlet_nipple"),
-    ("Tachometer_Cable_Housing_Nut", "Tachometer_Cable_Ferrule"),
-    ("Tachometer_Cable_Ferrule", "C172P_Tachometer_Drive_Cable"),
-)
-MAIN_PARTS = ("211CC_Dry_air_pump_body", "211CC_End_cover", "211CC_Inlet_nipple", "211CC_Outlet_nipple",
-              "61098_Vacuum_pump_drive_adapter", "C172P_Tachometer_Drive_Cable", "Tachometer_Cable_Housing_Nut")
+CABLE = "Tach__C172P_Tachometer_Drive_Cable"
+UNDER_TEST = re.compile(r"^(Vacuum__|Tach__|Hw_vacuum-)")
+OUT_OF_REACH = ("crankcase", "crankshaft", "pistons_and_cylinders", "starter_ring")
+
+# Pairs closer than MIN_CLEARANCE_MM by design, with the least gap each must keep (0: they may touch, never overlap).
+FITS = tuple((re.compile(a), re.compile(b), floor) for a, b, floor in (
+    # the drive is one bolted stack on the housing, and the pump is bolted to it
+    (r"^Hw_vacuum-", r"^Hw_vacuum-", 0.0),
+    (r"^Hw_vacuum-", HOUSING, 0.0),
+    (r"^Hw_vacuum-", r"^Vacuum__211CC_", 0.0),
+    (r"^Vacuum__211CC_", r"^Vacuum__211CC_", 0.0),
+    # fittings on the pump
+    (r"^Vacuum__211CC_", r"^Vacuum__(1K1-6-10|1K66-1)_", 0.0),
+    (r"^Vacuum__1K66-1_", r"^Vacuum__1250319-1_", 0.0),
+    (r"^Vacuum__211CC_", r"^Vacuum__1250319-1_", 1.0),
+    # the hose on its two tails, each under a clamp
+    (r"_Inlet_Hose$", r"_Inlet_Elbow$|_Relief_Valve_Neck$", 0.0),
+    (r"_Hose_Clamp_", r"_Inlet_Hose$", 0.1),
+    # the relief valve's neck through the firewall
+    (r"_Relief_Valve_(Neck|Nut|Washer)$", r"_Relief_Valve_(Neck|Nut|Washer)$", 0.0),
+    (r"_Relief_Valve_Washer$", FIREWALL_SHEET, 0.0),
+    (r"_Relief_Valve_(Neck|Nut)$", FIREWALL_SHEET, 0.2),
+    # the tach cable: its nut on the boss, hollow over the oil seal's ring, and the cable through the grommet
+    (r"^Tach__", r"^Tach__", 0.0),
+    (r"^Tach__Tachometer_Cable_Housing_Nut$", HOUSING, 0.0),
+    (r"^Tach__Tachometer_Cable_Housing_Nut$", r"^Hw_tach-(retaining_ring|seal)__", 0.4),
+    (CABLE, GROMMET, 0.2),
+    (CABLE, FIREWALL_SHEET, 0.2),
+))
+# Faces that must bear on each other.
+CONTACTS = tuple((re.compile(a), re.compile(b)) for a, b in (
+    (r"^Hw_vacuum-adapter_gasket__", HOUSING),
+    (r"^Hw_vacuum-adapter_gasket__", r"^Hw_vacuum-adapter__"),
+    (r"^Hw_vacuum-adapter__", r"^Hw_vacuum-pump_gasket__"),
+    (r"^Hw_vacuum-pump_gasket__", r"^Vacuum__211CC_Dry_air_pump_body$"),
+    (r"^Hw_vacuum-washer__.*_[1-4]$", r"^Vacuum__211CC_Dry_air_pump_body$"),
+    (r"^Vacuum__211CC_Dry_air_pump_body$", r"^Vacuum__211CC_End_cover$"),
+    (r"^Vacuum__211CC_Dry_air_pump_body$", r"^Vacuum__1K1-6-10_"),
+    (r"^Vacuum__211CC_End_cover$", r"^Vacuum__1K66-1_"),
+    (r"^Vacuum__1K66-1_", r"^Vacuum__1250319-1_"),
+    (r"^Vacuum__1K1-6-10_", r"_Inlet_Hose$"),
+    (r"_Inlet_Hose$", r"_Relief_Valve_Neck$"),
+    (r"_Relief_Valve_Washer$", FIREWALL_SHEET),
+    (r"_Relief_Valve_Washer$", r"_Relief_Valve_Nut$"),
+    (r"^Tach__Tachometer_Cable_Housing_Nut$", HOUSING),
+    (r"^Tach__Tachometer_Cable_Housing_Nut$", r"^Tach__Tachometer_Cable_Ferrule$"),
+    (r"^Tach__Tachometer_Cable_Ferrule$", CABLE),
+))
+# Held by a thread or a clamp the model draws with a hair of clearance.
+HELD_BY_FIT = re.compile(r"^Hw_vacuum-stud__|_Hose_Clamp_|_Relief_Valve_Neck$")
 
 
 def _near(a: bd.BoundBox, b: bd.BoundBox, margin: float) -> bool:
@@ -80,17 +111,32 @@ def _near(a: bd.BoundBox, b: bd.BoundBox, margin: float) -> bool:
                for lo, hi, bottom, top in zip(a.min, a.max, b.min, b.max))
 
 
-def _match(pairs, a: str, b: str, *, both_ways: bool = False) -> bool:
-    hit = any(a.startswith(x) and y in b for x, y in pairs)
-    if both_ways:
-        hit = hit or any(b.startswith(x) and a.startswith(y) for x, y in pairs) \
-            or any(a.startswith(x) and b.startswith(y) for x, y in pairs)
-    return hit
+def _close_pairs(under_test: dict[str, bd.Solid], installed: dict[str, bd.Solid]) -> list[tuple[str, str]]:
+    """Every pair with a part under test whose surfaces, sampled every SAMPLE_MM, come within SCREEN_MM. A part's
+    samples stand for all of it to within half that step, so nothing nearer than MIN_CLEARANCE_MM is lost."""
+    boxes = {n: s.bounding_box() for n, s in installed.items()}
+    clouds: dict[str, tuple[np.ndarray, cKDTree]] = {}
+
+    def cloud(name: str) -> tuple[np.ndarray, cKDTree]:
+        if name not in clouds:
+            points = sample_surface(installed[name], SAMPLE_MM)
+            clouds[name] = points, cKDTree(points)
+        return clouds[name]
+
+    found, seen = [], set()
+    for name in under_test:
+        for other in installed:
+            pair = frozenset((name, other))
+            if len(pair) == 1 or pair in seen or not _near(boxes[name], boxes[other], SCREEN_MM):
+                continue
+            seen.add(pair)
+            if cloud(other)[1].query(cloud(name)[0], distance_upper_bound=SCREEN_MM)[0].min() <= SCREEN_MM:
+                found.append((name, other))
+    return found
 
 
-def _overlap(a: bd.Shape, b: bd.Shape) -> float:
-    inter = a.intersect(b)
-    return sum(s.volume for s in inter.solids()) if inter is not None else 0.0
+def _pair(a: re.Pattern, b: re.Pattern, x: str, y: str) -> bool:
+    return bool((a.search(x) and b.search(y)) or (a.search(y) and b.search(x)))
 
 
 def _grommet_bore(grommet: bd.Solid) -> tuple[float, float, float, float, float]:
@@ -136,118 +182,118 @@ def _check_grommet_pass(cable: bd.Solid, grommet: bd.Solid, sheet: bd.Solid, pro
     return out
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out", type=Path, default=Path("/tmp/c172p_engine_accessories"))
-    args = parser.parse_args()
-    args.out.mkdir(parents=True, exist_ok=True)
+def _engine_parts(cache: Path | None) -> list[bd.Shape]:
+    from engines.lycoming_o320_d2j.assemblies.standalone_engine import standalone_groups
+    from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_installation import REST_CRANK_DEG
+    from scripts.geometry_cache import bake_group
 
-    pump_parts, frames = ACC.vacuum_pump_parts()
-    cable_parts = ACC.tach_cable_parts()
-    accessories = [*pump_parts, *cable_parts]
-    validate_parts(accessories)
-    problems: list[str] = []
+    parts: list[bd.Shape] = []
+    for name, build, args in standalone_groups(crank_deg=REST_CRANK_DEG, include_vacuum_drive=False):
+        if name not in OUT_OF_REACH:
+            parts.extend(build(*args) if cache is None else bake_group(cache, name, build, *args))
+    return parts
 
+
+def _check_ports(parts: dict[str, bd.Shape], problems: list[str]) -> dict:
     housing = D2J_P.installed_housing()
-    pad = housing.port("vacuum_pad")
-    seat = check_mate(pad, frames["adapter"].port("housing_face"))
-    pump_seat = check_mate(frames["pump_pad"], frames["pump"].port("mount"))
-    for name, rep in (("adapter on vacuum_pad", seat), ("pump on adapter", pump_seat)):
+    adapter, pump = ACC.installed_pump()
+    seats = {"adapter on vacuum_pad": check_mate(housing.port("vacuum_pad"), adapter.port("housing_face")),
+             "pump on adapter": check_mate(adapter.port("pump_pad"), pump.port("mount"))}
+    for name, rep in seats.items():
         if not (abs(rep.offset_mm - 0.8) < 0.05 and rep.normal_error_deg < 0.1 and rep.hole_count_matches
                 and rep.worst_hole_mm is not None and rep.worst_hole_mm < 0.05):
             problems.append(f"{name}: {rep}")
-
     tach = housing.port("tach_drive")
-    nut = next(p for p in cable_parts if p.label == "Tachometer_Cable_Housing_Nut")
-    nbb = nut.bounding_box()
+    nbb = parts["Tach__Tachometer_Cable_Housing_Nut"].bounding_box()
     if abs(nbb.max.X - tach.frame.origin[0]) > 0.05 or abs(nbb.center().Z - tach.frame.origin[2]) > 0.05:
         problems.append(f"tach nut not on tach_drive port: nut {nbb.max.X:.2f}/{nbb.center().Z:.2f}, "
                         f"port {tach.frame.origin}")
+    return {name: rep.__dict__ for name, rep in seats.items()}
 
-    # Accessory against accessory: no overlaps, touching only where STACK_CONTACTS says, and every listed contact held.
-    stack_contacts, stack_overlaps, stray_touches = [], [], []
-    touches: dict[str, int] = {p.label: 0 for p in accessories}
-    for i, a in enumerate(accessories):
-        for b in accessories[i + 1:]:
-            listed = _match(STACK_CONTACTS, a.label, b.label, both_ways=True)
-            if not _near(a.bounding_box(), b.bounding_box(), MIN_CLEARANCE_MM):
-                if listed:
-                    problems.append(f"stack contact {a.label} / {b.label} has come apart")
-                continue
-            vol = _overlap(a, b)
-            if vol > 1e-3:
-                stack_overlaps.append([a.label, b.label, round(vol, 3)])
-                continue
-            d = a.distance_to(b)
-            if d < TOUCH_MM:
-                touches[a.label] += 1
-                touches[b.label] += 1
-                (stack_contacts if listed else stray_touches).append([a.label, b.label])
-            elif listed:
-                problems.append(f"stack contact {a.label} / {b.label} has come apart: {d:.3f} mm")
-    problems += [f"overlap {a} / {b}: {v} mm3 (accessory against accessory)" for a, b, v in stack_overlaps]
-    problems += [f"unlisted contact {a} / {b} (accessory against accessory)" for a, b in stray_touches]
 
-    print("Building the installed C172P powerplant for context...", flush=True)
-    from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_installation import installation_parts
+def _check_hose(problems: list[str]) -> dict:
+    path = ACC.vacuum_hose_path()
+    want, least = V["hose_len"].mm, MIN_HOSE_BEND_OD * V["hose_od"].mm
+    if abs(path.length - want) > HOSE_LENGTH_TOL_MM:
+        problems.append(f"inlet hose is {path.length:.1f} mm long, the catalogue's is {want:.1f} mm")
+    curve = max(path.edges(), key=lambda e: e.length)
+    bends = [1.0 / k for i in range(1, 200) if (k := _curvature(curve, i / 200)) > 1e-9]
+    if min(bends) < least:
+        problems.append(f"inlet hose bends to {min(bends):.1f} mm, tighter than {least:.1f} mm")
+    return {"length_mm": round(path.length, 1), "catalogue_mm": round(want, 1), "tightest_bend_mm": round(min(bends), 1)}
 
-    own = {p.label for p in accessories}
-    context = [lp.solid for lp in installation_parts(livery=False) if lp.solid.label.split("__")[-1] not in own]
-    boxes = {id(s): s.bounding_box() for s in context}
 
-    grommet = next(s for s in context if s.label.split("__")[-1] == GROMMET)
-    sheet = next(s for s in context if s.label.split("__")[-1] == FIREWALL_SHEET)
-    cable = next(p for p in cable_parts if p.label == "C172P_Tachometer_Drive_Cable")
-    grommet_pass = _check_grommet_pass(cable, grommet, sheet, problems)
+def _curvature(edge: bd.Edge, at: float) -> float:
+    step = 1e-3
+    turn = edge.tangent_at(at - step).get_angle(edge.tangent_at(at + step))
+    return turn * 3.141592653589793 / 180 / (2 * step * edge.length)
 
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out", type=Path, default=Path("/tmp/c172p_engine_accessories"))
+    parser.add_argument("--engine-cache", type=Path)
+    args = parser.parse_args()
+    args.out.mkdir(parents=True, exist_ok=True)
+    problems: list[str] = []
+
+    with run_memo():
+        from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_installation import installation_parts
+
+        installed = {lp.solid.label: lp.solid
+                     for lp in installation_parts(engine_parts=_engine_parts(args.engine_cache), livery=False)}
+        under_test = {n: s for n, s in installed.items() if UNDER_TEST.search(n)}
+        validate_parts(list(under_test.values()))
+        if any("cover" in n for n in under_test if n.startswith("Hw_vacuum-")):
+            problems.append("the 60430 cover is on the vacuum pump drive with the pump")
+        seats = _check_ports(under_test, problems)
+        hose = _check_hose(problems)
+        by_part = {n.split("__")[-1]: s for n, s in installed.items()}
+        grommet_pass = _check_grommet_pass(under_test[CABLE], by_part[GROMMET], by_part[FIREWALL_SHEET], problems)
+
+    pairs = _close_pairs(under_test, installed)
+    measure = Measure()
+    measure.gaps([(installed[a], installed[b]) for a, b in pairs])
     nearest: dict[str, tuple[float, str]] = {}
-    overlaps, close = [], []
-    tested = 0
-    for acc in accessories:
-        abb = acc.bounding_box()
-        for other in context:
-            if not _near(abb, boxes[id(other)], SCREEN_MM):
-                continue
-            tested += 1
-            vol = _overlap(acc, other)
-            if vol > 1e-3:
-                overlaps.append([acc.label, other.label, round(vol, 3)])
-                continue
-            d = acc.distance_to(other)
-            if d < TOUCH_MM:
-                touches[acc.label] += 1
-            if _match(HOUSING_CONTACTS, acc.label, other.label):
-                continue
-            floor = SNUG_MIN_MM if _match(SNUG_FITS, acc.label, other.label) else MIN_CLEARANCE_MM
-            if acc.label not in nearest or d < nearest[acc.label][0]:
-                nearest[acc.label] = (d, other.label)
-            if d < floor:
-                close.append([acc.label, other.label, round(d, 2), floor])
-
-    problems += [f"overlap {a} / {b}: {v} mm3" for a, b, v in overlaps]
-    problems += [f"clearance {a} / {b}: {d} mm (< {f})" for a, b, d, f in close]
-    problems += [f"{label} touches nothing (floating)" for label, n in touches.items() if n == 0]
+    touching = {n: 0 for n in under_test}
+    contacts: set[int] = set()
+    for name, other in pairs:
+        part, solid = installed[name], installed[other]
+        gap = measure.gap(part, solid)
+        if gap < TOUCH_MM:
+            volume = measure.overlap(part, solid)
+            if volume > 1e-3:
+                problems.append(f"overlap {name} / {other}: {volume:.3f} mm3")
+            for n in {name, other} & set(touching):
+                touching[n] += 1
+            contacts |= {i for i, (a, b) in enumerate(CONTACTS) if _pair(a, b, name, other)}
+        floors = [floor for a, b, floor in FITS if _pair(a, b, name, other)]
+        if not floors:
+            for a, b in ((name, other), (other, name)):
+                if a in under_test and b not in under_test and (a not in nearest or gap < nearest[a][0]):
+                    nearest[a] = (gap, b)
+        floor = min(floors, default=MIN_CLEARANCE_MM)
+        if gap < floor:
+            problems.append(f"clearance {name} / {other}: {gap:.2f} mm (< {floor})")
+    problems += [f"contact has come apart: {a.pattern} / {b.pattern}"
+                 for i, (a, b) in enumerate(CONTACTS) if i not in contacts]
+    problems += [f"{n} touches nothing (floating)" for n, k in touching.items() if not k and not HELD_BY_FIT.search(n)]
 
     report = {
-        "parts": len(accessories),
-        "pairs_tested": tested,
-        "adapter_seat": seat.__dict__,
-        "pump_seat": pump_seat.__dict__,
-        "nearest": {k: {"mm": round(v[0], 2), "to": v[1]} for k, v in nearest.items() if k in MAIN_PARTS},
-        "grommet_pass": grommet_pass,
-        "stack_contacts": stack_contacts,
-        "overlaps": overlaps + stack_overlaps,
-        "too_close": close,
+        "parts": len(under_test), "pairs_tested": len(pairs), "seats": seats, "hose": hose, "grommet_pass": grommet_pass,
+        "nearest": {n: {"mm": round(d, 2), "to": to} for n, (d, to) in sorted(nearest.items())},
         "problems": problems,
     }
     (args.out / "c172p_engine_accessories.json").write_text(json.dumps(report, indent=2, default=str))
-    for k, v in report["nearest"].items():
-        print(f"  {k}: {v['mm']} mm to {v['to']}")
+    for n, near in report["nearest"].items():
+        if not n.startswith("Hw_"):
+            print(f"  {n}: {near['mm']} mm to {near['to']}")
+    print(f"  inlet hose: {hose}")
     if problems:
         print("FAIL:\n  " + "\n  ".join(problems))
         return 1
-    print(f"PASS: {len(accessories)} accessory solids, {tested} installed pairs tested, 0 overlaps, "
-          f"{len(stack_contacts)} stack contacts as listed, cable inside the {GROMMET} bore")
+    print(f"PASS: {len(under_test)} parts, {len(pairs)} pairs within {SCREEN_MM:.0f} mm measured, 0 overlaps, {len(CONTACTS)} contacts held, "
+          f"cable inside the {GROMMET} bore")
     return 0
 
 

@@ -36,6 +36,9 @@ from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_battery_bay import build
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_carb_airbox import build_airbox
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_cowling import build_c172p_cowling
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_ducting import build_c172p_ducting
+from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_engine_accessories import (
+    build_c172p_vacuum_system, tach_cable_parts, vacuum_drive_parts,
+)
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_engine_mount import build_c172p_engine_mount
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_exhaust import FLANGE_THICKNESS, build_c172p_exhaust, stack_mate
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_firewall import build_c172p_firewall
@@ -73,6 +76,8 @@ PREFIX_INDUCTION = "Induction__"
 PREFIX_EXHAUST = "Exhaust__"
 PREFIX_DUCTING = "Ducting__"
 PREFIX_PLUMBING = "Plumbing__"
+PREFIX_VACUUM = "Vacuum__"
+PREFIX_TACH = "Tach__"
 
 
 @dataclass(frozen=True)
@@ -157,8 +162,14 @@ def layer_of(name: str) -> str:
         if any(k in low for k in ("s2495-8-0184", "fuel_hose_nut", "control_cable")):
             return "intake_exhaust"
         return "harness_tubing"
+    if name.startswith(PREFIX_VACUUM):
+        low = name.lower()
+        if "relief_valve" in low:
+            return "cowling"  # through the firewall, and leaves with it
+        return "harness_tubing" if "vacuum_hose" in low or "inlet_hose" in low else "accessories"
     for prefix, layer in (
         (PREFIX_PROP, ROTATING),
+        (PREFIX_TACH, "harness_tubing"),
         (PREFIX_COWL, "cowling"),
         (PREFIX_FIREWALL, "cowling"),
         (PREFIX_MOUNT, "accessories"),
@@ -212,7 +223,7 @@ def installation_parts(
     """
     out: list[LayerPart] = []
     if engine_parts is None:
-        # The 172P fits its own vacuum pump drive on the pad (c172p_engine_accessories.py).
+        # The engine's vacuum pump drive comes with the 172P's pump instead of its cover (below).
         engine_parts = standalone_o320_d2j_parts(include_crankcase_hardware=False, crank_deg=crank_deg,
                                                  include_vacuum_drive=False)
     for s in fitted_hardware(engine_parts):
@@ -253,6 +264,10 @@ def installation_parts(
     out += [LayerPart(p, "intake_exhaust") for p in _relabel(build_c172p_exhaust().children, PREFIX_EXHAUST)]
     out += [LayerPart(p, layer_of(p.label)) for p in _relabel(build_c172p_ducting().children, PREFIX_DUCTING)]
     out += [LayerPart(p, layer_of(p.label)) for p in _relabel(build_c172p_plumbing().children, PREFIX_PLUMBING)]
+    # The vacuum pump on the engine's own drive, in place of its 60430 cover, with its lines and the tachometer cable.
+    out += [LayerPart(carry_role(p, styled(p.solids()[0], p.label, p.color)), layer_of(p.label)) for p in vacuum_drive_parts()]
+    out += [LayerPart(p, layer_of(p.label)) for p in _relabel(build_c172p_vacuum_system(), PREFIX_VACUUM)]
+    out += [LayerPart(p, layer_of(p.label)) for p in _relabel(tach_cable_parts(), PREFIX_TACH)]
 
     labels = [lp.solid.label for lp in out]
     dupes = {x for x in labels if labels.count(x) > 1}

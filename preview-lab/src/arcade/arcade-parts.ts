@@ -19,7 +19,7 @@ export interface ArcadePart {
 
 /** Lycoming O-320 Series Operator's Manual, register id lyc-60297-30, Section 1 Description. */
 const om = (page: string) => `Lycoming 60297-30, p. ${page}`;
-/** Cessna 172 Series Service Manual D2065-3-13, register id cessna-d2065-3-13, chapter 11. */
+/** Cessna 172 Series Service Manual D2065-3-13, register id cessna-d2065-3-13. */
 const sm = (paragraph: string) => `Cessna D2065-3-13, para. ${paragraph}`;
 
 export const ARCADE_MODEL_ID = 'c172p-o320-d2j-installation';
@@ -321,6 +321,15 @@ export const ARCADE_PARTS: ArcadePart[] = [
     job: 'Where oil is added, with a gauge showing how much is in the sump.',
     hint: 'A tube rising from the back of the crankcase.',
     source: null,
+  },
+  {
+    id: 'vacuum-pump',
+    name: 'Vacuum pump',
+    match: /^Vacuum__(211CC|1K1-6|1K66|1250319)/,
+    question: 'Which part makes the suction that runs some of the cockpit instruments?',
+    job: 'Makes the suction that runs the vacuum operated instruments.',
+    hint: 'On the back of the engine, with a bent metal tube on top.',
+    source: sm('2-23'),
   },
   {
     id: 'accessory-housing',

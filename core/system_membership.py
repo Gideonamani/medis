@@ -22,7 +22,7 @@ INSTALLATION_LAYERS = ("cowling", "baffles", "intake_exhaust", "harness_tubing",
 ENGINE_LAYERS = {
     "ignition": 0, "starter-charging": 0, "governor-vacuum": 0, "fuel-induction": 1,
     "exhaust": 1, "sump": 2, "accessory-housing": 2, "timing-train": 4, "crankcase": 5,
-    **{f"cylinder-{i}": 3 for i in range(1, 5)},
+    "cylinder": 3,  # `cylinder-1` and on, however many the engine has
 }
 
 
@@ -62,7 +62,7 @@ def _estimated_teardown_layer(name: str, group: str, model: str) -> int:
     anchor = name.startswith(("crankshaft", "prop_bushing_", "front_expansion_plug"))
     if model in (IO320, PA30):
         anchor = anchor or name.startswith(("72566_", "74414_support", "crank-timing-drive"))
-    return max(ENGINE_LAYERS.values()) + 1 if anchor else ENGINE_LAYERS.get(group, 0)
+    return max(ENGINE_LAYERS.values()) + 1 if anchor else ENGINE_LAYERS.get(re.sub(r"^cylinder-\d+$", "cylinder", group), 0)
 
 
 def _role(name: str) -> str:
@@ -196,6 +196,10 @@ def classify_part(part: dict, model: str) -> dict:
         return result("exhaust")
     if starts("ducting__"):
         return result("environmental_pneumatic" if has("cabin") else "induction")
+    if starts("vacuum__"):
+        return result("environmental_pneumatic")
+    if starts("tach__"):
+        return result("controls_indicating", note="Flexible drive from the engine's tachometer shaft to the cockpit gauge.")
     if starts("plumbing__"):
         if has("control_cable"):
             target = "induction" if has("carb_heat") else "fuel_metering"

@@ -502,6 +502,56 @@ C172P_PLUMBING = {
     "control_cable_od": mm_claim("control_cable_od", 6.5, EvidenceStatus.ILLUSTRATIVE, f"Throttle, mixture, and carb-heat Bowden control cable conduit OD ({_FIG68C} items 42/44/61)"),
 }
 
+# Vacuum pump lines (research/19_c172p_vacuum_pump_lines.md). The 1975-1976 Model 172 catalogue lists the same
+# C431003-0101 pump; the 172P's own catalogue figure has not been read, so part numbers and the hose length are
+# documented for the similar model.
+_FIG91 = "Cessna 172 parts catalog 1975-1976, Fig. 91 Vacuum System, printed pp. 210-212 (similar model, same C431003-0101 pump)"
+_N65107 = "N65107 rear-detail and port-rear photos (Research_Photos)"
+C172P_VACUUM = {
+    "hose_id": in_claim("hose_id", 0.625, EvidenceStatus.DERIVED, f"S1495-10 hose, dash number in sixteenths of an inch as S1495-12 is 3/4 in ({_FIG91} item 35)"),
+    "hose_len": in_claim("hose_len", 19.0, EvidenceStatus.DOCUMENTED, f"S1495-10-19.00, relief valve to vacuum pump, 19.00 in ({_FIG91} item 35)"),
+    "hose_od": mm_claim("hose_od", 22.3, EvidenceStatus.RECONSTRUCTED, f"S1495-10 rubber hose, 3.2 mm wall ({_FIG91} item 35; {_N65107})"),
+    "tail_core_od": mm_claim("tail_core_od", 14.4, EvidenceStatus.RECONSTRUCTED, f"Hose tail of the 1K1-6-10 elbow and the relief valve, inside the 5/8 in hose ({_FIG91} items 32, 40)"),
+    "tail_ring_od": mm_claim("tail_ring_od", 15.6, EvidenceStatus.ILLUSTRATIVE, "Retaining rings on the hose tail, drawn just clear of the hose bore they grip"),
+    "tail_length": mm_claim("tail_length", 22.0, EvidenceStatus.RECONSTRUCTED, f"Hose tail length under a S1494-16 clamp ({_FIG91} items 32, 36, 40)"),
+    "fitting_bore": mm_claim("fitting_bore", 10.0, EvidenceStatus.ILLUSTRATIVE, "Bore of the elbow and the valve neck"),
+    "elbow_hex_af": mm_claim("elbow_hex_af", 19.05, EvidenceStatus.RECONSTRUCTED, f"1K1-6-10 elbow, hex over its 3/8 NPT end ({_FIG91} item 40)"),
+    "elbow_hex_height": mm_claim("elbow_hex_height", 7.0, EvidenceStatus.RECONSTRUCTED, f"1K1-6-10 elbow ({_FIG91} item 40)"),
+    "elbow_od": mm_claim("elbow_od", 17.5, EvidenceStatus.RECONSTRUCTED, f"1K1-6-10 elbow body ({_FIG91} item 40)"),
+    "elbow_height": mm_claim("elbow_height", 20.0, EvidenceStatus.RECONSTRUCTED, f"1K1-6-10 elbow, boss face to the tail's centreline ({_FIG91} item 40)"),
+    "elbow_reach": mm_claim("elbow_reach", 18.0, EvidenceStatus.RECONSTRUCTED, f"1K1-6-10 elbow, corner to the hose shoulder ({_FIG91} item 40)"),
+    "elbow_aft_deg": scalar_claim("elbow_aft_deg", 20.0, "deg", EvidenceStatus.RECONSTRUCTED, f"Elbow points to port across the pump, turned aft ({_FIG91} Detail B draws the hose leaving to port; {_N65107})"),
+    "tube_od": in_claim("tube_od", 0.625, EvidenceStatus.RECONSTRUCTED, f"1K66-1 exhaust tube, 5/8 in, from the size of its 3/8 NPT end ({_FIG91} item 39)"),
+    "tube_wall": mm_claim("tube_wall", 1.2, EvidenceStatus.ILLUSTRATIVE, "1K66-1 exhaust tube wall"),
+    "tube_hex_af": mm_claim("tube_hex_af", 20.6, EvidenceStatus.RECONSTRUCTED, f"Collar of the 1K66-1 tube on the pump boss ({_FIG91} items 38, 39)"),
+    "tube_hex_height": mm_claim("tube_hex_height", 8.0, EvidenceStatus.RECONSTRUCTED, f"Collar of the 1K66-1 tube on the pump boss ({_FIG91} items 38, 39)"),
+    "tube_rise": mm_claim("tube_rise", 46.0, EvidenceStatus.RECONSTRUCTED, f"1K66-1 tube, boss face to the top run's centreline ({_FIG91} item 39)"),
+    "tube_run": mm_claim("tube_run", 68.0, EvidenceStatus.RECONSTRUCTED, f"1K66-1 tube, leg to leg. {_FIG91} item 39 draws about 95 mm at the pump's scale; shortened so that the open leg clears the modelled firewall, as the tighter U on {_N65107}"),
+    "tube_drop": mm_claim("tube_drop", 95.0, EvidenceStatus.RECONSTRUCTED, f"1K66-1 tube, top run to the open end ({_FIG91} item 39)"),
+    "tube_bend_r": mm_claim("tube_bend_r", 24.0, EvidenceStatus.RECONSTRUCTED, f"1K66-1 tube bends, 1.5 diameters ({_FIG91} item 39)"),
+    "locator_side": mm_claim("locator_side", 30.0, EvidenceStatus.RECONSTRUCTED, f"1250319-1 locator plate ({_FIG91} item 38)"),
+    "locator_thickness": mm_claim("locator_thickness", 1.3, EvidenceStatus.ILLUSTRATIVE, "1250319-1 locator sheet"),
+    "locator_ear": mm_claim("locator_ear", 9.0, EvidenceStatus.RECONSTRUCTED, f"1250319-1 locator, height of its turned-up ears ({_FIG91} item 38)"),
+    "clamp_thickness": mm_claim("clamp_thickness", 1.0, EvidenceStatus.ILLUSTRATIVE, f"S1494-16 spring clamp band ({_FIG91} item 36)"),
+    "clamp_width": mm_claim("clamp_width", 11.0, EvidenceStatus.RECONSTRUCTED, f"S1494-16 spring clamp ({_FIG91} item 36)"),
+    "clamp_ear": mm_claim("clamp_ear", 8.0, EvidenceStatus.RECONSTRUCTED, f"S1494-16 spring clamp, its pinched ends ({_FIG91} item 36)"),
+    "valve_y": mm_claim("valve_y", 200.0, EvidenceStatus.RECONSTRUCTED, f"C482001-0401 relief valve neck through the firewall, well to port of the pump ({_FIG91} airplane view), between the upper LH stiffener and the contactor cables"),
+    "valve_z": mm_claim("valve_z", 20.0, EvidenceStatus.RECONSTRUCTED, f"C482001-0401 relief valve neck, below the pump ({_FIG91} airplane view), where the documented hose length reaches in one easy bend"),
+    "valve_thread_od": in_claim("valve_thread_od", 0.875, EvidenceStatus.DERIVED, f"7/8-14 thread of a dash 10 bulkhead fitting, for nut AN924-10D and washer AN960PD1416L ({_FIG91} items 33, 34)"),
+    "valve_neck_forward": mm_claim("valve_neck_forward", 14.0, EvidenceStatus.RECONSTRUCTED, f"Relief valve neck forward of the firewall, up to the hose shoulder ({_FIG91} Detail A)"),
+    "valve_washer_od": in_claim("valve_washer_od", 1.5, EvidenceStatus.DOCUMENTED, f"AN960-1416L washer, 1.500 in outside diameter (McMaster-Carr listing of the military standard; {_FIG91} item 34)"),
+    "valve_washer_t": in_claim("valve_washer_t", 0.032, EvidenceStatus.DOCUMENTED, f"AN960-1416L light washer, 0.028-0.036 in (McMaster-Carr listing; {_FIG91} item 34)"),
+    "valve_nut_af": in_claim("valve_nut_af", 1.125, EvidenceStatus.DOCUMENTED, f"AN924-10D nut, 1.121-1.128 in across flats, 7/8-14 (military-fasteners.com listing; {_FIG91} item 33)"),
+    "valve_nut_height": in_claim("valve_nut_height", 0.36, EvidenceStatus.DOCUMENTED, f"AN924-10D nut, 0.344-0.375 in high (military-fasteners.com listing; {_FIG91} item 33)"),
+}
+
+# S1495-10 hose between the elbow and the relief valve, world mm (`derived`: clear of the parts round it, and as long
+# as the catalogue's hose; scripts/check_c172p_engine_accessories.py checks both).
+VACUUM_HOSE_WAYPOINTS: tuple[tuple[float, float, float], ...] = (
+    (-637.8, 170.3, 174.4),  # xyz-ok: over the tach cable and the breather hose
+    (-636.9, 212.0, 133.5),  # xyz-ok: down outside the breather hose, then aft to the valve
+)
+
 # 0570311-KA12 forward run (#15): from the last aft waypoint, heading forward along the cowl floor, to the MZ-6222
 # terminal post, entered axially (+X). The waypoints between are `derived` by `scripts/study_c172p_drain_ka12.py`
 # (MEDIS passage router) clear of riser 2, the No. 2 induction pipe, drain tube 2 and the lower harness leads.
