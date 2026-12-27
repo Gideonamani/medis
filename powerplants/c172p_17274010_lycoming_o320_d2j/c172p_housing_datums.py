@@ -1,7 +1,7 @@
 """Shared parametric datums for Cessna 172P (17274010) baffles, oil cooler & cowling.
 
 All coordinates are in the Lycoming O-320-D2J engine world frame (millimetres):
-  +X = Forward (toward propeller flange at X = +34.0 mm)
+  +X = Forward (toward propeller flange at X = +56.0 mm)
   +Y = Port / Left (Cylinders #2 and #4)
   -Y = Starboard / Right (Cylinders #1 and #3)
   +Z = Up

@@ -51,6 +51,8 @@ X_BOLT_HEAD_FWD = X_WASHER_FWD + P["bolt_head_h"].value
 X_DOME_BASE = X_SPACER_FWD - P["aft_bulkhead_rim"].value
 X_DOME_TIP = X_DOME_BASE + P["spinner_length"].value
 
+BUSHING_BORE_GAP, BUSHING_END_GAP = 0.2, 0.5  # illustrative: on the diameter of a drive bushing, and ahead of it
+
 PROP_RADIUS = P["prop_diameter"].value / 2.0
 HUB_RADIUS = P["hub_dia"].value / 2.0
 BOLT_RADIUS = P["bolt_circle"].value / 2.0
@@ -187,6 +189,9 @@ def _spacer() -> bd.Solid:
     cuts = [_disc(X_STACK_BASE - 1, X_SPACER_FWD + 1, P["pilot_bore"].value)]
     cuts += _bolt_holes(X_STACK_BASE - 1, X_SPACER_FWD + 1, P["bolt_hole_dia"].value)
     cuts += _dowel_bores(X_SPACER_FWD - P["dowel_len"].value, X_SPACER_FWD + 1)
+    # The drive bushings come through the ring support's web and seat in counterbores.
+    cuts += [C.cyl_x(X_STACK_BASE - 1, tip + BUSHING_END_GAP, b.od + BUSHING_BORE_GAP, y, z)
+             for b, (y, z), tip in zip(D2J_I.PROP_FLANGE_BUSHINGS, bolt_positions_yz(), bushing_front_x()) if tip > X_STACK_BASE]
     return body.cut(*cuts)
 
 

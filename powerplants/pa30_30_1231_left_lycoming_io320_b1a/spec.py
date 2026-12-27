@@ -47,8 +47,8 @@ PA30_PROPELLER = {
     "bolt_dia": in_claim("bolt_dia", 7.0 / 16.0, D, f"{_HZ115N} Table 3-4 (2x A-2247-1 7/16-20 studs + 4x B-6489-25 7/16-20 bolts)"),
     "bolt_hole_dia": in_claim("bolt_hole_dia", 29.0 / 64.0, REC, "7/16 in mounting bolt/stud clearance bore in D-2483 L-flange"),
     "bolt_minor_dia": in_claim("bolt_minor_dia", 0.3797, D, "7/16-20 UNF external thread minor diameter (ASME B1.1)"),
-    "bolt_thread_engagement_long": mm_claim("bolt_thread_engagement_long", 16.0, ILL, "B-6489-25 thread engagement into long 72065-S / 72063-S bushings (X_max = +50.002 mm)"),
-    "stud_thread_engagement_short": mm_claim("stud_thread_engagement_short", 11.5, ILL, "A-2247-1 stud thread engagement into short 72064-S bushings at B & E (X_max = +39.334 mm)"),
+    "bolt_thread_engagement_long": mm_claim("bolt_thread_engagement_long", 16.0, ILL, "B-6489-25 thread engagement into long 72065-S / 72063-S bushings (X_max = +72.002 mm)"),
+    "stud_thread_engagement_short": mm_claim("stud_thread_engagement_short", 11.5, ILL, "A-2247-1 stud thread engagement into short 72064-S bushings at B & E (X_max = +61.334 mm)"),
     "bolt_head_af": in_claim("bolt_head_af", 0.625, D, f"{_HZ115N} Sec. 3 p. 3-4.2 (L-flange 5/8 in open-end / crowfoot wrench)"),
     "bolt_head_h": in_claim("bolt_head_h", 0.30, ILL, "7/16-20 hex bolt head / A-2498 castle nut height"),
     "washer_od": in_claim("washer_od", 0.875, ILL, f"{_HZ115N} Table 3-4 (A-2482 / B-6526-7 washers)"),
@@ -56,9 +56,9 @@ PA30_PROPELLER = {
     "pilot_bore": in_claim("pilot_bore", 2.250, D, "SAE No. 2 / AS-127 pilot bore matching IO-320-B1A prop_flange_pilot_od (57.15 mm)"),
     "ring_support_land_t": mm_claim(
         "ring_support_land_t",
-        22.08,
+        7.08,
         DRV,
-        "74414 starter ring-gear support forward hub face (+56.08 mm) minus IO-320-B1A X_PROP_FLANGE_FRONT (+34.00 mm) in pa30_accessories._ring_on_crank",
+        "74414 starter ring-gear support: its 7 mm web and 0.08 mm of clearance on the crank flange (families/lycoming_parallel_valve/placement.py RING_WEB_T)",
     ),
     "blade_clock_deg": scalar_claim(
         "blade_clock_deg",

@@ -1,7 +1,7 @@
 """Shared parametric datums for Piper PA-30 (30-1231, left nacelle) + IO-320-B1A.
 
 All coordinates are in the Lycoming IO-320-B1A engine world frame (millimetres):
-  +X = Forward (toward propeller flange at X = +34.0 mm)
+  +X = Forward (toward propeller flange at X = +56.0 mm)
   +Y = Port / Left / Outboard on the left nacelle (Cylinders #2 and #4)
   -Y = Starboard / Right / Inboard toward fuselage on the left nacelle (Cylinders #1 and #3)
   +Z = Up

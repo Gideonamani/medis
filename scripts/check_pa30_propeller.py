@@ -10,7 +10,7 @@ Validation ladder for issue #55:
      - 2x A-2247-1 studs align with short bushings B & E (`72064-S`); 4x B-6489-25 bolts
        align with long drive bushings A (`72065-S`) and C/D/F (`72063-S`)
      - Propeller diameter = 72.00 in (tip radius 914.40 mm), TCDS A1EA
-     - D-2483 L-flange aft face seats flush on 74414 starter ring-gear support (+56.080 mm)
+     - D-2483 L-flange aft face seats flush on 74414 starter ring-gear support (+63.080 mm)
      - 23818-00 main spinner dome OD = 14.55 in, length = 13.10 in; derived `nose_x` sits
        exactly `nosebowl_to_spinner_gap` (0.50 in) aft of the spinner skirt.
   3. Pairwise interference checks:
@@ -64,7 +64,7 @@ TOL = 0.05
 EXPLODE_STEP_MM = 8.0
 
 INTENTIONAL_CONTACTS = [
-    "D-2483 L-flange aft face flush on 74414 starter ring-gear support hub face (+56.08 mm)",
+    "D-2483 L-flange aft face flush on 74414 starter ring-gear support hub face (+63.08 mm)",
     "C-3317-228 O-ring seated in D-2483 aft flange groove",
     "2x A-2247-1 studs engaged in short 72064-S bushings (B, E); 4x B-6489-25 bolts engaged in long bushings (A, C, D, F)",
     "D-2483 front and rear hub halves meeting at X_HUB_PARTING_LINE (+289.43 mm)",

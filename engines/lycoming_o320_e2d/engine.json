@@ -20,10 +20,6 @@
       "mm": -17.8,
       "why": "tappet_socket"
     },
-    "overall_length": {
-      "mm": -22.1,
-      "why": "no_datum"
-    },
     "overall_height": {
       "mm": -19.6,
       "why": "no_datum"

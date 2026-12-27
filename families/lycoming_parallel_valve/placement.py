@@ -48,9 +48,12 @@ class RearStack:
         return rear_pose(self.x - self.depth, self.yz, self.clock)
 
 
+RING_FLANGE_Z, RING_WEB_T = 54.0, 7.0  # where the flange seats in the support, in its own frame, and its web
+
+
 def ring_origin_x(prop_face_x: float) -> float:
     """Axial station of the starter ring support, from the propeller flange's front face."""
-    return prop_face_x + .08 - 48.0
+    return prop_face_x + .08 - RING_FLANGE_Z
 
 
 def pinion_plane_x(prop_face_x: float) -> float:
@@ -186,17 +189,17 @@ def ring_on_crank(prop_face_x: float, crank_deg: float, bushings, *, prop_flange
     # Remove the archived draft hub hole pattern and recut the installed support
     # with a clean hub land on the engine's indexed Type 2 prop flange stations.
     support, hub, ring = list(leaf_parts(model))
-    blank = C.cyl_along((0, 0, 48), (0, 0, 69.6), 152.0)
+    blank = C.cyl_along((0, 0, RING_FLANGE_Z), (0, 0, RING_FLANGE_Z + RING_WEB_T - .4), 152.0)
     support = support.fuse(blank, hub)
     # The short aft lip clears the current split-spine envelope at every index.
     aft_lip = C.cyl_along((0, 0, -26), (0, 0, -18.2), 196)
-    bores = [aft_lip, C.cyl_along((0, 0, 45), (0, 0, 72), 62.0),
-             C.cyl_along((0, 0, -26), (0, 0, 48), prop_flange_od + .6)]
+    bores = [aft_lip, C.cyl_along((0, 0, RING_FLANGE_Z - 3), (0, 0, RING_FLANGE_Z + RING_WEB_T + 2), 62.0),
+             C.cyl_along((0, 0, -26), (0, 0, RING_FLANGE_Z), prop_flange_od + .6)]
     for bushing in bushings:
         angle = radians(bushing.clock_cw_from_pin1_deg)
         radius = prop_flange_bcd / 2
         u, v = -radius * sin(angle), -radius * cos(angle)
-        bores.append(C.cyl_along((u, v, 44), (u, v, 72), bushing.od + .35))
+        bores.append(C.cyl_along((u, v, RING_FLANGE_Z - 4), (u, v, RING_FLANGE_Z + RING_WEB_T + 2), bushing.od + .35))
     installed = bd.Rot(X=rotation_sign * crank_deg) * bd.Pos(X=ring_origin_x(prop_face_x)) * bd.Rot(Y=90)
     return with_motion(with_role([
         part(support.cut(*bores).moved(installed), "74414_support_Type2_prop_flange", Palette.DARK_CAST_GRAY),

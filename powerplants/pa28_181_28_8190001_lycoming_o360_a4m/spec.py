@@ -7,7 +7,7 @@ Sensenich `76EM8S5` specifications, or calibrated measurements from Piper's 300 
 (`Fig. 6-1`) and Station Reference drawings (`Fig. 6-3`).
 
 World coordinate convention (millimetres, Lycoming O-360-A4M engine frame):
-  +X = Forward (toward propeller flange at X = +34.00 mm)
+  +X = Forward (toward propeller flange at X = +56.00 mm)
   +Y = Port / Left (Cylinders #2 and #4)
   -Y = Starboard / Right (Cylinders #1 and #3)
   +Z = Up (WL 40.00 thrust line at Z = 0.0 mm)
@@ -51,7 +51,7 @@ PA28_AIRFRAME_DATUMS: dict[str, Claim] = {
         "firewall_x",
         -920.0,
         DRV,
-        "Registers Piper STA 48.60 so STA 7.00 (+136.6 mm) agrees within 2.0 mm of Sensenich 76EM8S5 blade center (+134.7 mm) and STA 27.5 (-384.1 mm) sits in the O-360-A4M oil sump",
+        "Registers Piper STA 48.60 so STA 7.00 (+136.6 mm) stands within 6 mm of Sensenich 76EM8S5 blade center (+141.7 mm, issue #602) and STA 27.5 (-384.1 mm) sits in the O-360-A4M oil sump",
     ),
 }
 
@@ -69,9 +69,9 @@ PA28_PROPELLER: dict[str, Claim] = {
     "pilot_bore": in_claim("pilot_bore", 2.250, D, "SAE No. 2 crankshaft pilot bore (57.15 mm)"),
     "ring_support_land_t": mm_claim(
         "ring_support_land_t",
-        22.08,
+        7.08,
         DRV,
-        "Starter ring gear support forward face (+56.08 mm) minus O-360-A4M X_PROP_FLANGE_FRONT (+34.00 mm)",
+        "Starter ring gear support forward face (+63.08 mm) minus O-360-A4M X_PROP_FLANGE_FRONT (+56.00 mm)",
     ),
     "spacer_t": in_claim("spacer_t", 1.250, D, f"{_SENS} (SPM8S5 1-1/4 in spacer attached to 76EM8S5 hub)"),
     "spacer_od": mm_claim("spacer_od", 160.0, REC, f"{_SENS} (SPM8S5 forged aluminum spacer OD clearing 4.75 in BCD)"),
@@ -106,9 +106,9 @@ PA28_COWLING: dict[str, Claim] = {
     "firewall_x": PA28_AIRFRAME_DATUMS["firewall_x"],
     "nose_x": mm_claim(
         "nose_x",
-        64.0,
+        71.0,
         DRV,
-        "Forward nosebowl lip 10 mm aft of 65805-00 spinner skirt (+74 mm) and clear of starter ring gear (+56 mm)",
+        "Forward nosebowl lip 10 mm aft of 65805-00 spinner skirt (+81 mm)",
     ),
     "cowl_skin_t": mm_claim("cowl_skin_t", 3.5, ILL, f"{_IPC43}: fiberglass laminate wall thickness (watertight CAD shell)"),
     "cowl_split_z": mm_claim("cowl_split_z", -75.0, M, f"{_MM6} Fig. 6-1 side view & {_IPC43} (upper/lower horizontal parting seam)"),
@@ -145,8 +145,8 @@ PA28_COWL_STATIONS: tuple[tuple[float, float, float, float, float, float], ...] 
     (-360.0, 496.0, 254.0, -502.0, 2.90, 2.85),
     (-160.0, 474.0, 232.0, -490.0, 2.85, 2.70),
     (-20.0, 444.0, 218.0, -462.0, 2.70, 2.45),
-    (36.0, 412.0, 206.0, -420.0, 2.45, 2.25),
-    (64.0, 384.0, 194.0, -372.0, 2.20, 2.10),
+    (43.0, 412.0, 206.0, -420.0, 2.45, 2.25),
+    (71.0, 384.0, 194.0, -372.0, 2.20, 2.10),
 )
 
 PA28_FIREWALL: dict[str, Claim] = {
