@@ -1,0 +1,23 @@
+{
+  "schema": "medis.explode-exceptions/v1",
+  "keep_together": [
+    {
+      "as": "propeller",
+      "roles": [
+        "propeller",
+        "spinner",
+        "spinner_bulkhead_aft",
+        "spinner_bulkhead_fwd"
+      ],
+      "reason": "The three MTV-12-C-C-F blades pass through circular cutouts in the composite ogive pusher spinner dome, so propeller, hub, bulkheads and spinner withdraw aft as one unit."
+    }
+  ],
+  "accepted": [
+    {
+      "a": ".*[Cc]yl(inder)?\\d__conrod_cap_",
+      "b": ".*[Cc]yl(inder)?\\d__conrod_bolt_\\d",
+      "max_mm3": 450,
+      "reason": "Inherited from IO-320-B1A standalone engine: connecting rods lean at rest so cap bolts slide obliquely through cap holes in straight-line explode."
+    }
+  ]
+}

@@ -59,6 +59,14 @@
         "serial": "30-1231",
         "repo_path": "powerplants/pa30_30_1231_left_lycoming_io320_b1a",
         "drive_folder_id": "1C4ZoGe05RkJV8rGeILHBH85l7XlvkDMX"
+      },
+      {
+        "id": "em11c_3001_right_lycoming_io320_b1a",
+        "engine_id": "lycoming_io320_b1a",
+        "airframe": "Margański & Mysłowski EM-11C Orka, right nacelle",
+        "serial": "3001",
+        "repo_path": "powerplants/em11c_3001_right_lycoming_io320_b1a",
+        "drive_folder_id": "1D9ea3DvNztrlgwmKwVKqgNG4OnmvCg88"
       }
     ],
     "studies": [
@@ -3002,6 +3010,108 @@
       "integrity_check": "2026-12-26: Hash computed from the copy uploaded; Drive reports the same byte count.",
       "cited_by": [
         "engines/lycoming_o540_a4e5/research/08_counterweights.md"
+      ]
+    },
+    {
+      "id": "easa-a-115-em11c",
+      "doc_no": "EASA.A.115",
+      "title": "Type-Certificate Data Sheet No. EASA.A.115 for EM-11 ORKA (Model EM-11C ORKA)",
+      "publisher": "European Union Aviation Safety Agency (EASA)",
+      "kind": "type-certificate-data-sheet",
+      "edition": "Issue 02, 13 December 2024",
+      "applicability": "exact-airframe (Margański & Mysłowski EM-11C Orka)",
+      "purpose": "Certificated EM-11C Orka dimensions, left LIO-320-B1A and right IO-320-B1A engine applicability, MTV-12-C-C-F/CFRD183-119d and CFLD183-119d 3-blade 1830 mm pusher propeller limits, fluid capacities, and weights.",
+      "supports": [
+        "em11c_3001_right_lycoming_io320_b1a"
+      ],
+      "source": {
+        "landing_url": "https://www.easa.europa.eu/en/downloads/7300/en",
+        "download_url": "https://www.easa.europa.eu/en/downloads/7300/en",
+        "retrieved": "2026-12-25",
+        "provenance": "Uploaded by project owner to MEDIS/Reference/Lycoming/EM11C-TCDS.pdf with START_HERE (1).txt"
+      },
+      "file": {
+        "name": "EM11C-TCDS.pdf",
+        "bytes": 312746,
+        "pages": 10,
+        "sha256": "8f2fc938f9c04f7463cb255cbe2e827f9780d2bf7517b4f731436cb8e94d2aa4"
+      },
+      "drive": {
+        "id": "1qdVDgSXkwvahG7LFnEn9E16RfNPFUfpL",
+        "path": "MEDIS/Reference/Lycoming/EM11C-TCDS.pdf"
+      },
+      "integrity_check": "2026-12-26: Hash computed from Drive download; byte count matches Drive metadata.",
+      "cited_by": [
+        "powerplants/em11c_3001_right_lycoming_io320_b1a/research/01_em11c_orka_powerplant_dossier.md",
+        "powerplants/em11c_3001_right_lycoming_io320_b1a/spec.py"
+      ]
+    },
+    {
+      "id": "easa-p-013-mtv12",
+      "doc_no": "EASA.P.013",
+      "title": "Type-Certificate Data Sheet No. P.013 for Propeller MTV-12 series",
+      "publisher": "European Union Aviation Safety Agency (EASA)",
+      "kind": "type-certificate-data-sheet",
+      "edition": "Issue 02, 12 October 2017",
+      "applicability": "exact-propeller (MT-Propeller MTV-12-C-C-F/CFLD183-119d and CFRD183-119d)",
+      "purpose": "Decodes MTV-12-C-C-F/CFLD183-119d hub flange (AS-127-D SAE No. 2 mod. 7/16 in bolts), feathering counterweights, left-hand pusher rotation, laminated wood-composite -119d blade material, 25 kg weight, and pitch limits.",
+      "supports": [
+        "em11c_3001_right_lycoming_io320_b1a"
+      ],
+      "source": {
+        "landing_url": "https://www.easa.europa.eu/en/document-library/type-certificates/propeller-cs-p/easap013-mt-propeller-entwicklung-gmbh-mtv-12",
+        "download_url": "https://www.easa.europa.eu/en/downloads/7883/en",
+        "retrieved": "2026-12-26",
+        "provenance": "Downloaded directly from EASA Document Library for Issue #608 and archived in MEDIS/Reference/Airframe/Marganski EM-11C Orka/"
+      },
+      "file": {
+        "name": "EASA_P013_MTV12_TCDS.pdf",
+        "bytes": 468882,
+        "pages": 11,
+        "sha256": "e35fcf2395950450e698765aa9c093994a6407e826d556a437ec787bc555458a"
+      },
+      "drive": {
+        "id": "1xtKzmHFyPD_XNc70Xqohh_Ry0myID6o-",
+        "path": "MEDIS/Reference/Airframe/Marganski EM-11C Orka/EASA_P013_MTV12_TCDS.pdf"
+      },
+      "integrity_check": "2026-12-26: Hash computed from downloaded copy uploaded to Drive.",
+      "cited_by": [
+        "powerplants/em11c_3001_right_lycoming_io320_b1a/research/01_em11c_orka_powerplant_dossier.md",
+        "powerplants/em11c_3001_right_lycoming_io320_b1a/spec.py"
+      ]
+    },
+    {
+      "id": "mm-orka-brochure-2005",
+      "doc_no": "MM-EM11-2005-03",
+      "title": "EM-11 Orka Executive-Touring Aircraft Technical Folder and Three-View",
+      "publisher": "Zakłady Lotnicze Margański & Mysłowski Sp. z o.o.",
+      "kind": "product-brochure",
+      "edition": "March 2005",
+      "applicability": "reference-airframe (EM-11 / EM-11C Orka basic Lycoming IO-320 160 hp configuration)",
+      "purpose": "Three-view general arrangement establishing high-wing nacelle placement, pusher propeller clearance, and wing chord proportions relative to fuselage and nacelles.",
+      "supports": [
+        "em11c_3001_right_lycoming_io320_b1a"
+      ],
+      "source": {
+        "landing_url": "http://stefenelli.com/orka/Orka%20engl.(2005.03).pdf",
+        "download_url": "http://stefenelli.com/orka/Orka%20engl.(2005.03).pdf",
+        "retrieved": "2026-12-26",
+        "provenance": "Archived OEM brochure downloaded for Issue #608 and uploaded to MEDIS/Reference/Airframe/Marganski EM-11C Orka/"
+      },
+      "file": {
+        "name": "Orka_engl_2005_03.pdf",
+        "bytes": 479843,
+        "pages": 2,
+        "sha256": "89f185def75e3194c2fdf766312f399f7529f9e0c152b4479c641661c2794a81"
+      },
+      "drive": {
+        "id": "17TJ5S7X1q85-fv39j9ST28bgfAEf5NPN",
+        "path": "MEDIS/Reference/Airframe/Marganski EM-11C Orka/Orka_engl_2005_03.pdf"
+      },
+      "integrity_check": "2026-12-26: Hash computed from downloaded copy uploaded to Drive.",
+      "cited_by": [
+        "powerplants/em11c_3001_right_lycoming_io320_b1a/research/01_em11c_orka_powerplant_dossier.md",
+        "powerplants/em11c_3001_right_lycoming_io320_b1a/spec.py"
       ]
     }
   ]

@@ -32,6 +32,10 @@ def installed_parts(model: str) -> dict:
             from powerplants.pa30_30_1231_left_lycoming_io320_b1a.pa30_installation import pa30_installation_parts
 
             parts = pa30_installation_parts(include_engine=False)
+        elif model.startswith("em11c"):
+            from powerplants.em11c_3001_right_lycoming_io320_b1a.em11c_installation import em11c_installation_parts
+
+            parts = em11c_installation_parts(include_engine=False)
         else:
             from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_installation import installation_parts
 

@@ -60,6 +60,10 @@ def build_parts(model: str) -> list[tuple[str, object]]:
             from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_installation import installation_parts
 
             parts = installation_parts()
+        elif model == "em11c-orka-io320-b1a-right":
+            from powerplants.em11c_3001_right_lycoming_io320_b1a.em11c_installation import em11c_installation_parts
+
+            parts = em11c_installation_parts(include_engine=True)
         else:
             # a bare engine: labelled as its bake names the parts in the GLB
             from part_sorting import NAMING
