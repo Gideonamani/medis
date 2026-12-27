@@ -22,6 +22,10 @@ SPEC.update({
         "crankpin_dia", 2.125, REC,
         "SSP-1776-5 Ref. 501 allows 2-1/8 and 2-1/4 in for chart S; photographs of a 77037 crankshaft favour 2-1/8 (dossier 01)",
     ),
+    "web_past_pin": mm_claim(
+        "web_past_pin", 5.5, REC,
+        "Eight web tips in the side photograph of a 77037 crankshaft end 7 to 10 pixels past their pins, at 1.571 pixels/mm (dossier 01)",
+    ),
     "cylinder_head_lift": mm_claim(
         "cylinder_head_lift", 14.4, DRV,
         "Longer stroke and rod with the same piston at 8.50:1 give 0.567 in; the published widths give 0.565 in (dossier 01)",

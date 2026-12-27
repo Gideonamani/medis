@@ -25,6 +25,7 @@ Conventions:
 
 from __future__ import annotations
 
+from contextlib import contextmanager
 import copy as _copy
 import math
 import sys
@@ -160,6 +161,18 @@ def _is_closed(shape) -> bool:
         return True
     except Exception:
         return False
+
+
+@contextmanager
+def strict_check_later():
+    """Leave out the strict overlap check, whose time grows with the whole part, while a part is put together from
+    sound pieces. Whoever uses this checks the finished part: `is_sound(part, bop_check=True)`."""
+    global BOP_CHECK
+    before, BOP_CHECK = BOP_CHECK, False
+    try:
+        yield
+    finally:
+        BOP_CHECK = before
 
 
 def is_sound(shape, bop_check: bool | None = None) -> bool:
@@ -695,6 +708,7 @@ def trim(body: bd.Shape, limit: bd.Shape, name: str, tol_mm3: float = 60.0) -> b
 
 __all__ = [
     "BOP_CHECK",
+    "strict_check_later",
     "frame",
     "locate",
     "yz_plane",

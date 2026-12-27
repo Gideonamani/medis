@@ -74,6 +74,8 @@ Compared from the same side with the shared crankshaft built at the A4M's sizes:
 - **Differs:** the real webs are more sculpted. The webs beside the centre journal are cut away at an angle on the side opposite the pin, where ours are square blocks. The web by the rear journal has a deep notch. A round forging boss stands on the middle of each long web.
 - **Do not copy to the A4M:** the `77037` has six large holes in its propeller flange. The A4M's Fig. 6 shows a plain flange.
 
+**How far the webs reach (27 December 2026, [#575](https://github.com/Gideonamani/medis/issues/575)).** Our webs came from the O-320: 8.8 mm past the outside of the crankpin, 91.4 mm from the crank axis. The piston overlapped them by 0.8 mm at bottom dead centre. In the side view the pins lie in the plane of the picture, so each web can be read against the pin beside it. The eight tips end 7 to 10 pixels past their pins, 8.5 on average. At 1.571 pixels to the millimetre (the 55.56 mm throw is 87.3 pixels) that is **5.5 mm**, give or take about 0.6. The webs now reach 88.1 mm and the piston clears them by 2.5 mm. So the web was wrong, and the piston's height, which is not documented either, fits as it is. Status `reconstructed`: the photograph is of a `77037`, not the A4M's `13B47134`. How wide the webs' ends are across the pin cannot be seen from the side; they were made narrower by the same amount all round.
+
 ### How far out the cylinder heads move
 
 Two routes, one from inside and one from outside, agree within the rounding of the published widths:
