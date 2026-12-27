@@ -159,8 +159,8 @@ def pa28_installation_parts(
     if include_engine:
         if engine_parts is None:
             raw_eng: list[bd.Solid] = []
-            for item in standalone_groups(crank_deg=crank_deg, engine_id=ENGINE_ID):
-                raw_eng.extend(item[1]())
+            for _name, build, args in standalone_groups(crank_deg=crank_deg, engine_id=ENGINE_ID):
+                raw_eng.extend(build(*args))
         else:
             raw_eng = list(engine_parts)
         parts.extend(LayerPart(s, layer_of(s.label)) for s in raw_eng)

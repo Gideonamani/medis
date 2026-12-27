@@ -233,10 +233,10 @@ PA28_EXHAUST: dict[str, Claim] = {
 
 PA28_INDUCTION: dict[str, Claim] = {
     "carb_inlet_x": mm_claim("carb_inlet_x", -405.0, DRV, "O-360-A4M sump CARB_PAD_X = -405.0 mm"),
-    "carb_inlet_z": mm_claim("carb_inlet_z", -386.2, DRV, "Measured bottom flange Z of O-360-A4M standalone_groups carburetor solid"),
+    "carb_inlet_z": mm_claim("carb_inlet_z", -426.6, DRV, "Bottom flange of the O-360-A4M's own carburetor (its spec's carb_depth, 40.4 mm deeper than the O-320-D2J's)"),
     "box_w_x": mm_claim("box_w_x", 112.0, REC, f"{_IPC40} item 15 (62921-00 carburetor airbox X length under carb)"),
     "box_w_y": mm_claim("box_w_y", 112.0, REC, f"{_IPC40} item 15 (62921-00 carburetor airbox Y width)"),
-    "box_h_z": mm_claim("box_h_z", 68.0, REC, f"{_IPC40} item 15 (62921-00 height below carb inlet Z = -386.2 mm)"),
+    "box_h_z": mm_claim("box_h_z", 68.0, REC, f"{_IPC40} item 15 (62921-00 height below the carb inlet)"),
     "filter_x": mm_claim("filter_x", -332.0, REC, f"{_IPC40} items 16-18 (89308-00 filter housing mounted directly ahead of 62921-00 airbox)"),
     "filter_w": mm_claim("filter_w", 142.0, REC, f"{_IPC40} item 18 (89308-00 oval air filter width)"),
     "filter_h": mm_claim("filter_h", 64.0, REC, f"{_IPC40} item 18 (89308-00 oval air filter height)"),
@@ -249,6 +249,8 @@ PA28_PLUMBING: dict[str, Claim] = {
     "cabin_fresh_duct_od": in_claim("cabin_fresh_duct_od", 2.50, REC, f"{_IPC54} item 30 (63633-89 2.5 in fresh air inlet SCAT hose from rear baffle)"),
     "breather_tube_od": in_claim("breather_tube_od", 0.625, REC, f"{_IPC40} items 27-28 (62980-00 / 63913-42 5/8 in engine breather tube)"),
     "fuel_hose_od": mm_claim("fuel_hose_od", 16.0, REC, "Firewall-to-LW-15472 fuel pump -6 AN firesleeved supply hose"),
+    "fuel_elbow_reach": mm_claim("fuel_elbow_reach", 18.0, ILL, "Pump inlet boss to the middle of the -6 AN 90 deg elbow; no source read shows the fitting"),
+    "fuel_elbow_leg": mm_claim("fuel_elbow_leg", 26.0, ILL, "Middle of that elbow to the end of its hose nut"),
     "oil_pressure_hose_od": mm_claim("oil_pressure_hose_od", 12.0, REC, f"{_IPC40} item 26 (63901-27 -4 AN oil pressure hose)"),
 }
 

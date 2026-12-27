@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import importlib.util
 import unittest
+from pathlib import Path
+from unittest import mock
 
 from core.evidence import EvidenceStatus
 from engines.lycoming_o360_a4m import interfaces as A4M_I
@@ -111,6 +113,36 @@ class PA28AirframeGeometryTests(unittest.TestCase):
         self.assertEqual(sum(1 for lbl in seen_labels if "65845_Mount_Pad_" in lbl), 5)
         self.assertEqual(sum(1 for lbl in seen_labels if "J9613_40_Lord_Fwd_" in lbl), 4)
         self.assertEqual(sum(1 for lbl in seen_labels if "J9613_40_Lord_Aft_" in lbl), 4)
+
+    def test_the_engine_is_built_as_the_o360_a4m(self) -> None:
+        """Each engine group takes its arguments; without them it builds the O-320-D2J's parts."""
+        from powerplants.pa28_181_28_8190001_lycoming_o360_a4m import pa28_installation as INST
+
+        group = mock.Mock(return_value=[])
+        with mock.patch.object(INST, "standalone_groups", return_value=[("fuel_pump", group, (30.0, INST.ENGINE_ID))]):
+            INST.pa28_installation_parts(include_cowling=False)
+        group.assert_called_once_with(30.0, INST.ENGINE_ID)
+        root = Path(__file__).resolve().parent
+        for script in ("bake_pa28_installation_story.py", "check_explode_paths.py", "render_pa28_review.py"):
+            self.assertIn('cached_list(f"o360_a4m_{gname}", fn, *args)', (root / script).read_text(encoding="utf-8"), script)
+
+    def test_the_fuel_hose_ends_on_the_pump_inlet(self) -> None:
+        import build123d as bd
+
+        from engines.lycoming_o320_e2d.subassemblies.fuel_pump import build_fuel_pump
+        from powerplants.pa28_181_28_8190001_lycoming_o360_a4m import pa28_induction_plumbing as IP
+
+        lines = {s.label: s for s in IP.pa28_plumbing_components()}
+        elbow, hose = lines["Fuel_Pump_Inlet_Elbow"], lines["PA28_Fuel_Supply_Firesleeved_Hose"]
+        body = next(s for s in build_fuel_pump() if s.label.endswith("lower_body"))
+        tip, out = IP.fuel_pump_inlet_port()
+        self.assertLess(bd.Vertex(tip + out.cross(bd.Vector(1, 0, 0)).normalized() * 8.0).distance_to(body), 0.05)
+        self.assertLess(elbow.distance_to(body), 0.5)
+        self.assertLess(elbow.distance_to(hose), 0.5)
+        self.assertGreater(hose.distance_to(body), 5.0)
+        for part in (elbow, hose):
+            shared = part.intersect(body)
+            self.assertLess(sum(s.volume for s in shared.solids()) if shared else 0.0, 1.0, part.label)
 
     def test_exhaust_does_not_pierce_firewall(self) -> None:
         from powerplants.pa28_181_28_8190001_lycoming_o360_a4m import pa28_exhaust as EX, pa28_firewall as FW

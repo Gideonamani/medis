@@ -80,8 +80,8 @@ def export(out: Path) -> dict[str, Path]:
 
     with run_memo(), sharing(once):
         eng: list[bd.Solid] = []
-        for gname, fn, *_ in standalone_groups(crank_deg=REST_CRANK_DEG, engine_id=ENGINE_ID):
-            eng.extend(cached_list(f"o360_a4m_{gname}", fn))
+        for gname, fn, args in standalone_groups(crank_deg=REST_CRANK_DEG, engine_id=ENGINE_ID):
+            eng.extend(cached_list(f"o360_a4m_{gname}", fn, *args))
         items = pa28_installation_parts(include_cowling=True, include_engine=True, engine_parts=eng)
 
     solids = [i.solid for i in items]

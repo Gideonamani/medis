@@ -1,10 +1,10 @@
 {
   "purpose": "Pairs in the PA-28-181 Archer II (28-8190001) + Lycoming O-360-A4M installation that intentionally overlap at rest (fastener shanks in unbored bosses, clamped SCAT cuffs, welded exhaust/baffle joints, exterior latches/doors/louvers seated against cowling gelcoat). Rules marked residual are small documented grazes (< 6 cm3) with tight volume caps tracked for future routing polish.",
-  "evidence": "reconstructed: measured with core.explode_paths.static_overlaps (> 1 mm3) across all 762 solids (130 PA-28-181 airframe + 632 O-360-A4M engine solids); engine-internal pairs are inherited from engines/lycoming_o360_a4m and excluded here.",
+  "evidence": "reconstructed: measured with core.explode_paths.static_overlaps (> 1 mm3) across all 834 solids (131 PA-28-181 airframe + 703 O-360-A4M engine solids); engine-internal pairs are inherited from engines/lycoming_o360_a4m and excluded here.",
   "rules": [
     {
       "a": "Prop__AN8H_57AS_Prop_Bolt",
-      "b": "StarterRing__74414",
+      "b": "StarterRing__LW-16064",
       "max_mm3": 2600,
       "reason": "1/2-20 AN8H-57AS propeller bolts seated through starter ring support flange holes"
     },
@@ -119,7 +119,7 @@
     },
     {
       "a": "Mount__66662_14_Engine_Mount_Truss",
-      "b": "LW-10828_Oil_sump_casting",
+      "b": "78915_Oil_sump_casting",
       "max_mm3": 4000,
       "residual": true,
       "reason": "Lower dynafocal-to-oleo brace grazes aft corner of oil sump casting (3.75 cm3, down from 54.9 cm3); refine with bent lower tube in polish pass"
@@ -165,7 +165,7 @@
     },
     {
       "a": "Baffle__",
-      "b": "D2J_induction_pipe_",
+      "b": "70485_induction_pipe_",
       "max_mm3": 120,
       "reason": "Under-cylinder inter-cylinder air deflector clip contacting #1 intake tube"
     },
@@ -249,7 +249,7 @@
     },
     {
       "a": "Exhaust__62892_03_Riser_Cyl2_LH_Fwd",
-      "b": "D2J_induction_pipe_cyl_2",
+      "b": "70485_induction_pipe_cyl_2",
       "max_mm3": 450,
       "residual": true,
       "reason": "Cyl #2 exhaust riser sweeps tightly past #2 induction tube (0.40 cm3)"
@@ -259,13 +259,6 @@
       "b": "MZ_6222_drive_casting_and_mount",
       "max_mm3": 30,
       "reason": "Negligible 0.01 cm3 tangential kiss at alternator bracket tip"
-    },
-    {
-      "a": "Exhaust__99568_65543_Cabin_Heat_Shroud",
-      "b": "Airbox__63246_04_Air_Filter_Housing",
-      "max_mm3": 850,
-      "residual": true,
-      "reason": "Aft cabin-heat shroud rear skirt grazes forward corner of 63246-04 filter housing (0.76 cm3)"
     },
     {
       "a": "Exhaust__62981_06_07_Carb_Heat_Shroud",
@@ -352,7 +345,7 @@
     },
     {
       "a": "Plumbing__63633_89_Cabin_Fresh_SCAT_Hose",
-      "b": "D2J_induction_pipe_",
+      "b": "70485_induction_pipe_",
       "max_mm3": 3500,
       "residual": true,
       "reason": "Flexible 2.5 in fresh-air SCAT duct compresses against #2/#4 induction pipes under port cylinders (2.77-3.25 cm3)"
@@ -384,6 +377,30 @@
       "max_mm3": 320,
       "residual": true,
       "reason": "Fresh-air SCAT duct grazes #2 drain hose (0.27 cm3)"
+    },
+    {
+      "a": "Exhaust__62",
+      "b": "Cylinder_",
+      "max_mm3": 200,
+      "reason": "Exhaust port studs seated through the unbored holes of the riser flanges"
+    },
+    {
+      "a": "Exhaust__62232_03_Riser_Cyl3_RH_Aft",
+      "b": "70485_induction_pipe_cyl_1",
+      "max_mm3": 350,
+      "reason": "Residual: cyl #3 exhaust riser grazes the #1 induction pipe (0.33 cm3)"
+    },
+    {
+      "a": "Plumbing__63633_38_Cabin_Heat_SCAT_Hose",
+      "b": "10-3878_float_chamber",
+      "max_mm3": 2100,
+      "reason": "Residual: flexible 3 in cabin-heat SCAT duct presses against the float chamber of the O-360-A4M's own carburetor (1.94 cm3)"
+    },
+    {
+      "a": "Mount__66662_14_Engine_Mount_Truss",
+      "b": "211CC_Dry_air_pump_body",
+      "max_mm3": 60,
+      "reason": "Residual: upper mount arch grazes the vacuum pump body, whose pad moved with the measured accessory housing (0.05 cm3)"
     }
   ]
 }

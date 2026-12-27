@@ -101,8 +101,8 @@ def export_source_glb(raw_path: Path) -> Path:
     raw_path.parent.mkdir(parents=True, exist_ok=True)
     with run_memo(), sharing(once):
         eng: list[bd.Solid] = []
-        for gname, fn, *_ in standalone_groups(crank_deg=REST_CRANK_DEG, engine_id=ENGINE_ID):
-            eng.extend(cached_list(f"o360_a4m_{gname}", fn))
+        for gname, fn, args in standalone_groups(crank_deg=REST_CRANK_DEG, engine_id=ENGINE_ID):
+            eng.extend(cached_list(f"o360_a4m_{gname}", fn, *args))
         items = pa28_installation_parts(
             crank_deg=REST_CRANK_DEG,
             include_cowling=True,

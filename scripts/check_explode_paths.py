@@ -73,8 +73,8 @@ def build_parts(model: str) -> list[tuple[str, object]]:
 
             with sharing(once):
                 eng = []
-                for gname, fn, *_ in standalone_groups(crank_deg=REST_CRANK_DEG, engine_id=ENGINE_ID):
-                    eng.extend(cached_list(f"o360_a4m_{gname}", fn))
+                for gname, fn, args in standalone_groups(crank_deg=REST_CRANK_DEG, engine_id=ENGINE_ID):
+                    eng.extend(cached_list(f"o360_a4m_{gname}", fn, *args))
                 parts = pa28_installation_parts(include_cowling=True, include_engine=True, engine_parts=eng)
         else:
             # a bare engine: labelled as its bake names the parts in the GLB
