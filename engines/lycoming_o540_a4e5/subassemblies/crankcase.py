@@ -23,7 +23,7 @@ def _mount_stock(side: int) -> bd.Solid:
 
 def _machine(case: bd.Solid, side: int) -> bd.Solid:
     machined = mount_bracket.finish_pad(six_case.dress(crankcase.Variant(I, S), case, side), PADS[side])
-    return six_case.longer_nose(single_solid(machined, "case half with its mount pad"), I.X_CRANKCASE_NOSE)
+    return single_solid(machined, "case half with its mount pad")
 
 
 def _case_land(side: int) -> bd.Solid:

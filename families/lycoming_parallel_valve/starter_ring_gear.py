@@ -30,16 +30,18 @@ def section(points):
 
 
 def build_ring(exploded=False):
+    # The web on the crank flange is 7 mm thick, Z 54 to 61, and the teeth stand 44 mm behind its front face
+    # (research/front_end_stations.md).
     # Revolved section with a rear bell cavity and a closed web under the hub.
     # Keep the front bolt land planar so bore-edge curves survive STEP round trips.
     support = section([
-        (31,48), (59,48), (66,45), (80,9), (83,-9), (83,-22),
+        (31,54), (62,54), (69,50), (80,12), (83,-9), (83,-22),
         (86,-25), (95.25,-25), (95.25,-21), (92,-19), (88,-15),
         (88,-10), (95,-7), (95,-3), (101,0), (136,5), (150,10),
         (150,23), (148,25.5), (121,25.5), (113,26), (107,29),
-        (101,35), (96,44), (88,58), (83,63), (76,65), (31,65),
+        (101,35), (97,43), (91,52), (86,57), (79,59), (31,59),
     ])
-    hub_face = section([(31,65), (76,65), (75,67), (71,70), (31,70)])
+    hub_face = section([(31,59), (79,59), (78,60), (75,61), (31,61)])
     bolt_angles = range(0, 360, 30)
     # Relief below the turned land, with uncut pads around the mounting holes.
     relief = cylinder(273, 23.6, 4) - cylinder(218, 23, 6)
@@ -52,8 +54,8 @@ def build_ring(exploded=False):
         support -= bolt_spot * cylinder(8.5, 0, 28)
     for angle in range(0, 360, 60):
         location = bd.Rot(Z=angle) * bd.Pos(X=52.5)
-        support -= location * cylinder(12.5, 46, 22)
-        hub_face -= location * cylinder(12.5, 64, 8)
+        support -= location * cylinder(12.5, 52, 10)
+        hub_face -= location * cylinder(12.5, 58, 5)
     ring = gear(TEETH, ROOT_RADIUS, TIP_RADIUS, 12, PITCH_RADIUS) - cylinder(300, -1, 15)
     # Turned edge breaks on the ring without altering tooth count.
     ring -= section([(155.5,0),(162,0),(162,1.15),(158.7,.8)])

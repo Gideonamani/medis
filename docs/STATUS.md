@@ -40,99 +40,99 @@ Every number in an engine's `spec.py` carries an evidence category. Only documen
 |---|---|---|
 | documented | 79 | 25% |
 | derived | 25 | 8% |
-| measured | 15 | 5% |
-| reconstructed | 92 | 29% |
+| measured | 14 | 4% |
+| reconstructed | 93 | 29% |
 | illustrative | 110 | 34% |
 | unresolved | 1 | 0% |
 
 Unresolved: `tappet_guide_elevation`
 
-### `lycoming_o320_d2g` (97 claims, 70% documented, derived or measured)
+### `lycoming_o320_d2g` (97 claims, 69% documented, derived or measured)
 
 | Category | Claims | Share |
 |---|---|---|
 | documented | 49 | 51% |
 | derived | 7 | 7% |
-| measured | 12 | 12% |
-| reconstructed | 21 | 22% |
+| measured | 11 | 11% |
+| reconstructed | 22 | 23% |
 | illustrative | 7 | 7% |
 | unresolved | 1 | 1% |
 
 Unresolved: `tappet_guide_elevation`
 
-### `lycoming_o320_d2j` (97 claims, 70% documented, derived or measured)
+### `lycoming_o320_d2j` (97 claims, 69% documented, derived or measured)
 
 | Category | Claims | Share |
 |---|---|---|
 | documented | 49 | 51% |
 | derived | 7 | 7% |
-| measured | 12 | 12% |
-| reconstructed | 21 | 22% |
+| measured | 11 | 11% |
+| reconstructed | 22 | 23% |
 | illustrative | 7 | 7% |
 | unresolved | 1 | 1% |
 
 Unresolved: `tappet_guide_elevation`
 
-### `lycoming_o320_e2d` (100 claims, 68% documented, derived or measured)
+### `lycoming_o320_e2d` (100 claims, 67% documented, derived or measured)
 
 | Category | Claims | Share |
 |---|---|---|
 | documented | 49 | 49% |
 | derived | 7 | 7% |
-| measured | 12 | 12% |
-| reconstructed | 21 | 21% |
+| measured | 11 | 11% |
+| reconstructed | 22 | 22% |
 | illustrative | 10 | 10% |
 | unresolved | 1 | 1% |
 
 Unresolved: `tappet_guide_elevation`
 
-### `lycoming_o320_e2h` (100 claims, 68% documented, derived or measured)
+### `lycoming_o320_e2h` (100 claims, 67% documented, derived or measured)
 
 | Category | Claims | Share |
 |---|---|---|
 | documented | 49 | 49% |
 | derived | 7 | 7% |
-| measured | 12 | 12% |
-| reconstructed | 21 | 21% |
+| measured | 11 | 11% |
+| reconstructed | 22 | 22% |
 | illustrative | 10 | 10% |
 | unresolved | 1 | 1% |
 
 Unresolved: `tappet_guide_elevation`
 
-### `lycoming_o320_h2ad` (114 claims, 48% documented, derived or measured)
+### `lycoming_o320_h2ad` (114 claims, 47% documented, derived or measured)
 
 | Category | Claims | Share |
 |---|---|---|
 | documented | 48 | 42% |
 | derived | 3 | 3% |
-| measured | 4 | 4% |
-| reconstructed | 48 | 42% |
+| measured | 3 | 3% |
+| reconstructed | 49 | 43% |
 | illustrative | 10 | 9% |
 | unresolved | 1 | 1% |
 
 Unresolved: `cam_lobe_lift`
 
-### `lycoming_o360_a4m` (104 claims, 72% documented, derived or measured)
+### `lycoming_o360_a4m` (104 claims, 71% documented, derived or measured)
 
 | Category | Claims | Share |
 |---|---|---|
 | documented | 54 | 52% |
 | derived | 9 | 9% |
-| measured | 12 | 12% |
-| reconstructed | 21 | 20% |
+| measured | 11 | 11% |
+| reconstructed | 22 | 21% |
 | illustrative | 7 | 7% |
 | unresolved | 1 | 1% |
 
 Unresolved: `tappet_guide_elevation`
 
-### `lycoming_o540_a4e5` (96 claims, 75% documented, derived or measured)
+### `lycoming_o540_a4e5` (96 claims, 74% documented, derived or measured)
 
 | Category | Claims | Share |
 |---|---|---|
 | documented | 52 | 54% |
 | derived | 9 | 9% |
-| measured | 11 | 11% |
-| reconstructed | 16 | 17% |
+| measured | 10 | 10% |
+| reconstructed | 17 | 18% |
 | illustrative | 7 | 7% |
 | unresolved | 1 | 1% |
 

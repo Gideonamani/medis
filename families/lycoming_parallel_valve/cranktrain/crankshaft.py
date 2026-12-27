@@ -566,11 +566,11 @@ def ear_places(interfaces, spec) -> list[tuple[float, float]]:
 def _check_shared_body(interfaces, spec) -> None:
     """Refuse a variant whose crank-body stations differ from the shared B1A forging."""
     longer = I.X_REAR_PILOT_SEAT - interfaces.X_REAR_PILOT_SEAT if hasattr(interfaces, "CENTER_MAINS") else 0.0
-    ahead = I.DATUMS.x_crankcase_nose - getattr(interfaces, "X_CRANKCASE_NOSE", I.DATUMS.x_crankcase_nose)
+    slinger = getattr(interfaces, "X_OIL_SLINGER_AFT", I.X_OIL_SLINGER_AFT)
     for name in _SHARED_BODY_STATIONS:
         theirs = getattr(interfaces, name, None)
-        # More bays put the same rear end further back, and a longer case nose the same slinger further forward.
-        moved = longer if name.startswith(_REAR_STATIONS) else ahead if name.startswith("X_OIL_SLINGER") else 0.0
+        # More bays put the same rear end further back, and another case nose puts the same slinger elsewhere.
+        moved = longer if name.startswith(_REAR_STATIONS) else I.X_OIL_SLINGER_AFT - slinger if name.startswith("X_OIL_SLINGER") else 0.0
         if theirs is not None and abs(float(theirs) + moved - float(getattr(I, name))) > 1e-6:
             raise ValueError(
                 f"build_crankshaft: {interfaces.__name__}.{name}={theirs} differs from the "
@@ -594,11 +594,11 @@ def _build_revolved_front_nose(flange: FlangeValues, b: SimpleNamespace) -> bd.P
     - Exact `0.50 in` (`12.7 mm`) concave rear flange fillet (`Fig 7-13`) into satin lathe-turned
       `Ø62.4 mm` forward seal neck.
     - Exact `0.13 in` (`3.3 mm`) forward root fillet (`Fig 7-13`) into twin tapered machined-steel
-      integral oil-slinger lips (`OD = 82.6 mm`, `X = -11.5..-20.5`) -> smooth `R1.8 mm` fillet into
+      integral oil-slinger lips (`OD = 82.6 mm`, `X_OIL_SLINGER_FWD/AFT`) -> smooth `R1.8 mm` fillet into
       `114 mm` mirror-ground front main journal.
     """
     x_fl_f, x_fl_b, fl_od, _bcd, pilot_od, bore_id, pilot_protrusion, _bushing_id = flange
-    x_hub_f = x_fl_f + pilot_protrusion                 # +53.5 (19.5 mm hollow Type-2 pilot!)
+    x_hub_f = x_fl_f + pilot_protrusion                 # (19.5 mm hollow Type-2 pilot!)
     r_hub_o = pilot_od / 2.0                            # 28.575
     r_hub_i = bore_id / 2.0                             # 25.400
     r_fl = fl_od / 2.0                                  # 76.200
@@ -607,8 +607,8 @@ def _build_revolved_front_nose(flange: FlangeValues, b: SimpleNamespace) -> bd.P
     r_groove = 32.0                                     # Deep machined slinger groove floor
     r_main = b.main_journal_dia / 2.0                   # 30.1625
 
-    x_sl_f = b.X_OIL_SLINGER_FWD                        # -11.5
-    x_sl_a = b.X_OIL_SLINGER_AFT                        # -20.5
+    x_sl_f = b.X_OIL_SLINGER_FWD
+    x_sl_a = b.X_OIL_SLINGER_AFT
     r_pilot_fil = 2.6                                   # Compact authentic pilot root fillet
     r_neck_fil = 12.7                                   # Exact 0.50 in radius per 60294-7 Fig 7-13!
     r_sl_fwd = 3.3                                      # Exact 0.13 in radius per 60294-7 Fig 7-13!

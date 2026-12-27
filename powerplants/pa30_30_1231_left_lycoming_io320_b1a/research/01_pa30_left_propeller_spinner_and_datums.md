@@ -8,7 +8,7 @@ Issue [#55](https://github.com/Gideonamani/lycoming-io320-ttc/issues/55). Resear
 
 - **Target airframe:** Piper Model **PA-30 Twin Comanche**, serial **`30-1231`** (N8121Y, 1966 naturally aspirated configuration), **left (port) wing nacelle**.
   - On the PA-30, **both** left and right pods carry standard right-hand-rotation **Lycoming `IO-320-B1A`** engines (clockwise seen from the cockpit). Counter-rotating `LIO-320-B1A` on the right wing was introduced only on the later PA-39 C/R (`TCDS A1EA`). Modelling the **left** nacelle is strictly accurate for both PA-30 and PA-39 and establishes the target asset `pa30-io320-b1a-left`.
-- **Target engine interface:** `engines/lycoming_io320_b1a/` (`75012` crankshaft with `0.27 in` SAE No. 2 Type 2 flange at `X_PROP_FLANGE_FRONT = +34.000 mm`, exact `SI-1098Q` bushings: `A=72065-S` indexed long, `C/D/F=72063-S` long, `B/E=72064-S` short; `74414` starter ring-gear support forward land at `X = +56.080 mm`).
+- **Target engine interface:** `engines/lycoming_io320_b1a/` (`75012` crankshaft with `0.27 in` SAE No. 2 Type 2 flange at `X_PROP_FLANGE_FRONT = +56.000 mm`, exact `SI-1098Q` bushings: `A=72065-S` indexed long, `C/D/F=72063-S` long, `B/E=72064-S` short; `74414` starter ring-gear support forward land at `X = +63.080 mm`).
 - **Components in Issue #55 (Part 1):**
   - **Propeller assembly:** Hartzell **`HC-E2YL-2BS / 7663-4`** (Piper P/N `550 916`, superseding early `450 929` `HC-E2YL-2/7663-4`; also compatible with `HC-E2YL-2BSF / F7663-4`, Piper P/N `550 929`):
     - **`D-2483`** forged two-piece aluminum extended Compact hub (`E` = integral 5.000 in hub extension, **`9.187 in`** flange-to-parting-line, `"L"` SAE No. 2 flange on `4.75 in` BCD, `B` = `830-21` non-counterweighted stops, `S` = internal `A-2273` feathering spring kit in hub extension)
@@ -56,7 +56,7 @@ Eight multi-angle hardware and aircraft photographs (including `23818-000`, `238
 | Mounting bolt circle (`bolt_circle`) | 4.750 | 120.65 | `documented` | Hartzell `115N` p. 2-16 (`"L"` flange) & §4.F p. 3-42 | Equals `IO-320-B1A` `prop_flange_bcd` (`120.65 mm`) |
 | Mounting fastener diameter (`bolt_dia`) | 0.4375 | 11.11 | `documented` | Hartzell `115N` Table 3-4 (`2× A-2247-1` 7/16-20 studs + `4× B-6489-25` 7/16-20 bolts) | 2 studs engage short bushings `72064-S` (B/E at `60°/240°`); 4 bolts engage long bushings (A/C/D/F) |
 | Blade angular index (`blade_clock_deg`) | 60.0° | — | `derived` | Hartzell `115N` p. 2-16 (blank prefix = `0°/180°` non-counterbored stud holes) + `IO-320-B1A` short bushings B (`60°`) & E (`240°`) per Piper `753-645` Fig. 8-2 | Aligns #1/#2 blades directly with the two non-counterbored short-bushing stud stations B & E |
-| `74414` ring-gear support land (`ring_support_land_t`) | 0.869 | 22.08 | `derived` | `engines/lycoming_io320_b1a/assemblies/pa30_accessories.py` (`X = +56.080 mm` minus `X_PROP_FLANGE_FRONT = +34.000 mm`) | Seats the `D-2483` `"L"` flange flush on the existing engine model with zero interference |
+| `74414` ring-gear support land (`ring_support_land_t`) | 0.279 | 7.08 | `derived` | `families/lycoming_parallel_valve/placement.py` (`RING_WEB_T` plus 0.08 mm of clearance) | Seats the `D-2483` `"L"` flange flush on the existing engine model with zero interference |
 | `"L"` flange thickness (`hub_flange_t`) | 0.866 | 22.00 | `reconstructed` | Scaled from Hartzell `115N` Fig. 3-4 & Fig. 3-9 (`APS6170` scalloped hex flange) | Carries 4 long-bushing holes + 2 stud holes + `C-3317-228` O-ring face |
 | Extended hub neck OD (`hub_neck_od`) | 3.622 | 92.00 | `reconstructed` | Hartzell `115N` Fig. 3-4 & p. 3-4.2 (`5/8 in` crowfoot clearance inside `4.75 in` BCD washers) | Houses internal `A-2273` feathering spring assembly inside `Ø58 mm` hollow bore |
 | Hub clamping body OD / socket span (`hub_body_od`, `hub_socket_span`) | 6.535 / 9.528 | 166.0 / 242.0 | `reconstructed` | Scaled from Hartzell `115N` Fig. 3-4 & Piper `753-646` Fig. 35A (`D-2483`) | Two-piece forged split hub rim (`Ø166 mm`) carrying `6× A-2431` outside `B-2423-1` cylinder + `4× A-2433` ears |
@@ -79,24 +79,26 @@ Eight multi-angle hardware and aircraft photographs (including `23818-000`, `238
 
 All axial positions derive strictly from `engines/lycoming_io320_b1a/interfaces.py` (`X_PROP_FLANGE_FRONT = +34.000 mm`) and `pa30_accessories._ring_on_crank(PA30Fit())`:
 
+Changed 2026-12-27 for [#602](https://github.com/Gideonamani/medis/issues/602): the crank flange moved 22 mm forward and the `74414` web went from 22 to 7 mm, so everything ahead of it moved 7 mm. The four long bushings now reach 9 mm into the hub flange, in counterbores; Hartzell calls only the two stud holes non-counterbored (`115N` p. 2-16). The verification results in section 6 predate the move.
+
 | Landmark | X (mm) | Derivation / Authority |
 | --- | ---: | --- |
 | Nacelle firewall plane (`firewall_x`) | `-840.00` | PA-30 study frame (`layouts.py`) |
-| Crankcase nose front face | `0.00` | `IO-320-B1A` world origin |
-| Crankshaft flange back / front (`0.27 in`) | `+27.14 / +34.00` | `SI-1098Q` (`IO-320-B1A`) |
-| Short bushings (`72064-S` @ B `60°`, E `240°`) front | `+39.33` | `SI-1098Q` Table 2 (receive `A-2247-1` studs) |
-| Long bushings (`72065-S` @ A, `72063-S` @ C/D/F) front | `+50.00` | `SI-1098Q` Table 2 (receive `B-6489-25` bolts) |
-| `74414` support face = `D-2483` `"L"` flange aft face (`X_STACK_BASE`) | `+56.08` | Flush mate on existing engine model |
-| `"L"` flange forward face (`X_FLANGE_FWD`) | `+78.08` | `X_STACK_BASE + 22.00` |
-| **Tiger Shark nosebowl front face (`nose_x`, derived)** | **`+203.30`** | `X_DOME_BASE - 12.70 mm` (`0.50 in` gap) |
-| `23818-00` spinner dome aft skirt (`X_DOME_BASE`) | `+216.00` | `X_AFT_BULKHEAD - 4.00` rim overlap |
-| `23815-00` aft spinner bulkhead web (`X_AFT_BULKHEAD`) | `+220.00` | Mounted on `4× A-2433` hub bolts + `A-2246-4` spacers |
-| **`D-2483` hub parting line / blade centerline (`X_HUB_PARTING_LINE`)** | **`+289.43`** | **`X_STACK_BASE + 233.350` (`9.187 in`, Hartzell `115N` p. 2-16)** |
-| `D-2483` hub forward face (`X_HUB_FWD`) | `+353.93` | Symmetric forged front hub half + cylinder boss |
-| `B-2423-1` hydraulic cylinder front (`X_CYL_FWD`) | `+524.93` | Houses feathering piston & `830-21` stops |
-| `23818-00` forward cap seat / Lock Nut "A" (`X_DOME_FWD`) | `+548.74` | `X_DOME_BASE + 332.74` (`13.10 in`) |
-| `A-625` Schrader air-charge valve tip | `+585.79` | Accessible by removing `23819-03` nose cap |
-| `23819-03` removable spinner cap tip (`X_CAP_TIP`) | `+660.74` | Total spinner length `444.74 mm` (`17.51 in`) |
+| Crankcase nose front face | `+20.00` | [front-end readings](../../../families/lycoming_parallel_valve/research/front_end_stations.md) |
+| Crankshaft flange back / front (`0.27 in`) | `+49.14 / +56.00` | `SI-1098Q` (`IO-320-B1A`) |
+| Short bushings (`72064-S` @ B `60°`, E `240°`) front | `+61.33` | `SI-1098Q` Table 2 (receive `A-2247-1` studs) |
+| Long bushings (`72065-S` @ A, `72063-S` @ C/D/F) front | `+72.00` | `SI-1098Q` Table 2 (receive `B-6489-25` bolts) |
+| `74414` support face = `D-2483` `"L"` flange aft face (`X_STACK_BASE`) | `+63.08` | Flush mate on existing engine model |
+| `"L"` flange forward face (`X_FLANGE_FWD`) | `+85.08` | `X_STACK_BASE + 22.00` |
+| **Tiger Shark nosebowl front face (`nose_x`, derived)** | **`+210.30`** | `X_DOME_BASE - 12.70 mm` (`0.50 in` gap) |
+| `23818-00` spinner dome aft skirt (`X_DOME_BASE`) | `+223.00` | `X_AFT_BULKHEAD - 4.00` rim overlap |
+| `23815-00` aft spinner bulkhead web (`X_AFT_BULKHEAD`) | `+227.00` | Mounted on `4× A-2433` hub bolts + `A-2246-4` spacers |
+| **`D-2483` hub parting line / blade centerline (`X_HUB_PARTING_LINE`)** | **`+296.43`** | **`X_STACK_BASE + 233.350` (`9.187 in`, Hartzell `115N` p. 2-16)** |
+| `D-2483` hub forward face (`X_HUB_FWD`) | `+360.93` | Symmetric forged front hub half + cylinder boss |
+| `B-2423-1` hydraulic cylinder front (`X_CYL_FWD`) | `+531.93` | Houses feathering piston & `830-21` stops |
+| `23818-00` forward cap seat / Lock Nut "A" (`X_DOME_FWD`) | `+555.74` | `X_DOME_BASE + 332.74` (`13.10 in`) |
+| `A-625` Schrader air-charge valve tip | `+592.79` | Accessible by removing `23819-03` nose cap |
+| `23819-03` removable spinner cap tip (`X_CAP_TIP`) | `+667.74` | Total spinner length `444.74 mm` (`17.51 in`) |
 
 ---
 

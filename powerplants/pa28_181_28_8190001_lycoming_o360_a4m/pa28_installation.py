@@ -32,6 +32,7 @@ from cad import model
 from core.boolean_guard import guarded
 from core.part_roles import carry_role
 from engines.lycoming_o320_d2j.assemblies.standalone_engine import standalone_groups
+from engines.lycoming_o360_a4m import interfaces as A4M_I
 from powerplants.geometry import styled
 from powerplants.pa28_181_28_8190001_lycoming_o360_a4m import (
     pa28_baffles_cooler as BC,
@@ -129,10 +130,16 @@ def layer_of(name: str) -> str:
     return _engine_layer(name)
 
 
-def pa28_airframe_parts(*, include_cowling: bool = True) -> list[LayerPart]:
+def _propeller_at(crank_deg: float) -> list[bd.Solid]:
+    """The propeller, spinner and bolts turned with the crankshaft, so the bolts meet its flange bushings."""
+    turn = A4M_I.CRANK_ROTATION_SIGN * crank_deg
+    return [carry_role(p, styled(p.rotate(bd.Axis.X, turn), p.label, p.color)) for p in PROP.pa28_propeller_components()]
+
+
+def pa28_airframe_parts(*, crank_deg: float = REST_CRANK_DEG, include_cowling: bool = True) -> list[LayerPart]:
     """Build only the PA-28-181 firewall-forward airframe hardware (without engine core)."""
     tagged: list[bd.Solid] = [
-        *_relabel(PROP.pa28_propeller_components(), PREFIX_PROP),
+        *_relabel(_propeller_at(crank_deg), PREFIX_PROP),
         *_relabel(BC.pa28_baffles_components(), PREFIX_BAFFLE),
         *_relabel(BC.pa28_oil_cooler_components(), PREFIX_COOLER),
         *_relabel(EX.pa28_exhaust_components(), PREFIX_EXHAUST),
@@ -155,7 +162,7 @@ def pa28_installation_parts(
     engine_parts: list[bd.Solid] | None = None,
 ) -> list[LayerPart]:
     """Build every installed solid of the PA-28-181 Archer II + O-360-A4M installation."""
-    parts = pa28_airframe_parts(include_cowling=include_cowling)
+    parts = pa28_airframe_parts(crank_deg=crank_deg, include_cowling=include_cowling)
     if include_engine:
         if engine_parts is None:
             raw_eng: list[bd.Solid] = []

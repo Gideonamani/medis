@@ -1,7 +1,7 @@
 """Shared analytic cowling, station, and bay datums for Piper PA-28-181 (28-8190001) + O-360-A4M.
 
 All coordinates are in the Lycoming O-360-A4M engine world frame (millimetres):
-  +X = Forward (toward crankshaft prop flange at X = +34.00 mm)
+  +X = Forward (toward crankshaft prop flange at X = +56.00 mm)
   +Y = Port / Left (Cylinders #2 and #4)
   -Y = Starboard / Right (Cylinders #1 and #3)
   +Z = Up (Piper WL 40.00 thrust line at Z = 0.0 mm)

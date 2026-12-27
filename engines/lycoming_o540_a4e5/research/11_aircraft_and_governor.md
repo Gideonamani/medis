@@ -29,7 +29,7 @@ It has to be driven at 0.947 to 1, reach 2,575 engine rpm and send oil to raise 
 - **PCU5000** (ATF4-13 and ATF210761 share it): ratio, speed and direction all fit, and it is the only one of the five with published outside sizes: 76 mm flange and head, 86.5 mm high, 119.7 to 126 mm long, 34.85 mm spigot, 54 mm bolt square, 38.1 mm lever, 1.0 kg.
 - **F-4-13 and F210761**: also fit, but their outside sizes are open.
 
-**Open: which dash number is approved on a PA-24-250 with a wide-deck engine and the aluminum hub.** Search quotations from its type certificate sheet, 1A15 revision 34, show several governors for the model but do not tie one to this propeller. Neither ATF number is listed for the Comanche in the dossiers, so the model is labelled PCU5000 with no dash number until the sheet is read.
+**No dash number is approved for this combination.** The Comanche's type certificate sheet, 1A15 revision 34 (`faa-tcds-1a15`), was read on 27 December 2026. It lists neither the A4E5 nor an aluminum-hub propeller for the PA-24-250, and no governor of the PCU5000's kind. The model stays labelled PCU5000 with no dash number.
 
 ## Needed before the installation starts
 
