@@ -1,0 +1,92 @@
+# Piper Cherokee Archer II (PA-28-181, S/N 28-8190001) — Lycoming O-360-A4M Powerplant Research Dossier
+
+Tracking issue: [#589](https://github.com/Gideonamani/medis/issues/589)
+
+## 1. Scope & Applicability
+
+- **Aircraft**: Piper Cherokee Archer II, Model **PA-28-181** (4-place, fixed tricycle gear, low semi-tapered wing, Normal/Utility Category)
+- **Reference Serial Number**: **`28-8190001`** (1981 model year, representing the primary Archer II production effectivity bracket `28-8090001` through `28-8690056`, and `2890001` through `2890205`; distinct from the later 1995+ Archer III `2890206 and up` with round-inlet LoPresti-style cowling, single-tailpipe exhaust, and 28 V electrical system)
+- **Engine**: Textron/Avco Lycoming **O-360-A4M** (`engines/lycoming_o360_a4m/`, 180 hp at 2,700 rpm, 5.125 in bore × 4.375 in stroke, 8.50:1 CR, Type 1 30° dynafocal mount, MA-4-5 updraft carburetor, solid crankshaft `13B47134` with 1/2-in prop flange bolts, Slick `4371`/`4370` magnetos, `LW-15472` engine-driven fuel pump, `211CC` dry vacuum pump)
+- **Propeller**: **Sensenich `76EM8S5-0-62`** (76.0 in diameter, 62 in pitch, 2-blade forged 2025 aluminum fixed-pitch, integral `1.25 in` `SPM8S5` spacer, `6 × AN8H-57AS` 1/2-20 bolts, FAA TC `P4EA`; Piper P/N `550 981`)
+- **Spinner**: Piper **`65805-00`** dome with **`65803-03`** rear bulkhead and **`65804-00`** forward bulkhead
+- **Cowling**: Piper Archer II two-piece split fiberglass cowling — **`62922-02`** upper cowl (oil filler door `99096-00`, 4× `65202-05` external draw latches, 2× nose locating pins) and **`62988-05`** lower cowl (twin cheek cooling air inlets flanking the spinner, recessed center PAR-36 nose landing light, chin carb-air filter scoop, side cooling louvers `65151-00`, lower aft cooling-air / twin-tailpipe exit)
+- **Engine Mount & Firewall**: Piper **`66662-14`** welded 4130 tubular steel 5-point firewall / 4-point Type 1 (30°) dynafocal mount truss with integral nose landing gear oleo barrel, **`4 × J-9613-40`** (Piper `475 124`) Lord isolators (`AN7-43A` upper / `AN7-44A` lower bolts), bolted to stainless firewall **`65845-05`**
+- **Exhaust System**: Piper **`65540-02`** dual-muffler crossover assembly (`2 × 66894-03` parallel cylindrical mufflers, 4 individual risers `62230-00` #1 / `62892-03` #2 / `62232-03` #3 / `62231-00` #4, `99568-00`/`65543-00` cabin heat shroud, `62981-06`/`62981-07` carb heat shroud, twin downward overboard tailpipes)
+- **Cooling Baffles & Oil Cooler**: Piper **`62986`** baffle assembly (`63244-02`, `99577-00`, `99578-00`, `99573-00`, `63093-00`, `63092-00`, `62233-00`, `62234-00`, `62387-09` LH rear, `62383-03` RH rear with 4-in oil cooler duct opening, `87392-02` tie rods) feeding remote rear-starboard **`18622-00`** (Harrison `8526250` / Niagara `20002A` / Aero-Classics `8000075` 7-row drawn-cup) oil cooler via `62985-00` adapter box and `63633-88` SCAT hose
+- **Induction**: Piper **`62989-00`** updraft carburetor airbox (`62921-00` body, `62999-00` carb heat flapper valve, `65403-00`/`63246-04` oval filter cover/housing, `89308-00` / `460 632` air filter, `99944-02` carb heat SCAT hose)
+
+### Documented Core-Engine Differences (Explicitly Tracked)
+
+The installation embeds the repository's existing `engines/lycoming_o360_a4m` standalone engine (`standalone_groups(engine_id="lycoming_o360_a4m")`). Two factory-build accessories on the standalone A4M differ from the Archer II 12 V airframe schedule and are recorded as open variant work rather than silently hidden:
+
+1. **Starter**: Archer II MM Chart 601 lists 12 V Prestolite `MZ4206`; the standalone O-360-A4M currently carries the family's `MZ-6222` starter envelope.
+2. **Alternator**: Archer II S/N `28-8190001` lists 12 V 60 A Chrysler `4111810` / Prestolite `ALY-6422` / Electro Systems `ES4020`; the standalone O-360-A4M currently carries the family's `ALX-8403` alternator envelope.
+3. **Oil Filler Tube**: PC-306-A4M Fig. 15 lists a 15-1/8 in tube; the standalone O-360-A4M currently carries the 10-9/16 in `56C23075` tube (tracked in `engines/lycoming_o360_a4m/configurations/factory-build.json`).
+
+## 2. Authoritative Sources
+
+| Source | Revision / Date | Used For | Archive / Drive ID | SHA-256 (prefix) |
+|---|---|---|---|---|
+| Piper `761-678` PA-28-181 Airplane Parts Catalog (`pa-28-181_pcv1994.pdf`) | Reissued Sept 15, 1994 | Figs. 8, 10 (firewall), 20 (mount/nose gear), 38 (vacuum), 40 (powerplant), 41 (exhaust), 42 (baffles), 43 (cowling), 45 (fuel), 54 (cabin heat) | Drive `1NgNKIDt-gaFd5xlWwSDpIGWUyOQ8_2Ni` | `4862c8c583a4` |
+| Piper `761-679` PA-28-181 Airplane Maintenance Manual (`pa-28-181_mmv1994.pdf`) | Reissued July 30, 1994 | Chart 601, Fig. 6-1 (Three View), Fig. 6-3 (Station References), Ch. 32 (nose gear/mount), Ch. 61 (propeller), Ch. 71 (powerplant/cowling), Ch. 78 (exhaust), Ch. 79 (oil cooler) | Drive `12EiqEA80M6a9AJN949KLBPgnjLf8ci0c` | `a511032bd997` |
+| FAA Type Certificate Data Sheet `2A13` (`TCDS_2A13.pdf`) | Rev 64, Sept 18, 2023 | Model PA-28-181 Archer II engine/prop/spinner limits, oil arm (`+27.5`), gross weight (`2558`/`2550 lb`), S/N eligibility | Drive `MEDIS/Reference/Airframe/Piper PA-28-181/` (`1iJO7mjpNZJhK-9ZhXIBYZGUNvGk2LQG9`) | `7ad445d0c177` |
+| Piper PA-28-181 Cherokee Archer II POH (`PA28-II-POH-retyped...pdf`) | Archer II POH | Powerplant specs, oil/fuel capacities, datum definition (`78.4 in` ahead of wing LE break) | Drive `1oUjCf4HjIs0vYT-XwdpNVN5Oqa6FIW0b` | `60f2428f2744` |
+| Sensenich `76EM8S5` & `BK76EM8S5` product data | FAA TC `P4EA` | `1.25 in` `SPM8S5` spacer, `6 × AN8H-57AS` 1/2-20 bolts, 37.5 lb prop weight | sensenich.com / univair.com | — |
+| Plane Exhaust `66662-14` engine mount photograph | Hardware reference | Exact 5-bolt firewall / 4-ring dynafocal / integral nose-gear oleo barrel tube topology | `MEDIS/Powerplants/Piper PA-28-181 28-8190001 – O-360-A4M/Research_Photos/` | `e2c7d0a1b792` |
+| Airforms / Knots 2U PA-28-181 Archer II baffle kit photograph | Hardware reference | Exact shapes of `AF62383-03` (RH rear oil cooler hole), `AF62387-09`, `AF63093-00`, `AF99578-00` | `MEDIS/Powerplants/Piper PA-28-181 28-8190001 – O-360-A4M/Research_Photos/` | `bbbc8199a5d2` |
+
+## 3. Two-Coordinate-Frame Registration (Aircraft Stations <-> Engine Frame)
+
+All CAD geometry is built in the **Lycoming O-360-A4M engine world frame** (millimetres: `+X` forward, `+Y` port/left, `+Z` up, origin on crankshaft centerline at the forward face of the crankcase nose).
+
+The **Piper PA-28-181 airframe frame** uses Fuselage Station (`STA`, inches aft of datum `78.4 in` ahead of wing leading-edge break), Butt Line (`BL`, inches from centerline), and Water Line (`WL`, inches above datum `20.5 in` below cabin floor at rear wing spar; MM Fig. 6-3, 1B22–1B23):
+
+- **Thrust line**: `WL 40.00`, `BL 0.00` (`documented`, MM Fig. 6-3 p. 2, 1B23) -> **`Z_engine = 0.0 mm`, `Y_engine = 0.0 mm`**.
+- **Longitudinal registration**: Anchoring Piper `STA 48.60` (firewall plane) at **`FIREWALL_X = -920.0 mm`** (`derived`) produces:
+  `X_engine(STA) = -920.0 + (48.60 - STA) * 25.4`
+  Check against five independent documented Piper datums:
+  1. **Propeller blade plane (`STA 7.00`, MM Fig. 6-3)**: `X(7.00) = +136.64 mm`. Independent axial stack from `O-360-A4M` `X_PROP_FLANGE_FRONT (+34.00)` + `LW-16064` land (`+22.08`) + `SPM8S5` spacer (`+31.75`) + `65803-03` aft bulkhead (`+2.40`) + half `76EM8S5` hub (`+44.45`) = **`+134.68 mm`** (**1.96 mm agreement across 1.057 m**).
+  2. **Oil sump 8 qt CG (`STA 27.50`, TCDS 2A13 p. 21)**: `X(27.50) = -384.06 mm` — sits cleanly inside the `78915` sump oil reservoir well (`X ∈ [-506, -60] mm`).
+  3. **Nose wheel axle (`STA 30.99`, MM Fig. 6-3)**: `X(30.99) = -472.71 mm` — with the integral oleo barrel mounted aft of the lower dynafocal ears (`X ≈ -560 mm`) and raked slightly forward down to ground level.
+  4. **Lower cowling aft exit lip (`STA 44.50`, MM Fig. 6-3)**: `X(44.50) = -815.86 mm` — leaves a `104 mm` (`4.10 in`) under-belly cooling-air / twin-tailpipe exit throat ahead of the firewall plane.
+  5. **Engine mount length (`66662-14`)**: Dynafocal ears (`X = -486.5 mm`) to firewall (`X = -920.0 mm`) = `433.5 mm` (`17.07 in`), leaving `~200 mm` of firewall-forward bay aft of the Slick magnetos/vacuum pump for the remote oil cooler (`18622-00`), SCAT ducts, heater valve box, fuel strainer, and electric boost pump.
+
+## 4. Evidence-Tagged Key Dimensions
+
+| Parameter | Value (in) | Value (mm) | Evidence Status | Source Locator | Notes |
+|---|---:|---:|---|---|---|
+| Propeller diameter (`76EM8S5-0-62`) | 76.00 | 1930.4 | `documented` | TCDS 2A13 p. 20; MM Chart 601 | Fixed pitch, 2-blade 2025 forged aluminum |
+| Propeller pitch (`76EM8S5-0-62`) | 62.00 | 1574.8 | `documented` | TCDS 2A13 p. 20; IPC Fig. 40-6 | Effectivity `28-7890001 and up` |
+| Propeller integral spacer (`SPM8S5`) | 1.250 | 31.75 | `documented` | Sensenich `76EM8S5` spec (`BK76EM8S5`) | Attached to hub; `6 × AN8H-57AS` 1/2-20 bolts |
+| Propeller bolt diameter & BCD | 0.500 / 4.750 | 12.70 / 120.65 | `documented` | Lycoming `SI-1098Q` Table 1 & 2 (O-360-A4M) | Solid crank `13B47134`, `LW-18818-S`/`18819-S` |
+| Spinner base diameter (`65805-00`) | 14.30 | 363.2 | `measured` | Piper MM Fig. 6-1 3-view (300 dpi, 6.05 mm/px) | 60 px centered stroke |
+| Spinner dome length (`65805-00`) | 14.30 | 363.2 | `measured` | Piper MM Fig. 6-1 side view (6.49 mm/px) | 56 px tip-to-base |
+| Fuselage firewall station | STA 48.60 | X = -920.0 | `derived` | MM Fig. 6-3 (1B23) registered to prop stack | Upper/vertical firewall plane |
+| Cowling top crown at firewall | WL 52.79 (+12.79) | Z = +324.9 | `documented` | MM Fig. 6-3 (`WL 52.79 - WL 40.00`) | Confirmed on 3-view (`+324 mm`) |
+| Cowling half-width at firewall | 21.30 | 541.0 | `measured` | MM Fig. 6-1 front view & Fig. 6-3 (`BL 19.73–22.25`) | Flat-sided Cherokee fuselage cross-section |
+| Cowling nosebowl half-width | 16.60 | 421.6 | `documented` | MM Fig. 6-3 top view (`BL 16.60`) | Confirmed on 3-view front (`433 mm` outer) |
+| Cowling belly bottom at firewall | -20.24 | Z = -514.0 | `measured` | MM Fig. 6-1 front view (`85 px × 6.05 mm/px`) | Clears MA-4-5 carb (`Z = -426.6`) + airbox |
+| Cowling parting line Z | -2.95 | Z = -75.0 | `measured` | MM Fig. 6-1 side view & IPC Fig. 43 | Below twin cheek inlets |
+| Nose landing light center Z / bezel OD | -12.40 / 5.71 | Z = -315 / Ø145 | `measured` | MM Fig. 6-1 front view & IPC Fig. 43-13 | PAR-36 4.5-in (114.3 mm) lamp in bezel |
+| Engine mount firewall attach points | 5 bolts | 5 sleeves | `documented` | MM 32-20-00 p. 6; IPC Fig. 20; `66662-14` photo | 4 corner pads + 1 top-center tunnel pad |
+| Dynafocal mount isolators | 4 × `J-9613-40` | Type 1 (30°) | `documented` | IPC Fig. 40-7 (`475 124`), `40-50` (`AN7-43A`/`44A`) | Coaxial with `O-360-A4M` `DYNAFOCAL_EARS` |
+| Oil radiator (`18622-00`) core W × H × D | 7.36 × 5.75 × 2.80 | 187 × 146 × 71 | `reconstructed` | Harrison `8526250` / Niagara `20002A` 7-row core | Remote starboard-aft mount via `62985-00` |
+| Dual muffler barrels (`2 × 66894-03`) OD × L | 4.50 × 12.20 | 114.3 × 310.0 | `reconstructed` | IPC Fig. 41-11 & MM Fig. 78-1 | Parallel transverse canisters, twin tailpipes |
+| Exhaust riser OD | 1.75 | 44.45 | `reconstructed` | Standard Lycoming O-360 1.75 in 321 SS stacks | Mates O-360-A4M 2-bolt flanges (`±331.4 mm` Y) |
+
+## 5. Visual Feature Checklist
+
+- **Cowling (`62922-02` / `62988-05`)**: Twin crescent/D-shaped cooling air inlets tightly flanking the spinner collar; single circular PAR-36 nose landing light recessed directly below spinner; lower chin carb-air filter inlet scoop; starboard-top hinged oil dipstick door (`99096-00`); 4 external side draw latches (`65202-05`); twin side cooling louver panels (`65151-00`); horizontal split line; Piper Archer II classic white fuselage with royal-blue & gold cheatline livery.
+- **Propeller & Spinner**: Forged aluminum 2-blade Sensenich `76EM8S5-0-62` (black back faces, silver front faces with red/white safety tips) on `1.25 in` `SPM8S5` spacer, `65803-03` aft & `65804-00` fwd bulkheads, polished aluminum `65805-00` spinner dome with 16 aft / 8 fwd screws.
+- **Engine Mount (`66662-14`)**: Black-enameled 4130 steel 5-point firewall truss with 4 canted Type-1 dynafocal rings, top-center V-strut convergence to the 5th firewall bolt, and integral vertical/raked nose landing gear oleo barrel braced to the lower rings and lower firewall corners.
+- **Firewall (`65845-05`)**: Stiffened stainless-steel firewall with perimeter cowl-attachment flange, 5 mount bolt doublers, starboard-lower cabin-heat distributor valve box (`65545-00`), port-lower gascolator/fuel strainer & electric boost pump, and port-upper hydraulic brake reservoir.
+- **Cooling Baffles (`62986`) & Oil Cooler (`18622-00`)**: 6061-T6 bare aluminum front, side, inter-cylinder, and rear baffle walls with black silicone cowl-sealing strips and two `87392-02` tie rods; circular 4-in air takeoff on RH rear baffle (`62383-03`) feeding the remote starboard-aft `18622-00` oil cooler via `63633-88` SCAT hose and `62985-00` plenum adapter.
+- **Exhaust (`65540-02`)**: Four 321-stainless risers (`#1`–`#4`) feeding two parallel transverse mufflers (`2 × 66894-03`) under the sump — aft muffler wrapped in cabin-heat shroud (`99568-00`/`65543-00`), forward muffler wrapped in carb-heat shroud (`62981-06`/`-07`) — with twin parallel downward tailpipes exiting cleanly through the lower cowl belly opening.
+- **Induction (`62989-00`)**: Updraft carburetor airbox mounted directly under the O-360-A4M MA-4-5 carb (`Z = -426.6 mm`), forward oval filter snout housing (`65403-00`/`63246-04`) holding the `89308-00` filter behind the lower cowl chin inlet, and `99944-02` carb-heat SCAT duct from the forward muffler shroud.
+
+## 6. Unresolved / Open Measurements
+
+1. Exact internal jig coordinates of the five `66662-14` firewall mounting bolts (Piper drawing `66662` is not public; firewall bolt pattern is `reconstructed` from IPC Fig. 8, Fig. 20, and the `66662-14` hardware photo).
+2. Exact Sensenich `76EM8S5-0-62` blade chord/thickness loft table (pitch angle at 30 in station derived from 62 in geometric pitch; planform and airfoil thickness are `reconstructed`).
+3. Exact Piper `65805-00` spinner bulkhead flange radii and `62922-02`/`62988-05` fiberglass mold loft stations (calibrated from Piper MM Fig. 6-1 300 dpi three-view and Fig. 6-3 station/butt-line/waterline references).
+4. Dedicated 12 V `MZ4206` starter and Chrysler `4111810` alternator subassemblies for the O-360-A4M Archer II configuration (future accessory modules).

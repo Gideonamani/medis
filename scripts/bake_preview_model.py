@@ -87,6 +87,15 @@ BAKERS: dict[str, Baker] = {
              "engines/lycoming_io320_b1a/assemblies/standalone_engine.py",
              "powerplants/pa30_30_1231_left_lycoming_io320_b1a/pa30_installation.py"),
         ),
+        Baker(
+            "pa28-181-o360-a4m-installation",
+            "pa28-181-28-8190001-installation-story",
+            "pa28-181-o360-a4m-installation",
+            ("scripts/bake_pa28_installation_story.py",
+             "engines/lycoming_o320_d2j/assemblies/standalone_engine.py",
+             "engines/lycoming_o360_a4m/spec.py",
+             "powerplants/pa28_181_28_8190001_lycoming_o360_a4m/pa28_installation.py"),
+        ),
         # Standalone accessory components for the Explore library (#102 to #107), from scripts/bake_accessory.py.
         *(Baker(a.model_id, a.model_id, a.model_id, a.entry_points) for a in ACCESSORIES.values()),
     )
@@ -281,6 +290,11 @@ def bake_pa30(baker: Baker, name: str, out: Path, engine_cache: Path | None) -> 
     return out / f"{name}.glb", out / f"{name}-contract.json"
 
 
+def bake_pa28(baker: Baker, name: str, out: Path, engine_cache: Path | None) -> tuple[Path, Path]:
+    run([PY, "scripts/bake_pa28_installation_story.py", "--out", str(out), "--name", name])
+    return out / f"{name}.glb", out / f"{name}-contract.json"
+
+
 def bake_airborne(baker, name, out, engine_cache):
     sys.path.insert(0, str(ROOT))
     from scripts.bake_airborne import bake_study
@@ -298,12 +312,17 @@ BAKE_FUNCS = {
     "airborne-211cc": bake_airborne,
     "c172p-o320-d2j-installation": bake_c172p,
     "pa30-io320-b1a-left": bake_pa30,
+    "pa28-181-o360-a4m-installation": bake_pa28,
     **{model_id: bake_accessory for model_id in ACCESSORIES},
 }
 
 
 # An installation is built from its engine's geometry, so the two bake in one job and the second reuses the first's groups.
-BAKED_WITH = {"c172p-o320-d2j-installation": "lycoming-o320-d2j", "pa30-io320-b1a-left": "lycoming-io320-b1a"}
+BAKED_WITH = {
+    "c172p-o320-d2j-installation": "lycoming-o320-d2j",
+    "pa30-io320-b1a-left": "lycoming-io320-b1a",
+    "pa28-181-o360-a4m-installation": "lycoming-o360-a4m",
+}
 
 
 def bake_jobs(models: list[str]) -> list[dict]:

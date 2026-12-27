@@ -27,8 +27,8 @@ ENGINE_LAYERS = {
 
 
 D2J, IO320 = "lycoming-o320-d2j", "lycoming-io320-b1a"
-C172P, PA30 = "c172p-17274010-installation-story", "pa30-io320-b1a-left"
-MODELS = (D2J, IO320, C172P, PA30, *(e.model_id for e in ENGINES.values() if e.model_id not in (D2J, IO320)))
+C172P, PA30, PA28 = "c172p-17274010-installation-story", "pa30-io320-b1a-left", "pa28-181-o360-a4m-installation"
+MODELS = (D2J, IO320, C172P, PA30, PA28, *(e.model_id for e in ENGINES.values() if e.model_id not in (D2J, IO320)))
 # Some engines' parts say their group first (`Sump__...`; `part_names` is "grouped"), so their system comes from it.
 GROUP_SYSTEMS = {
     "crankcase": "power_section", "crankshaft": "power_section", "valvetrain": "valve_mechanism", "sump": "lubrication",
@@ -200,10 +200,16 @@ def classify_part(part: dict, model: str) -> dict:
         return result("environmental_pneumatic")
     if starts("tach__"):
         return result("controls_indicating", note="Flexible drive from the engine's tachometer shaft to the cockpit gauge.")
+    if starts("airbox__"):
+        return result("induction")
     if starts("plumbing__"):
         if has("control_cable"):
             target = "induction" if has("carb_heat") else "fuel_metering"
             return result("controls_indicating", target, note="Cockpit control cable actuates the associated engine system.")
+        if has("cabin"):
+            return result("environmental_pneumatic")
+        if has("carb_heat"):
+            return result("induction")
         if has("fuel", "strainer"):
             return result("fuel_metering")
         if has("oil", "breather"):
@@ -221,13 +227,15 @@ def classify_part(part: dict, model: str) -> dict:
             return result("cooling", installation=True)
         return result(installation=True)
     if starts("firewall__"):
-        if has("heater"):
+        if has("heater", "cabin_heat"):
             return result("environmental_pneumatic", installation=True)
+        if has("gascolator", "strainer", "boost_pump", "fuel"):
+            return result("fuel_metering", installation=True)
         if has("tachometer"):
             return result("controls_indicating", installation=True)
         if has("wire_bundle"):
             return result("electrical", installation=True)
-        if has("bulkhead_sheet", "recess_pan", "tunnel_pan"):
+        if has("bulkhead_sheet", "recess_pan", "tunnel_pan", "stainless_plate"):
             return result("fire_protection", installation=True)
         return result(installation=True)
     if starts("oilcooler__"):

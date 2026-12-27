@@ -60,6 +60,22 @@ def build_parts(model: str) -> list[tuple[str, object]]:
             from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_installation import installation_parts
 
             parts = installation_parts()
+        elif model == "pa28-181-o360-a4m-installation":
+            from core.shared_parts import sharing
+            from engines.lycoming_o320_d2j.assemblies.standalone_engine import standalone_groups
+            from powerplants.pa28_181_28_8190001_lycoming_o360_a4m.pa28_installation import (
+                ENGINE_ID,
+                REST_CRANK_DEG,
+                pa28_installation_parts,
+            )
+            from scripts.geometry_cache import cached_list
+            from scripts.part_store import once
+
+            with sharing(once):
+                eng = []
+                for gname, fn, args in standalone_groups(crank_deg=REST_CRANK_DEG, engine_id=ENGINE_ID):
+                    eng.extend(cached_list(f"o360_a4m_{gname}", fn, *args))
+                parts = pa28_installation_parts(include_cowling=True, include_engine=True, engine_parts=eng)
         else:
             # a bare engine: labelled as its bake names the parts in the GLB
             from part_sorting import NAMING

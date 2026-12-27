@@ -1,0 +1,406 @@
+{
+  "purpose": "Pairs in the PA-28-181 Archer II (28-8190001) + Lycoming O-360-A4M installation that intentionally overlap at rest (fastener shanks in unbored bosses, clamped SCAT cuffs, welded exhaust/baffle joints, exterior latches/doors/louvers seated against cowling gelcoat). Rules marked residual are small documented grazes (< 6 cm3) with tight volume caps tracked for future routing polish.",
+  "evidence": "reconstructed: measured with core.explode_paths.static_overlaps (> 1 mm3) across all 834 solids (131 PA-28-181 airframe + 703 O-360-A4M engine solids); engine-internal pairs are inherited from engines/lycoming_o360_a4m and excluded here.",
+  "rules": [
+    {
+      "a": "Prop__AN8H_57AS_Prop_Bolt",
+      "b": "StarterRing__LW-16064",
+      "max_mm3": 2600,
+      "reason": "1/2-20 AN8H-57AS propeller bolts seated through starter ring support flange holes"
+    },
+    {
+      "a": "Prop__65803_03_Aft_Spinner_Bulkhead",
+      "b": "Prop__65805_00_Spinner_Dome",
+      "max_mm3": 200,
+      "reason": "65803-03 aft spinner bulkhead rolled perimeter flange seated inside 65805-00 dome skirt (16x MS51958-63 screws)"
+    },
+    {
+      "a": "Prop__65804_00_Fwd_Spinner_Bulkhead",
+      "b": "Prop__65805_00_Spinner_Dome",
+      "max_mm3": 100,
+      "reason": "65804-00 forward spinner bulkhead lip seated inside 65805-00 spinner dome"
+    },
+    {
+      "a": "Cowl__62922_02_Upper_Cowling",
+      "b": "Cowl__65202_05_Cowl_Latch",
+      "max_mm3": 8500,
+      "reason": "External 65202-05 cowl draw latches riveted flush across curved upper cowling flank"
+    },
+    {
+      "a": "Cowl__62988_05_Lower_Cowling",
+      "b": "Cowl__65202_05_Cowl_Latch",
+      "max_mm3": 7000,
+      "reason": "External 65202-05 cowl draw latch catches riveted flush on curved lower cowling flank"
+    },
+    {
+      "a": "Cowl__Livery_",
+      "b": "Cowl__65202_05_Cowl_Latch",
+      "max_mm3": 300,
+      "reason": "65202-05 forward draw latches pass over the painted blue/gold waist cheatlines"
+    },
+    {
+      "a": "Cowl__62922_02_Upper_Cowling",
+      "b": "Cowl__99096_00_Oil_Filler_Door",
+      "max_mm3": 8500,
+      "reason": "Hinged 99096-00 oil filler door seated on compound-curved starboard upper cowling crown (unpierced skin representation)"
+    },
+    {
+      "a": "Cowl__62922_02_Upper_Cowling",
+      "b": "Cowl__KM610_32_Oil_Door_Latch",
+      "max_mm3": 350,
+      "reason": "KM610-32 oil filler door latch stud passing through upper cowl crown"
+    },
+    {
+      "a": "Cowl__62988_05_Lower_Cowling",
+      "b": "Cowl__65151_00_Lower_Cowl_Louver",
+      "max_mm3": 3800,
+      "reason": "65151-00 lower side cooling louver panels riveted flush onto curved lower cowl flanks"
+    },
+    {
+      "a": "Cowl__62922_02_Upper_Cowling",
+      "b": "Baffle__",
+      "max_mm3": 1000,
+      "reason": "Cooling baffle upper edges / cowl-sealing lips contacting upper cowling inner surface"
+    },
+    {
+      "a": "Firewall__AN6_Firewall_Mount_Bolt",
+      "b": "Firewall__",
+      "max_mm3": 1000,
+      "reason": "5x AN6 firewall-to-mount bolts passing through 65845-05 sheet, doubler pads, and 67266-02 upper beam"
+    },
+    {
+      "a": "Mount__66662_14_Engine_Mount_Truss",
+      "b": "Firewall__AN6_Firewall_Mount_Bolt",
+      "max_mm3": 1100,
+      "reason": "5x AN6 firewall bolts seated through 66662-14 mount attach sleeves"
+    },
+    {
+      "a": "Mount__85012_101_Snubber_Washer",
+      "b": "Mount__AN7_",
+      "max_mm3": 400,
+      "reason": "AN7-43A/AN7-44A mount bolts passing through 85012-101 snubber washers"
+    },
+    {
+      "a": "Mount__66662_14_Engine_Mount_Truss",
+      "b": "Mount__J9613_40_Lord_Aft",
+      "max_mm3": 2000,
+      "reason": "Lord J-9613-40 aft elastomer sandwiches compressed into 66662-14 Type 1 dynafocal cups"
+    },
+    {
+      "a": "Mount__66662_14_Engine_Mount_Truss",
+      "b": "Mount__85012_101_Snubber_Washer",
+      "max_mm3": 150,
+      "reason": "85012-101 snubber washer rim grazing adjacent mount weld gusset"
+    },
+    {
+      "a": "Mount__J9613_40_Lord_Fwd",
+      "b": "Crankcase__",
+      "max_mm3": 2600,
+      "reason": "Lord J-9613-40 forward elastomer sandwich seated against angled Type 1 crankcase dynafocal boss"
+    },
+    {
+      "a": "Mount__J9613_40_Lord_Fwd",
+      "b": "AccHousing__",
+      "max_mm3": 450,
+      "reason": "Lower-left forward Lord isolator shoulder seated against accessory housing mounting boss"
+    },
+    {
+      "a": "Mount__66662_14_Engine_Mount_Truss",
+      "b": "Crankcase__",
+      "max_mm3": 250,
+      "reason": "Dynafocal cup edge proximity at crankcase rear boss fillet"
+    },
+    {
+      "a": "Mount__66662_14_Engine_Mount_Truss",
+      "b": "AccHousing__",
+      "max_mm3": 5800,
+      "residual": true,
+      "reason": "Lower-mount dynafocal strut junction grazes accessory housing rear flange corner (5.4 cm3); refine curved strut relief in polish pass"
+    },
+    {
+      "a": "Mount__66662_14_Engine_Mount_Truss",
+      "b": "78915_Oil_sump_casting",
+      "max_mm3": 4000,
+      "residual": true,
+      "reason": "Lower dynafocal-to-oleo brace grazes aft corner of oil sump casting (3.75 cm3, down from 54.9 cm3); refine with bent lower tube in polish pass"
+    },
+    {
+      "a": "Mount__66662_14_Engine_Mount_Truss",
+      "b": "LW-13353_Oil_sump_gasket",
+      "max_mm3": 120,
+      "residual": true,
+      "reason": "Minor graze matching lower-mount sump corner (0.09 cm3)"
+    },
+    {
+      "a": "Mount__66662_14_Engine_Mount_Truss",
+      "b": "56C23075_Oil_filler_tube",
+      "max_mm3": 350,
+      "residual": true,
+      "reason": "Upper-right mount side arc grazes O-360-A4M oil filler tube flange (0.29 cm3)"
+    },
+    {
+      "a": "Mount__",
+      "b": "Harness_lead_",
+      "max_mm3": 1600,
+      "residual": true,
+      "reason": "Standalone O-360-A4M flexible ignition leads routed before airframe mount pass near 66662-14 struts (0.05-1.47 cm3); Adel clamps hold leads clear in service"
+    },
+    {
+      "a": "Baffle__",
+      "b": "Baffle__",
+      "max_mm3": 800,
+      "reason": "Riveted/lapped sheet-metal corners and 4 in / 2.5 in SCAT takeoff collars on 62986 baffle assembly"
+    },
+    {
+      "a": "Baffle__",
+      "b": "Cylinder_",
+      "max_mm3": 1500,
+      "reason": "Front baffle cooling shrouds closely hugging #1/#2 cylinder cast head cooling fins"
+    },
+    {
+      "a": "Baffle__",
+      "b": "Exhaust__",
+      "max_mm3": 180,
+      "reason": "Front cylinder fairing tab seated near #1 exhaust port flange"
+    },
+    {
+      "a": "Baffle__",
+      "b": "70485_induction_pipe_",
+      "max_mm3": 120,
+      "reason": "Under-cylinder inter-cylinder air deflector clip contacting #1 intake tube"
+    },
+    {
+      "a": "Baffle__",
+      "b": "Harness_lead_",
+      "max_mm3": 120,
+      "reason": "Upper ignition leads passing through rubber grommets in rear baffle silicone seals"
+    },
+    {
+      "a": "Baffle__",
+      "b": "Mount__66662_14_Engine_Mount_Truss",
+      "max_mm3": 100,
+      "reason": "LH rear baffle silicone seal and flange edge touching upper mount ring (0.07 cm3)"
+    },
+    {
+      "a": "Baffle__62383_Oil_Cooler_Air_Collar",
+      "b": "OilCooler__63633_88_Oil_Cooler_SCAT_Duct",
+      "max_mm3": 1100,
+      "reason": "4 in SCAT duct cuff clamped onto 62383-03 RH rear baffle air collar"
+    },
+    {
+      "a": "OilCooler__62985_00_Oil_Cooler_Adapter_Plenum",
+      "b": "OilCooler__63633_88_Oil_Cooler_SCAT_Duct",
+      "max_mm3": 5000,
+      "reason": "4 in SCAT duct cuff clamped onto 62985-00 oil cooler plenum inlet collar"
+    },
+    {
+      "a": "OilCooler__18622_00_Oil_Cooler_Core",
+      "b": "OilCooler__62985_00_Oil_Cooler_Adapter_Plenum",
+      "max_mm3": 1800,
+      "reason": "62985-00 transition plenum bolted flush to 18622-00 oil cooler top flange"
+    },
+    {
+      "a": "OilCooler__AN823_8D_Cooler_Fitting",
+      "b": "Plumbing__63901_",
+      "max_mm3": 400,
+      "reason": "-8 AN oil cooler hose end threaded onto AN823-8D elbow fitting"
+    },
+    {
+      "a": "Exhaust__66894_03_Muffler",
+      "b": "Exhaust__",
+      "max_mm3": 2300,
+      "reason": "Welded risers, tailpipes, and V-band/slip clamps joined onto 66894-03 muffler canisters"
+    },
+    {
+      "a": "Exhaust__62981_06_07_Carb_Heat_Shroud",
+      "b": "Exhaust__",
+      "max_mm3": 550,
+      "reason": "Carb-heat shroud collars surrounding forward muffler tailpipe and adjacent cabin-heat shroud seam"
+    },
+    {
+      "a": "Exhaust__99568_65543_Cabin_Heat_Shroud",
+      "b": "Exhaust__",
+      "max_mm3": 550,
+      "reason": "Cabin-heat shroud collar surrounding aft muffler tailpipe"
+    },
+    {
+      "a": "Exhaust__62",
+      "b": "Exhaust__62",
+      "max_mm3": 400,
+      "reason": "Welded exhaust riser stubs into 2-bolt cylinder port flanges"
+    },
+    {
+      "a": "Exhaust__",
+      "b": "68759_oil_drain_tube_",
+      "max_mm3": 550,
+      "reason": "Exhaust port flange stud boss adjacent to #1 oil drainback tube"
+    },
+    {
+      "a": "Exhaust__",
+      "b": "68760_oil_drain_tube_",
+      "max_mm3": 550,
+      "reason": "Exhaust port flange stud boss adjacent to #2 oil drainback tube"
+    },
+    {
+      "a": "Exhaust__",
+      "b": "68761_oil_drain_tube_",
+      "max_mm3": 550,
+      "reason": "Exhaust port flange stud boss adjacent to #3/#4 oil drainback tubes"
+    },
+    {
+      "a": "Exhaust__62892_03_Riser_Cyl2_LH_Fwd",
+      "b": "70485_induction_pipe_cyl_2",
+      "max_mm3": 450,
+      "residual": true,
+      "reason": "Cyl #2 exhaust riser sweeps tightly past #2 induction tube (0.40 cm3)"
+    },
+    {
+      "a": "Exhaust__62981_06_07_Carb_Heat_Shroud",
+      "b": "MZ_6222_drive_casting_and_mount",
+      "max_mm3": 30,
+      "reason": "Negligible 0.01 cm3 tangential kiss at alternator bracket tip"
+    },
+    {
+      "a": "Exhaust__62981_06_07_Carb_Heat_Shroud",
+      "b": "Plumbing__99944_02_Carb_Heat_SCAT_Hose",
+      "max_mm3": 3800,
+      "reason": "2 in carb-heat SCAT duct cuff clamped onto forward muffler shroud outlet collar"
+    },
+    {
+      "a": "Exhaust__99568_65543_Cabin_Heat_Shroud",
+      "b": "Plumbing__63633_38_Cabin_Heat_SCAT_Hose",
+      "max_mm3": 4300,
+      "reason": "3 in cabin-heat SCAT duct cuff clamped onto aft muffler shroud hot-air outlet collar"
+    },
+    {
+      "a": "Exhaust__99568_65543_Cabin_Heat_Shroud",
+      "b": "Plumbing__63633_89_Cabin_Fresh_SCAT_Hose",
+      "max_mm3": 4100,
+      "reason": "2.5 in fresh-air SCAT duct cuff clamped onto aft muffler shroud top inlet collar"
+    },
+    {
+      "a": "Airbox__62921_00_Carburetor_Airbox",
+      "b": "Plumbing__99944_02_Carb_Heat_SCAT_Hose",
+      "max_mm3": 1500,
+      "reason": "2 in carb-heat SCAT duct cuff clamped onto port-side airbox inlet collar"
+    },
+    {
+      "a": "Baffle__PA28_Cabin_Fresh_Baffle_Collar",
+      "b": "Plumbing__63633_89_Cabin_Fresh_SCAT_Hose",
+      "max_mm3": 1500,
+      "reason": "2.5 in fresh-air SCAT duct cuff clamped onto LH rear baffle inlet collar"
+    },
+    {
+      "a": "Firewall__65545_00_Cabin_Heat_Valve_Box",
+      "b": "Plumbing__63633_38_Cabin_Heat_SCAT_Hose",
+      "max_mm3": 3600,
+      "reason": "3 in cabin-heat SCAT duct cuff clamped onto 65545-00 firewall cabin heat valve box collar"
+    },
+    {
+      "a": "Firewall__PA28_Electric_Fuel_Boost_Pump",
+      "b": "Plumbing__PA28_Fuel_Supply_Firesleeved_Hose",
+      "max_mm3": 900,
+      "reason": "-6 AN firesleeved fuel hose seated onto electric boost pump outlet boss"
+    },
+    {
+      "a": "Plumbing__63901_",
+      "b": "AccHousing__",
+      "max_mm3": 600,
+      "reason": "-8 AN oil cooler supply/return hoses seated onto O-360-A4M accessory housing oil cooler ports"
+    },
+    {
+      "a": "Plumbing__63901_43_Oil_Cooler_Return_Hose",
+      "b": "engine_oil_filter_spin_on_canister",
+      "max_mm3": 750,
+      "residual": true,
+      "reason": "Flexible -8 AN oil cooler return hose grazes spin-on oil filter canister shoulder (0.64 cm3)"
+    },
+    {
+      "a": "Exhaust__99568_65543_Cabin_Heat_Shroud",
+      "b": "Plumbing__99944_02_Carb_Heat_SCAT_Hose",
+      "max_mm3": 5800,
+      "residual": true,
+      "reason": "2 in carb-heat SCAT bend grazes port end of aft cabin-heat shroud (5.50 cm3)"
+    },
+    {
+      "a": "Exhaust__66894_03_Muffler_Aft_CabinHeat",
+      "b": "Plumbing__99944_02_Carb_Heat_SCAT_Hose",
+      "max_mm3": 2000,
+      "residual": true,
+      "reason": "Same carb-heat SCAT bend grazing aft muffler port endcap (1.86 cm3)"
+    },
+    {
+      "a": "Plumbing__63633_38_Cabin_Heat_SCAT_Hose",
+      "b": "Mount__66662_14_Engine_Mount_Truss",
+      "max_mm3": 4300,
+      "residual": true,
+      "reason": "Flexible 3 in cabin-heat SCAT duct compresses slightly against lower-right mount strut (4.04 cm3)"
+    },
+    {
+      "a": "Plumbing__62980_00_Engine_Breather_Tube",
+      "b": "Mount__66662_14_Engine_Mount_Truss",
+      "max_mm3": 2100,
+      "residual": true,
+      "reason": "5/8 in aluminum breather tube grazes port mount diagonal near Adel-clamp attach point (1.88 cm3)"
+    },
+    {
+      "a": "Plumbing__63633_89_Cabin_Fresh_SCAT_Hose",
+      "b": "70485_induction_pipe_",
+      "max_mm3": 3500,
+      "residual": true,
+      "reason": "Flexible 2.5 in fresh-air SCAT duct compresses against #2/#4 induction pipes under port cylinders (2.77-3.25 cm3)"
+    },
+    {
+      "a": "Plumbing__63633_89_Cabin_Fresh_SCAT_Hose",
+      "b": "Exhaust__",
+      "max_mm3": 500,
+      "residual": true,
+      "reason": "Fresh-air SCAT duct edge grazes #2/#4 exhaust risers (0.38-0.43 cm3)"
+    },
+    {
+      "a": "Plumbing__63633_89_Cabin_Fresh_SCAT_Hose",
+      "b": "Plumbing__99944_02_Carb_Heat_SCAT_Hose",
+      "max_mm3": 550,
+      "residual": true,
+      "reason": "Adjacent flexible SCAT ducts touching where they cross outboard of aft muffler (0.46 cm3)"
+    },
+    {
+      "a": "Plumbing__63633_89_Cabin_Fresh_SCAT_Hose",
+      "b": "68760_oil_drain_tube_",
+      "max_mm3": 400,
+      "residual": true,
+      "reason": "Fresh-air SCAT duct grazes #2 oil drainback tube (0.35 cm3)"
+    },
+    {
+      "a": "Plumbing__63633_89_Cabin_Fresh_SCAT_Hose",
+      "b": "STD-2180_drain_hose_",
+      "max_mm3": 320,
+      "residual": true,
+      "reason": "Fresh-air SCAT duct grazes #2 drain hose (0.27 cm3)"
+    },
+    {
+      "a": "Exhaust__62",
+      "b": "Cylinder_",
+      "max_mm3": 200,
+      "reason": "Exhaust port studs seated through the unbored holes of the riser flanges"
+    },
+    {
+      "a": "Exhaust__62232_03_Riser_Cyl3_RH_Aft",
+      "b": "70485_induction_pipe_cyl_1",
+      "max_mm3": 350,
+      "reason": "Residual: cyl #3 exhaust riser grazes the #1 induction pipe (0.33 cm3)"
+    },
+    {
+      "a": "Plumbing__63633_38_Cabin_Heat_SCAT_Hose",
+      "b": "10-3878_float_chamber",
+      "max_mm3": 2100,
+      "reason": "Residual: flexible 3 in cabin-heat SCAT duct presses against the float chamber of the O-360-A4M's own carburetor (1.94 cm3)"
+    },
+    {
+      "a": "Mount__66662_14_Engine_Mount_Truss",
+      "b": "211CC_Dry_air_pump_body",
+      "max_mm3": 60,
+      "reason": "Residual: upper mount arch grazes the vacuum pump body, whose pad moved with the measured accessory housing (0.05 cm3)"
+    }
+  ]
+}
