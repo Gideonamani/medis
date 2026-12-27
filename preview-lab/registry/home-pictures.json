@@ -138,15 +138,15 @@
       "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-moving-e3176db9.webp"
     },
     "catalogue": {
-      "file": "home-catalogue-431d89f7.webp",
-      "bytes": 43300,
-      "sha256": "431d89f796e2cc83be1d41a72347f535a25f15b244fce09d0860aaa1ba129638",
+      "file": "home-catalogue-7328967a.webp",
+      "bytes": 43198,
+      "sha256": "7328967ac28ab709dd01d92e675e2c4b064cfb01acbb7a645f9127f48a7b25f2",
       "width": 1000,
       "height": 710,
       "madeFrom": {
         "recipe": "db83ecf6890b",
         "models": {
-          "lycoming-o320-d2j": "80545b0e6f624c8996e0511351985db6d260eb934d9414ba40536bd2d4081e52+bfa16455790c8b9bed65de53e2c6b3ea1605df724e2f8e4d4025cec4653469f4"
+          "lycoming-o320-d2j": "6eb5946d76862e5694d4eafb2d2822df233ddf864873d66f6567fe562ca97694+d74320661b5ded2a8ad8a91315f59ccf4e0d500ee601ee6c020ccef82a4ffe61"
         },
         "figures": {
           "lycoming-o320-d2j/fig04-crankshaft-assembly": "9df5ff427b66",
@@ -155,8 +155,8 @@
           "lycoming-o320-d2j/fig08-cylinder-assembly": "3bc068aa4d7c"
         }
       },
-      "sourceCommit": "39cb3dd983fa5aebac96ffee5fee37e8d1052d56",
-      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-catalogue-431d89f7.webp"
+      "sourceCommit": "e0c94d5ee1256710a107b27e73ce028384361c42",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-catalogue-7328967a.webp"
     },
     "dissect": {
       "file": "home-dissect-111dff16.webp",
@@ -169,10 +169,10 @@
         "models": {
           "electro-mz-6222-starter": "b21c4b357289f0a56dc9c4d871ff3cc8cfca8ef8f046ec650ee2e2e0839971a8",
           "plane-power-10-1051-alternator": "dbb7fbad372a7e4f70a8762790dd34fd0ca0a847d87d585b70b2c5086a61085d",
-          "slick-4251-magneto": "c6da2e3012c15540276110099d9988017b00d60113a4bb9ab13e18d266bfc352"
+          "slick-4251-magneto": "f804a2caa22d9616bd265e196cf8c541865e1e4c48122a54efe7e43535d73fe0"
         }
       },
-      "sourceCommit": "1643e08454e92b6918790dbe4aa2a58f2e7767a4",
+      "sourceCommit": "e0c94d5ee1256710a107b27e73ce028384361c42",
       "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-dissect-111dff16.webp"
     },
     "quiz": {
@@ -259,10 +259,10 @@
       "madeFrom": {
         "recipe": "4e336c4514f0",
         "models": {
-          "champion-ch48110-1-oil-filter": "1435b7bfcbb6f1dd83328a33416ed8b3f6ebc98fee53e45bc952287aa68d8f65"
+          "champion-ch48110-1-oil-filter": "c237d9379b179d8c762a6e009dd9e4b81a1aee74b0eb17a23724c02fef72f537"
         }
       },
-      "sourceCommit": "935bc89483e6d5bab3b7b44fb6e9c435aa7ff3a9",
+      "sourceCommit": "e0c94d5ee1256710a107b27e73ce028384361c42",
       "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-champion-ch48110-1-oil-filter-476e8808.webp"
     },
     "model-champion-ch48111-1-oil-filter": {
@@ -274,10 +274,10 @@
       "madeFrom": {
         "recipe": "1dc359793226",
         "models": {
-          "champion-ch48111-1-oil-filter": "47598936c850d96faf2d2ce49ab082f71b27b7195c733c79afa602afb9831c17"
+          "champion-ch48111-1-oil-filter": "7639f83473db7de898d25a61cf900a45ce5875e93eae7c4b8ca1b9c566825b06"
         }
       },
-      "sourceCommit": "935bc89483e6d5bab3b7b44fb6e9c435aa7ff3a9",
+      "sourceCommit": "e0c94d5ee1256710a107b27e73ce028384361c42",
       "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-champion-ch48111-1-oil-filter-992c6401.webp"
     },
     "model-electro-mz-6222-starter": {
@@ -379,10 +379,10 @@
       "madeFrom": {
         "recipe": "a24b20fdd54c",
         "models": {
-          "lycoming-o320-e2h": "cb6ab7ecb1a643555a9509b56c23e5a008ffbc6230c18ceb61427a4235016ee8+bfa16455790c8b9bed65de53e2c6b3ea1605df724e2f8e4d4025cec4653469f4"
+          "lycoming-o320-e2h": "fa4b1c75da0398d5a6fe6f7488a15ea37cf6fa4045fb1ebb804610f9dca2c256+d74320661b5ded2a8ad8a91315f59ccf4e0d500ee601ee6c020ccef82a4ffe61"
         }
       },
-      "sourceCommit": "39cb3dd983fa5aebac96ffee5fee37e8d1052d56",
+      "sourceCommit": "e0c94d5ee1256710a107b27e73ce028384361c42",
       "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-lycoming-o320-e2h-45f9e783.webp"
     },
     "model-lycoming-lw15472-fuel-pump": {
@@ -394,10 +394,10 @@
       "madeFrom": {
         "recipe": "1b8a528c8e0f",
         "models": {
-          "lycoming-lw15472-fuel-pump": "ee32b20fb2b5085a03bd9b073fb24c202a2aec87de0256c0562bb13876d56130"
+          "lycoming-lw15472-fuel-pump": "b0bbd79856225edc8ebb09bdeb67db20c478bc5b0b2b83898342e7ccf615c4d5"
         }
       },
-      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "sourceCommit": "e0c94d5ee1256710a107b27e73ce028384361c42",
       "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-lycoming-lw15472-fuel-pump-96c14fc8.webp"
     },
     "model-slick-4250-magneto": {
@@ -409,10 +409,10 @@
       "madeFrom": {
         "recipe": "4d4ecad5d080",
         "models": {
-          "slick-4250-magneto": "951e351b0d81a9ff38abe6bb77deee295f4ccd71c893a2549094e4df6c16cd79"
+          "slick-4250-magneto": "721af144b7c77d53c0d04acf183caf9c4ea3471927db6f0e0f6274d6b0bf555e"
         }
       },
-      "sourceCommit": "1643e08454e92b6918790dbe4aa2a58f2e7767a4",
+      "sourceCommit": "e0c94d5ee1256710a107b27e73ce028384361c42",
       "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-slick-4250-magneto-5ddbd9db.webp"
     },
     "model-slick-4251-magneto": {
@@ -424,10 +424,10 @@
       "madeFrom": {
         "recipe": "42e13d676a75",
         "models": {
-          "slick-4251-magneto": "c6da2e3012c15540276110099d9988017b00d60113a4bb9ab13e18d266bfc352"
+          "slick-4251-magneto": "f804a2caa22d9616bd265e196cf8c541865e1e4c48122a54efe7e43535d73fe0"
         }
       },
-      "sourceCommit": "1643e08454e92b6918790dbe4aa2a58f2e7767a4",
+      "sourceCommit": "e0c94d5ee1256710a107b27e73ce028384361c42",
       "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-slick-4251-magneto-cf4557aa.webp"
     },
     "figure-lycoming-o320-d2j-accessory-section-assembly": {
@@ -1423,11 +1423,26 @@
       "madeFrom": {
         "recipe": "531eae6b6348",
         "models": {
-          "slick-6351-magneto": "b195082236e21244e455fde5a5bac5993c772983ed86d5d7c898331a2900f352"
+          "slick-6351-magneto": "e8bfd35c48da5d06229bbe9993c312206bb5abee95a1ad6c91193e76e5da8b15"
         }
       },
-      "sourceCommit": "935bc89483e6d5bab3b7b44fb6e9c435aa7ff3a9",
+      "sourceCommit": "e0c94d5ee1256710a107b27e73ce028384361c42",
       "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-slick-6351-magneto-f39ff331.webp"
+    },
+    "model-champion-rem38e-spark-plug": {
+      "file": "home-model-champion-rem38e-spark-plug-0f2de97b.webp",
+      "bytes": 11412,
+      "sha256": "0f2de97bea5786f47361efe8ea0ed0182b3b28a11e4c2e855d6518b372fdc612",
+      "width": 708,
+      "height": 527,
+      "madeFrom": {
+        "recipe": "03c292dfbe1b",
+        "models": {
+          "champion-rem38e-spark-plug": "94f70b4e6e8a8b6d0cba1a8c1b78443c6b05af0e402d984a5d7caa5e162985f8"
+        }
+      },
+      "sourceCommit": "e0c94d5ee1256710a107b27e73ce028384361c42",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-champion-rem38e-spark-plug-0f2de97b.webp"
     }
   }
 }
