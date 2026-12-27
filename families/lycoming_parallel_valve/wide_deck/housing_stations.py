@@ -74,17 +74,25 @@ BYPASS_YZ, BYPASS_DEPTH = (47.0, 113.0), 50.0  # the cooler bypass; not drawn, b
 
 # The block between the magnetos and the sump, and the two pads that stand out of its back.
 LOWER_HALF_Y, LOWER_TOP_Z, LOWER_DEPTH = 93.0, -40.0, 47.0
-FUEL_PUMP_YZ: YZ = (59.0, -82.0)  # Y under the idler's eccentric; the drawing's pad is about 5 mm further inboard
-FUEL_PUMP_DEPTH = 58.5            # where the pump's arm meets its plunger; Fig. 15 puts the pad about 13 mm further back
-FUEL_PUMP_SCREWS: Outline = ((-24.0, 0.0), (24.0, 0.0))
+# Both L01-02 views put the pump's two screws within 0.2 mm of each other: 44.3 mm apart, the port one 4.7 mm higher.
+FUEL_PUMP_YZ: YZ = (53.2, -82.5)
+FUEL_PUMP_TILT_DEG = 6.1          # port side up; the pump hangs square to this line
+FUEL_PUMP_DEPTH = 71.0            # 70 +- 3 from Fig. 15; the pump's arm (AF15472 photograph) then ends under the idler's eccentric
+FUEL_PUMP_SCREWS: Outline = ((-22.15, 0.0), (22.15, 0.0))  # offsets, turned with the pad
 FUEL_PUMP_PAD: Outline = (
-    (93, -99), (89, -52), (83, -43), (57, -40), (42, -30), (30, -38), (22, -54), (17, -70), (18, -90), (24, -106),
-    (35, -118), (78, -112),
+    (92, -97), (82, -46), (75, -38), (56, -38.5), (40, -28), (27, -39), (18, -56), (15, -70), (17, -87), (25, -105),
+    (37, -117), (82, -107),
 )
 FUEL_PUMP_OPENING: Outline = (
-    (66, -49), (47, -49), (40, -66), (40, -73), (47, -81), (46, -93), (54, -100), (62, -101), (73, -92), (74, -87),
-    (71, -79), (75, -70), (74, -64),
+    (59, -53.5), (42, -55), (34, -71), (34, -74), (41, -82), (39, -93), (49, -100), (60, -99), (68, -92), (69, -89),
+    (65.5, -80), (70, -70), (69, -67),
 )
+# The guide for the pump's plunger, a boss inside the back wall (L01-02 Fig. 2, "fuel pump plunger bore .3125-.3135 dia"). Its
+# bore leans 4 degrees: from the middle of the pump's arm it points at the left idler gear's centre, where the eccentric is.
+# How deep it stands is `derived` from the pad's depth and the arm's length; its two sides are 16.2 mm apart in the figure.
+FUEL_PUMP_GUIDE: tuple[YZ, YZ] | None = ((45.48, 15.0), (50.31, -54.0))  # its bore's axis, top and bottom
+FUEL_PUMP_GUIDE_DEPTH, FUEL_PUMP_GUIDE_WIDTH, FUEL_PUMP_GUIDE_FRONT = 16.5, 16.2, 11.0
+FUEL_PUMP_PLUNGER_BORE_D = 0.313 * 25.4  # `documented`
 GOVERNOR_YZ: YZ = (-52.1, -92.3)
 GOVERNOR_DEPTH, GOVERNOR_BORE_D, GOVERNOR_TILT_DEG = 74.0, 53.0, -7.0
 GOVERNOR_STUDS: Outline = ((-25.2, -25.2), (-25.2, 25.2), (25.2, -25.2), (25.2, 25.2))

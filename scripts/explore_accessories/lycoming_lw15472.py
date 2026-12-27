@@ -11,18 +11,19 @@ from accessory_motion import Accessory, Caption, Fill, Move, Slide, Spin, Story,
 
 # The numbers below mirror accessories/lycoming_lw15472/spec.py and geometry.py (this file may not import the CAD
 # packages); scripts/check_lycoming_lw15472.py compares them. Pump frame: mounting face X = 0, arm toward +X, Z up.
-XS = -44.0                       # diaphragm axis
-PX, PZ = -15.0, 17.0             # rocker pivot
-ARM_TOP = 27.0
-PLX = 43.65                      # plunger axis
-R_PL = 4.35
+# The pump is drawn with its flange holes 48 mm apart and built at the real 44.3 mm; `S` takes a drawn number there.
+S = 44.3 / 48.0
+XS = -44.0 * S                   # diaphragm axis
+PX, PZ = -15.0 * S, 17.0 * S     # rocker pivot
+CREST_X, CREST_Z, CREST_R = 55.3, 24.9, 7.5  # the arm's crest, under the plunger
+PLUNGER_R = 3.95
 ECC_E, ECC_R = 4.5, 17.5
-ECC_Y, ECC_Z = -15.55, 149.11
-PLY = ECC_Y  # the plunger stands under the eccentric's centre line
-LINK_TOP, HEAD_R, LINK_Y_INNER0 = 18.0, 6.0, 3.6
-SPRING_X, SPRING_REACH = -27.0, 3.7
-VALVE_LIFT = 1.2
-INLET_X, OUTLET_X = -64.0, -24.0
+ECC_Y, ECC_Z = 3.76, 126.93
+SLANT = math.radians(2.1)        # the plunger's line leans toward +Y at its top
+LINK_TOP, HEAD_R, LINK_Y_INNER0 = 18.0 * S, 6.0 * S, 3.6 * S
+SPRING_X, SPRING_REACH = -27.0 * S, 3.7 * S
+VALVE_LIFT = 1.2 * S
+INLET_X, OUTLET_X = -64.0 * S, -24.0 * S
 
 
 def _rot_y(p, deg):
@@ -36,14 +37,18 @@ def _line_z(x, z0, deg):
     return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0])
 
 
+def arm_drop(deg: float) -> float:
+    return CREST_Z - CREST_R - _rot_y((CREST_X, CREST_Z - CREST_R), deg)[1]
+
+
 def arm_angle(stroke: float) -> float:
-    """Rocker angle that keeps the arm's top face under the plunger head's near edge, `stroke` mm down."""
+    """Rocker angle that keeps the arm's crest under the plunger head, `stroke` mm down its line."""
     if stroke <= 0:
         return 0.0
     lo, hi = 0.0, 30.0
     for _ in range(60):
         mid = (lo + hi) / 2
-        if ARM_TOP - _line_z(PLX - 6.0, ARM_TOP, mid) < stroke:
+        if arm_drop(mid) < stroke * math.cos(SLANT):
             lo = mid
         else:
             hi = mid
@@ -56,10 +61,9 @@ def rod_lift(deg: float) -> float:
 
 
 def _plunger_top(phi: float) -> float:
-    a = math.radians(phi)
-    ey, ez = ECC_Y + ECC_E * math.sin(a), ECC_Z + ECC_E * math.cos(a)
-    dy = max(0.0, abs(ey - PLY) - R_PL)
-    return ez - math.sqrt(ECC_R ** 2 - dy ** 2)
+    a = math.radians(phi) - SLANT
+    off = max(0.0, abs(ECC_E * math.sin(a)) - PLUNGER_R)
+    return ECC_E * math.cos(a) - math.sqrt(ECC_R ** 2 - off ** 2)
 
 
 PHI_REST = max((p / 4 for p in range(0, 1440)), key=_plunger_top)
@@ -185,31 +189,35 @@ ECCENTRIC = tuple((t, -v) for t, v in SIM["phi"])
 
 # Flows (the section keeps Y < 0; streams run just behind the cut). Colours: suction fuel, delivered fuel, vent air.
 SUCTION, PRESSURE, VENT, OIL = "#8e6cc9", "#e8453c", "#4aa8e8", "#d9a520"
-Y = -3.0
+Y = -3.0 * S
+
+
+def _at(*points) -> tuple:
+    """Points drawn at the 48 mm hole spacing, with X from the diaphragm axis."""
+    return tuple((XS + x * S, y * S, z * S) for x, y, z in points)
 
 
 def _streams() -> tuple[Stream, ...]:
+    y = Y / S
     return (
-        Stream("fuel in", SUCTION, ((XS - 12, -62, -60), (XS - 12, -24, -60), (INLET_X, Y, -60), (INLET_X, Y, -50),
-                                    (INLET_X, Y, -42), (INLET_X, Y, -37), (INLET_X + 10, Y, -36)),
-               SIM["inlet"], speed=40, count=9, radius=1.8, guide=2.2),
-        Stream("fuel out", PRESSURE, ((OUTLET_X - 10, Y, -36), (OUTLET_X, Y, -38), (OUTLET_X, Y, -46),
-                                      (OUTLET_X, Y, -56), (XS + 12, 18, -60), (XS + 12, 62, -60)),
-               SIM["outlet"], speed=40, count=9, radius=1.8, guide=2.2),
-        Stream("vent breathing", VENT, ((XS - 10, Y, -14), (XS - 30, Y, -16), (XS - 52, Y, -16)), SIM["vent"],
-               speed=22, count=4, radius=1.3, guide=1.5),
-        Stream("leak to the vent", PRESSURE, ((XS + 10, Y, -36), (XS + 31, Y, -33), (XS + 20, Y, -26),
-                                              (XS - 18, Y, -18), (XS - 30, Y, -16), (XS - 54, Y, -16),
-                                              (XS - 60, Y, -30)), SIM["leak"], speed=26, count=8, radius=1.6),
+        Stream("fuel in", SUCTION, _at((-12, -62, -60), (-12, -24, -60), (-20, y, -60), (-20, y, -50), (-20, y, -42),
+                                       (-20, y, -37), (-10, y, -36)),
+               SIM["inlet"], speed=37, count=9, radius=1.7, guide=2.0),
+        Stream("fuel out", PRESSURE, _at((10, y, -36), (20, y, -38), (20, y, -46), (20, y, -56), (12, 18, -60), (12, 62, -60)),
+               SIM["outlet"], speed=37, count=9, radius=1.7, guide=2.0),
+        Stream("vent breathing", VENT, _at((-10, y, -14), (-30, y, -16), (-52, y, -16)), SIM["vent"],
+               speed=20, count=4, radius=1.2, guide=1.4),
+        Stream("leak to the vent", PRESSURE, _at((10, y, -36), (31, y, -33), (20, y, -26), (-18, y, -18), (-30, y, -16),
+                                                 (-54, y, -16), (-60, y, -30)), SIM["leak"], speed=24, count=8, radius=1.5),
     )
 
 
 def _fills() -> tuple[Fill, ...]:
     up = (0, 0, 1)
     return (
-        Fill("pumping chamber", PRESSURE, (XS, 0, 0), up, -40.0, -32.5, 33.6),
-        Fill("vented spring chamber", VENT, (XS, 0, 0), up, -21.0, -9.0, 27.6),
-        Fill("crankcase oil", OIL, (XS, 0, 0), up, 4.0, 34.0, 9.2),
+        Fill("pumping chamber", PRESSURE, (XS, 0, 0), up, -40.0 * S, -32.5 * S, 33.6 * S),
+        Fill("vented spring chamber", VENT, (XS, 0, 0), up, -21.0 * S, -9.0 * S, 27.6 * S),
+        Fill("crankcase oil", OIL, (XS, 0, 0), up, 4.0 * S, 34.0 * S, 9.2 * S),
     )
 
 
@@ -253,7 +261,7 @@ _ROCKER = dict(point=(PX, 0.0, PZ), axis=(0.0, 1.0, 0.0), turns=0)
 def _slides() -> tuple[Slide, ...]:
     rod_moving = r"^(pull_rod|diaphragm_(centre|upper_plate|lower_protector)|diaphragm_(nut|lockwasher))$"
     slides = [
-        Slide(r"^61544_plunger$", (0.0, 0.0, -STROKE_MAX), SIM["stroke"]),
+        Slide(r"^61544_plunger$", (0.0, -STROKE_MAX * math.sin(SLANT), -STROKE_MAX * math.cos(SLANT)), SIM["stroke"]),
         Slide(rod_moving, (0.0, 0.0, LIFT_MAX), SIM["lift"]),
         Slide(r"^inlet_valve_disc$", (0.0, 0.0, VALVE_LIFT), SIM["inlet"]),
         Slide(r"^outlet_valve_disc$", (0.0, 0.0, -VALVE_LIFT), SIM["outlet"]),
@@ -338,7 +346,7 @@ LW15472 = Accessory(
     spins=(
         Spin(r"^rocker_arm$", **_ROCKER, angles=SIM["rocker"]),
         Spin(r"^link$", **_ROCKER, angles=SIM["link"]),
-        Spin(r"^idler_hub_eccentric_stand_in$", (PLX, ECC_Y, ECC_Z), (1.0, 0.0, 0.0), 0, angles=ECCENTRIC),
+        Spin(r"^idler_hub_eccentric_stand_in$", (CREST_X, ECC_Y, ECC_Z), (1.0, 0.0, 0.0), 0, angles=ECCENTRIC),
     ),
     slides=_slides(),
     cycle_s=float(_SECONDS),

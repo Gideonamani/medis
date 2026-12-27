@@ -24,6 +24,7 @@ FILTER_PAD: Outline = (
     (28, 21), (34, 16), (42, 17), (45, 25), (40, 35), (41, 55), (44, 68), (52, 74), (54, 81),
 )
 LEAD_CLIP_Y = None
+FUEL_PUMP_GUIDE = None  # both idlers are plain and no figure shows this casting's inside
 
 # The idler gears' shafts end 30 mm behind the joint (measured on photograph 01, dossier 07), further than the four's wall.
 # Fig. 15 draws a round bulge over each. Its hollow steps in past the hub, where only the shaft needs room: the magnetos' adapters

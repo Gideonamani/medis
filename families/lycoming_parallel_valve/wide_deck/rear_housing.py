@@ -142,6 +142,11 @@ def build(fit: Fit, sump_foot: list[bd.Solid], part_number: str, stations: Modul
         *(k.boss(yz, 0.0, depth, H.LUG_D, 1.0, edge=1.0) for yz, depth in lugs.items()),
         *(z_cylinder(xy, sump_z, sump_z + fit.sump_hole + 1.0, 18.0) for xy in pair(fit.sump_bolts_xy)),
     ]
+    if H.FUEL_PUMP_GUIDE:
+        (y1, z1), (y0, z0) = H.FUEL_PUMP_GUIDE
+        half = H.FUEL_PUMP_GUIDE_WIDTH / 2.0
+        sides = ((y0 - half, z0), (y0 + half, z0), (y1 + half, z1), (y1 - half, z1))
+        ribs.append(k.block(sides, H.FUEL_PUMP_GUIDE_FRONT, H.SHELL_DEPTH - 1.0, 0.0, corner=4.0, edge=0.0))
     body = body.fuse(*ribs)
 
     clear = fit.bolt_clearance
@@ -172,9 +177,15 @@ def build(fit: Fit, sump_foot: list[bd.Solid], part_number: str, stations: Modul
     ]
     if H.LEAD_CLIP_Y is not None:  # the harness crossover clamp's stay screws in here (`ports.HARNESS_CROSSOVER_CLAMP`)
         cuts.append(k.bar((H.LEAD_CLIP_Y, sump_z + 8.0), H.LOWER_DEPTH - 8.0, 60.0, 5.0))
+    if H.FUEL_PUMP_GUIDE:
+        top, bottom = ((*yz, H.FUEL_PUMP_GUIDE_DEPTH) for yz in H.FUEL_PUMP_GUIDE)
+        a, b = k.point(top), k.point(bottom)
+        up = (a - b).normalized()  # past the guide's top, where the plunger stands 0.5 mm into the back wall
+        cuts.append(C.cyl_along(a + up * 18.0, b - up * 2.0, H.FUEL_PUMP_PLUNGER_BORE_D))
     if fit.fuel_pump != PadMode.UNMACHINED:
         cuts.append(k.block(H.FUEL_PUMP_OPENING, 40.0, H.FUEL_PUMP_DEPTH + 2.0, edge=0))
-        cuts += [k.bar((H.FUEL_PUMP_YZ[0] + y, H.FUEL_PUMP_YZ[1] + z), H.FUEL_PUMP_DEPTH - 18.0, 70.0, 6.8) for y, z in H.FUEL_PUMP_SCREWS]
+        cuts += [k.bar(yz, H.FUEL_PUMP_DEPTH - 18.0, H.FUEL_PUMP_DEPTH + 11.5, 6.8)
+                 for yz in turned(H.FUEL_PUMP_SCREWS, H.FUEL_PUMP_YZ, H.FUEL_PUMP_TILT_DEG)]
     if fit.governor != PadMode.UNMACHINED:
         cuts += [k.bar(H.GOVERNOR_YZ, 40.0, 80.0, H.GOVERNOR_BORE_D), k.bar(H.GOVERNOR_OIL_YZ, 48.0, 80.0, 9.6),
                  k.bar((-53.0, -118.0), 55.0, 80.0, 10.0)]

@@ -13,6 +13,10 @@ spring, not the cam, sets the delivery pressure. The rocker only pushes the link
 diaphragm stays up and the rocker idles under the link (lost motion). The space under the diaphragm spring is vented
 overboard through the vent spout; an oil seal round the rod keeps crankcase oil in the arm housing.
 
+The model is drawn with its flange holes 48 mm apart, and `build_parts` brings it to the real 44.3 mm (`spec.SCALE`). The
+numbers and sketches in this module are in that drawn size unless a comment says mm; what an engine reads (the drive
+constants, `stroke`, the parts) is in mm.
+
 `build_parts` builds every part whole: Preview Lab cuts the model where the Explore card's story says, so the reader
 can choose the view. `stroke` poses the drive: the plunger stroke in millimetres, the same law the Explore definition
 uses for its operating clip.
@@ -25,7 +29,7 @@ import math
 
 import build123d as bd
 
-from .spec import dim
+from .spec import SCALE, dim
 
 CAST = "#b9bec3"        # die-cast aluminium bodies
 COVER = "#a9aeb4"
@@ -40,29 +44,40 @@ GASKET = "#7f93a3"      # blue-grey 60096 gasket
 FIBRE = "#3c3f44"
 CADMIUM = "#d2ba76"
 
-XS = dim("stack_axis_x")
-SPACING = dim("bolt_spacing")
-FT = dim("flange_thickness")
-FLANGE_TOP = dim("flange_top")
-R_BODY = dim("stack_radius")
-R_CLAMP = dim("clamp_radius")
-ZD = dim("diaphragm_z")
-Z_BOTTOM = dim("body_bottom_z")
-R_DIA = dim("diaphragm_radius")
-R_PLATE = dim("protector_plate_radius")
-R_ROD = dim("rod_diameter") / 2
-VALVE_DX = dim("valve_offset")
-VALVE_LIFT = dim("valve_lift")
-PX, PZ = dim("pivot_x"), dim("pivot_z")
-ARM_TOP = dim("arm_top_z")
-ARM_TIP = dim("arm_tip_x")
-PLX = dim("plunger_x")
-R_PL = dim("plunger_diameter") / 2
-# The plunger stands under the eccentric's centre line, as it must to get the eccentric's full stroke; the arm's tip
-# has a sideways pad to reach it (the pad and the idler are not in one plane in this model, `illustrative`).
+
+
+def drawn(name: str) -> float:
+    """A real size on the drawn scale."""
+    return dim(name) / SCALE
+
+
+# The drive, mm: the arm's crest under the plunger, and the plunger on a line from it to the middle of the idler gear, whose
+# eccentric turns about that middle. The line leans `SLANT` from the pump's own upright, toward +Y at its top.
+CREST_X, CREST_Z = dim("plunger_x"), dim("arm_top_z")
+CREST_R = 7.5                      # how round the arm's crest is
+ARM_HALF_WIDTH = 7.0 * SCALE
+PLUNGER_R = dim("plunger_diameter") / 2
+HEAD_D, HEAD_H = dim("plunger_head_diameter"), dim("plunger_head_height")
+SLANT = math.radians(dim("plunger_slant_deg"))
 ECC_E, ECC_R = dim("eccentric_throw"), dim("eccentric_radius")
 ECC_Y, ECC_Z = dim("eccentric_y"), dim("eccentric_z")
-PLY = ECC_Y
+ECC_X = (CREST_X - 0.85, CREST_X + 6.65)  # the eccentric's faces along the engine
+PIVOT_X, PIVOT_Z = dim("pivot_x"), dim("pivot_z")
+
+XS = drawn("stack_axis_x")
+SPACING = drawn("bolt_spacing")
+FT = drawn("flange_thickness")
+FLANGE_TOP = drawn("flange_top")
+R_BODY = drawn("stack_radius")
+R_CLAMP = drawn("clamp_radius")
+ZD = drawn("diaphragm_z")
+Z_BOTTOM = drawn("body_bottom_z")
+R_DIA = drawn("diaphragm_radius")
+R_PLATE = drawn("protector_plate_radius")
+R_ROD = drawn("rod_diameter") / 2
+VALVE_DX = drawn("valve_offset")
+VALVE_LIFT = drawn("valve_lift")
+PX, PZ = drawn("pivot_x"), drawn("pivot_z")
 
 # Levels on the stack axis (Z).
 Z_UP_FLANGE = (ZD + 0.5, ZD + 8.0)          # upper body clamp flange
@@ -86,7 +101,7 @@ LINK_JOG_X = -32.0
 LINK_TOP = 18.0
 HEAD_R = 6.0                                # pull rod head, lifted by the link plates
 HEAD_GAP = 0.3
-ROCKER_Y = 7.0
+ROCKER_Y = ARM_HALF_WIDTH / SCALE
 SPRING_X = -27.0                            # arm return spring
 SPRING_COIL = (3.0, 0.7)
 
@@ -96,28 +111,28 @@ PORT_Z = -60.0
 VENT_Z = -16.0
 
 
-# --- drive law (standard library; the Explore definition mirrors it) ----------------------------------------------
+# --- drive law, mm (standard library; the Explore definition mirrors it) ------------------------------------------
 
-def _rot_y(p, deg: float, centre=(PX, PZ)):
+def _rot_y(p, deg: float, centre=(PIVOT_X, PIVOT_Z)):
     """Turn the XZ point p about the pivot by deg about +Y (positive takes the arm's tip down)."""
     a = math.radians(deg)
     dx, dz = p[0] - centre[0], p[1] - centre[1]
     return (centre[0] + dx * math.cos(a) + dz * math.sin(a), centre[1] - dx * math.sin(a) + dz * math.cos(a))
 
 
+def arm_drop(deg: float) -> float:
+    """How far the crest's top goes down when the arm turns by deg."""
+    return CREST_Z - CREST_R - _rot_y((CREST_X, CREST_Z - CREST_R), deg)[1]
+
+
 def arm_angle(stroke: float) -> float:
-    """Rocker angle (deg) that keeps the arm's top face just under the plunger head pushed `stroke` mm down."""
-    head = (PLX - 6.0, PLX + 6.0)
+    """Rocker angle (deg) that keeps the arm's crest just under the plunger head pushed `stroke` mm down its line."""
     if stroke <= 0:
         return 0.0
     lo, hi = 0.0, 30.0
     for _ in range(60):
         mid = (lo + hi) / 2
-        a, b = _rot_y((head[0] - 20.0, ARM_TOP), mid), _rot_y((head[1] + 20.0, ARM_TOP), mid)
-        # The top face is a straight line; its highest point under the head is at the head's near edge.
-        x0 = head[0]
-        z = a[1] + (b[1] - a[1]) * (x0 - a[0]) / (b[0] - a[0])
-        if ARM_TOP - z < stroke:
+        if arm_drop(mid) < stroke * math.cos(SLANT):
             lo = mid
         else:
             hi = mid
@@ -129,18 +144,17 @@ def rod_lift(link_deg: float) -> float:
     the plates tilt, so it rides on the edge point farthest from the pivot under the head."""
     if link_deg == 0:
         return 0.0
-    x = XS - math.sqrt(HEAD_R ** 2 - LINK_Y_INNER[0] ** 2)
-    a = _rot_y((x - 20.0, LINK_TOP), link_deg)
-    b = _rot_y((x + 20.0, LINK_TOP), link_deg)
-    return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]) - LINK_TOP
+    x, top = SCALE * (XS - math.sqrt(HEAD_R ** 2 - LINK_Y_INNER[0] ** 2)), SCALE * LINK_TOP
+    a, b = _rot_y((x - 20.0, top), link_deg), _rot_y((x + 20.0, top), link_deg)
+    return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]) - top
 
 
 def _plunger_top(phi: float) -> float:
-    """Height the eccentric leaves the plunger's flat top at, phi degrees after its centre's highest point."""
-    a = math.radians(phi)
-    ey, ez = ECC_Y + ECC_E * math.sin(a), ECC_Z + ECC_E * math.cos(a)
-    dy = max(0.0, abs(ey - PLY) - R_PL)
-    return ez - math.sqrt(ECC_R ** 2 - dy ** 2)
+    """Where the eccentric leaves the plunger's flat top, up its line from the idler's middle, phi degrees after its
+    centre's highest point."""
+    a = math.radians(phi) - SLANT
+    off = max(0.0, abs(ECC_E * math.sin(a)) - PLUNGER_R)
+    return ECC_E * math.cos(a) - math.sqrt(ECC_R ** 2 - off ** 2)
 
 
 # The eccentric angle at which the plunger stands highest (the arm at rest); clip angles count from here.
@@ -152,9 +166,28 @@ def eccentric_drop(phi_deg: float) -> float:
     return _plunger_top(PHI_REST) - _plunger_top(PHI_REST + phi_deg)
 
 
+def on_line(up: float) -> tuple[float, float]:
+    """(y, z) on the plunger's line, `up` mm from the idler's middle."""
+    return ECC_Y + up * math.sin(SLANT), ECC_Z + up * math.cos(SLANT)
+
+
+# The head's underside is square to the line and the crest is level, so the head's low rim meets the crest first.
+HEAD_REST = (CREST_Z + 0.05 - ECC_Z) / math.cos(SLANT) + HEAD_D / 2 * math.tan(SLANT)
+
+
 def plunger_length() -> float:
     """Head underside to the flat top, the plunger standing on the arm at rest with 0.15 mm under the eccentric."""
-    return _plunger_top(PHI_REST) - 0.15 - (ARM_TOP + 0.05)
+    return _plunger_top(PHI_REST) - 0.15 - HEAD_REST
+
+
+def plunger(stroke: float = 0.0) -> bd.Solid:
+    """The 61544 in the pump's frame, mm, pushed `stroke` mm down its line."""
+    def rod(r: float, start: float, length: float) -> bd.Solid:
+        plane = bd.Plane((CREST_X, *on_line(start)), z_dir=(0, math.sin(SLANT), math.cos(SLANT)))
+        return bd.Solid.make_cylinder(r, length, plane)
+
+    foot = HEAD_REST - stroke
+    return rod(HEAD_D / 2, foot, HEAD_H).fuse(rod(PLUNGER_R, foot, plunger_length()))
 
 
 # --- primitives ----------------------------------------------------------------------------------------------------
@@ -265,7 +298,7 @@ COVER_ANGLES = (30.0, 90.0, 150.0, 210.0, 270.0, 330.0)
 # --- upper body (arm housing, spring chamber, clamp flange) ---------------------------------------------------------
 
 FLANGE_OUTLINE = [(0.0, FLANGE_TOP - 12.0, 12.0), (-SPACING / 2, 0.0, 11.0), (SPACING / 2, 0.0, 11.0),
-                  (0.0, -10.0, 13.0)]
+                  (0.0, -15.5, 13.0)]
 
 
 def _bolt_ears() -> list:
@@ -277,7 +310,7 @@ def _upper_body() -> bd.Solid:
     housing = _box(-66.0, -FT + 0.5, -17.0, 17.0, -2.0, 36.0)
     housing = housing.fillet(5.0, housing.edges().filter_by(bd.Axis.Z))
     housing = housing.fillet(4.0, housing.edges().group_by(bd.Axis.Z)[-1])
-    dome = _zc(13.5, 20.0, dim("dome_top_z"))
+    dome = _zc(13.5, 20.0, drawn("dome_top_z"))
     dome = dome.fillet(3.0, dome.edges().sort_by(bd.Axis.Z)[-1:])
     cone = bd.Pos(XS, 0, Z_UP_FLANGE[1]) * bd.Cone(35.2, 30.0, -2.0 - Z_UP_FLANGE[1],
                                                     align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
@@ -295,14 +328,14 @@ def _upper_body() -> bd.Solid:
     body -= bd.Pos(XS, 0, Z_CHAMBER_TOP) * bd.Cone(R_DIA, 28.0, 3.0,
                                                    align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
     body -= _zc(R_DIA, Z_UP_FLANGE[0] - 0.5, Z_CHAMBER_TOP)
-    body -= _cyl("x", dim("vent_drill") / 2, XS - 45.0, XS - 24.0, (0.0, VENT_Z))
+    body -= _cyl("x", drawn("vent_drill") / 2, XS - 45.0, XS - 24.0, (0.0, VENT_Z))
     # Pivot pin bores, clamp screw holes, and access to the mounting screw heads.
     body -= _cyl("y", 2.55, -20.0, 20.0, (PX, PZ))
     for angle in CLAMP_ANGLES:
         x, y = _around(angle, SCREW_R)
         body -= _zc(2.6, Z_UP_FLANGE[0] - 1, Z_UP_FLANGE[1] + 1, x, y)
     for y, z in _bolt_ears():
-        body -= _cyl("x", dim("bolt_hole") / 2, -FT - 1, 1.0, (y, z))
+        body -= _cyl("x", drawn("bolt_hole") / 2, -FT - 1, 1.0, (y, z))
         body -= _cyl("x", 10.0, -12.5, -FT, (y, z))                # spot face for the washer
         body -= _cyl("x", 7.6, -80.0, -FT, (y, z))                 # room to put the screw in from behind
     return body
@@ -328,8 +361,8 @@ def _lower_body() -> bd.Solid:
     body -= galleries
     for x in (INLET_X, OUTLET_X):
         body -= _zc(8.0, Z_DECK[0] - 0.5, Z_DECK[1] + 0.5, x)
-    body -= _cyl("y", dim("port_drill") / 2, -R_BODY - 8.0, -20.0, (XS - PORT_DX, PORT_Z))
-    body -= _cyl("y", dim("port_drill") / 2, 20.0, R_BODY + 8.0, (XS + PORT_DX, PORT_Z))
+    body -= _cyl("y", drawn("port_drill") / 2, -R_BODY - 8.0, -20.0, (XS - PORT_DX, PORT_Z))
+    body -= _cyl("y", drawn("port_drill") / 2, 20.0, R_BODY + 8.0, (XS + PORT_DX, PORT_Z))
     for angle in CLAMP_ANGLES:
         x, y = _around(angle, SCREW_R)
         body -= _zc(2.45, Z_LO_FLANGE[0] + 0.5, Z_LO_FLANGE[1] + 1, x, y)
@@ -386,7 +419,7 @@ def _seal_and_springs(lift: float) -> list:
     ]
     seal_spring = _spring("oil_seal_spring", 6.0, 0.7, Z_SEAT_WASHER[1], Z_POCKET[1] - 4.0, 2)
     parts += [(n, s, c, False) for n, s, c in seal_spring]
-    main = _spring("diaphragm_spring", dim("spring_coil_radius"), 0.9, Z_MEMBRANE[1] + 1.5 + 0.05,
+    main = _spring("diaphragm_spring", drawn("spring_coil_radius"), 0.9, Z_MEMBRANE[1] + 1.5 + 0.05,
                    Z_SEAT_WASHER[0], 4)
     for k, (n, s, c) in enumerate(main):
         parts.append((n, s.moved(bd.Location((0, 0, lift * (1 - k / 3)))), c, False))
@@ -439,15 +472,17 @@ def _turned(shape, deg: float):
 
 
 def _rocker() -> bd.Solid:
-    top, tip = ARM_TOP, ARM_TIP
-    outline = [(PX, PZ - 6.5), (-FT, 19.0), (tip - 4.0, 23.0), (tip, 24.5), (tip, top), (-FT, top),
-               (PX - 2.0, PZ + 6.0)]
+    """The arm, straight and tapering as the side photograph shows it, pressed 3 mm down by the plunger, with the round crest the plunger stands on, over a
+    channel; behind the pivot, the inner end that lifts the link."""
+    x, top, r, tip = CREST_X / SCALE, CREST_Z / SCALE, CREST_R / SCALE, dim("arm_tip_x") / SCALE
+    arc = [(x + r * math.sin(a), top - r + r * math.cos(a)) for a in (math.radians(d) for d in range(40, -41, -8))]
+    outline = [(PX, PZ - 6.5), (-FT, 9.5), (0.0, 9.0), (x + 4.0, 16.8), (tip, 19.2), (tip, 22.2), *arc,
+               (x - 11.0, 24.4), (-FT, 26.0), (PX - 2.0, PZ + 6.0)]
     beam = _polygon_xz(outline, -ROCKER_Y, ROCKER_Y)
+    beam -= _polygon_xz([(-2.0, 0.0), (x - 9.0, 0.0), (x - 9.0, 21.6), (-2.0, 23.2)], -4.4, 4.4)  # the channel under the arm
     beam += _cyl("y", 6.5, -ROCKER_Y, ROCKER_Y, (PX, PZ))
     beam += _box(LINK_JOG_X, PX, -ROCKER_Y, ROCKER_Y, 8.5, 15.0)               # inner end, under the spring
     beam += _box(LINK_JOG_X - 4.0, LINK_JOG_X + 1.0, -LINK_Y[1], LINK_Y[1], 8.5, 11.7)  # tab under the link
-    beam += _box(PLX - 8.0, tip, PLY - 7.0, -ROCKER_Y + 0.5, 22.5, top)           # tip pad under the plunger
-    beam -= _box(-FT + 3.0, tip - 5.0, -4.0, 4.0, 18.0, 22.5)                  # the channel under the arm
     beam -= _cyl("y", 2.6, -20, 20, (PX, PZ))
     return beam
 
@@ -487,16 +522,16 @@ def _arm_parts(rocker_deg: float, link_deg: float) -> list:
 # --- mounting, fasteners, drive -------------------------------------------------------------------------------------
 
 def _mounting() -> list:
-    t = dim("gasket_thickness")
+    t = drawn("gasket_thickness")
     gasket = _hull_yz(FLANGE_OUTLINE, 0.0, t)
-    gasket -= _slot_yz(12.0, -6.0, 34.0, -1, t + 1)
+    gasket -= _slot_yz(12.5, -22.0, 35.5, -1, t + 1)
     parts = []
-    r_screw = dim("screw_diameter") / 2
+    r_screw = drawn("screw_diameter") / 2
     for k, (y, z) in enumerate(_bolt_ears(), 1):
-        gasket -= _cyl("x", dim("bolt_hole") / 2, -1, t + 1, (y, z))
+        gasket -= _cyl("x", drawn("bolt_hole") / 2, -1, t + 1, (y, z))
         washer = _cyl("x", 9.5, -FT - 1.6, -FT, (y, z)) - _cyl("x", r_screw + 0.3, -FT - 3, -FT + 1, (y, z))
         x_head = -FT - 1.6
-        screw = _cyl("x", r_screw, x_head, x_head + dim("screw_length"), (y, z)) + _cyl("x", 7.15, x_head - 9.5, x_head, (y, z))
+        screw = _cyl("x", r_screw, x_head, x_head + drawn("screw_length"), (y, z)) + _cyl("x", 7.15, x_head - 9.5, x_head, (y, z))
         socket = bd.Pos(x_head - 9.5 - 0.01, y, z) * bd.Rot(Y=90) * bd.extrude(
             bd.RegularPolygon(7.94 / 2, 6, major_radius=False), amount=5.5)
         screw = screw - socket - _cyl("z", 0.8, z - 8, z + 8, (x_head - 3.0, y))      # drilled for lock wire
@@ -519,16 +554,13 @@ def _fasteners() -> list:
     return parts
 
 
-def _drive(stroke: float, phi_deg: float) -> list:
-    """61544 plunger on the arm, and the eccentric on the 75072 idler hub that drives it (a stand-in)."""
-    length = plunger_length()
-    z_head = ARM_TOP + 0.05 - stroke
-    plunger = _zc(6.0, z_head, z_head + 2.5, PLX, PLY) + _zc(R_PL, z_head + 2.4, z_head + length, PLX, PLY)
+def _drive(stroke: float, phi_deg: float) -> list[tuple]:
+    """61544 plunger on the arm, and the eccentric on the 75072 idler hub that drives it (a stand-in), in mm."""
     a = math.radians(PHI_REST + phi_deg)
     ey, ez = ECC_Y + ECC_E * math.sin(a), ECC_Z + ECC_E * math.cos(a)
-    x0, x1 = PLX - 2.5, PLX + 5.0
+    x0, x1 = ECC_X
     eccentric = _cyl("x", ECC_R, x0, x1, (ey, ez)) + _cyl("x", 7.0, x1 - 0.01, x1 + 10.0, (ECC_Y, ECC_Z))
-    return [("61544_plunger", plunger, STEEL), ("idler_hub_eccentric_stand_in", eccentric, DARK_STEEL)]
+    return [("61544_plunger", plunger(stroke), STEEL), ("idler_hub_eccentric_stand_in", eccentric, DARK_STEEL)]
 
 
 # --- assembly -----------------------------------------------------------------------------------------------------
@@ -538,14 +570,14 @@ def pose(phi_deg: float = 0.0, stroke: float | None = None) -> dict:
     drives its own plunger gives the plunger's `stroke` instead."""
     stroke = eccentric_drop(phi_deg) if stroke is None else stroke
     deg = arm_angle(stroke)
-    return {"phi": phi_deg, "stroke": stroke, "rocker": deg, "link": deg, "lift": rod_lift(deg), "inlet": 0.0,
+    return {"phi": phi_deg, "stroke": stroke, "rocker": deg, "link": deg, "lift": rod_lift(deg) / SCALE, "inlet": 0.0,
             "outlet": 0.0}
 
 
-def _raw(p: dict, drive: bool) -> list[tuple]:
-    """(name, shape, colour, flag) for every part; the flag is unused since the viewer does the sectioning."""
+def _raw(p: dict) -> list[tuple]:
+    """(name, shape, colour, flag) for every part as drawn; the flag is unused since the viewer does the sectioning."""
     cover, cover_gasket = _cover()
-    items = [
+    return [
         *_mounting(),
         ("upper_body", _upper_body(), CAST, True),
         ("lower_body", _lower_body(), CAST, True),
@@ -557,9 +589,17 @@ def _raw(p: dict, drive: bool) -> list[tuple]:
         *_arm_parts(p["rocker"], p["link"]),
         *_fasteners(),
     ]
-    if drive:
-        items += [(n, s, c, False) for n, s, c in _drive(p["stroke"], p["phi"])]
-    return items
+
+
+def moving(phi_deg: float) -> list[tuple]:
+    """The arm alone at an eccentric angle, in mm, for checking the drive."""
+    deg = arm_angle(eccentric_drop(phi_deg))
+    return [("rocker_arm", _turned(_rocker(), deg).scale(SCALE, about=(0, 0, 0)), ARM)]
+
+
+def drive(phi_deg: float) -> list[tuple]:
+    """The plunger and the eccentric at an eccentric angle, in mm."""
+    return _drive(eccentric_drop(phi_deg), phi_deg)
 
 
 def _largest_first(shape) -> list:
@@ -567,10 +607,12 @@ def _largest_first(shape) -> list:
 
 
 def build_parts(phi_deg: float = 0.0, drive: bool = True, stroke: float | None = None) -> list[tuple[str, bd.Shape, str]]:
-    """(unique name, single solid, colour) in the pump's frame, every part whole. `drive` adds the plunger and the
+    """(unique name, single solid, colour) in the pump's frame and in mm, every part whole. `drive` adds the plunger and the
     eccentric stand-in; an engine leaves them out, builds its own and passes its plunger's `stroke`."""
     out = []
-    for name, shape, color, _ in _raw(pose(phi_deg, stroke), drive):
+    p = pose(phi_deg, stroke)
+    parts = [(name, shape.scale(SCALE, about=(0, 0, 0)), color) for name, shape, color, _ in _raw(p)]
+    for name, shape, color in [*parts, *(_drive(p["stroke"], p["phi"]) if drive else [])]:
         solids = _largest_first(shape)
         if len(solids) != 1:
             raise ValueError(f"{name}: {len(solids)} solids ({[round(x.volume, 2) for x in solids]} mm3)")

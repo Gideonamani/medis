@@ -449,9 +449,9 @@ def _pad_cover_hardware(k: Kit) -> None:
     # Fuel pump pad: gasket, then two 3/8 bolts with plain and lock washers (Fig. 17).
     yz, holes, pad = H.FUEL_PUMP_YZ, H.FUEL_PUMP_SCREWS, P.HOUSING_FACE_X - H.FUEL_PUMP_DEPTH
     cover = "AccHousing__03D23350_Fuel_pump_pad_cover"
-    cover_gasket("fuel_pad.gasket", yz, (62.0, 65.0), 0.0, holes, 10.0, pad)
+    cover_gasket("fuel_pad.gasket", yz, (62.0, 65.0), H.FUEL_PUMP_TILT_DEG, holes, 10.0, pad)
     for u, v in holes:
-        y, z = pad_hole(yz, 0.0, u, v)
+        y, z = pad_hole(yz, H.FUEL_PUMP_TILT_DEG, u, v)
         seat_x = pad - 6.5
         if k.has("fuel_pad.bolt"):
             k.bore((cover,), (seat_x, y, z), (1, 0, 0), SIZE["3/8"][0] + 0.3, -0.5, 7.0)

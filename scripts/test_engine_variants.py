@@ -84,10 +84,33 @@ class EngineVariantsTest(unittest.TestCase):
         # Aft of the idler's teeth and web, under its eccentric.
         self.assertLess(F.plunger_x() + F.PLUNGER_D / 2, cam.IDLER_TEETH_X[0])
         self.assertGreater(F.plunger_x() + F.PLUNGER_D / 2, F.ECC_X[0])
-        tops = [F.plunger_top_z(a) for a in range(0, 720, 10)]
-        # The eccentric's 4.5 mm throw lifts the plunger by up to 9 mm (less, off the line of its centre).
-        self.assertGreater(max(tops) - min(tops), 7.0)
-        self.assertLessEqual(max(tops) - min(tops), 2 * F.ECC_THROW + 1e-9)
+        strokes = [F.plunger_stroke(a) for a in range(0, 720, 10)]
+        # The eccentric's 4.5 mm throw moves the plunger by 9 mm.
+        self.assertGreater(max(strokes), 8.8)
+        self.assertLessEqual(max(strokes), 2 * F.ECC_THROW + 1e-9)
+
+    @unittest.skipUnless(importlib.util.find_spec("build123d"), "build123d required (runs in the cad CI job)")
+    def test_the_fuel_pump_the_pad_and_the_idler_agree(self) -> None:
+        """The pump's own card is drawn from these numbers, so a pad that moves without it leaves it behind (it did)."""
+        from accessories.lycoming_lw15472 import geometry as pump
+        from accessories.lycoming_lw15472.spec import dim
+        from engines.lycoming_o320_e2d import interfaces as I
+        from engines.lycoming_o320_e2d.subassemblies import fuel_pump as F
+        from families.lycoming_parallel_valve.wide_deck import housing_stations as H
+
+        idler = I.IDLER_GEAR_CENTERS_YZ[0]
+        for have, want in zip((pump.ECC_Y, pump.ECC_Z), F.in_pump_frame(idler)):
+            self.assertAlmostEqual(have, want, delta=0.05)
+        self.assertAlmostEqual(dim("bolt_spacing"), H.FUEL_PUMP_SCREWS[1][0] - H.FUEL_PUMP_SCREWS[0][0], delta=0.05)
+        self.assertAlmostEqual(dim("plunger_slant_deg"), H.FUEL_PUMP_TILT_DEG - F.guide_slant_deg(), delta=0.05)
+        # The guide the housing's drawing shows points at the idler's middle, and at the middle of the pump's arm.
+        self.assertLess(F.guide_miss(idler), 0.5)
+        self.assertLess(abs(pump.on_line(pump.HEAD_REST)[0]), 0.5)
+        # The plunger stands in the housing's bore, and the eccentric is over it.
+        self.assertAlmostEqual(F.plunger_x(), I.X_CRANKCASE_REAR - I.REAR_CASTING_GASKET - H.FUEL_PUMP_GUIDE_DEPTH, delta=0.05)
+        self.assertLess(F.ECC_X[0], F.plunger_x())
+        self.assertGreater(F.ECC_X[1], F.plunger_x())
+        self.assertAlmostEqual(H.FUEL_PUMP_PLUNGER_BORE_D - F.PLUNGER_D, 0.05, delta=0.05)
 
     def test_the_e2d_crown_drop_gives_7_to_1_with_the_same_chamber(self) -> None:
         from math import pi

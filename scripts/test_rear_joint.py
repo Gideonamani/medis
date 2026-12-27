@@ -1,5 +1,6 @@
 """The wide-deck engines' rear joint and the stations of the housing casting, as plain numbers (issue #584)."""
 
+import math
 import unittest
 
 try:
@@ -17,6 +18,12 @@ except ModuleNotFoundError:
     rear_joint = rear_housing = None
 
 
+def fuel_pump_screws() -> list[tuple[float, float]]:
+    a = math.radians(H.FUEL_PUMP_TILT_DEG)
+    return [(H.FUEL_PUMP_YZ[0] + u * math.cos(a) - v * math.sin(a), H.FUEL_PUMP_YZ[1] + u * math.sin(a) + v * math.cos(a))
+            for u, v in H.FUEL_PUMP_SCREWS]
+
+
 @unittest.skipIf(np is None, "needs numpy and shapely")
 class HousingStations(unittest.TestCase):
     def test_studs_and_screws_stand_on_their_pads(self) -> None:
@@ -29,7 +36,7 @@ class HousingStations(unittest.TestCase):
         on(H.MAGNETO_PAD, H.MAGNETO_STUDS_YZ, 6.0)
         on(H.VACUUM_PAD, H.VACUUM_STUDS_YZ, 4.0)
         on(H.FILTER_PAD, (*H.FILTER_SCREWS_YZ, *H.FILTER_PORTS_YZ), 5.0)
-        on(H.FUEL_PUMP_PAD, [(H.FUEL_PUMP_YZ[0] + y, H.FUEL_PUMP_YZ[1] + z) for y, z in H.FUEL_PUMP_SCREWS], 5.0)
+        on(H.FUEL_PUMP_PAD, fuel_pump_screws(), 5.0)
 
         on(H6.FILTER_PAD, (*H6.FILTER_SCREWS_YZ, *H6.FILTER_PORTS_YZ), 4.0)
 
