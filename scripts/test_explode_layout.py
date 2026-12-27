@@ -173,6 +173,21 @@ class ExceptionTests(unittest.TestCase):
             aircraft.write_text(json.dumps({"schema": L.EXCEPTIONS_SCHEMA, "extends": "engine.json", "lead_mm": [lead("sump", 30)]}))
             self.assertEqual(L.Exceptions.load(aircraft).lead, {"sump": {"up": 30}, "breather": {"up": 20}})
 
+    def test_a_part_across_the_centre_line_can_step_left_or_right(self):
+        across, beside = (-1.0, -5.0, 0.0, 1.0, 9.0, 2.0), (-1.0, 3.0, 0.0, 1.0, 9.0, 2.0)
+        self.assertEqual(L._lead(across, {"outboard": 22}), (0.0, 0.0, 0.0))
+        self.assertEqual(L._lead(across, {"left": 22}), (0.0, 22.0, 0.0))
+        self.assertEqual(L._lead(beside, {"outboard": 22}), (0.0, 22.0, 0.0))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "explode.json"
+            for way, good in (("left", True), ("sideways", False)):
+                path.write_text(json.dumps({"schema": L.EXCEPTIONS_SCHEMA, "lead_mm": [{"role": "sump", "move": {way: 5}, "reason": "a stud"}]}))
+                if good:
+                    self.assertEqual(L.Exceptions.load(path).lead, {"sump": {"left": 5}})
+                else:
+                    with self.assertRaisesRegex(ValueError, "direction"):
+                        L.Exceptions.load(path)
+
     def test_a_model_can_say_what_a_part_is_and_must_say_why(self):
         entry = {"parts": "clamp_.*stay$", "role": "harness"}
         with tempfile.TemporaryDirectory() as tmp:

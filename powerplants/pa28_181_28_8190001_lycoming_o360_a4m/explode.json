@@ -17,14 +17,19 @@
   ],
   "roles": [
     {
-      "parts": "^Exhaust__((62892_03|Archer_III)_Cyl2_Exhaust_Flange|Archer_III_Exhaust_Stack_Cyl2)$",
+      "parts": "^Exhaust__(62892_03|Archer_III)_Cyl2_Exhaust_Flange$",
       "role": "exhaust:cyl2_flange",
-      "reason": "Cylinder 2 exhaust port flange sits directly above the sweeping elbow of the Cyl 2 induction pipe and steps outboard slightly as it clears the studs. On the Archer III its stack goes with it."
+      "reason": "Cylinder 2 exhaust port flange sits directly above the sweeping elbow of the Cyl 2 induction pipe and steps outboard slightly as it clears the studs."
     },
     {
       "parts": "^Exhaust__(62232_03|Archer_III)_Cyl3_Exhaust_Flange$",
       "role": "exhaust:cyl3_flange",
       "reason": "The O-360-A4M's cylinder 1 induction pipe passes close under the cylinder 3 exhaust port flange."
+    },
+    {
+      "parts": "^Exhaust__Archer_III_Exhaust_Stack_Cyl2$",
+      "role": "exhaust:cyl2_stack",
+      "reason": "The Archer III's cylinder 2 stack passes under the cylinder 2 induction pipe, as its flange does, and crosses the centre line to the collector."
     }
   ],
   "lead_mm": [
@@ -41,6 +46,13 @@
         "outboard": 22
       },
       "reason": "Step the cylinder 3 exhaust flange 22 mm outboard past the cylinder 1 induction pipe before it drops, as cylinder 2's does."
+    },
+    {
+      "role": "exhaust:cyl2_stack",
+      "move": {
+        "left": 22
+      },
+      "reason": "Step the stack 22 mm to port with its flange, past the cylinder 2 induction pipe and out of the collector, before it drops. At 16 to 22 mm it clears; at 8 mm it does not."
     }
   ]
 }
