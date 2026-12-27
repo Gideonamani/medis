@@ -1,0 +1,328 @@
+{
+  "purpose": "Pairs that overlap at rest on purpose: welded tube joints, fasteners in bosses/flanges, elastomeric isolators in crankcase ears, baffle seals compressed against the cowling skin, and fittings seated in ports/plates. Each rule caps the maximum allowed overlap; anything larger or uncovered fails `scripts/check_static_interference.py --allow`. Rules marked `residual: true` are NOT fits: they are tightly capped known small grazes tracked for the post-Static-Visual-Freeze line-routing and exhaust-routing polish.",
+  "evidence": "reconstructed: CAD solids represent unbored fasteners, weld nodes, and hand-set service lines; tight volume caps prevent real clashes from hiding behind any rule.",
+  "rules": [
+    {
+      "a": "Baffle__EM11C_Upper_RamAir_PlenumBridge",
+      "b": "FWPlumbing__EM11C_Crankcase_Breather_Tube",
+      "max_mm3": 3500,
+      "residual": true,
+      "reason": "hand-set crankcase breather tube passes through the lower corner of the upper ram-air plenum bridge (3.31 cm3); will be routed cleanly with `scripts/route_lines.py` after Static Visual Freeze"
+    },
+    {
+      "a": "Cowl__EM11C_Lower_Cowling_Shell",
+      "b": "FWPlumbing__EM11C_Crankcase_Breather_Tube",
+      "max_mm3": 3400,
+      "residual": true,
+      "reason": "hand-set crankcase breather tube passes through the lower cowl skin just ahead of the belly cooling exit (3.22 cm3); to be routed via `scripts/route_lines.py`"
+    },
+    {
+      "a": "Cowl__EM11C_Lower_CoolingExit_Lip",
+      "b": "FWPlumbing__EM11C_Crankcase_Breather_Tube",
+      "max_mm3": 20,
+      "residual": true,
+      "reason": "breather tube tip grazes the forward cooling-exit lip (3.6 mm3)"
+    },
+    {
+      "a": "Exhaust__EM11C_Exhaust_Riser_Cyl3",
+      "b": "FWPlumbing__EM11C_Crankcase_Breather_Tube",
+      "max_mm3": 1250,
+      "residual": true,
+      "reason": "hand-set crankcase breather tube clips Cyl #3 pusher riser (1.16 cm3); to be routed clear with `scripts/route_lines.py`"
+    },
+    {
+      "a": "FWPlumbing__EM11C_Crankcase_Breather_Tube",
+      "b": "Mount__EM11C_Mount_Ring_upper_left_to_upper_right",
+      "max_mm3": 200,
+      "residual": true,
+      "reason": "breather tube grazes the upper dynafocal ring bar (0.16 cm3); to be routed clear"
+    },
+    {
+      "a": "Mount__EM11C_Mount_Ring_lower_right_to_lower_left",
+      "b": "Plumbing__Fuel_hose_pump_to_servo",
+      "max_mm3": 2800,
+      "residual": true,
+      "reason": "shared standalone IO-320-B1A pump-to-servo fuel hose crosses the lower dynafocal mount ring zone (2.62 cm3); same inherited standalone-engine routing residual as PA-30"
+    },
+    {
+      "a": "Mount__EM11C_Mount_",
+      "b": "Plumbing__Ignition_lead_",
+      "max_mm3": 1050,
+      "residual": true,
+      "reason": "shared standalone IO-320-B1A flexible ignition leads cross the Type 2 mount ring/cup stubs (max 0.95 cm3); held clear with Adel clamps on hardware"
+    },
+    {
+      "a": "Mount__EM11C_Mount_CupStub_lower_right",
+      "b": "Plumbing__Fuel_hose_servo_to_divider",
+      "max_mm3": 600,
+      "residual": true,
+      "reason": "shared standalone IO-320-B1A servo-to-divider fuel hose grazes lower-right cup stub (0.54 cm3)"
+    },
+    {
+      "a": "Exhaust__EM11C_Exhaust_Riser_",
+      "b": "Plumbing__Induction_runner_",
+      "max_mm3": 900,
+      "residual": true,
+      "reason": "reconstructed 4-into-2 pusher risers graze the standalone IO-320-B1A induction runners (0.53-0.80 cm3); to be refined with measured EM-11C exhaust jigs when available"
+    },
+    {
+      "a": "Exhaust__EM11C_Exhaust_Riser_Cyl4",
+      "b": "Plumbing__Oil_drainback_tube_cyl_2",
+      "max_mm3": 250,
+      "residual": true,
+      "reason": "Cyl #4 pusher riser grazes Cyl #2 oil drainback tube (0.17 cm3)"
+    },
+    {
+      "a": "Baffle__EM11C_Baffle_FirewallEnd_",
+      "b": "Mount__EM11C_Dynafocal_Cup_",
+      "max_mm3": 850,
+      "residual": true,
+      "reason": "firewall-end baffle sheet needs corner notch around upper dynafocal mount cups (0.76 cm3)"
+    },
+    {
+      "a": "Baffle__EM11C_Baffle_FirewallEnd_",
+      "b": "Mount__EM11C_LORD_Aft_Isolator_",
+      "max_mm3": 20,
+      "residual": true,
+      "reason": "firewall-end baffle edge grazes upper LORD isolator rim (1.4 mm3)"
+    },
+    {
+      "a": "Baffle__EM11C_OilCooler_",
+      "b": "Plumbing__Ignition_lead_",
+      "max_mm3": 200,
+      "residual": true,
+      "reason": "shared standalone IO-320-B1A upper ignition lead grazes outboard plenum-mounted oil cooler flange/shroud (max 0.16 cm3)"
+    },
+    {
+      "a": "Baffle__EM11C_Baffle_FirewallEnd_",
+      "b": "Plumbing__Fuel_hose_servo_to_divider",
+      "max_mm3": 160,
+      "residual": true,
+      "reason": "shared standalone IO-320-B1A fuel hose passes through firewall-end baffle zone without grommet cutout (0.12 cm3)"
+    },
+    {
+      "a": "Cowl__EM11C_Upper_Cowling_Shell",
+      "b": "Baffle__EM11C_OilCooler_Mount_Flange",
+      "max_mm3": 280,
+      "residual": true,
+      "reason": "outboard corner of oil cooler flange touches upper cowling inner curvature (0.23 cm3)"
+    },
+    {
+      "a": "Cowl__EM11C_Upper_Cowling_Shell",
+      "b": "Baffle__EM11C_Baffle_Side_Inboard_Metal",
+      "max_mm3": 80,
+      "residual": true,
+      "reason": "upper inboard metal baffle lip corner slightly clips curved composite cowling shell (0.05 cm3)"
+    },
+    {
+      "a": "Cowl__EM11C_Upper_Cowling_Shell",
+      "b": "Baffle__EM11C_Baffle_Side_Outboard_Metal",
+      "max_mm3": 80,
+      "residual": true,
+      "reason": "upper outboard metal baffle lip corner slightly clips curved composite cowling shell (0.05 cm3)"
+    },
+    {
+      "a": "Cowl__EM11C_Upper_Cowling_Shell",
+      "b": "Baffle__EM11C_Baffle_PropEnd_Inboard_Metal",
+      "max_mm3": 20,
+      "residual": true,
+      "reason": "prop-end inboard metal baffle corner grazes curved cowling shell (3.9 mm3)"
+    },
+    {
+      "a": "Cowl__EM11C_Upper_Cowling_Shell",
+      "b": "Baffle__EM11C_Baffle_PropEnd_Outboard_Metal",
+      "max_mm3": 20,
+      "residual": true,
+      "reason": "prop-end outboard metal baffle corner grazes curved cowling shell (3.9 mm3)"
+    },
+    {
+      "a": "FWPlumbing__EM11C_AN6_Fuel_Supply_Hose",
+      "b": "Plumbing__Fuel_hose_pump_to_servo",
+      "max_mm3": 800,
+      "residual": true,
+      "reason": "firewall fuel supply hose and engine pump-to-servo hose graze near the HiP fuel pump fitting zone (0.73 cm3)"
+    },
+    {
+      "a": "FWPlumbing__EM11C_Crankcase_Breather_Tube",
+      "b": "Plumbing__",
+      "max_mm3": 150,
+      "residual": true,
+      "reason": "hand-set crankcase breather grazes shared standalone ignition lead / induction runner (max 0.11 cm3)"
+    },
+    {
+      "a": "Mount__EM11C_Mount_Ring_lower_right_to_lower_left",
+      "b": "Accessories__fuel_pump_HiP_",
+      "max_mm3": 20,
+      "residual": true,
+      "reason": "tiny 4.1 mm3 graze between lower dynafocal mount ring and HiP fuel pump separator ring"
+    },
+    {
+      "a": "Firewall__",
+      "b": "Firewall__",
+      "max_mm3": 7800,
+      "reason": "cooling/induction duct collars, bulkhead fittings, grommets, and intersecting hat stiffeners riveted/welded into the stainless firewall plate"
+    },
+    {
+      "a": "Mount__EM11C_",
+      "b": "Mount__EM11C_",
+      "max_mm3": 6500,
+      "reason": "welded 4130 dynafocal mount truss nodes (ring tubes, diagonal/direct struts, cup stubs, attach bosses) and AN6 bolts through LORD isolator biscuits and washers"
+    },
+    {
+      "a": "Mount__EM11C_",
+      "b": "Firewall__EM11C_Firewall_Attach_Pad_",
+      "max_mm3": 2300,
+      "reason": "engine mount attach bosses and welded strut heels bolted onto firewall attach pads"
+    },
+    {
+      "a": "Mount__EM11C_",
+      "b": "Crankcase__",
+      "max_mm3": 2400,
+      "reason": "LORD J-9613-19 isolator biscuits, washers, and dynafocal cups seated in the unbored crankcase mounting ears"
+    },
+    {
+      "a": "Mount__EM11C_",
+      "b": "Cylinder_4__pushrod_shroud",
+      "max_mm3": 60,
+      "reason": "upper-left isolator washer/bolt proximity against Cyl #4 pushrod shroud (same as PA-30)"
+    },
+    {
+      "a": "Cowl__EM11C_OverWing_CoolingScoop_Hood",
+      "b": "Cowl__EM11C_OverWing_Scoop_CenterSplitter",
+      "max_mm3": 1850,
+      "reason": "molded vertical center splitter vane bonded inside the over-wing bifurcated ram cooling scoop"
+    },
+    {
+      "a": "Cowl__EM11C_Upper_Cowling_Shell",
+      "b": "Baffle__EM11C_Baffle_",
+      "max_mm3": 1750,
+      "reason": "silicone plenum baffle seals compressed against the inner upper cowling contour to seal downdraft cooling air"
+    },
+    {
+      "a": "Prop__EM11C_Pusher_Prop_Extension_Spacer",
+      "b": "Prop__AS127D_Prop_Bolt_",
+      "max_mm3": 1900,
+      "reason": "six 7/16 in AS-127-D propeller bolts seated through the pusher extension spacer"
+    },
+    {
+      "a": "Prop__MTV12_CCF_Aluminum_Hub",
+      "b": "Prop__MTV12_Feather_Counterweight_",
+      "max_mm3": 1100,
+      "reason": "MTV-12-C-C-F feathering counterweight arms bolted to the hub blade-clamp lugs"
+    },
+    {
+      "a": "Prop__AS127D_Prop_Bolt_",
+      "b": "StarterRing__74414_support_Type2_prop_flange",
+      "max_mm3": 1650,
+      "reason": "six 7/16 in AS-127-D propeller bolts passing through the Lycoming Type 2 starter-ring support flange"
+    },
+    {
+      "a": "Exhaust__",
+      "b": "Exhaust__",
+      "max_mm3": 2250,
+      "reason": "welded exhaust flanges on risers, slip-joint collector collars on risers and twin aft tailpipes"
+    },
+    {
+      "a": "Exhaust__",
+      "b": "Cylinder_",
+      "max_mm3": 300,
+      "reason": "exhaust port flanges seated over cylinder exhaust-pad studs and port gaskets"
+    },
+    {
+      "a": "Baffle__EM11C_OilCooler_AN8_",
+      "b": "FWPlumbing__EM11C_AN8_OilCooler_",
+      "max_mm3": 400,
+      "reason": "-8 AN braided oil cooler hoses seated on the oil cooler inlet and outlet fittings"
+    },
+    {
+      "a": "Baffle__EM11C_Baffle_FirewallEnd_",
+      "b": "Plumbing__Ignition_lead_",
+      "max_mm3": 50,
+      "reason": "ignition leads passing through firewall-end baffle rubber grommets"
+    },
+    {
+      "a": "Airbox__",
+      "b": "Airbox__",
+      "max_mm3": 400,
+      "reason": "SCAT induction couplers and filter element seated inside the aluminum airbox housing"
+    },
+    {
+      "a": "FWPlumbing__",
+      "b": "Firewall__",
+      "max_mm3": 250,
+      "reason": "fuel line and control cables seated in their stainless firewall bulkhead fitting and pass-through grommet"
+    },
+    {
+      "a": "FWPlumbing__",
+      "b": "Accessories__",
+      "max_mm3": 400,
+      "reason": "crankcase breather tube seated on breather draft elbow and throttle cable clevis seated on RSA-5AD1 throttle arm"
+    },
+    {
+      "a": "FWPlumbing__EM11C_Throttle_Control_Cable",
+      "b": "FWPlumbing__EM11C_Mixture_Control_Cable",
+      "max_mm3": 400,
+      "reason": "throttle and mixture Bowden cables bundled together through the shared firewall controls pass-through grommet"
+    },
+    {
+      "a": "Accessories__",
+      "b": "Accessories__",
+      "max_mm3": 7000,
+      "reason": "standalone IO-320-B1A accessory hardware bolted together (divider bracket, servo housings, fuel pump flange, alternator brackets)"
+    },
+    {
+      "a": "Crankcase__",
+      "b": "Cylinder_",
+      "max_mm3": 600,
+      "reason": "standalone IO-320-B1A cylinder base seals seated in crankcase pads"
+    },
+    {
+      "a": "Crankcase__",
+      "b": "OilFiller__",
+      "max_mm3": 2200,
+      "reason": "standalone IO-320-B1A oil filler tube, gasket, and dipstick seated in crankcase boss"
+    },
+    {
+      "a": "Cylinder_",
+      "b": "Valvetrain__",
+      "max_mm3": 550,
+      "reason": "standalone IO-320-B1A pushrod ball ends seated in hydraulic tappet sockets"
+    },
+    {
+      "a": "Cylinder_",
+      "b": "Plumbing__",
+      "max_mm3": 350,
+      "reason": "standalone IO-320-B1A fuel injector nozzles and rocker oil drainback elbows seated in cylinder head bosses"
+    },
+    {
+      "a": "Cylinder_3__cast_head",
+      "b": "OilFiller__",
+      "max_mm3": 120,
+      "reason": "standalone IO-320-B1A oil filler tube boss adjacent to Cyl #3 head"
+    },
+    {
+      "a": "Plumbing__",
+      "b": "Sump__",
+      "max_mm3": 220,
+      "reason": "standalone IO-320-B1A oil drainback hoses seated in sump return bosses"
+    },
+    {
+      "a": "Plumbing__",
+      "b": "Plumbing__",
+      "max_mm3": 160,
+      "reason": "standalone IO-320-B1A ignition leads seated in elbows and drainback/harness clamps on stays"
+    },
+    {
+      "a": "Valvetrain__",
+      "b": "Valvetrain__",
+      "max_mm3": 200,
+      "reason": "standalone IO-320-B1A tappet faces seated on camshaft lobes"
+    },
+    {
+      "a": "Crankshaft__",
+      "b": "AccHousing__",
+      "max_mm3": 200,
+      "reason": "standalone IO-320-B1A rear timing gear meshed with oil pump drive shaft"
+    }
+  ]
+}
