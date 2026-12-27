@@ -42,3 +42,5 @@ The flat floor stopped the rods, so earlier work cut a trough under each front t
 A clearance problem that needs an invented shape is a sign that the surrounding shape is wrong. The troughs were a repair to a floor nobody had measured; one trace of the split face removed both. Lay the model's own split edges over the figure before calling a case done.
 
 A solid that is valid in memory can still be broken. The skin of the belly first met the barrel behind it with a step of a few microns, which every check passed until the half went through a STEP file. Two bodies that share an outline must share the same curve, not two fits of it (`scripts/test_case_outline.py`).
+
+A boss that ends within a tenth of a millimetre of an edge leaves a face too thin to mesh, so the solid is valid and its mesh has a hole. Let it cross the edge clearly or stay clear of it. For this the flange's edge was drawn 0.8 mm higher at the second belly bolt, which is less than the figure can be read to.

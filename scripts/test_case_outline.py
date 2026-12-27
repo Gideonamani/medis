@@ -33,6 +33,20 @@ class CaseOutline(unittest.TestCase):
                 self.assertTrue(reopened.is_valid)
                 self.assertAlmostEqual(reopened.volume / hull.volume, 1.0, places=5)
 
+    def test_no_belly_boss_ends_just_at_the_flange_edge(self) -> None:
+        """One that did, by 0.1 mm, left a face too thin to mesh: the solid was valid and its mesh had a hole."""
+        import build123d as bd
+
+        from families.lycoming_parallel_valve import crankcase as case
+        from families.lycoming_parallel_valve.variants import variant
+
+        edge = bd.Edge.make_spline([bd.Vector(x, z, 0.0) for x, z in case.BELLY_RAIL])
+        at_split, at_back = (case.belly_boss_radius(y) for y in (0.0, case.BELLY_RAIL_THICK))
+        for x, z in variant("lycoming_o320_d2j").interfaces.CLOSED_BELLY_BOLT_XZS:
+            reach = edge.distance_to(bd.Vector(x, z, 0.0))
+            for radius in (at_split, at_back):
+                self.assertGreater(abs(reach - radius), 0.2, (x, z))
+
     def test_the_belly_falls_all_the_way_to_the_sump(self) -> None:
         from families.lycoming_parallel_valve import crankcase as case
 

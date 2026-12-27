@@ -107,10 +107,12 @@ def _side_cylinders(I, side: int) -> list:
 # The closed belly ahead of the sump, on the parting face (`reconstructed`: PC-306-A4M Fig. 8, dossier `case_outline.md`).
 BELLY_FLOOR = ((-26.0, -64.0), (-62.0, -78.0), (-98.0, -91.0), (-137.0, -102.0), (-182.0, -110.5), (-233.0, -116.0),
                (-280.0, -119.0), (-318.0, -121.0))   # inside of the case
-BELLY_RAIL = ((-2.0, -63.5), (-18.0, -75.5), (-59.0, -96.0), (-85.0, -107.0), (-110.0, -116.0), (-147.0, -124.0), (-185.0, -129.5),
+BELLY_RAIL = ((-2.0, -63.5), (-18.0, -75.5), (-59.0, -96.0), (-85.0, -107.0), (-110.0, -115.2), (-147.0, -123.2), (-185.0, -129.5),
               (-225.0, -133.5), (-270.0, -137.0), (-312.0, -141.0))   # edge of the flange its bolts go through
 SPLIT_LUG_Z = 63.5       # top and bottom of the square lugs at the end of the nose
 BELLY_WALL = 6.0
+BELLY_RAIL_THICK = 13.5
+BELLY_BOSS = (-3.0, 22.0, 18.5, 15.0)   # where it starts and ends from the split, and its diameter at each
 SPINE_BOLT_Z = 156.0
 
 
@@ -120,6 +122,11 @@ def belly_floor(x: float) -> float:
         if x >= x1:
             return z0 + (z1 - z0) * (min(x, x0) - x0) / (x1 - x0)
     return BELLY_FLOOR[-1][1]
+
+
+def belly_boss_radius(y: float) -> float:
+    start, end, wide, narrow = BELLY_BOSS
+    return (wide + (narrow - wide) * (y - start) / (end - start)) / 2
 
 
 def belly_bolts(I) -> list[tuple[float, float, int]]:
@@ -574,7 +581,7 @@ def _build_main_barrel_and_nose(v: Variant, side: int) -> bd.Solid:
     # Authentic outboard longitudinal oil-gallery front plug bosses nestled flush into shoulder (ap_front.png!)
     bolt_ears.append(C.cyl_x(-114.0, -94.0, 22.0, y=side * 89.0, z=+89.0))
     for bx, bz, _ in belly_bolts(I):
-        bolt_ears.append(_cone_y(bx, bz, side * u_min, side * 22.0, 18.5, 15.0))
+        bolt_ears.append(_cone_y(bx, bz, side * BELLY_BOSS[0], side * BELLY_BOSS[1], *BELLY_BOSS[2:]))
     # The flange the belly bolts go through: one smooth curve from the nose to the sump.
     edge = [bd.Vector(x, z, 0.0) for x, z in BELLY_RAIL]
     a, b = bd.Vector(BELLY_RAIL[-1][0], -82.0, 0.0), bd.Vector(BELLY_RAIL[0][0], -44.0, 0.0)
@@ -582,7 +589,7 @@ def _build_main_barrel_and_nose(v: Variant, side: int) -> bd.Solid:
     if f_belly.normal_at().Z < 0:
         f_belly = -f_belly
     pl_belly = bd.Plane(origin=(0.0, side * u_min, 0.0), x_dir=(1.0, 0.0, 0.0), z_dir=(0.0, -1.0, 0.0))
-    bolt_ears.append(bd.extrude(pl_belly * f_belly, amount=13.5 - u_min, dir=(0.0, float(side), 0.0)))
+    bolt_ears.append(bd.extrude(pl_belly * f_belly, amount=BELLY_RAIL_THICK - u_min, dir=(0.0, float(side), 0.0)))
 
     # --- 5. Two 3/8-24 Front Main Clamp-Bolt Bosses + Horizontal Nose Stiffening Ribs ---
     front_bosses: list[bd.Solid] = []
