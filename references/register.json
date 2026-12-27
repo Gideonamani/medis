@@ -694,6 +694,40 @@
       ]
     },
     {
+      "id": "faa-tcds-1a15",
+      "doc_no": "TCDS 1A15",
+      "title": "Type Certificate Data Sheet 1A15 (Piper PA-24, PA-24-250, PA-24-260 and PA-24-400 Comanche)",
+      "publisher": "FAA",
+      "kind": "type-certificate-data-sheet",
+      "edition": "Revision 34",
+      "applicability": "exact-model (PA-24-250, with the O-540-A1D5 as optional engine item 109(d))",
+      "purpose": "The propellers, governors, spinner, starter and fuel pumps approved on the PA-24-250, and the serial numbers that carry the O-540-A1D5.",
+      "supports": [
+        "lycoming_o540_a1d5"
+      ],
+      "source": {
+        "landing_url": "https://drs.faa.gov/",
+        "download_url": null,
+        "retrieved": "2026-12-27",
+        "provenance": "Supplied by the owner on 2026-12-27; the PDF was made on 2006-10-16."
+      },
+      "file": {
+        "name": "FAA_TCDS_1A15_Rev34_Piper_PA24.pdf",
+        "bytes": 591205,
+        "pages": 28,
+        "sha256": "089146ebb9596aab1f4a8eabe9b9748e2772edf20d430e2034ae549a4c41ac99"
+      },
+      "drive": {
+        "id": "1r-REv2ID-EjKEbSfRAkOaCUavaGFsxOC",
+        "path": "MEDIS/Reference/Airframe/Piper PA-24/FAA_TCDS_1A15_Rev34_Piper_PA24.pdf"
+      },
+      "integrity_check": "2026-12-27: uploaded from the supplied file; Drive byte count matches. SHA-256 is the supplied file's.",
+      "cited_by": [
+        "engines/lycoming_o540_a1d5/research/01_differences_from_a4e5.md",
+        "engines/lycoming_o540_a4e5/research/11_aircraft_and_governor.md"
+      ]
+    },
+    {
       "id": "faa-tcds-1e12",
       "doc_no": "TCDS 1E12",
       "title": "Type Certificate Data Sheet 1E12 (IO-320, LIO-320, AIO-320, AEIO-320)",
