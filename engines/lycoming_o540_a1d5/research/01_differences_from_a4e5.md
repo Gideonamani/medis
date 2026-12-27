@@ -1,0 +1,66 @@
+# O-540-A1D5 against the O-540-A4E5
+
+The second O-540 of the library ([#618](https://github.com/Gideonamani/medis/issues/618)), 27 December 2026. Research only: no part is modelled yet.
+
+**Why this engine.** Lycoming lists the O-540-A1D5 for the Piper PA-24-250 Comanche (SSP-110-3, application table). It names no aircraft for the O-540-A4E5. So the Comanche installation takes the A1D5, and the A4E5 stays in the library as an engine on its own.
+
+**Sources.** PC-115-1 "O-540-A Series, Standard Cylinder Flange Crankcase Models", 1991 (`lyc-pc-115-1`), A1D5 column; PC-515-A4E5 (`lyc-pc-515-a4e5`); model and application tables in SSP-110-3 (`lyc-ssp-110-3`); drive ratios in 60297-10. "Fig." is a catalogue figure. The columns that decide a row were read on the page images, not only in the text layer.
+
+## The result
+
+The outline and the power are the same: 250 hp at 2,575 rpm or 235 at 2,400, 8.50 to 1, 406 lb. The parts that differ follow from one thing: the A1D5 has the older **standard-flange (narrow-deck) case**, the A4E5 the wide-flange one. SL L114 lists them so.
+
+In [our terms](../../../docs/engine-construction.md) this is **kind C**: the shared six-cylinder builders need a parameter first, with no change to the A4E5.
+
+## What differs
+
+| Part | O-540-A1D5 | O-540-A4E5 | What the model needs |
+|---|---|---|---|
+| Crankcase | `LW-11033`, standard flange (Fig. 1) | `11E24101-S1`, wide flange (Fig. 3) | New cylinder pads and front end on the shared case |
+| Cylinder | `LW-12425` (Fig. 16) | `LW-12427` (Fig. 9) | New base flange; the head's difference is not established |
+| Cylinder hold-down | 24 nuts `71133` and 24 `71134` on 12 plates `69531` (Fig. 18) | 28 nuts `STD-2090` and 24 `383-B`, no plates (Fig. 11) | New plates and nuts |
+| Governor drive ratio | 0.895 to 1 | 0.947 to 1 | New gear pair |
+| Governor gears | Driven `70389`, idler `70388`, shaft `70384` (Fig. 6) | `LW-10442`, `LW-10541`, `LW-14021` (Fig. 2) | The same; tooth counts open |
+| Crankshaft | `13E17648`, in assembly `13E17674` (Fig. 4) | `13E47622` (Fig. 5) | Compare shapes; differences open |
+| Counterweights | `LW-19225` ×2, now `14U22539` on this engine; rollers `70416` ×2 and `72022` ×2 (Fig. 4; SI 1012L) | `LW-19227` ×2; rollers `72797` ×2 and `72965` ×2 | New weights and rollers in the shared hanging |
+| Camshaft | `LW-19340` (Fig. 5) | `15N23374` (Fig. 6) | Lobes for flat tappets |
+| Tappets | Body `72877`, plunger `78290`, socket `78524` (Fig. 3) | Roller body `LRT23381` | The flat tappet type of our O-320s |
+| Piston | `75089` (Fig. 15) | `14D23912` (Fig. 8) | Compare crowns and skirts |
+| Accessory housing | `76152` (Fig. 9) | `21C21539-02` (Fig. 15) | Same rear gasket `73818`; compare pads |
+| Rear idlers | One plain `71668`, one `71652` that works the fuel pump (Fig. 7) | Two plain `71668` | The pump's idler and plunger `61544` |
+| Fuel pump | `LW-15472` on the engine (Fig. 11) | A cover (Fig. 17) | Already in our accessories |
+| Magnetos | One plain, one retard breaker, no impulse coupling: Slick 6250 right and 6293 left, or Bendix S6LN-204 and S6LN-200 (Figs. 20, 22) | Two Slick 6351 with impulse couplings | Two variants of the 6351 body |
+| Magneto gears | Two alike, `LW-19096` | `LW-19096` and `LW-19100` | One gear type |
+| Oil filler and gage | Screws into a boss on top of the case; extension 2-11/16, 4-1/2 or 6-5/16 in (Fig. 2) | On the side, tube `75735` on adapter `LW-18482` (Fig. 13) | The top boss and its tube; no side adapter |
+| Starter | Prestolite MZ-4222 12 V or MHB-4016 24 V, or Lycoming lightweight (Figs. 23, 24) | Hartzell ERB-8011, 24 V | Chosen with the aircraft; ours is an MZ-6222 |
+| Alternator bracket | `77756` with link `LW-10091`, "special installation for Piper" (Fig. 27) | `07A19474` with link `75380` (Fig. 1) | New bracket |
+| Spark plugs | Champion REM-40E named; SI 1042 lists others | REM38E in our model | Same shell; confirm in SI 1042 |
+
+## What stays the same, by part number
+
+Oil sump `LW-13901`, carburetor MA-4-5 (10-4404-1), intake pipes `70485` with their hoses and flanges, connecting rod `LW-11750`, crankshaft gear `13S19647`, starter ring `72566`, plain idler `71668` and its shaft `LW-13795`, oil pump body `78531` with impellers `LW-18109` and `LW-18110`, magneto adapters `LW-12707`, rocker covers `61247`, cylinder drain tubes, valve springs, piston pin, spin-on filter base `77852`, primer nipples and most primer lines. These are the shapes that took the longest on the A4E5, so they carry over.
+
+## Choices for the model
+
+1. **Standard-flange case**, as catalogued. Comanches with a wide-flange case also exist: McCauley sells its propeller kit for the A1D5 in a narrow-deck and a wide-deck form, each with its own governor. That is a second configuration, not this one.
+2. **Slick magnetos, one plain and one retard.** They reuse the 6351's body. The owner's 540 reference names 6350 and 6393, a later pair; SI 1443 decides which.
+3. **Spin-on filter, engine-driven fuel pump, Piper alternator bracket.** All are in the A1D5's column.
+
+## The propeller and governor that follow
+
+- 0.895 to 1 at 2,575 rpm turns the governor at 2,305 rpm.
+- Our B-4-2 dossier (`medis-b-4-2-dossier`) lists that governor for the PA-24-250 with the O-540-A1A, with the 0.895 drive, and with the counterweighted Hartzell HC82XK, HC-A2XK and HC-A2VK propellers. That makes it the first candidate here. It is **not confirmed for the A1D5**, and its outside sizes are open.
+- The PCU5000 recommended for the A4E5 in [its dossier 11](../../lycoming_o540_a4e5/research/11_aircraft_and_governor.md) is for 0.947 to 1 and does not carry over.
+
+## Open, in the order that helps most
+
+1. **The standard flange itself:** the cylinder's base outline, stud circle and hold-down plate `69531`. A square-on photograph of one narrow-deck cylinder base with a ruler would settle most of it.
+2. **Type certificate data sheet 1A15 revision 34:** the propeller, governor and serial numbers approved with the A1D5.
+3. The governor gears' tooth counts at 0.895 to 1.
+4. How crankshaft `13E17648` and housing `76152` differ in shape from the A4E5's.
+5. Whether the standard-flange case is a different length or height. Part numbers cannot say.
+6. Piper's service manual 753-516 and parts catalogue, and photographs of one Comanche 250, for the installation.
+
+## Design reflection
+
+The A4E5 was first matched to the Comanche through a sister engine's row (A4B5). The application table had the right engine in its own row all along. **For the next installation: start from the aircraft's row in the application table, then choose the engine.**
