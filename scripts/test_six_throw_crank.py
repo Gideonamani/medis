@@ -103,13 +103,13 @@ class Case(unittest.TestCase):
         names = ("CYLINDERS", "X_CENTER_MAIN_START", "X_CENTER_MAIN_END", "X_FRONT_MAIN_END", "X_REAR_MAIN_START")
         four = SimpleNamespace(**{n: getattr(I, n) for n in names}, SUMP_FLANGE_X_MAX=SUMP_FRONT)
         self.assertEqual([over_sump for _, _, over_sump in self.C.crank_bays(four)], [False, True])
-        self.assertEqual({c.number for c in self.C._over_belly(four)}, {1, 2})
+        self.assertEqual({c.number for c in four.CYLINDERS.values() if c.x > four.SUMP_FLANGE_X_MAX}, {1, 2})
 
     def test_a_six_has_three_bays_and_a_longer_sump(self) -> None:
         pitch, six = self.six()
         bays = self.C.crank_bays(six)
         self.assertEqual([over_sump for _, _, over_sump in bays], [False, True, True])
-        self.assertEqual({c.number for c in self.C._over_belly(six)}, {1, 2})
+        self.assertEqual({c.number for c in six.CYLINDERS.values() if c.x > six.SUMP_FLANGE_X_MAX}, {1, 2})
         self.assertEqual([c.number for c in self.C._side_cylinders(six, -1)], [1, 3, 5])
         for k, (rear, front, _) in enumerate(bays):  # both cylinders of a pair stand in their own bay
             for number in (2 * k + 1, 2 * k + 2):
