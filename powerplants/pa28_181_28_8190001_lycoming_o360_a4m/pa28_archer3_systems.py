@@ -27,7 +27,7 @@ from powerplants.pa28_181_28_8190001_lycoming_o360_a4m.archer3_spec import (
     ARCHER3_INDUCTION as A3I,
     ARCHER3_OIL_COOLER as A3O,
 )
-from powerplants.pa28_181_28_8190001_lycoming_o360_a4m.pa28_archer3_cowling import filter_box_face
+from powerplants.pa28_181_28_8190001_lycoming_o360_a4m.pa28_archer3_cowling import filter_spigot
 from powerplants.pa28_181_28_8190001_lycoming_o360_a4m.spec import (
     PA28_BAFFLES as B,
     PA28_EXHAUST as E2,
@@ -97,29 +97,12 @@ def archer3_exhaust_components() -> list[bd.Solid]:
 
 @memo
 def archer3_airbox_components() -> list[bd.Solid]:
-    """The carburettor airbox, the dished filter box behind the port flank's inlet and the hose between them."""
+    """The carburettor airbox and the hose from the filter housing that the lower cowling carries."""
     parts = []
     for p in IP.pa28_airbox_components(front_filter=False):
         parts.append(p)
-    opening, along = filter_box_face()
-    dia, depth = A3I["filter_box_dia"].value, A3I["filter_box_depth"].value
-    out = bd.Axis.Z.direction.cross(along) * -1.0  # outboard, square to the flank
-    if out.Y < 0.0:
-        out = out * -1.0
-    centre = opening + along * (0.5 * dia - 6.0) - out * A3I["filter_box_inset"].value
-    box = C.cyl_along(centre - out * (0.5 * depth), centre + out * (0.5 * depth), dia)
-    box = bd.fillet(box.edges().sort_by(bd.SortBy.LENGTH)[-2:], 9.0).solid()
-    hollow = C.cyl_along(centre - out * (0.5 * depth - 2.5), centre + out * (0.5 * depth - 2.5), dia - 5.0)
-    hollow = bd.fillet(hollow.edges().sort_by(bd.SortBy.LENGTH)[-2:], 6.5).solid()  # inside the box's own rounded corners
-    mouth = C.cyl_along(centre - along * dia, centre, 0.62 * depth)
-    spigot_end = centre - out * (0.5 * depth + 20.0)
+    spigot_end, out = filter_spigot()
     od = A3I["hose_od"].value
-    spigot = C.cyl_along(centre - out * (0.5 * depth - 1.0), spigot_end, od - 4.4)
-    bore = C.cyl_along(centre, spigot_end - out * 5.0, od - 8.0)
-    box = single_solid(box.fuse(spigot).cut(hollow, mouth, bore), "Archer III filter box")
-    parts.append(with_role(styled(box, "Archer_III_Induction_Filter_Box", IP.AIRBOX_ALUM), "airbox"))
-    element = C.cyl_along(centre - out * (0.5 * depth - 4.0), centre - out * (0.5 * depth - 12.0), dia - 14.0)
-    parts.append(with_role(styled(element, "Archer_III_Air_Filter_Element", IP.FILTER_FOAM), "airbox"))
 
     dst = IP.airbox_side_port()
     hose = filleted_wire([spigot_end + out * 12.0, spigot_end - out * 22.0, bd.Vector(spigot_end.X, 250.0, spigot_end.Z - 48.0),

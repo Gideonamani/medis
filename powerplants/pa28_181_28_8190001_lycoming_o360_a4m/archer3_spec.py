@@ -21,6 +21,10 @@ _SIDE = "Owner's photograph 1000292206 (same aircraft, starboard, cowling off)"
 _COOLER = "Owner's photograph 1000292203 (Archer III, port rear, cowling off)"
 _FRONT = "Owner's photograph 1000292205 (Archer III, from ahead, cowling off)"
 
+_BARE = "Owner's photographs 1000292231 and -232 (bare cowling, standing on its aft edge)"
+_IN_LOW = "Owner's photograph 1000292234 (lower half from inside)"
+_IN_UP = "Owner's photograph 1000292235 (upper half from inside)"
+
 ARCHER3_COWLING: dict[str, Claim] = {
     "split_nose_z": mm_claim("split_nose_z", 0.0, M, f"{_FIT}: the seam runs through the middle of both inlets"),
     "split_aft_z": mm_claim("split_aft_z", -75.0, M, f"{_FIT}: -63 at the firewall, drawn at the Archer II's seam height on the shared firewall"),
@@ -37,22 +41,36 @@ ARCHER3_COWLING: dict[str, Claim] = {
     "inlet_blend_in": mm_claim("inlet_blend_in", 134.0, REC, "As inlet_blend_top, to the edge of the spinner's opening, 1000292201"),
     "inlet_duct_gap": mm_claim("inlet_duct_gap", 14.0, REC, "Duct's end ahead of the front baffle sheet"),
     "ramp_top_z": mm_claim("ramp_top_z", -2.0, M, "1000292199: the pale ramp's upper edge, 13 px above the throat's lowest point, taken at the duct's end"),
-    "ramp_start_x": mm_claim("ramp_start_x", -10.0, REC, "Where the ramp leaves the throat, 1000292199"),
-    "naca_tip_x": mm_claim("naca_tip_x", -204.0, M, f"{_FIT}: point of the flush triangular inlet on the port flank"),
-    "naca_tip_z": mm_claim("naca_tip_z", -244.0, M, f"{_FIT}: -256 at the point, -230 at the opening; drawn level"),
-    "naca_len": mm_claim("naca_len", 204.0, M, f"{_FIT}: point X -204, opening X -408"),
-    "naca_h": mm_claim("naca_h", 122.0, M, "1000292200: 30 px tall at the opening, 4.1 mm/px"),
-    "naca_ramp": scalar_claim("naca_ramp", 0.58, "", M, "1000292200: the dark opening takes up the last two fifths of the triangle"),
+    "naca_tip_x": mm_claim("naca_tip_x", -118.0, M, f"{_BARE}: point of the flush triangular inlet on the port flank, X -113 and -121; paint hides its shallow start in 1000292200"),
+    "naca_tip_z": mm_claim("naca_tip_z", -248.0, M, f"{_BARE}: opening from -183 to -318, point -264 to -317; drawn level"),
+    "naca_len": mm_claim("naca_len", 288.0, M, f"{_BARE} and {_FIT}: ends at X -393 to -408"),
+    "naca_h": mm_claim("naca_h", 128.0, M, "1000292200: 30 px tall at the opening, 4.1 mm/px"),
+    "naca_ramp": scalar_claim("naca_ramp", 0.72, "", M, "1000292200: the dark opening is the last 82 mm"),
     "naca_depth": mm_claim("naca_depth", 30.0, REC, "Depth of the ramp where it meets the opening; no photograph shows it square on"),
-    "plug_fwd_x": mm_claim("plug_fwd_x", -20.0, M, f"{_FIT}: small round plug on the port flank; its purpose is not known"),
+    "plug_fwd_x": mm_claim("plug_fwd_x", -20.0, M, f"{_FIT}: small round screened inlet on the port flank"),
     "plug_fwd_z": mm_claim("plug_fwd_z", -200.0, M, f"{_FIT}"),
     "plug_fwd_dia": mm_claim("plug_fwd_dia", 40.0, M, "1000292199: 8 px"),
-    "plug_aft_x": mm_claim("plug_aft_x", -78.0, M, f"{_FIT}: larger round plug below it; its purpose is not known"),
+    "plug_aft_x": mm_claim("plug_aft_x", -78.0, M, f"{_FIT}: larger round screened inlet below it, with a hose stub inside (1000292234)"),
     "plug_aft_z": mm_claim("plug_aft_z", -264.0, M, f"{_FIT}"),
     "plug_aft_dia": mm_claim("plug_aft_dia", 58.0, M, "1000292199: 12 px"),
-    "exit_x_max": mm_claim("exit_x_max", -565.0, REC, "Notch for the nose strut and cooling air as in the Archer II's; 1000292201 shows its forward edge just ahead of the strut"),
-    "exit_y_stbd": mm_claim("exit_y_stbd", -285.0, REC, "1000292201: the opening runs from the strut out past the tailpipe"),
-    "exit_y_port": mm_claim("exit_y_port", 130.0, REC, "1000292200: the belly's outline is unbroken to port of the strut"),
+    "stub_len": mm_claim("stub_len", 55.0, REC, f"{_IN_LOW}: hose stub inside the larger screened inlet"),
+    "oil_door_x": mm_claim("oil_door_x", -665.0, M, "Owner's photograph 1000292233, about 40 mm: X -606 to -728. The filler boss of the O-360-A4M model stands at -475; not reconciled"),
+    "oil_door_y": mm_claim("oil_door_y", -178.0, M, "As oil_door_x: Y -114 to -242"),
+    "oil_door_w": mm_claim("oil_door_w", 128.0, M, "As oil_door_y, hinge to round end"),
+    "oil_door_h": mm_claim("oil_door_h", 122.0, M, "As oil_door_x, along the hinge"),
+    "oil_door_hinge_deg": scalar_claim("oil_door_hinge_deg", 90.0, "deg", M, "1000292233 and -235: hinge inboard, round end outboard"),
+    "slot_half_y": mm_claim("slot_half_y", 55.0, REC, f"{_IN_LOW}: strut slot, 60 px against arches of 140 px"),
+    "arch_y_in": mm_claim("arch_y_in", 112.0, REC, f"{_IN_LOW} and 1000292231: arch each side of the slot, for cooling air and, to starboard, the tailpipe"),
+    "arch_y_out": mm_claim("arch_y_out", 340.0, REC, "1000292231: 227 mm wide"),
+    "arch_x": mm_claim("arch_x", -770.0, M, "1000292231: top of the port arch at X -775"),
+    "drain_x": mm_claim("drain_x", -865.0, M, "1000292231 and -232: oval hole low on the port flank, X -893 and -836"),
+    "drain_z": mm_claim("drain_z", -455.0, M, "As drain_x: Z -439 and -481"),
+    "duct_y_in": mm_claim("duct_y_in", 236.0, REC, f"{_IN_UP}: rectangular duct behind each inlet, its inboard wall"),
+    "duct_y_out": mm_claim("duct_y_out", 408.0, REC, f"{_IN_UP}: outboard wall"),
+    "duct_top_z": mm_claim("duct_top_z", 128.0, REC, f"{_IN_UP}: roof, against the upper skin"),
+    "rib_w": mm_claim("rib_w", 24.0, REC, f"{_IN_UP}: moulded stiffeners"),
+    "rib_h": mm_claim("rib_h", 6.0, REC, f"{_IN_UP}"),
+    "exit_x_max": mm_claim("exit_x_max", -565.0, REC, "Forward end of the strut slot: 1000292231 gives X -550 to -584"),
 }
 # Outer skin: curves of the distance aft of the nose lip (mm, value), smoothed from the fit. The half-width of the
 # last row is the firewall's in Piper's Fig. 6-3 (documented). crown_z, chin_z and n_lower were then refitted with the cameras held fixed to
@@ -69,11 +87,24 @@ ARCHER3_COWL_CURVES: dict[str, tuple[tuple[float, float], ...]] = {
     "hood_h": ((0.0, 0.0), (984.0, 0.0)),
     "hood_half_y": ((0.0, 90.0), (200.0, 150.0), (984.0, 150.0)),
 }
+# Hollows between the centre ridge and the bulge behind each inlet: (distance aft of the lip, |Y| of the floor, depth, half width).
+# Paths measured on the bare cowling (1000292231 to -233, each photograph's camera solved from the inlets, seam and flank inlet;
+# about 30 mm), depths and widths reconstructed from the same photographs. The upper pair fades out before the firewall; the lower
+# pair draws in towards the strut and runs out through the aft edge.
+# Where the photographs leave room, the hollows are held clear of the ignition leads above and the exhaust below.
+ARCHER3_VALLEYS_UPPER: tuple[tuple[float, float, float, float], ...] = (
+    (0.0, 232.0, 0.0, 70.0), (50.0, 234.0, 12.0, 72.0), (110.0, 234.0, 34.0, 72.0), (200.0, 232.0, 38.0, 74.0), (400.0, 245.0, 32.0, 82.0),
+    (650.0, 270.0, 18.0, 110.0), (850.0, 288.0, 5.0, 125.0), (984.0, 292.0, 0.0, 130.0),
+)
+ARCHER3_VALLEYS_LOWER: tuple[tuple[float, float, float, float], ...] = (
+    (0.0, 236.0, 0.0, 70.0), (50.0, 242.0, 10.0, 76.0), (110.0, 262.0, 26.0, 82.0), (180.0, 290.0, 17.0, 85.0), (260.0, 300.0, 20.0, 88.0),
+    (400.0, 262.0, 32.0, 100.0), (650.0, 195.0, 32.0, 105.0), (800.0, 152.0, 28.0, 90.0), (984.0, 135.0, 26.0, 85.0),
+)
 ARCHER3_COWL_LOFT_D: tuple[float, ...] = (0.0, 10.0, 20.0, 30.0, 40.0, 50.0, 60.0, 78.0, 100.0, 125.0, 150.0, 185.0, 230.0, 285.0, 350.0, 430.0, 520.0,
                                           620.0, 740.0, 870.0, 984.0)
 # Quarter-turn fasteners along the seam and down the firewall edge: measured where the photographs show them, the rest spaced on.
 ARCHER3_SEAM_SCREWS_X: tuple[float, ...] = (-77.0, -225.0, -377.0, -530.0, -690.0, -850.0)
-ARCHER3_FIREWALL_SCREWS_Z: tuple[float, ...] = (-160.0, -245.0, -325.0, -385.0)
+ARCHER3_FIREWALL_SCREWS_Z: tuple[float, ...] = (-95.0, -170.0, -250.0, -330.0, -405.0)
 # Paint of the photographed aircraft, (X, Z) of the lower edge of its cream, and stripes as (first X, z above it, height).
 ARCHER3_CREAM_EDGE: tuple[tuple[float, float], ...] = ((120.0, -74.0), (0.0, -76.0), (-190.0, -84.0), (-458.0, -97.0), (-676.0, -114.0), (-1000.0, -140.0))
 ARCHER3_STRIPES: dict[str, tuple[float, float, float]] = {"Maroon": (-174.0, 12.0, 9.0), "Gold": (-420.0, 27.0, 24.0)}  # xyz-ok: X, height above the edge and stripe height, not points
@@ -99,8 +130,8 @@ ARCHER3_EXHAUST: dict[str, Claim] = {
 }
 
 ARCHER3_INDUCTION: dict[str, Claim] = {
-    "filter_box_dia": mm_claim("filter_box_dia", 135.0, REC, f"{_COOLER}: round dished box low on the port side, below the cooler"),
-    "filter_box_inset": mm_claim("filter_box_inset", 34.0, REC, "Set in from the flank until the box clears the curve of the skin"),
+    "filter_box_dia": mm_claim("filter_box_dia", 145.0, REC, f"{_IN_LOW}; {_COOLER}: round dished box low on the port side, below the cooler"),
+    "filter_box_inset": mm_claim("filter_box_inset", 34.0, REC, f"{_IN_LOW}: middle of the box, which grows out of the flank"),
     "filter_box_depth": mm_claim("filter_box_depth", 44.0, REC, f"{_COOLER}"),
     "hose_od": in_claim("hose_od", 2.00, REC, f"{_COOLER}: black hose leaving the box inboard"),
 }

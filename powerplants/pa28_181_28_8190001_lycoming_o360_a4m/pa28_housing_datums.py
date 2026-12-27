@@ -20,7 +20,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     import build123d as bd
 
-from powerplants.pa28_181_28_8190001_lycoming_o360_a4m.archer3_spec import ARCHER3_COWL_CURVES, ARCHER3_COWL_LOFT_D, ARCHER3_COWLING
+from powerplants.pa28_181_28_8190001_lycoming_o360_a4m.archer3_spec import ARCHER3_COWL_CURVES, ARCHER3_COWL_LOFT_D, ARCHER3_COWLING, ARCHER3_VALLEYS_LOWER, ARCHER3_VALLEYS_UPPER
 from powerplants.pa28_181_28_8190001_lycoming_o360_a4m.spec import (
     PA28_AIRFRAME_DATUMS as AD,
     PA28_COWL_CURVES,
@@ -109,6 +109,7 @@ class CowlShape:
     split_nose_z: float  # height of the parting seam at the nose lip and at the firewall
     split_aft_z: float
     pull: "NosePull | None" = None  # round inlets drawn out of the nose
+    valleys: "Valleys | None" = None  # hollows that part the skin into a ridge and a bulge behind each inlet
 
     def split_z(self, x: float) -> float:
         """Height of the seam between the two halves, where the section is widest."""
@@ -149,11 +150,15 @@ class CowlShape:
 
     def upper_z(self, x: float, y: float, inset: float = COWL_SKIN_T) -> float:
         """Z of the upper half's inner (or, with `inset=0`, outer) skin at world (x, y)."""
-        return _upper_z(self.station(x + inset), y, inset)
+        st = self.station(x + inset)
+        z = _upper_z(st, y, inset)
+        return z - self.valleys.depth(NOSE_X - x - inset, y, True, z - st.split_z) if self.valleys else z
 
     def lower_z(self, x: float, y: float, inset: float = COWL_SKIN_T) -> float:
         """Z of the lower half's inner (or, with `inset=0`, outer) skin at world (x, y)."""
-        return _lower_z(self.station(x + inset), y, inset)
+        st = self.station(x + inset)
+        z = _lower_z(st, y, inset)
+        return z + self.valleys.depth(NOSE_X - x - inset, y, False, st.split_z - z) if self.valleys else z
 
     def half_width_at(self, x: float, z: float, inset: float = COWL_SKIN_T) -> float:
         """Half-width |Y| of the inner (or outer) skin at world (x, z), outboard of any hood crease."""
@@ -179,6 +184,25 @@ class CowlShape:
         dy_dz = (self.half_width_at(x, z + e, 0.0) - self.half_width_at(x, z - e, 0.0)) / (2 * e)
         size = math.sqrt(1.0 + dy_dx**2 + dy_dz**2)
         return -dy_dx / size, side / size, -dy_dz / size
+
+
+@dataclass(frozen=True)
+class Valleys:
+    """Two hollows along each half of the skin, one each side of the centre: rows of (distance aft of the nose lip, |Y| of
+    the hollow's floor, depth, half its width)."""
+
+    upper: tuple[tuple[float, float, float, float], ...]
+    lower: tuple[tuple[float, float, float, float], ...]
+
+    def depth(self, d: float, y: float, upper: bool, height: float) -> float:
+        """Depth at `y`, `d` aft of the lip, where the plain skin stands `height` above or below the seam: never more
+        than about half that height, so that the two halves cannot fold through each other near the nose."""
+        rows = self.upper if upper else self.lower
+        floor, deep, half = (_curve(tuple((r[0], r[k]) for r in rows), d) for k in (1, 2, 3))
+        t = (abs(y) - floor) / half
+        if abs(t) >= 1.0 or deep <= 0.0:
+            return 0.0
+        return deep * (1.0 - t * t) ** 3 * (1.0 - math.exp(-((height / (1.5 * deep)) ** 2)))
 
 
 @dataclass(frozen=True)
@@ -222,7 +246,7 @@ def _pulled_loft(shape: CowlShape, inset: float) -> bd.Solid:
 
     d = [0.0, 6.0, 13.0, 20.0, 25.0, 30.0, 35.0, 39.0, 42.0, 45.0, 48.0, 51.0, 54.0, 57.0, 60.0, 63.0, 67.0, 71.0, 76.0, 82.0, 89.0, 97.0,
          106.0, 116.0, 127.0, 139.0, 152.0, 166.0, 181.0, 197.0, 215.0, 236.0, 262.0, 295.0, 335.0, 385.0, 450.0, 530.0, 620.0, 720.0, 810.0, 890.0, 945.0, 984.0]
-    s = np.concatenate([np.linspace(0.0, 0.30, 11), np.linspace(0.30, 0.62, 25)[1:], np.linspace(0.62, 1.0, 14)[1:]])
+    s = np.concatenate([np.linspace(0.0, 0.30, 17), np.linspace(0.30, 0.62, 25)[1:], np.linspace(0.62, 1.0, 25)[1:]])
     rows = []
     for k in d:
         st = shape.station(NOSE_X - k)
@@ -231,6 +255,9 @@ def _pulled_loft(shape: CowlShape, inset: float) -> bd.Solid:
         run = lambda n, h: (half * np.sin(a) ** (2.0 / n), (h - inset) * np.cos(a) ** (2.0 / n))  # noqa: E731, B023
         yu, zu = run(st.n_upper, st.top_z - st.split_z)
         yl, zl = run(st.n_lower, st.split_z - st.bottom_z)
+        if shape.valleys:
+            zu = zu - np.array([shape.valleys.depth(k, b, True, h) for b, h in zip(yu, zu)])
+            zl = zl - np.array([shape.valleys.depth(k, b, False, h) for b, h in zip(yl, zl)])
         ys = np.concatenate([yu, yl[::-1][1:]])
         zs = st.split_z + np.concatenate([zu, -zl[::-1][1:]])
         ys[0] = ys[-1] = 0.0
@@ -351,6 +378,7 @@ ARCHER_III = CowlShape(
     hood_lip_r=1e-6,
     split_nose_z=ARCHER3_COWLING["split_nose_z"].value,
     split_aft_z=ARCHER3_COWLING["split_aft_z"].value,
+    valleys=Valleys(ARCHER3_VALLEYS_UPPER, ARCHER3_VALLEYS_LOWER),
     pull=NosePull(
         *(ARCHER3_COWLING[f"inlet_{k}"].value for k in ("x", "y", "z", "lip_r")),
         blend=tuple(ARCHER3_COWLING[f"inlet_blend_{k}"].value for k in ("top", "out", "bottom", "in")),

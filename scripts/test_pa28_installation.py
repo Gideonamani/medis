@@ -243,6 +243,17 @@ class ArcherIIISpecTests(unittest.TestCase):
             self.assertLess(pull.share(pull.y + dy * (end - 5.0), pull.z + dz * (end - 5.0)), 0.01)  # no edge where it ends
         self.assertIsNone(H.ARCHER_II.pull)
 
+    def test_a_hollow_parts_a_ridge_from_the_bulge_behind_each_inlet(self) -> None:
+        shape = H.ARCHER_III
+        for upper, x in ((True, -46.0), (True, -140.0), (True, -340.0), (False, -46.0), (False, -340.0), (False, -590.0)):
+            rows = shape.valleys.upper if upper else shape.valleys.lower
+            floor, half = (H._curve(tuple((r[0], r[k]) for r in rows), H.NOSE_X - x) for k in (1, 3))
+            height = lambda y: shape.upper_z(x, y) if upper else -shape.lower_z(x, y)  # noqa: B023, E731
+            for side in (1.0, -1.0):
+                chord = 0.5 * (height(side * (floor - half)) + height(side * (floor + half)))
+                self.assertLess(height(side * floor), chord, (upper, x, side))
+        self.assertIsNone(H.ARCHER_II.valleys)
+
     def test_the_firewall_sheet_fits_its_own_cowling_and_holds_the_mount(self) -> None:
         from powerplants.pa28_181_28_8190001_lycoming_o360_a4m.archer3_spec import ARCHER3_COWL_CURVES
         from powerplants.pa28_181_28_8190001_lycoming_o360_a4m.spec import PA28_FIREWALL as FW
@@ -294,7 +305,7 @@ class ArcherIIIGeometryTests(unittest.TestCase):
 
         for side in (1.0, -1.0):
             y, z = side * C3["inlet_y"].value, C3["inlet_z"].value
-            self.assertFalse(meets(y, z, C3["inlet_throat_r"].value - 1.0, C3["ramp_start_x"].value + 3.0), "round and clear at the throat")
+            self.assertFalse(meets(y, z, C3["inlet_throat_r"].value - 1.0, C3["inlet_x"].value - C3["inlet_bell_len"].value - 4.0), "round and clear at the throat")
             self.assertFalse(meets(y, z + 35.0, 25.0), "open above the ramp")
             self.assertTrue(meets(y, z - 40.0, 5.0), "the ramp closes the duct's lower part")
             self.assertTrue(meets(side * 200.0, 0.0, 4.0), "the skin closes between the spinner and the inlet")
@@ -302,7 +313,7 @@ class ArcherIIIGeometryTests(unittest.TestCase):
     def test_the_tailpipe_leaves_through_the_notch(self) -> None:
         from core.explode_paths import static_overlaps
 
-        names = ["Cowl__83350_017_Lower_Cowling", "Exhaust__Archer_III_Tailpipe", "Airbox__Archer_III_Induction_Filter_Box"]
+        names = ["Cowl__83350_017_Lower_Cowling", "Exhaust__Archer_III_Tailpipe", "Exhaust__Archer_III_Exhaust_Stack_Cyl1", "Exhaust__Archer_III_Exhaust_Stack_Cyl2"]
         self.assertEqual(static_overlaps([(n, self.by[n]) for n in names], 1.0), [])
         end = self.by["Exhaust__Archer_III_Tailpipe"].bounding_box()
         self.assertLess(end.min.X, H.FIREWALL_X)
