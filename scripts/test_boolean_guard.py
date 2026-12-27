@@ -51,6 +51,14 @@ class BooleanGuardTest(unittest.TestCase):
     def test_a_result_with_too_much_metal(self):
         self._refuses(lambda: self.block + self.pin, self.bd.Solid.make_box(40, 40, 60), "inside out")
 
+    def test_a_poor_first_measurement_is_taken_again(self):
+        from core.boolean_guard import check_fuse
+
+        joined = self.block + self.pin
+        rough = [1e9] + [1.0] * 2  # the result far too large, as the plain integral makes a big spline skin
+        with mock.patch.object(self.bd.Solid, "volume", new_callable=mock.PropertyMock, side_effect=rough):
+            check_fuse([self.block, self.pin], joined)
+
     def test_the_guard_ends_with_the_block(self):
         plain = self.bd.Shape._bool_op
         with self.guard.guarded(), self.guard.guarded():

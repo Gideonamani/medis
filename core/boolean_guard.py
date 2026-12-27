@@ -20,8 +20,10 @@ from OCP.BRepAdaptor import BRepAdaptor_Surface
 from OCP.BRepAlgoAPI import BRepAlgoAPI_Cut, BRepAlgoAPI_Fuse
 from OCP.BRepBndLib import BRepBndLib
 from OCP.BRepClass3d import BRepClass3d_SolidClassifier
+from OCP.BRepGProp import BRepGProp
 from OCP.BRepLProp import BRepLProp_SLProps
 from OCP.gp import gp_Pnt, gp_Pnt2d
+from OCP.GProp import GProp_GProps
 from OCP.IntTools import IntTools_Context
 from OCP.TopAbs import TopAbs_IN, TopAbs_OUT, TopAbs_REVERSED
 
@@ -29,6 +31,7 @@ POINTS, FACES, SOLIDS = 2, 8, 4  # points in each solid, faces tried to find the
 DEPTH_MM = 0.05
 TOL_MM = 1e-3
 VOLUME_MM3 = 1.0
+VOLUME_EPS = 1e-5  # relative error allowed when a volume is measured again
 
 
 class WrongBoolean(RuntimeError):
@@ -105,13 +108,24 @@ def _box(solid) -> tuple[tuple, tuple]:
     return (low.X(), low.Y(), low.Z()), (high.X(), high.Y(), high.Z())
 
 
+def _volume(solid) -> float:
+    """Volume by adaptive integration: slower than `solid.volume`, and right on spline faces."""
+    props = GProp_GProps()
+    BRepGProp.VolumeProperties_s(solid.wrapped, props, VOLUME_EPS)
+    return props.Mass()
+
+
 def check_fuse(operands: Iterable, result) -> None:
     bodies, out = [_Body(o) for o in operands], _Body(result)
     for i, body in enumerate(bodies):
         for p in body.points():
             if out.where(p) == "out":
                 raise WrongBoolean(f"fuse: operand {i} of {len(bodies)} is missing from the result at {_at(p)}")
-    whole, most = sum(s.volume for s in out.solids), sum(s.volume for b in bodies for s in b.solids)
+    parts = [s for b in bodies for s in b.solids]
+    whole, most = sum(s.volume for s in out.solids), sum(s.volume for s in parts)
+    if whole > most + max(VOLUME_MM3, most * 1e-4):
+        # the plain integral can be a percent out on a large trimmed spline skin: measure again before refusing
+        whole, most = sum(map(_volume, out.solids)), sum(map(_volume, parts))
     if whole > most + max(VOLUME_MM3, most * 1e-4):
         raise WrongBoolean(f"fuse: {whole:.0f} mm3 out of {most:.0f}: the result is inside out")
 
