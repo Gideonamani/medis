@@ -35,8 +35,8 @@
     }
   ],
   "requires": {
-    "o320-d2j-crankcase": "^2",
-    "o320-d2j-accessory-housing": "^2"
+    "o320-d2j-crankcase": "^4",
+    "o320-d2j-accessory-housing": "^3"
   },
   "consumes": {
     "o320-d2j-crankcase": [

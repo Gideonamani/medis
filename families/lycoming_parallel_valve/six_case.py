@@ -1,10 +1,12 @@
 """What a six-cylinder case has that a four-cylinder case does not: its pads and openings, and the parts that close them.
 
 - The propeller governor housing on the left of the nose, its pad, cover `72378`, gasket `72053` and four studs `31C-17`.
+- The room for the governor's gears, the bores of their two shafts, and a dome on each side over the camshaft's front gear.
 - A flat drilled pad on each side of the nose, mirror images.
 - The nose ridge that carries the front clamp bolt, and the second bolt below it.
 - The oil filler's threaded opening, on top of the left half between cylinders 4 and 6.
 - The dipstick's three-stud pad on the lower right, ahead of the rear face.
+- A blister on each side of the gear chamber, round the magneto's gear, and in it a boss for that gear's front bearing.
 
 `dress` adds them to a finished half. It is meant for the `machine` step of the case builder's `RearMountGeometry`, so
 the four-cylinder engines do not change.
@@ -27,16 +29,28 @@ from core import castings as C
 from core.shape_ops import single_solid, styled
 from families.lycoming_parallel_valve import crankcase
 from families.lycoming_parallel_valve import hardware as H
+from families.lycoming_parallel_valve.wide_deck.spec import S
+from families.lycoming_parallel_valve.wide_deck.six_gear_train import CAM_YZ, GOVERNOR_XZ, GOV_IDLER_YZ, IDLER_LEFT_YZ, IDLER_RIGHT_YZ, MAGNETO_YZ
 
 # --- governor pad: left side of the nose ---
-GOV_X, GOV_Z, GOV_Y = -65.5, 69.0, 111.0      # the drive's axis, and the pad's face
+GOV_X, GOV_Z, GOV_Y = *GOVERNOR_XZ, 111.0     # the drive's axis, and the pad's face
 GOV_STUDS = (54.0, 53.0)                      # fore and aft, up and down
-GOV_BORE = 36.0
+GOV_BORE, GOV_PILOT = 36.0, 8.0               # the governor's round seat in the pad, and its depth (illustrative)
 GOV_OUTLINE = ((-40.0, -38.5, 9.0), (40.0, -38.5, 9.0), (40.0, 39.0, 12.0), (0.0, 56.5, 30.0), (-40.0, 39.0, 12.0))  # x, z, corner radius
 GOV_RIM = 8.0                                 # straight behind the pad's face; from there the housing sweeps up to the ridge
 GOV_ROOT = ((-105.5, 30.5, 9.0), (-25.5, 30.5, 9.0), (-25.5, 112.0, 12.0), (-60.0, 152.0, 30.0), (-105.5, 152.0, 12.0))  # at the parting line
 GOV_OIL_PORTS = ((-24.5, 13.5), (24.5, -11.5))  # the two small holes in the pad, from the middle of the studs (photograph 08)
-GEAR_ROOM = ((-102.0, -47.0), 28.0, (48.0, 100.0))  # x range, depth from the parting line, z range
+# The governor's gears (dossier 10), measured on PC-515-A4E5 Fig. 2 at the scale of its own seam bolts, to about 2 mm.
+GEAR_ROOM = ((-99.0, -43.5), 57.5, (48.0, 100.0))  # x range, depth from the parting line, z range
+IDLER_POCKET = ((-99.0, -81.0), 47.5)              # room round the idler's spur gear: x range, diameter
+CAM_GEAR_ROOM, CAM_GEAR_ROOM_R = (-101.5, -86.0), 44.4   # round the camshaft's front gear, in both halves
+CAM_DOME = ((-146.0, 24.0), (-128.0, 37.0), (-110.0, 48.5), (-94.5, 51.8), (-80.0, 48.0), (-66.0, 36.0), (-54.0, 20.0), (-47.0, 2.0))   # its smooth outside: x, radius
+CAM_LOBE_ROOM_D = 48.0                             # the lobes reach 21.2 mm from the camshaft's middle
+GOV_SHAFT_D = 25.4                                 # the driven gear's journal
+IDLER_SHAFT_D, IDLER_SHAFT_HEAD_D, IDLER_SHAFT_X = 12.7, 17.4, (-111.0, -67.0, -34.5)  # rear end, shoulder, front end
+IDLER_BUSHING_D = 16.0                             # `72158`, in the case behind the room
+IDLER_PLUG_D, IDLER_PLUG_DEPTH = 19.05, 8.5        # the 3/4-16 plug LW-13896 (documented thread), in the housing's front face
+IDLER_SCREW_X, IDLER_SCREW_D = -39.0, 4.83         # the No. 10-32 set screw that holds the shaft
 COVER_T, GASKET_T = 9.0, 1.6
 STUD_D, STUD_SET, STUD_LENGTH = 7.94, 17.0, 44.45     # 5/16 in; 1-3/4 in long (documented, Fig. 3 item 17)
 
@@ -57,6 +71,18 @@ BOLT_SEAT_Y = 15.0
 FILLER_BEHIND_CYL, FILLER_Y, FILLER_TOP_Z = 74.8, 84.0, 128.0
 FILLER_BORE = 36.0
 SUMP_RIM_T, NUT_POCKET_D, NUT_ROOM = 10.5, 14.5, 16.0   # the case's sump rim, and the room for a 1/4 in nut and washer above it
+
+# --- magneto bearing bosses, behind the rear wall (`X_REAR_WALL`); see dossier 09. Measured on photograph 01: they end 8 mm in
+# front of the joint and are 35 to 39 mm across, round a hole that a 1/2 x 1-1/8 x 5/16 in bearing fits. ---
+BEARING_OD, BEARING_BORE, BEARING_T = 1.125 * 25.4, 0.5 * 25.4, 0.3125 * 25.4
+BOSS_END, BOSS_D, BOSS_ROOT_D = -4.6, 38.0, 44.0
+SEAT_X = BOSS_END + BEARING_T   # the bearing's front face; its back is flush with the boss
+IDLER_ROOM_D = 91.2             # the idler's front row turns past the boss, close enough to need a hollow in its side
+# The gear chamber swells out to the joint round each magneto gear. Its mouth (Y, Z) is the inside edge of the joint on
+# photograph 01, good to 3 mm; from there it narrows forward. How far forward, and its wall, are `illustrative`.
+BLISTER_MOUTH = ((98.0, 60.0), (113.0, 48.0), (126.0, 35.0), (133.0, 16.0), (133.0, -7.0), (125.0, -24.0), (112.0, -34.0), (98.0, -46.0))
+BLISTER_X, BLISTER_WALL = (-13.7, 8.0), 6.0
+
 WEB_PAST_PIN = 35.9  # how far a crankshaft web reaches past its crankpin's centre
 
 # --- dipstick pad: right half, behind cylinder 5 ---
@@ -112,7 +138,14 @@ def _governor_housing() -> bd.Solid:
 
 def _governor_cuts() -> list[bd.Solid]:
     (x0, x1), deep, (z0, z1) = GEAR_ROOM
-    cuts = [_drill_y(GOV_X, GOV_Z, deep - 2.0, GOV_Y + 5.0, GOV_BORE), _box((x0, x1), (-5.0, deep), (z0, z1))]
+    front, fit = GOV_X + GOV_OUTLINE[1][0], 0.05
+    along = lambda a, b, d: C.cyl_x(a, b, d, y=GOV_IDLER_YZ[0], z=GOV_IDLER_YZ[1])
+    rear, shoulder, ahead = IDLER_SHAFT_X
+    cuts = [_drill_y(GOV_X, GOV_Z, GOV_Y - GOV_PILOT, GOV_Y + 5.0, GOV_BORE), _drill_y(GOV_X, GOV_Z, deep - 2.0, GOV_Y, GOV_SHAFT_D + fit),
+            _box((x0, x1), (-5.0, deep), (z0, z1)), along(*IDLER_POCKET[0], IDLER_POCKET[1]),
+            along(rear, x0 + 1.0, IDLER_BUSHING_D), along(x1 - 1.0, front, IDLER_SHAFT_HEAD_D + fit),
+            along(front - IDLER_PLUG_DEPTH, front + 10.0, IDLER_PLUG_D),
+            _drill_y(IDLER_SCREW_X, GOV_IDLER_YZ[1], -5.0, GOV_IDLER_YZ[0], IDLER_SCREW_D)]
     cuts += [_drill_y(x, z, GOV_Y - STUD_SET, GOV_Y + 5.0, STUD_D) for x, z in governor_studs()]
     return cuts + [_drill_y(GOV_X + dx, GOV_Z + dz, GOV_Y - 25.0, GOV_Y + 5.0, 8.0) for dx, dz in GOV_OIL_PORTS]
 
@@ -135,6 +168,23 @@ def governor_cover_parts() -> list[bd.Shape]:
         ):
             parts.append(styled(at * H.one_solid(shape), f"{what}_Governor_{n}", color))
     return parts
+
+
+def _cam_dome(side: int, bay_x: float) -> bd.Solid:
+    """The smooth swelling over the camshaft's front gear, on this half (photographs 04 and 18). Its rear end lies over the first
+    crank bay, which ends at `bay_x`: there it leaves the camshaft's lobes their room."""
+    skin = bd.Edge.make_spline([bd.Vector(x, side * r, 0.0) for x, r in CAM_DOME])
+    (x0, r0), (x1, r1) = CAM_DOME[0], CAM_DOME[-1]
+    rest = bd.Wire.make_polygon([(x1, side * r1, 0.0), (x1, 0.0, 0.0), (x0, 0.0, 0.0), (x0, side * r0, 0.0)], close=False)
+    dome = bd.Solid.revolve(bd.Face(bd.Wire([skin, *rest.edges()])), 360.0, bd.Axis.X).moved(bd.Location((0.0, *CAM_YZ)))
+    half = dome.intersect(_box((x0 - 1.0, x1 + 1.0), (0.0, side * 60.0), (0.0, 200.0))).solid()
+    return single_solid(half.cut(C.cyl_x(x0 - 1.0, bay_x, CAM_LOBE_ROOM_D, y=CAM_YZ[0], z=CAM_YZ[1])), "camshaft gear's dome")
+
+
+def _cam_gear_cuts() -> list[bd.Solid]:
+    """The gear's room, and the camshaft's bore opened again through the dome."""
+    (x0, x1), (y, z) = CAM_GEAR_ROOM, CAM_YZ
+    return [C.cyl_x(x0, x1, 2.0 * CAM_GEAR_ROOM_R, y=y, z=z), C.cyl_x(CAM_DOME[0][0] - 2.0, x0 + 1.0, S.camshaft_case_bore, y=y, z=z)]
 
 
 # --- the flat side pads, the ridge --------------------------------------------------------------------------------
@@ -160,10 +210,9 @@ def _ridge(side: int) -> bd.Solid:
 
 
 def _ridge_cuts(side: int) -> list[bd.Solid]:
-    """Both bolts' holes, and a flat seat for the lower one, which stands below the ridge against the case's wall."""
-    x, z = NOSE_BOLT_XZS[1]
+    """Both bolts' holes, and a flat seat for each in the dome and the wall beside it."""
     return [_drill_y(a, b, -side * 1.0, side * (BOLT_SEAT_Y + 1.0), 6.6) for a, b in NOSE_BOLT_XZS] + [
-        _drill_y(x, z, side * BOLT_SEAT_Y, side * 70.0, 21.0)]
+        _drill_y(a, b, side * BOLT_SEAT_Y, side * 70.0, 21.0) for a, b in NOSE_BOLT_XZS]
 
 
 # --- oil filler and dipstick --------------------------------------------------------------------------------------
@@ -243,6 +292,53 @@ def _sump_nuts(datums, side: int) -> tuple[list[bd.Solid], list[bd.Solid]]:
     return metal, pockets
 
 
+def _blister(datums, side: int) -> tuple[bd.Solid, bd.Solid]:
+    """The swelling of the gear chamber round this side's magneto gear, from outside, and the room in it."""
+    y0, z0 = BLISTER_MOUTH[0][0], 7.0
+
+    def section(x: float, narrow: float, grow: float) -> bd.Wire:
+        """The mouth drawn in to `narrow` of its reach and grown by `grow`: one smooth curve and the chord that closes it."""
+        at = [bd.Vector(datums.X_REAR_WALL + x, side * (y0 + (y - y0) * narrow + grow * (y > y0)), z0 + (z - z0) * (0.6 + 0.4 * narrow) + math.copysign(grow, z - z0))
+              for y, z in BLISTER_MOUTH]
+        return bd.Wire([bd.Edge.make_spline(at), bd.Edge.make_line(at[-1], at[0])])
+
+    mouth, floor = BLISTER_X
+    room = bd.Solid.make_loft([section(mouth, 1.0, 0.0), section(floor, 0.5, 0.0)], ruled=True)
+    skin = bd.Solid.make_loft([section(mouth + 8.0, 1.0, 0.0), section(floor + BLISTER_WALL, 0.5, BLISTER_WALL)], ruled=True)
+    return skin, room
+
+
+def _magneto_bosses(datums, side: int) -> tuple[list[bd.Solid], list[bd.Solid]]:
+    """The boss that holds the front bearing of this side's magneto gear, and its bore."""
+    wall, yz = datums.X_REAR_WALL, (side * MAGNETO_YZ[0], MAGNETO_YZ[1])
+    disc = lambda x0, x1, d, at=yz: C.cyl_x(wall + x0, wall + x1, d, y=at[0], z=at[1])
+    cone = bd.Solid.make_cone(BOSS_ROOT_D / 2, BOSS_D / 2, 9.0, bd.Plane((wall + 12.0, *yz), z_dir=(-1, 0, 0)))
+    rim = disc(BOSS_END, 5.0, BOSS_D)
+    rim = rim.chamfer(1.2, None, [e for e in rim.edges() if abs(e.center().X - wall - BOSS_END) < 0.01])
+    return [cone.fuse(rim).solid()], [
+        disc(BOSS_END - 1.0, SEAT_X, BEARING_OD), disc(SEAT_X - 1.0, SEAT_X + 3.0, BEARING_OD - 7.0),
+        disc(-12.0, 2.4, IDLER_ROOM_D, IDLER_LEFT_YZ if side > 0 else IDLER_RIGHT_YZ)]
+
+
+NECK_X = -21.5  # just behind the slinger's groove, where the four's nose keeps one section
+
+
+def longer_nose(half: bd.Solid, by: float) -> bd.Solid:
+    """The half with its nose carried forward `by` mm on a straight neck.
+
+    The three pieces meet in one plane face to face, so they are sewn: a fuse breaks where the skin there is a free-form surface.
+    Do this last of all: a later cut or fuse cleans up faces that lie in one surface, and breaks this skin.
+    """
+    behind, ahead = (single_solid(half.cut(_box(x, (-400.0, 400.0), (-500.0, 500.0))), "case half beside its neck")
+                     for x in ((NECK_X, 200.0), (-2000.0, NECK_X)))
+    ends = lambda f, *xs: any(abs(f.center().X - x) < 1e-4 for x in xs) and abs(abs(f.normal_at().X) - 1.0) < 1e-6
+    mouth, = [f for f in ahead.faces() if ends(f, NECK_X)]
+    neck, moved = bd.Solid.extrude(mouth, (by, 0, 0)), ahead.moved(bd.Location((by, 0, 0)))
+    skin = [f for f in behind.faces() if not ends(f, NECK_X)] + [f for f in neck.faces() if not ends(f, NECK_X, NECK_X + by)]
+    skin += [f for f in moved.faces() if not ends(f, NECK_X + by)]
+    return bd.Solid(bd.Shell(bd.Face.sew_faces(skin)[0]))
+
+
 def dress(v: crankcase.Variant, half: bd.Solid, side: int) -> bd.Solid:
     """Add the six's own pads and openings to one case half.
 
@@ -260,8 +356,10 @@ def dress(v: crankcase.Variant, half: bd.Solid, side: int) -> bd.Solid:
         add = [_ridge(side), _side_pad(side), _dipstick_pad(dip, datums.SUMP_FLANGE_Z)]
         cuts = _dipstick_cuts(dip)
     metal, pockets = _sump_nuts(datums, side)
-    add += metal
-    cuts += pockets
-    for piece in add:
+    skin, room = _blister(datums, side)
+    bosses, bores = _magneto_bosses(datums, side)
+    for piece in [*add, *metal, skin, _cam_dome(side, datums.X_FRONT_MAIN_END + 2.5)]:
         body = single_solid(body.fuse(piece), "case half with the six's pads")
+    body = single_solid(body.cut(room).fuse(*bosses), "case half with its magneto bosses")
+    cuts += pockets + bores + _cam_gear_cuts()
     return single_solid(body.cut(*cuts, *_side_pad_cuts(side), *_ridge_cuts(side)), "case half with the six's openings")

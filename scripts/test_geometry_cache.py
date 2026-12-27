@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import functools
 import importlib.util
 import os
 import shutil
@@ -9,6 +10,8 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
+
+from families.lycoming_parallel_valve import reference_spec as SPEC
 
 HAS_BUILD123D = importlib.util.find_spec("build123d") is not None
 
@@ -250,6 +253,23 @@ def _builder_for_dependency_test() -> dict:
     return {"x": [_helper_for_dependency_test()]}
 
 
+@functools.lru_cache(maxsize=None)
+def _wrapped_for_dependency_test() -> float:
+    return SPEC.R.bore * _helper_for_dependency_test()
+
+
+def _outer_for_dependency_test() -> dict:
+    return {"x": [_wrapped_for_dependency_test()]}
+
+
+class _TableForDependencyTest:
+    rows = {"bore": SPEC.R.bore}
+
+
+def _table_builder_for_dependency_test() -> dict:
+    return {"x": [_TableForDependencyTest.rows["bore"]]}
+
+
 def _any_engine_builder() -> dict:
     from families.lycoming_parallel_valve.variants import VARIANTS
 
@@ -299,6 +319,57 @@ class GeometryCacheDependencyTest(unittest.TestCase):
         self.assertEqual(own[f"{here}::_helper_for_dependency_test:_CONSTANT_FOR_DEPENDENCY_TEST"], "4.5")
         self.assertIn("engines/lycoming_io320_b1a/subassemblies/crankcase.py", files, "imports inside a body count")
         self.assertIn("engines/lycoming_io320_b1a/__init__.py", files, "package __init__ files count")
+
+    def test_what_a_wrapped_builder_of_the_same_file_uses_is_tracked(self) -> None:
+        """A builder that calls a `@memo` or `lru_cache` one in its own file was keyed on that file alone, so a changed
+        size in a spec it reads gave back the old shape (found on #561)."""
+        from scripts.geometry_cache import _dependencies
+
+        own, files = _dependencies(_outer_for_dependency_test)
+        here = "scripts/test_geometry_cache.py"
+        self.assertIn(f"{here}::_wrapped_for_dependency_test", own)
+        self.assertIn(f"{here}::_helper_for_dependency_test", own, "and what the wrapped one calls in turn")
+        self.assertIn("families/lycoming_parallel_valve/reference_spec.py", files)
+
+    def test_a_changed_size_gives_a_new_shape_through_a_wrapped_builder(self) -> None:
+        """End to end, on a small package of its own: this gave back the 10 mm box after the size became 12.75."""
+        import importlib
+        import sys
+
+        from scripts import geometry_cache as G
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            package = root / "store_case"
+            package.mkdir()
+            (root / "requirements.lock").write_text("pkg==1\n")
+            (package / "__init__.py").touch()
+            (package / "spec.py").write_text('SIZES = {"box": 10.0}\n')
+            (package / "parts.py").write_text(
+                "from functools import lru_cache\n\nimport build123d as bd\n\nfrom store_case.spec import SIZES\n\n\n"
+                "@lru_cache(maxsize=None)\ndef box():\n    return bd.Solid.make_box(SIZES['box'], 1, 1)\n\n\n"
+                "def kit():\n    return [box()]\n")
+            environment = {"CAD_GEOMETRY_CACHE_DIR": str(root / "cache"), "CAD_GEOMETRY_CACHE": "1"}
+            with mock.patch.object(G, "ROOT", root), mock.patch.dict(os.environ, environment), \
+                    mock.patch.object(sys, "path", [str(root), *sys.path]), mock.patch("builtins.print"):
+                def volume() -> float:
+                    for name in ("store_case", "store_case.spec", "store_case.parts"):
+                        sys.modules.pop(name, None)
+                    importlib.invalidate_caches()
+                    return G.stored_call(importlib.import_module("store_case.parts").kit, (), {})[0].volume
+
+                self.addCleanup(lambda: [sys.modules.pop(n) for n in list(sys.modules) if n.startswith("store_case")])
+                self.assertAlmostEqual(volume(), 10.0)
+                self.assertAlmostEqual(volume(), 10.0, msg="unchanged: from the store")
+                (package / "spec.py").write_text('SIZES = {"box": 12.75}\n')
+                self.assertAlmostEqual(volume(), 12.75, msg="the old shape came back")
+
+    def test_an_object_the_file_makes_from_its_imports_is_keyed_on_them(self) -> None:
+        from scripts.geometry_cache import _dependencies
+
+        files = _dependencies(_table_builder_for_dependency_test)[1]
+        self.assertIn("scripts/test_geometry_cache.py", files)
+        self.assertIn("families/lycoming_parallel_valve/reference_spec.py", files)
 
     def test_an_engine_group_is_keyed_on_the_engine_it_builds(self) -> None:
         """The registry imports an engine's spec and interfaces by a computed name, so an edit there reused the solids

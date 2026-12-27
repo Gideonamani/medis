@@ -9,6 +9,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from bake_accessory import ACCESSORIES, Spin, spin_angles  # noqa: E402
+from slick_lesson import simulate  # noqa: E402
 
 
 class SpinAngles(unittest.TestCase):
@@ -41,6 +42,18 @@ class Lessons(unittest.TestCase):
                     self.assertTrue(all(0 <= rate <= 1 for _, rate in stream.rate), stream.name)
                     self.assertTrue(all(a != b for a, b in zip(stream.points, stream.points[1:])), stream.name)
 
+    def test_no_flow_is_cut_away_with_the_model(self):
+        """The viewer removes what stands in front of the cut, flows too, unless the story says they run there on purpose."""
+        for model, accessory in ACCESSORIES.items():
+            story = accessory.story
+            if story is None or story.in_front:
+                continue
+            axis, at, lower = story.cut
+            self.assertEqual((axis, lower), ("z", True), model)
+            for stream in story.streams:
+                with self.subTest(f"{model}: {stream.name}"):
+                    self.assertTrue(any(-y <= at for _, y, _ in stream.points))  # glTF z is minus CAD y
+
     def test_carburetor_is_built_whole_and_opens_its_lesson_in_section(self):
         carburetor = ACCESSORIES["bendix-psh5bd-carburetor"]
         self.assertEqual(len(carburetor.story.stages), 9)
@@ -63,6 +76,13 @@ class Lessons(unittest.TestCase):
         self.assertGreater(impulse.samples, 240)  # a long lesson with the rotor turning fast
         self.assertTrue(any(s.pattern.startswith(r"^impulse_pawl") for s in impulse.slides))
         self.assertFalse(plain.slides)
+
+    def test_the_six_lead_slick_sparks_once_at_each_tower(self):
+        """In two turns of the crankshaft (three of the rotor) at running speed, towers 1 to 6 fire once each."""
+        keys, _ = simulate((("", "", 10, "run", 1080.0, ""),), 35.0, 6, 1 / 3)
+        for tower in range(1, 7):
+            level = [v for _, v in keys[f"spark_{tower}"]]
+            self.assertEqual(sum(b > a for a, b in zip(level, level[1:])), 1, f"tower {tower}")
 
 
 if __name__ == "__main__":

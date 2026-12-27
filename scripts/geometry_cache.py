@@ -4,8 +4,9 @@ A check that needs geometry it does not test (the engine a propeller bolts to, s
 ``cached_parts`` builds it once, writes each solid as BREP with its class, label, colour, finish, role and face paint, and on the next run loads
 it instead, provided every input is byte-for-byte the same. The inputs are what the builder can reach:
 
-* the source of the builder and of every function in its own file that it calls, and the value of every constant
-  of that file they read; a name its file binds any other way puts the whole file in the key;
+* the source of the builder and of every function in its own file that it calls, wrapped ones (``@memo``,
+  ``lru_cache``) included, and the value of every constant of that file they read; a name its file binds any other way
+  puts the whole file in the key, with the import closure below, since anything the file imports may have made it;
 * every repository module the builder's file imports for them (top-level imports of a name they use, and imports
   inside their bodies), with the whole static import closure of each: every module those import, at any depth and
   from inside function bodies too, and the packages' ``__init__`` files;
@@ -208,15 +209,16 @@ def _dependencies(build: Callable) -> tuple[dict[str, str], set[str]]:
         for name, value in {**refs.globals, **refs.nonlocals}.items():
             if name in bound:
                 modules.update(bound[name])
-            elif inspect.isfunction(value) and inspect.getsourcefile(value) == file:
-                visit(value)
+            elif inspect.isfunction(called := inspect.unwrap(value) if callable(value) else None) \
+                    and inspect.getsourcefile(called) == file:
+                visit(called)
             elif _simple(value):
                 own[f"{rel}::{fn.__qualname__}:{name}"] = repr(value)
-            else:  # a class or object the file defines itself: key on the whole file
+            else:  # a class or object the file makes itself, perhaps from what it imports: key on the whole file and that
                 whole.add(rel)
 
     visit(build)
-    files = _closure(modules) | whole
+    files = _closure(modules | {_module_name(rel) for rel in whole}) | whole
     return own, files
 
 

@@ -43,6 +43,7 @@ from engines.lycoming_o320_d2j import harness_routes as HR, harness_stations as 
 from engines.lycoming_o320_d2j.spec import OIL_FILTER, S
 from engines.lycoming_o320_d2j.subassemblies import oil_sump_lw10828
 from engines.lycoming_o320_d2j.subassemblies.oil_filler import build_oil_filler_and_dipstick as build_o320_oil_filler_and_dipstick
+from families.lycoming_parallel_valve.wide_deck import housing_stations as H
 from core.shape_ops import filleted_wire, round_tube, single_solid, styled, sweep
 
 CLAMP_METAL = "#9aa4ae"
@@ -375,31 +376,27 @@ def build_o320_starter_motor() -> list[bd.Solid]:
 
 
 def _filter(part_number: str) -> list[bd.Solid]:
-    """77852 adapter on a transition plate that carries the canister below and to port of the screen land.
+    """77852 adapter on a transition plate that carries the canister below the housing's filter pad.
 
-    The plate's neck sits on the round pressure-screen land as on the IO-320 study; the 77852 adapter, its bypass
-    valve and the Champion canister bolt to the plate's lower end (PC-O-320-D2J Fig. 19).
+    The plate is screwed to the pad's four corners; the 77852 adapter, its bypass valve and the Champion canister bolt to
+    the plate's lower end (PC-O-320-D2J Fig. 19).
     """
-    from engines.lycoming_io320_b1a.spec import S as IO_S
-
     drop = OIL_FILTER["canister_drop"].value
     shift = OIL_FILTER["canister_shift_port"].value
-    x = I.X_ACCESSORY_BACK - 8.0 - .08
+    x = P.HOUSING_FACE_X - H.FILTER_DEPTH - .08
     y, z = I.OIL_SCREEN_MOUNT_YZ
-    depth = IO_S.filter_adaptor_depth
-    face = rear_pose(x - depth + .05, (y, z))
-    neck = C.cyl_x(x - depth, x, 52, y, z).cut(C.cyl_x(x - depth - 1, x + 1, 22, y, z))
+    face = rear_pose(x, (y, z))
     blank = bd.Pos(-drop / 2, shift / 2, 0) * bd.extrude(bd.RectangleRounded(78 + drop, 76 + shift, 76 * .15), amount=7.0)
     holes = [C.cyl_along((0, 0, -1), (0, 0, 8), 22)]
     holes += [C.cyl_along((u - drop, v + shift, -1), (u - drop, v + shift, 8), 7.2) for u in (-34, 14) for v in (-27, 27)]
     plate = blank.cut(*holes).moved(face)
-    vacuum_edge = C.cyl_x(x - depth - 9, x - depth + 2, 87, *I.VACUUM_MOUNT_YZ)
-    plate = styled(single_solid(neck.fuse(plate).cut(vacuum_edge), "oil_filter_housing_transition"),
+    vacuum_edge = C.cyl_x(x - 9, x + 2, 96, *I.VACUUM_MOUNT_YZ)
+    plate = styled(single_solid(plate.cut(vacuum_edge), "oil_filter_housing_transition"),
                    "oil_filter_housing_transition", Palette.MACHINED_ALUMINUM)
     exterior = ("77852_style", "canister_base", "filter_base_seal", "spin_on_canister",
                 "53E22144_", "76510_", "canister_wrench")
     return with_role([plate, *placement.placed(oil_filter_bypass.build_oil_filter(part_number=part_number),
-                                               rear_pose(x - depth - 6.95, (y + shift, z - drop)), "engine_oil_filter",
+                                               rear_pose(x - 7.0, (y + shift, z - drop)), "engine_oil_filter",
                                                exterior)], "oil_filter")
 
 

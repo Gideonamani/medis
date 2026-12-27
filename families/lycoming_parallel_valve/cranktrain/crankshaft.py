@@ -34,6 +34,7 @@ from core.part_roles import with_role
 from core.primitives import hex_head
 from core.shared_parts import shared
 from families.lycoming_parallel_valve import reference_interfaces as I
+from families.lycoming_parallel_valve.cranktrain import counterweights
 from families.lycoming_parallel_valve.baseline_spec import B as S
 from families.lycoming_parallel_valve.reference_spec import R as S_B1A
 
@@ -492,16 +493,18 @@ _BODY_STATIONS = ("X_FRONT_MAIN_END", "X_OIL_SLINGER_FWD", "X_OIL_SLINGER_AFT", 
 _DOWEL_YZ = (17.5 * math.cos(math.radians(-20.0)), 17.5 * math.sin(math.radians(-20.0)))
 
 
-def body_values(stations, sizes, cylinders, rear_holes, center_mains=None) -> BodyValues:
+def body_values(stations, sizes, cylinders, rear_holes, center_mains=None, ear_bays=()) -> BodyValues:
     """The body of a crankshaft with this forging's shapes: `stations` and `sizes` have the names in `_BODY_STATIONS`
     and `_BODY_SIZES`; `rear_holes` are (diameter, y, z, depth) in the rear end face. `center_mains` are the main
     journals between the front and rear ones as (forward end, aft end, middle), front first: one fewer than the engine
-    has pairs of cylinders. Without them it is the single one in `stations`."""
+    has pairs of cylinders. Without them it is the single one in `stations`. `ear_bays` are the bays, counted from 0 at the
+    front, whose long web carries counterweights; a crankshaft without any keeps the values it had."""
     if center_mains is None:
         center_mains = (tuple(float(getattr(stations, n)) for n in _CENTER_MAIN),)
     pins = tuple((n, c.x, c.crankpin_vec_yz) for n, c in sorted(cylinders.items()))
     return (*((n, float(getattr(stations, n))) for n in _BODY_STATIONS), *((n, float(getattr(sizes, n))) for n in _BODY_SIZES),
-            ("center_mains", tuple(center_mains)), ("pins", pins), ("rear_holes", tuple(rear_holes)))
+            ("center_mains", tuple(center_mains)), ("pins", pins), ("rear_holes", tuple(rear_holes)),
+            *((("ear_bays", tuple(ear_bays)),) if ear_bays else ()))
 
 
 def _crank_bays(b: SimpleNamespace) -> tuple[SimpleNamespace, ...]:
@@ -551,15 +554,23 @@ def variant_body_values(interfaces=I, spec=S_B1A) -> BodyValues:
     if mains is None:
         return body_values(I, sizes, interfaces.CYLINDERS, dict(_B1A_BODY)["rear_holes"])
     return body_values(interfaces, sizes, interfaces.CYLINDERS, dict(_B1A_BODY)["rear_holes"],
-                       tuple((start, end, 0.5 * (start + end)) for start, end in mains))
+                       tuple((start, end, 0.5 * (start + end)) for start, end in mains), getattr(interfaces, "COUNTERWEIGHT_BAYS", ()))
+
+
+def ear_places(interfaces, spec) -> list[tuple[float, float]]:
+    """The middle of each web that carries counterweights: its X, and the degrees it is turned about the crank axis."""
+    b = _body(variant_body_values(interfaces, spec))
+    return [(0.5 * (bay.fwd.x + bay.aft.x), bay.turn) for bay in (b.bays[n] for n in getattr(b, "ear_bays", ()))]
 
 
 def _check_shared_body(interfaces, spec) -> None:
     """Refuse a variant whose crank-body stations differ from the shared B1A forging."""
     longer = I.X_REAR_PILOT_SEAT - interfaces.X_REAR_PILOT_SEAT if hasattr(interfaces, "CENTER_MAINS") else 0.0
+    ahead = I.DATUMS.x_crankcase_nose - getattr(interfaces, "X_CRANKCASE_NOSE", I.DATUMS.x_crankcase_nose)
     for name in _SHARED_BODY_STATIONS:
         theirs = getattr(interfaces, name, None)
-        moved = longer if name.startswith(_REAR_STATIONS) else 0.0  # more bays put the same rear end further back
+        # More bays put the same rear end further back, and a longer case nose the same slinger further forward.
+        moved = longer if name.startswith(_REAR_STATIONS) else ahead if name.startswith("X_OIL_SLINGER") else 0.0
         if theirs is not None and abs(float(theirs) + moved - float(getattr(I, name))) > 1e-6:
             raise ValueError(
                 f"build_crankshaft: {interfaces.__name__}.{name}={theirs} differs from the "
@@ -919,6 +930,7 @@ def _build_forged_crankshaft_solid(
     thrust = dict(heel_r=36.6, heel_offset=0.0, pin_boss_r=35.4, mid_width_z=78.0, main_taper=9.8, heel_back_taper=6.2,
                   heel_main_taper=2.8, fillet_r=4.8, pin_growth=grown)
     mains, pins, cheeks, turned = [], [], [], []
+    ear_bays = [b.bays[n] for n in getattr(b, "ear_bays", ())]
     for bay, (main_aft, main_fwd) in zip(b.bays, mains_behind):
         # A turned bay is drawn flat with its forward pin at X 0, joined to the main journal behind it, then moved and
         # turned as one. Drawn where it stands, a web's blends can come out too rough to fuse once it is turned.
@@ -933,6 +945,9 @@ def _build_forged_crankshaft_solid(
         flying = _build_oblique_flying_web(
             x_fwd_pin_aft_face=x_fwd - half_pin, x_aft_pin_fwd_face=x_aft + half_pin,
             y_fwd_pin=bay.side * R, y_aft_pin=-bay.side * R, crown_thick=10.6, fillet_r=4.6, pin_growth=grown)
+        if bay in ear_bays:
+            middle_x = 0.5 * (x_fwd + x_aft)
+            flying = counterweights.web_with_ears(flying.moved(bd.Location((-middle_x, 0.0, 0.0)))).moved(bd.Location((middle_x, 0.0, 0.0)))
         faces = dict(x_main_face=bay.x_behind - x0, x_pin_face=x_aft - half_pin, pin_y=-bay.side * R)
         # Ahead of the rear main: two-tier stepped/waisted cheek (AirPower, redtag photo & PC-O-320-B1A Fig 4!)
         behind = (_build_rear_cheek_6(**faces, fillet_r=4.2, pin_growth=grown) if bay is b.bays[-1]

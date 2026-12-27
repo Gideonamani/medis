@@ -344,7 +344,7 @@ def _clamps(clamp_deg: float, studs: bool) -> list:
         u = (math.sin(math.radians(deg)), math.cos(math.radians(deg)))
         c = (STUD_R * u[0], STUD_R * u[1])
         rot = bd.Rot(Z=-deg)
-        bar = bd.Pos(c[0], c[1], 0) * rot * _box(-6.0, 6.0, -9.0, 6.5, Z_FLANGE[1], Z_FLANGE[1] + 3.5)
+        bar = bd.Pos(c[0], c[1], 0) * rot * _box(-6.0, 6.0, 34.0 - STUD_R, 6.5, Z_FLANGE[1], Z_FLANGE[1] + 3.5)
         r_stud = dim("stud_thread") / 2
         bar -= _c(r_stud + 0.25, 0.0, 20.0, *c)
         parts.append((f"M-1723_clamp_{i}", bar, STEEL, "static"))

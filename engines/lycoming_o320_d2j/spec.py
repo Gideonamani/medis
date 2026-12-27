@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from core.evidence import Claim
 from families.lycoming_parallel_valve.wide_deck.spec import (  # noqa: F401  (read from here by the D2J's parts)
-    COOLER_LANDS, FILLER, FILLER_BOSS_PROFILE, O320_ENVELOPE, OIL_FILTER, Values, WIDE_DECK,
+    FILLER, FILLER_BOSS_PROFILE, O320_ENVELOPE, OIL_FILTER, Values, WIDE_DECK,
 )
 
 SPEC: dict[str, Claim] = {**WIDE_DECK, **O320_ENVELOPE}

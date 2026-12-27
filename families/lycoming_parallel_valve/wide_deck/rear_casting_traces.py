@@ -107,27 +107,17 @@ REAR_GASKET_TRACE = {'schema': 'image-sketch/v1',
  'source': 'Univair Lycoming 73818 listing, image 1. Aft-view orientation checked against PC-O-320-D2J Fig. '
            '15, PDF p. 42.',
  'image_size_px': [1000, 1000],
- 'calibration': {'origin_px': [498, 950],
-                 'x_direction_px': [-787, 9.9],
-                 'y_direction_px': [-9.9, -787],
-                 'scale_segment_px': [[81.5, 403.0], [918.5, 403.0]],
-                 'scale_mm': 302.6943},
- 'calibration_note': 'Reconstructed horizontal span: Superior L01-02 B Fig. 2 at 115 dpi, 341 px width, 300 '
-                     'px vertically from tach center to sump foot. Existing D2J CAD has 266.3 mm between '
-                     'those witnesses. The gasket photograph has no in-plane physical scale. Use a uniform '
-                     'registration for this comparison only.',
- 'housing_service_view': {'source': 'Superior L01-02 Rev. B Fig. 2, 115 dpi, engine side',
-                          'tach_center_px': [439, 461],
-                          'tach_to_foot_px': 300,
-                          'port_register_px': [549, 573],
-                          'starboard_register_px': [330, 573]},
+ 'calibration_note': 'The photograph has no scale, looks at the gasket a little from one side, and shows legs that are '
+                     'trimmed at assembly. `rear_joint.project` maps it by its fourteen bolt and dowel holes, whose places '
+                     'are known from Superior L01-02 Figs. 1 and 2 (`datums.REAR_JOINT_BOLTS_YZ`); they fit within 0.8 mm.',
  'bolt_pairs_px': [[[408.5, 77.4], [605.0, 74.7]],
                    [[258.7, 169.7], [751.3, 160.9]],
                    [[156.4, 299.7], [849.0, 290.3]],
                    [[104.3, 483.9], [891.3, 474.0]],
                    [[195.2, 582.2], [792.9, 574.6]],
                    [[180.1, 725.4], [798.5, 719.1]]],
- 'unassigned_openings_px': [[677.4, 96.6, 20], [804.7, 260.3, 34], [192.0, 652.1, 24]],
+ 'dowel_holes_px': [[677.4, 96.6, 20], [192.0, 652.1, 24]],
+ 'oil_opening_px': [804.7, 260.3, 34],
  'paths': [{'name': 'gasket_stock',
             'closed': True,
             'points_px': [[497.0, 45.5],

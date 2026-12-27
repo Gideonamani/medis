@@ -35,6 +35,7 @@ from core.materials import paint_faces, style
 from core.part_roles import with_role
 from core.shared_parts import Datums, shared
 from families.lycoming_parallel_valve import mount_flange
+from families.lycoming_parallel_valve.datums import REAR_JOINT_DOWELS_YZ
 from families.lycoming_parallel_valve.pushrod_line import SHROUD, shroud_line
 from families.lycoming_parallel_valve.reference_spec import R as CYLINDER
 
@@ -1314,13 +1315,15 @@ def _build_precision_bores(
     front_mouth_bevel = C.revolve_x([
         (-1.0, 0.0), (+1.5, 0.0), (+1.5, 42.0), (-1.0, 39.25),
     ])
+    # The nose is drawn at the four's stations. A six's is carried forward once it is whole (`six_case.longer_nose`).
+    nose_bearing = I.X_FRONT_MAIN_START - getattr(I, "X_CRANKCASE_NOSE", 0.0)
     crank_tunnel = C.fuse_all([
         front_mouth_bevel,
         C.cyl_x(-2.0, +4.0, 78.5),
         C.cyl_x(-8.2, -1.6, S.front_oil_seal_bore),
         C.cyl_x(-10.2, -7.8, 76.0),
-        C.cyl_x(I.X_FRONT_MAIN_START, -9.8, 92.5),
-        C.cyl_x(I.X_FRONT_MAIN_END + 2.0, I.X_FRONT_MAIN_START + 0.5, S.front_main_case_bore),
+        C.cyl_x(nose_bearing, -9.8, 92.5),
+        C.cyl_x(I.X_FRONT_MAIN_END + 2.0, nose_bearing + 0.5, S.front_main_case_bore),
     ])
     primary.append(crank_tunnel)
     for start, end in center_mains(I):
@@ -1416,7 +1419,7 @@ def _build_precision_bores(
         holes.append(C.cyl_x(x_rear - 2.0, x_wall + 22.0, 8.2, y=iy + side * dy_e, z=iz + dz_e))
         holes.append(C.cyl_x(x_rear - 2.0, x_wall + 22.0, 8.2, y=iy - side * dy_e, z=iz - dz_e))
         holes.append(C.cyl_x(x_rear - 2.0, x_wall + 26.0, 10.5, y=+96.6, z=+92.0))
-        holes.append(C.cyl_x(x_rear - 2.0, x_rear + 14.0, 8.0, y=+104.1, z=-97.0))
+        holes.append(C.cyl_x(x_rear - 2.0, x_rear + 14.0, 8.0, *REAR_JOINT_DOWELS_YZ[1]))
         for dx_dowel in (26.87, 51.56):
             holes.append(_cyl_y(I.X_FRONT_MAIN_END + dx_dowel, 0.0, +28.0, +42.0, 6.4))
     else:
@@ -1429,7 +1432,7 @@ def _build_precision_bores(
         holes.append(C.cyl_x(x_rear - 2.0, x_wall + 22.0, 8.2, y=iy - side * dy_e, z=iz - dz_e))
         holes.append(C.cyl_x(x_rear - 2.0, x_wall + 26.0, 10.5, y=-84.6, z=+96.3))
         holes.append(C.cyl_x(x_rear - 2.0, x_wall + 26.0, 10.5, y=-101.0, z=+93.2))
-        holes.append(C.cyl_x(x_rear - 2.0, x_rear + 14.0, 8.0, y=-68.8, z=+149.0))
+        holes.append(C.cyl_x(x_rear - 2.0, x_rear + 14.0, 8.0, *REAR_JOINT_DOWELS_YZ[0]))
 
     # Rear perimeter accessory-housing gasket bolt holes
     if rear_bolt_centers is None:
@@ -1533,6 +1536,8 @@ def _classify_machined_faces(v: Variant, part: bd.Shape, side: int) -> list[bd.F
     g_dir = bd.Vector(0.0, -math.cos(math.radians(28.0)), math.sin(math.radians(28.0))).normalized()
     p_gov_tip = bd.Vector(-78.0, -48.0, +16.0) + g_dir * 62.0
 
+    nose = getattr(I, "X_CRANKCASE_NOSE", 0.0)
+
     machined: list[bd.Face] = []
     for f in part.faces():
         gt = f.geom_type
@@ -1550,7 +1555,7 @@ def _classify_machined_faces(v: Variant, part: bd.Shape, side: int) -> list[bd.F
             if any((c - m.origin).length < 6.0 and abs(n.dot(m.z_dir)) > 0.999 for m in mouths):
                 machined.append(f)
                 continue
-            if abs(abs(n.X) - 1.0) < 0.02 and (abs(c.X) < 0.35 or (abs(c.X - (-94.0)) < 0.35 and abs(c.Z - 89.0) < 12.0)):
+            if abs(abs(n.X) - 1.0) < 0.02 and (abs(c.X - nose) < 0.35 or (abs(c.X - (-94.0)) < 0.35 and abs(c.Z - 89.0) < 12.0)):
                 machined.append(f)
                 continue
             if abs(abs(n.X) - 1.0) < 0.02 and (
@@ -1577,9 +1582,9 @@ def _classify_machined_faces(v: Variant, part: bd.Shape, side: int) -> list[bd.F
                 continue
             if abs(abs(n.X) - 1.0) < 0.02 and (
                 abs(c.X - (I.X_FRONT_MAIN_END + 2.5)) < 0.35
-                or abs(c.X - (-1.6)) < 0.35
-                or abs(c.X - (-8.2)) < 0.35
-                or abs(c.X - (-9.8)) < 0.35
+                or abs(c.X - nose - (-1.6)) < 0.35
+                or abs(c.X - nose - (-8.2)) < 0.35
+                or abs(c.X - nose - (-9.8)) < 0.35
                 or abs(c.X - I.X_FRONT_MAIN_START) < 0.35
             ) and math.hypot(c.Y, c.Z) < 62.0:
                 machined.append(f)
@@ -1790,10 +1795,10 @@ def _make_clamp_bolt_y(
     return style(bolt, label, finish)
 
 
-def _make_lifting_strap_60803(v: Variant) -> bd.Solid:
+def _make_lifting_strap_60803(v: Variant, x: float | None = None) -> bd.Solid:
     """Forged flat-steel Lycoming `60803` lifting eye U-strap straddling the dorsal fin at Center Main."""
     I = v.interfaces
-    x_c = I.LIFTING_STRAP_BOLT_X     # -311.0
+    x_c = I.LIFTING_STRAP_BOLT_X if x is None else x     # -311.0
     z_bolt = 156.0
     y_in = 14.9                      # +0.4 mm clear of 14.5 mm spotface floor
     y_out = 18.9                     # 4.0 mm thick forged flat steel strap
@@ -2105,11 +2110,11 @@ def build_crankcase_hardware(v: Variant) -> list[bd.Solid]:
 
         # --- 5. Dowels (2x STD-514 Rear + 2x 69796 Front Main), Idler Stud (LW-13793) & 6x 1102 Plugs ---
         hw.append(style(
-            _make_chamfered_pin((x_rear + 12.0, +104.1, -97.0), (x_rear - 8.0, +104.1, -97.0), 7.75, chamfer=0.7),
+            _make_chamfered_pin((x_rear + 12.0, *REAR_JOINT_DOWELS_YZ[1]), (x_rear - 8.0, *REAR_JOINT_DOWELS_YZ[1]), 7.75, chamfer=0.7),
             "Dowel_Rear_Left_STD514", "dark_steel",
         ))
         hw.append(style(
-            _make_chamfered_pin((x_rear + 12.0, -68.8, +149.0), (x_rear - 8.0, -68.8, +149.0), 7.75, chamfer=0.7),
+            _make_chamfered_pin((x_rear + 12.0, *REAR_JOINT_DOWELS_YZ[0]), (x_rear - 8.0, *REAR_JOINT_DOWELS_YZ[0]), 7.75, chamfer=0.7),
             "Dowel_Rear_Right_STD514", "dark_steel",
         ))
         for di, dx_dowel in enumerate((26.87, 51.56)):
@@ -2201,7 +2206,7 @@ HALF_DATUMS = (
     "REAR_CASTING_BOLT_CLEARANCE", "STARTER_PAD_TILT_DEG", "STARTER_PAD_X_RANGE", "STARTER_PAD_Y_RANGE",
     "STARTER_PAD_Z_INNER", "SUMP_BAY_SPLIT_BOLT_XS", "SUMP_CASE_BOLTS", "SUMP_CASE_BOLT_XY", "SUMP_FLANGE_HALF_WIDTH_Y",
     "SUMP_FLANGE_INNER_HALF_Y", "SUMP_FLANGE_X_MAX", "SUMP_FLANGE_Z", "TAPPET_BOSS_DX", "TAPPET_BOSS_Z", "THRU_STUD_BULKHEAD_XS", "THRU_STUD_Z", "TOP_SPINE_BOLT_XS", "WIDE_DECK_STUD_PATTERN",
-    "X_CENTER_MAIN_END", "X_CENTER_MAIN_START", "X_CRANKCASE_REAR", "X_FRONT_MAIN_END",
+    "X_CENTER_MAIN_END", "X_CENTER_MAIN_START", "X_CRANKCASE_NOSE", "X_CRANKCASE_REAR", "X_FRONT_MAIN_END",
     "X_FRONT_MAIN_START", "X_REAR_MAIN_START", "X_REAR_WALL",
 )
 HALF_SPEC = (

@@ -8,10 +8,11 @@ import unittest
 
 from core.engine_registry import DRAFTS
 from core.evidence import EvidenceStatus
+from engines.lycoming_o360_a4m import interfaces as A4M_I
 from engines.lycoming_o360_a4m.spec import S as A4M
 from engines.lycoming_o540_a4e5 import interfaces as I
 from engines.lycoming_o540_a4e5.spec import S, SPEC
-from families.lycoming_parallel_valve.wide_deck import interfaces as FOUR
+from families.lycoming_parallel_valve.wide_deck import interfaces as FOUR, six_gear_train as T
 from families.lycoming_parallel_valve.wide_deck.spec import WIDE_DECK
 
 HAS_CAD = importlib.util.find_spec("build123d") is not None
@@ -66,9 +67,33 @@ class O540A4E5Test(unittest.TestCase):
                     self.assertGreater(math.dist(a[:2], b[:2]), 25.0)
         self.assertTrue(all(x < I.X_CRANKCASE_REAR - 8.0 for x, _ in I.ACCESSORY_SUMP_BOLT_XY))
 
+    def test_the_gears_give_every_ratio_the_manual_prints(self) -> None:
+        train = T.gear_train(I.CRANK_ROTATION_SIGN)
+        self.assertEqual(train.speed("cam"), 0.5 * I.CRANK_ROTATION_SIGN)
+        self.assertEqual(train.speed("idler_ul"), -train.speed("cam"))
+        self.assertEqual(train.speed("idler_lr"), -train.speed("cam"))
+        for magneto in ("mag_left", "mag_right"):  # the way the crankshaft turns, half as fast again
+            self.assertEqual(train.speed(magneto), 1.5 * I.CRANK_ROTATION_SIGN)
+            self.assertAlmostEqual(train.center_distance(magneto, train[magneto].driver), T.IDLER_TO_MAGNETO)
+
+    def test_the_idlers_stand_where_their_gears_meet(self) -> None:
+        left, right = I.IDLER_GEAR_CENTERS_YZ
+        self.assertAlmostEqual(math.dist(left, (0.0, 0.0)), T.CRANK_TO_IDLER)
+        self.assertAlmostEqual(math.dist(right, (0.0, 0.0)), T.CRANK_TO_IDLER)
+        self.assertAlmostEqual(math.dist(left, T.CAM_YZ), T.IDLER_TO_CAM)
+        self.assertAlmostEqual(math.dist(right, (-T.MAGNETO_YZ[0], T.MAGNETO_YZ[1])), T.IDLER_TO_MAGNETO)
+        self.assertLess(abs(math.dist(left, T.MAGNETO_YZ) - T.IDLER_TO_MAGNETO), 0.6)
+        self.assertLess(math.dist(left, FOUR.IDLER_GEAR_CENTERS_YZ[0]), 0.01)
+
     def test_what_a_six_has_not_is_left_out(self) -> None:
         for name in ("dynafocal_ear", "DATUMS", "OIL_FILLER_BOSS_PROFILE", "CRANK_GEAR_TEETH", "X_CENTER_MAIN_START", "SUMP_CASE_BOLT_XY"):
             self.assertFalse(hasattr(I, name), name)
+
+    def test_the_whole_front_end_stands_further_forward_together(self) -> None:
+        for name in ("X_CRANKCASE_NOSE", "X_OIL_SLINGER_FWD", "X_OIL_SLINGER_AFT", "X_FRONT_MAIN_START", "X_PROP_FLANGE_FRONT"):
+            self.assertAlmostEqual(getattr(I, name) - getattr(FOUR, name), 17.0, msg=name)
+        self.assertAlmostEqual(I.X_PROP_FLANGE_FRONT - I.X_PROP_FLANGE_BACK, I._FT)
+        self.assertEqual(I.X_FRONT_MAIN_END, FOUR.X_FRONT_MAIN_END)
 
     def test_one_propeller_bushing_marks_the_flange(self) -> None:
         self.assertEqual([b.clock_cw_from_pin1_deg for b in I.PROP_FLANGE_BUSHINGS], [60.0 * k for k in range(6)])
@@ -90,6 +115,22 @@ class O540A4E5Test(unittest.TestCase):
         boss = X._filler_boss(x, swing + 2.0)
         nearest = min(math.hypot(p.Y, p.Z) for p in boss.tessellate(0.1, 0.2)[0])
         self.assertGreater(nearest, swing + 1.5)
+
+    @unittest.skipUnless(HAS_CAD, "needs build123d")
+    def test_two_rollers_place_the_counterweights_alike(self) -> None:
+        from families.lycoming_parallel_valve.cranktrain import counterweights as W
+
+        places = [W.ORDER[r] ** 2 * W.swing(r) for r in W.ORDER]
+        self.assertAlmostEqual(*places, delta=0.01 * W.PIVOT)
+
+    @unittest.skipUnless(HAS_CAD, "needs build123d")
+    def test_only_the_sixs_crankshaft_has_ears(self) -> None:
+        from families.lycoming_parallel_valve.cranktrain.crankshaft import ear_places, variant_body_values
+
+        (x, turn), = ear_places(I, S)
+        self.assertAlmostEqual(x, (I.CYLINDERS[5].x + I.CYLINDERS[6].x) / 2)
+        self.assertAlmostEqual(abs(turn), 60.0)
+        self.assertNotIn("ear_bays", dict(variant_body_values(A4M_I, A4M)))
 
 
 if __name__ == "__main__":

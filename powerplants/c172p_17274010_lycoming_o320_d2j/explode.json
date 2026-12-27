@@ -6,6 +6,11 @@
       "parts": "Hw_vacuum-(washer|lock|nut)__",
       "role": "vacuum_pump",
       "reason": "These nuts hold the pump on the adapter's studs, so they come off with it."
+    },
+    {
+      "parts": "Baffle__(.*_)?8406R_|Plumbing__AN818-8_Oil_(Supply|Return)_Nut_Cooler$",
+      "role": "baffles:cooler",
+      "reason": "The oil filler tube leans over the oil cooler. As a unit of its own the cooler steps out to the right with its bolts and fittings, then goes up with the other baffles."
     }
   ],
   "leaves_before": [

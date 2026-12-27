@@ -112,6 +112,7 @@ class Story:
     whole: str = r"(?!)"
     streams: tuple[Stream, ...] = ()
     fills: tuple[Fill, ...] = ()
+    in_front: bool = False  # the streams run in front of the cut, over solid conductors, so the cut must not remove them
 
 
 @dataclass(frozen=True)

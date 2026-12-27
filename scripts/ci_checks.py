@@ -155,8 +155,8 @@ CHECKS: tuple[Check, ...] = (
     Check("d2j-accessories", (PY, "scripts/check_d2j_accessories.py", "--out", "{out}/d2j_accessories"), "cad", shard="d2j-castings"),
     Check("d2j-accessories-installed", (PY, "scripts/check_d2j_accessories.py", "--out", "{out}/d2j_accessories_installed", "--installed"),
           "cad", timeout=1800, shard="d2j-accessories"),
-    Check("c172p-filler-regression", (PY, "scripts/check_c172p_filler_mount.py", "--regression-only",
-          "--json", "{out}/c172p-filler.json"), "cad", shard="d2j-accessories"),
+    Check("c172p-filler-mount", (PY, "scripts/check_c172p_filler_mount.py", "--json", "{out}/c172p-filler.json"), "cad",
+          shard="d2j-accessories"),
     Check("d2j-ignition", (PY, "scripts/check_d2j_ignition.py"), "cad", shard="d2j-sump-interface"),
     Check("psh5bd-carburetor", (PY, "scripts/check_bendix_psh5bd.py", "{out}/psh5bd.json"), "cad", timeout=1800,
           shard="psh5bd"),
@@ -164,6 +164,8 @@ CHECKS: tuple[Check, ...] = (
           shard="lw15472"),
     Check("slick-4250-4251", (PY, "scripts/check_slick_4250.py", "{out}/slick_4250.json"), "cad", timeout=1800,
           shard="slick-4250"),
+    Check("slick-6351", (PY, "scripts/check_slick_6351.py", "{out}/slick_6351.json"), "cad", timeout=1800, shard="slick-6351"),
+    Check("rem38e", (PY, "scripts/check_champion_rem38e.py", "{out}/rem38e.json"), "cad", shard="slick-6351"),
     # The cam-driven valve train of both O-320-D2J web models (issue #153): lobes against tappets, the pushrod, rocker
     # and valve chain against each other, and the valves against the piston, across sampled crank angles.
     Check("valvetrain-motion", (PY, "scripts/check_valvetrain_motion.py", "--json", "{out}/valvetrain_motion.json"),
@@ -195,6 +197,9 @@ CHECKS: tuple[Check, ...] = (
     # The O-540-A4E5, a draft: its case halves against the crankshaft, rods, pistons and camshaft over a full cycle.
     Check("o540-case", (PY, "scripts/check_o540_a4e5_case.py", "--json", "{out}/o540_case.json"), "cad", shard="o540", engines=()),
     Check("o540-sump", (PY, "scripts/check_o540_a4e5_sump.py", "--json", "{out}/o540_sump.json"), "cad", shard="o540", engines=()),
+    Check("o540-housing", (PY, "scripts/check_o540_a4e5_housing.py", "--json", "{out}/o540_housing.json"), "cad", shard="o540", engines=()),
+    Check("o540-gears", (PY, "scripts/check_o540_a4e5_gears.py", "--json", "{out}/o540_gears.json"), "cad", shard="o540", engines=()),
+    Check("o540-front", (PY, "scripts/check_o540_a4e5_front.py", "--json", "{out}/o540_front.json"), "cad", shard="o540", engines=()),
     # The four lower ignition leads against the crankcase, the housing and the C172P mount isolators.
     Check("d2j-lower-leads", (PY, "scripts/check_d2j_lower_leads.py", "--json", "{out}/d2j_lower_leads.json"), "cad",
           shard="d2j-sump-interface"),
@@ -209,6 +214,9 @@ CHECKS: tuple[Check, ...] = (
     Check("harness-audit-d2j", (PY, "scripts/check_harness_audit.py", "--engine", "o320-d2j", "--json",
                                 "{out}/harness_audit_d2j.json"), "cad", timeout=2400, shard="o320-engines",
           engines=("lycoming_o320_d2j",)),
+    # The same leads past the fuel pump, which the D2J does not carry.
+    Check("harness-audit-e2d", (PY, "scripts/check_harness_audit.py", "--engine", "o320-e2d", "--json",
+                                "{out}/harness_audit_e2d.json"), "cad", timeout=2400, shard="o320-engines"),
     Check("harness-audit-io320", (PY, "scripts/check_harness_audit.py", "--engine", "io320-b1a", "--json",
                                   "{out}/harness_audit_io320.json"), "cad", timeout=2400, shard="io320-full-assembly",
           engines=("lycoming_io320_b1a",)),

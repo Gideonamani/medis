@@ -10,7 +10,7 @@ The former `codex/issue-7-d2j-closeout` branch and `8125e13` commit did not reso
 | --- | --- |
 | [Corrected datum study](https://drive.google.com/file/d/1vcSi90Jyy8EEBlTgs6h2fg1aUaL_M3kQ/view), `d2j-rear-casting-rebuild.step`, `dowel-orientation-audit.json` | Six-solid reference assembly, Type 1 through-bores and counterbores, gasket handedness, rear bolt openings and housing register locations. Dowel seats are unresolved. |
 | [Closeout CAD and checks](https://drive.google.com/file/d/1C2CPwE6UgzIM8t0i_9pC2r7Auq5QENwT/view), `case-guide-exit-r1.2.step`, `wall/filler-wall-checks.json` | Recover turned boss stations, counterbore and 1.2 mm guide runout. Reference the prior wall and mount-relief checks. |
-| [Revised filler study](https://drive.google.com/file/d/1Kb4IIWR_aiqcZS1OLsCwH1CuAW487OIq/view), `d2j-revised-filler-installed.glb`, `d2j-revised-filler-checks.json` | Recover the 58°/58° orientation, short-tube geometry and full-size withdrawal allowance. Earlier orientation and long-tube tests remain archived. The model now tilts that axis 4.3° about the same seat (62°/55°) so the tube clears C172P 8406R mount bolt 2 and the cap clears the open oil door. |
+| [Revised filler study](https://drive.google.com/file/d/1Kb4IIWR_aiqcZS1OLsCwH1CuAW487OIq/view), `d2j-revised-filler-installed.glb`, `d2j-revised-filler-checks.json` | Recover the 58°/58° orientation, short-tube geometry and full-size withdrawal allowance. Earlier orientation and long-tube tests remain archived. The model turns that axis about the same seat to 66° elevation and 47° aft yaw, so the tube clears the C172P's mount and 8406R mount bolt 2 and the cap clears the open oil door ([below](#filler-axis-155)). |
 | [Refined routing and oil states](https://drive.google.com/file/d/1c2fSN2Yjcp8uKWVUUDExbwrboLcoHyg_/view), `alt-repro/alternator-bracket-fit.glb` | Recover bracket shoe and eye extents, the link pose, the trial hose controls and the intended hot and cold flow sequences. |
 | [Aligned truss and service checks](https://drive.google.com/file/d/1eVuQ9K2mXdv2QHD8maTRi0jnca6O-QFl/view) | Reference the archived tool-radius screens, fan and pulley sampling and a separate trial truss aligned to case mount axes. |
 | [D2J illustrated parts catalog](https://drive.google.com/file/d/1oXslHhjFBcGOwTXqe9-Nr77oHMJ-PpPQ/view), October 21, 2016, Figs. 1 and 13 | Alternate brace and attaching hardware identities, short gage tube and its seals. |
@@ -45,3 +45,20 @@ A shared engine frame and fixed airframe model make this tractable as a paramete
 - `PYTHONPATH=. .venv/bin/python scripts/study_c172p_cooler_refit.py --out build/d2j-routing` checks route candidates on sampled surfaces. Pass its `refit.json` to `scripts/check_c172p_oil_cooler_study.py --refit` for exact solid overlap checks, bend radii, tool envelope screens, and an exchange model of the current trial. The return uses the re-indexed early-airframe MS20825-8 lower tee and its capped leg.
 - The supply trial reaches a 120.9 mm minimum bend, clears the tested solids and leaves room for the 32 mm axial tool screen. The 40 mm screen touches the governor cover. The first return trial reaches a 128.9 mm bend but crosses the port magneto blast tube. A second trial clears the hose and 32 mm tool screen, but its engine elbow crosses the blast tube and its 113.3 mm bend falls below the archived 117.3 mm comparator. Neither trial defines the support anchors or verified flare engagement. Both iterations are in the gallery.
 - See the [draft release review](../../../releases/o320-d2j-casting-and-accessory-review.md) for the standalone and installed release gates.
+
+## Filler axis (#155)
+
+The filler boss is part of the shared wide-deck case, so its direction holds for the O-320-D2J, -D2G, -E2D and -E2H and the O-360-A4M. No drawing or specimen gives the direction: it is `reconstructed`, and the C172P (17274010) is the only installation that limits it. The seat and the documented 10-9/16 in tube length do not change.
+
+| Direction (elevation / aft yaw) | Tube to 0551023-1 mount | Tube to 8406R mount bolt 2 | Service cap allowance to the open oil door |
+|---|---|---|---|
+| 58° / 58°, the archived study | not measured again | overlaps, 35.1 mm³ | not measured again |
+| 62° / 55°, until #155 | **overlaps, 186.8 mm³** | 2.0 mm | 3.0 mm |
+| 66° / 49°, the first trial for #155 | 6.5 mm | 3.8 mm | **overlaps** |
+| 65° / 47° | over 7.5 mm | 0.1 mm | 6.2 mm |
+| **66° / 47°, now** | **8.9 mm** | **2.2 mm** | **1.6 mm** |
+
+- The door figure is the smaller of the 0552173-27 door and its 1552004-32 doubler, with the door open at 90°. The allowance is a 44 mm cylinder; the modelled cap is 33 mm.
+- The dipstick stays 4.3 mm from the lower starboard mount nut and 8.1 mm from the sump, and passes the outer door by 42.4 mm when fully withdrawn.
+- Checked with the vacuum pump, its two lines and the tachometer cable of #561 fitted: none comes within 12 mm.
+- To confirm: the boss direction on a real case or a dimensioned drawing.

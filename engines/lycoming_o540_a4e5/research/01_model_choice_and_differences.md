@@ -45,6 +45,14 @@ It is **kind C**: the same family with other proportions, here another number of
 | Lycoming SSP-110-3 | Model differences | O-540 table | `lyc-ssp-110-3` |
 | Lycoming SI 1060U, SI 1098Q | Pushrods; propeller flange bushings | Tables | `lyc-si-1060u`, `lyc-si-1098q` |
 | MA-4-5 research dossier, compiled for MEDIS, supplied by the owner on 26 December 2026 | Flange pattern, bowl, inner parts and motions of the carburetor. A guide to primary sources, not one itself | Sections 1, 4 and 5 | `medis-ma-4-5-dossier` |
+| Slick 6351 research dossier, compiled for MEDIS, supplied by the owner on 26 December 2026 | Parts list, inner parts, limits and motions of both magnetos. Outside sizes and tooth counts are open. A guide, not a primary source | Sections 1 to 6 | `medis-slick-6351-dossier` |
+| ERB-8011 research dossier, compiled for MEDIS, supplied by the owner on 26 December 2026 | Identity, pinion and inner parts of the starter `31B26040`. It calls the 12 V ERZ-8011, which `accessories/kelly_erz_8011` draws, the same outside. Outside sizes and mounting pattern are open. A guide, not a primary source | Sections 1 to 5 | `medis-erb-8011-dossier` |
+| B-4-2 research dossier, compiled for MEDIS, supplied by the owner on 26 December 2026 | A propeller governor for the pad. It is listed for the PA-24-250's O-540-A1A, driven at 0.895 to 1. This engine drives its governor at 0.947 to 1, so whether a B-4-2 is approved on it is open. A guide, not a primary source | Sections 1 to 5 | `medis-b-4-2-dossier` |
+| F-4-13 research dossier, compiled for MEDIS, supplied by the owner on 26 December 2026 | The better candidate for the pad: listed for the PA-28-235's wide-deck O-540-B at 0.947 to 1, the ratio this engine drives its governor at. It does not name the O-540-A4E5. It sends oil to raise the blade angle, for a propeller without counterweights, the reverse of the B-4-2, so the propeller settles the choice. A guide, not a primary source | Sections 1, 4 and 5 | `medis-f-4-13-dossier` |
+| M-2962 and M-2961 research dossier, compiled for MEDIS, supplied by the owner on 26 December 2026 | The harnesses `67U20638` (right) and `67U20639` (left): six 5 mm leads each, three `M-1553` cap screws, 5/8-24 plug nuts, clamps. It pairs the left with a 6351 and the right with a 6350 (`66LP-0SCNN`, no impulse coupling); PC-515-A4E5 Fig. 21 lists two 6351s for this engine, and that is what is drawn. Its list of 540 engines does not name the A4E5. Lead lengths and tower order are open. A guide, not a primary source | Sections 1, 4 and 5 | `medis-m-2962-m-2961-dossier` |
+| REM38E research dossier, compiled for MEDIS, supplied by the owner on 26 December 2026 | The spark plug: 18 mm x 1.5 thread, 1/2 in reach, 7/8 in hexagon, 5/8-24 barrel (which fits the harness dossier's plug nuts), 0.016 to 0.022 in gap, 420 in-lb. Overall length and barrel diameter are open. See the reach conflict in open point 11. A guide, not a primary source | Sections 1, 4 and 5 | `medis-rem38e-dossier` |
+| 53E22144 research dossier, compiled for MEDIS, supplied by the owner on 26 December 2026 | The oil cooler bypass valve: 1.00-14 thread, 1-1/4 in hexagon, at least 0.160 in travel, closed at 185 °F, relief at 60 to 90 psi. The last two agree with 60297-43 (printed p. 14: 185 °F, 75 ± 15 psi). Overall length, springs and tip angle are open. A guide, not a primary source | Sections 1, 2 and 4 | `medis-53e22144-dossier` |
+| O-540 primer system research dossier, compiled for MEDIS, supplied by the owner on 26 December 2026 | Tube bore and wall, nozzle envelope, bend and clearance limits. **Not its parts list**, which is for other O-540s: see open point 12. A guide, not a primary source | Sections 4, 5 and 7 | `medis-o540-primer-dossier` |
 | Two 540 family references, supplied by the owner | A second opinion on the choice and the sizes | See below | `medis-540-family-reference`, `medis-540-powerplant-reference` |
 | Nineteen photographs of 540 parts, supplied by the owner | Crankshaft, sump, case, gears, mounts | See below | `lyc-540-photos-2026-12-26` |
 | NTSB laboratory report 24-089 | The parallel-valve cylinder in section | Figures | `ntsb-mlfr-24-089` |
@@ -133,7 +141,7 @@ The shared housing gasket means the rear joint has the same outline.
 |---|---|---|---|---|
 | Crankcase | `11B20061-1SH` | `11E24101-S1-S` | One more bay; governor pad on the front left | Figs. 3 and 7; side and top views |
 | Crankshaft | `13B47134` | `13E47622` | Six throws; ears for two counterweights at the rear web; hollow nose with a plug, for the propeller oil | Fig. 5 |
-| Counterweights | None | `LW-19227` ×2, on rollers | New. They swing, so they must be separate parts | Fig. 5 |
+| Counterweights | None | `LW-19227` ×2, on rollers | Done, separate parts ([dossier 08](08_counterweights.md)) | Fig. 5 |
 | Crankshaft gear | `13S19646` | `13S19647` | Tooth count not published | Fig. 5 |
 | Camshaft | `LW-18840` or `15M23452` | `15N23374` | Twelve lobes, or fewer if some are shared, and a gear for the governor drive | Fig. 6 |
 | Idler gears | `74996` | `71668` ×2 | They turn the magnetos at 1.5 to 1 | Fig. 6 |
@@ -150,15 +158,27 @@ The shared housing gasket means the rear joint has the same outline.
 ## Open points, most useful first
 
 1. **Photographs.** Mostly answered by the owner's set of 26 December 2026 (below). Still useful: the crankshaft square from the side with a ruler, the rear of the engine square on with the housing off, and the camshaft with its gear.
-2. **Counterweights.** The parts list has two rollers of the 6.3 order and two of the 5.1. The manual says "one 5th order and one 6th order". How far each swings is not published; draw them at rest. Photographs show where they hang: both on the long web between crankpins 5 and 6.
+2. **Counterweights, settled** in [dossier 08](08_counterweights.md). The parts list has two rollers of the 6.3 order and two of the 5.1. The manual says "one 5th order and one 6th order". How far each swings is not published; draw them at rest. Photographs show where they hang: both on the long web between crankpins 5 and 6.
 3. **Gear teeth, partly.** Not published for `13S19647`, `71668` or the camshaft gear. On an IO-540 the upper row of a crankshaft idler has **36** (33 in sight, room for 3 behind its hub). A loose gear sold as an IO-540-C4B5 camshaft gear has **34**, but nothing confirms which gear it is. The idler's lower row and the crankshaft gear are too hidden to count. The camshaft at half speed and the magnetos at 1.5 to 1 must both come out before any count is used.
 4. **Propeller flange bushings.** The catalogue lists `75656-S` ×4, `72155-S` and `75657-S`. SI 1098Q gives `72062-S` and `72061-S` for this model. Both may be current at different dates.
 5. **Magneto.** 6351 in the catalogue (April 2012), S6LN-21 in the manual (June 2012), and the harness is called Slick M-2961/M-2962. The body is assumed alike.
 6. **Mount positions, mostly settled.** The brackets and the pads on the case are in [dossier 02](02_engine_mount_brackets.md). They are separate castings, not the four-cylinder ears, so `mount_flange.py`'s ears must not be used for a six. The case's rear face is settled too: 99.5 mm behind the last cylinder ([dossier 04](04_sizes_and_stations.md)). Still open: the sump's two pads.
 7. **Crankpin.** Settled together with the A4M's.
 8. **Carburetor.** The MA-4-5 dossier leaves the bore, the flange thickness, the lower flange and the outside sizes open, and gives two weights (7 lb boxed, 3.05 lb). It shows what looks like one photograph under two part numbers (10-5284-1 and 10-4893-1), so do not use it to tell them apart. A real MA-4-5 would serve the O-360-A4M as well as this engine.
-
 9. **Weight.** 406 lb in 60297-43. The owner's family reference quotes 375 lb from E-295, which is not held here. Settle which accessories each includes before using either for mass or balance.
+10. **Governor and harness fit.** Governor and aircraft: [dossier 11](11_aircraft_and_governor.md) recommends the PCU5000 body and the Comanche 250. The harness dossier does not name the A4E5.
+11. **Spark plug reach.** 60297-43 printed p. 2 says "long reach" plugs. PC-515-A4E5 Fig. 21 lists the `REM38E`, which is a short reach plug (1/2 in), and its dossier quotes SI 1042AI as approving short reach for the O-540-A. Use the `REM38E`; the part number is the more specific source. Reading SI 1042AI's own table for the A4E5 would close this.
+12. **Primer parts.** The primer dossier read the catalogues of other O-540s. PC-515-A4E5 Fig. 20 is this engine's list, and it wins:
+
+    | Item | Dossier, O-540-A | PC-515-A4E5 Fig. 20 |
+    |---|---|---|
+    | Tubes to cylinders 5 and 6, and the left intermediate | `LW-12098-0-120`, 12.0 in | `LW-12098-0-130`, **13.0 in** |
+    | Tees | `STD-853` ×3 | `STD-853` ×2 and one `LW-18071` |
+    | Clamp nut | `AN365-632A` | `MS21044N06` |
+    | Sealing cap | none | `61597` ×1 |
+
+    The tubes to cylinders 3 (16.0 in) and 4 (19.0 in), the right intermediate (10.0 in), the sleeves, clamps, screws, nozzles and the plugs `1102` ×2 agree. The dash number is the length in eighths of an inch. 60297-43 (printed p. 13) calls the primer system special equipment on the four rear cylinders.
+13. **Bypass valve position.** PC-515-A4E5 Fig. 18 fits the valve with the spin-on filter base `77852`, and lists a plug `62417`, "oil cooler bypass". The figure's text does not say which opening the plug closes. Look at the drawing before building either. 60297-43 (printed p. 14) calls the valve optional.
 
 ## Checked against the owner's 540 family research
 
@@ -191,7 +211,7 @@ Nineteen photographs, `lyc-540-photos-2026-12-26`, with the page each came from.
 | 01, 17: IO-540 from below | The sump opening spans the two rear pairs of cylinders and ends behind the front pair, where the case is closed underneath. Three pairs of open brackets inside, along the split | Shape only |
 | 04, 05: mount eyes | Upper mounts are separate castings bolted to the case. The loose one, sold as `70456`, has a flat round face, one bore and two bolt holes in its foot | `70456` is not in PC-515-A4E5 |
 
-**For the shared crankshaft (#551):** its layout for a six is the real one. The counterweight lugs are not drawn yet.
+**For the shared crankshaft (#551):** its layout for a six is the real one. The counterweight lugs are drawn too ([dossier 08](08_counterweights.md)).
 
 **For the case (step 2):** two inner walls instead of one. The sump opening starts behind the front pair of cylinders, as on our four-cylinder cases, and is one pair longer.
 
@@ -215,7 +235,7 @@ Order of work proposed, one pull request each. The first three change no existin
 2. The case takes its number of bays from the same list. **Done, #555:** a test six, the O-320-D2J's case one pair of cylinders longer, builds as one valid solid per half.
 3. Checks and web flows read the list too. **Done, #568:** a test six gets all six cylinders in every flow, caption and parts count, and the fours' flows come out byte for byte the same.
 4. The A4E5's `spec.py`, `interfaces.py` and `engine.json`, with clearances inside the case. **Done, #572** ([dossier 04](04_sizes_and_stations.md)).
-5. New parts: sump (**done, #581**, [dossier 05](05_oil_sump.md)), housing, counterweights, governor drive, mounts, side dipstick, magneto drives.
+5. New parts: sump (**done, #581**, [dossier 05](05_oil_sump.md)), housing, counterweights (**done, #593**, [dossier 08](08_counterweights.md)), magneto drives (**done, #593**, [dossier 09](09_magnetos_and_drives.md)), governor drive, side dipstick, oil filler, lifting straps and starter ring (**done, #566**, [dossier 10](10_governor_drive_and_front_end.md)). Left: harnesses, spark plugs (the plug itself is modelled, #609: `accessories/champion_rem38e/`; fitting it is next), primer lines and the alternator's bracket.
 6. Assembly, exploded view, motion and preview.
 
 The cost to CI: steps 1 to 3 touch every engine, so they run the full checks once each. After that the O-540 adds its own checks only, and it reuses the A4M's cylinder, rod and piston results where the inputs are the same.

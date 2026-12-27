@@ -17,14 +17,14 @@ bolted brackets, `mount_bracket`), the four's oil filler, its gear teeth, and it
 from __future__ import annotations
 
 from core.engine_interface import CylinderStation, TappetGuide, flat_engine_cylinders
-from families.lycoming_parallel_valve.wide_deck import interfaces as FOUR
+from families.lycoming_parallel_valve.wide_deck import interfaces as FOUR, six_gear_train
 from families.lycoming_parallel_valve.wide_deck.spec import S
 
 LEFT_OUT = ("DATUMS", "ALT_ADJUSTING_BOSS", "X_CENTER_MAIN_CENTER", "X_CENTER_MAIN_START", "X_CENTER_MAIN_END", "LIFTING_STRAP_BOLT_X",
             "X_TIMING_GEAR_CENTER", "GOVERNOR_MOUNT_YZ", "FUEL_PUMP_MOUNT_YZ", "VACUUM_MOUNT_YZ", "GOV_OIL_BOSS_XYZ",
-            "FILLER", "COOLER_LANDS", "OIL_COOLER_PORTS", "OIL_SCREEN_MOUNT_YZ", "REAR_GASKET_TRACE",
+            "FILLER", "OIL_COOLER_PORTS", "OIL_SCREEN_MOUNT_YZ",
             "CRANK_GEAR_TEETH", "IDLER_GEAR_TEETH", "CAM_GEAR_TEETH", "CRANK_GEAR_PD", "IDLER_GEAR_PD", "CAM_GEAR_PD",
-            "SUMP_CASE_BOLT_XY", "X_ACCESSORY_BACK", "ACCESSORY_HOUSING_OPTIONS", "OIL_RELIEF_BOSS_XYZ", "PROP_FLANGE_BUSHINGS")
+            "SUMP_CASE_BOLT_XY", "X_ACCESSORY_BACK", "IDLER_GEAR_CENTERS_YZ", "ACCESSORY_HOUSING_OPTIONS", "OIL_RELIEF_BOSS_XYZ", "PROP_FLANGE_BUSHINGS")
 LEFT_OUT_STARTS = ("DYNAFOCAL", "X_DYNAFOCAL", "LEGACY", "OIL_FILLER", "MAGNETO", "REBUILT_COOLER")
 globals().update({n: getattr(FOUR, n) for n in FOUR.__all__
                   if n.isupper() and n not in LEFT_OUT and not n.startswith(LEFT_OUT_STARTS)})
@@ -49,6 +49,7 @@ def tappet_guide_at(station: CylinderStation, index: int) -> TappetGuide:
 
 X_CYL5, X_CYL6 = FOUR.X_CYL3 - PITCH, FOUR.X_CYL4 - PITCH
 CENTER_MAINS = tuple((FOUR.X_CENTER_MAIN_START - k * PITCH, FOUR.X_CENTER_MAIN_END - k * PITCH) for k in (0, 1))
+COUNTERWEIGHT_BAYS = (2,)  # documented: PC-515-A4E5 Fig. 5 and SI 1012L Fig. 2, on the web between crankpins 5 and 6
 
 # The crankshaft's rear end: one pitch further back, no more (documented: SB 475C Fig. 7, 21.094 - 13.962 = 7.132 in).
 # Its gear's teeth stand where the four's do, 7 to 19 mm behind it (SB 475C Fig. 5, at the scale of its own dimensions).
@@ -58,9 +59,23 @@ X_REAR_MAIN_END = FOUR.X_REAR_MAIN_END - PITCH
 X_REAR_PILOT_SEAT = FOUR.X_REAR_PILOT_SEAT - PITCH
 X_CRANK_GEAR_HUB_AFT = FOUR.X_CRANK_GEAR_HUB_AFT - PITCH
 
+# The front end stands further forward than the four's model, and the front bearing starts there (dossier 10 of the O-540-A4E5).
+# reconstructed: the case's nose reads 17.6 and 17 mm ahead of ours in PC-515-A4E5 Figs. 7 and 2, and the propeller flange
+# 16.6 in the side view of 60297-43 and 17 from its published length, 37.22 in to the magnetos' ends.
+NOSE_AHEAD = 17.0
+X_CRANKCASE_NOSE = FOUR.X_CRANKCASE_NOSE + NOSE_AHEAD
+X_PROP_FLANGE_FRONT = FOUR.X_PROP_FLANGE_FRONT + NOSE_AHEAD
+X_PROP_FLANGE_BACK = FOUR.X_PROP_FLANGE_BACK + NOSE_AHEAD
+X_OIL_SLINGER_FWD = FOUR.X_OIL_SLINGER_FWD + NOSE_AHEAD
+X_OIL_SLINGER_AFT = FOUR.X_OIL_SLINGER_AFT + NOSE_AHEAD
+X_OIL_SLINGER_CENTER = FOUR.X_OIL_SLINGER_CENTER + NOSE_AHEAD
+X_FRONT_MAIN_START = FOUR.X_FRONT_MAIN_START + NOSE_AHEAD
+
 X_CRANKCASE_REAR = X_CYL6 - REAR_FACE_BEHIND_LAST
 X_REAR_WALL = FOUR.X_CRANKCASE_REAR - PITCH  # where a four's rear face would be, which the bosses round the bearing are placed from
 SUMP_FLANGE_X_MIN = X_CRANKCASE_REAR
+
+IDLER_GEAR_CENTERS_YZ = (six_gear_train.IDLER_LEFT_YZ, six_gear_train.IDLER_RIGHT_YZ)
 
 THRU_STUD_BULKHEAD_XS = (*FOUR.THRU_STUD_BULKHEAD_XS[:2], *(x - PITCH for x in FOUR.THRU_STUD_BULKHEAD_XS[1:]))
 

@@ -18,8 +18,8 @@ class PortPilotTest(unittest.TestCase):
         for got, want in zip(P.magneto_mounts_yzc(), I.MAGNETO_MOUNTS_YZC, strict=True):
             for g, w in zip(got, want, strict=True):
                 self.assertAlmostEqual(g, w, places=9)
-        self.assertAlmostEqual(P.magneto_pad_x(), I.X_ACCESSORY_BACK - P.MAGNETO_PAD_STANDOFF, places=9)
-        self.assertAlmostEqual(P.magneto_tower_x(), P.magneto_pad_x() - 95.0, places=9)
+        self.assertAlmostEqual(P.magneto_pad_x(), P.HOUSING_FACE_X - 28.0, places=9)
+        self.assertAlmostEqual(P.magneto_tower_x(), P.magneto_pad_x() - 22.225 - 83.0, places=9)
 
     def test_standard_ignition_banks(self) -> None:
         left = {(2, True), (4, True), (1, False), (3, False)}
@@ -51,7 +51,7 @@ class PortPilotTest(unittest.TestCase):
     def test_magneto_studs_sit_at_register_clock_plus_minus_90(self) -> None:
         for side, (y, z, clock) in zip(("left", "right"), P.magneto_mounts_yzc(), strict=True):
             studs = P.magneto_pad(side).world_holes()
-            want = [(43.0 * math.sin(math.radians(a)), 43.0 * math.cos(math.radians(a))) for a in (clock + 90, clock + 270)]
+            want = [(53.9 * math.sin(math.radians(a)), 53.9 * math.cos(math.radians(a))) for a in (clock + 90, clock + 270)]
             for (_, sy, sz), (dy, dz) in zip(studs, want, strict=True):
                 self.assertAlmostEqual(sy - y, dy, places=6)
                 self.assertAlmostEqual(sz - z, dz, places=6)
