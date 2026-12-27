@@ -166,7 +166,7 @@ The shared housing gasket means the rear joint has the same outline.
 7. **Crankpin.** Settled together with the A4M's.
 8. **Carburetor.** The MA-4-5 dossier leaves the bore, the flange thickness, the lower flange and the outside sizes open, and gives two weights (7 lb boxed, 3.05 lb). It shows what looks like one photograph under two part numbers (10-5284-1 and 10-4893-1), so do not use it to tell them apart. A real MA-4-5 would serve the O-360-A4M as well as this engine.
 9. **Weight.** 406 lb in 60297-43. The owner's family reference quotes 375 lb from E-295, which is not held here. Settle which accessories each includes before using either for mass or balance.
-10. **Governor and harness fit.** See their rows in the sources table: neither dossier names the A4E5.
+10. **Governor and harness fit.** Governor and aircraft: [dossier 11](11_aircraft_and_governor.md) recommends the PCU5000 body and the Comanche 250. The harness dossier does not name the A4E5.
 11. **Spark plug reach.** 60297-43 printed p. 2 says "long reach" plugs. PC-515-A4E5 Fig. 21 lists the `REM38E`, which is a short reach plug (1/2 in), and its dossier quotes SI 1042AI as approving short reach for the O-540-A. Use the `REM38E`; the part number is the more specific source. Reading SI 1042AI's own table for the A4E5 would close this.
 12. **Primer parts.** The primer dossier read the catalogues of other O-540s. PC-515-A4E5 Fig. 20 is this engine's list, and it wins:
 
