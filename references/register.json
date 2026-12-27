@@ -820,7 +820,8 @@
         "engines/lycoming_o360_a4m/research/01_model_choice_and_differences.md",
         "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md",
         "engines/lycoming_o540_a4e5/research/02_engine_mount_brackets.md",
-        "engines/lycoming_o540_a4e5/spec.py"
+        "engines/lycoming_o540_a4e5/spec.py",
+        "engines/lycoming_o540_a4e5/research/11_aircraft_and_governor.md"
       ]
     },
     {
@@ -2625,7 +2626,8 @@
       },
       "integrity_check": "2026-12-26: Hash computed from the copy uploaded; Drive reports the same byte count.",
       "cited_by": [
-        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md"
+        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md",
+        "engines/lycoming_o540_a4e5/research/11_aircraft_and_governor.md"
       ]
     },
     {
@@ -2657,7 +2659,104 @@
       },
       "integrity_check": "2026-12-26: Hash computed from the copy uploaded; Drive reports the same byte count.",
       "cited_by": [
-        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md"
+        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md",
+        "engines/lycoming_o540_a4e5/research/11_aircraft_and_governor.md"
+      ]
+    },
+    {
+      "id": "medis-atf4-13-dossier",
+      "doc_no": "PCU5000 ATF4-13 research dossier",
+      "title": "Component Research Dossier: PCU5000 / Aero Technologies ATF4-13 Governor",
+      "publisher": "Compiled for MEDIS; supplied by the owner",
+      "kind": "research-dossier",
+      "edition": "Compiled 27 December 2026",
+      "applicability": "PCU5000 ATF4-13, approved in place of the F-4-13 on the Piper PA-28-235 with a wide-deck engine, 0.947 to 1",
+      "purpose": "A compiled guide, not a primary source: the outside sizes of the PCU5000 body, its parts by number and its motions. Check a value at its source before a model relies on it.",
+      "supports": [
+        "lycoming_o540_a4e5"
+      ],
+      "source": {
+        "landing_url": null,
+        "retrieved": "2026-12-27",
+        "provenance": "Supplied by the owner on 27 December 2026; who compiled it was not recorded"
+      },
+      "file": {
+        "name": "MEDIS_PCU5000_ATF4-13_Research_Dossier.pdf",
+        "bytes": 3054340,
+        "pages": 6,
+        "sha256": "c5e3d58eeed1705a1bada6b018f40fcd71aa7b7d8c1530b937d2108f58810c35"
+      },
+      "drive": {
+        "id": "1KoKQ4CgiYdWvlG3CvJgyAraF8y1jeEca",
+        "path": "MEDIS/Reference/Accessory makers/MEDIS_PCU5000_ATF4-13_Research_Dossier.pdf"
+      },
+      "integrity_check": "2026-12-27: Hash computed from the copy uploaded; Drive reports the same byte count.",
+      "cited_by": [
+        "engines/lycoming_o540_a4e5/research/11_aircraft_and_governor.md"
+      ]
+    },
+    {
+      "id": "medis-atf210761-dossier",
+      "doc_no": "PCU5000 ATF210761 research dossier",
+      "title": "Component Research Dossier: PCU5000 / Aero Technologies ATF210761 Governor",
+      "publisher": "Compiled for MEDIS; supplied by the owner",
+      "kind": "research-dossier",
+      "edition": "Compiled 27 December 2026",
+      "applicability": "PCU5000 ATF210761, approved in place of the Woodward F210761 on the SOCATA TB 20 and TB 21, 0.947 to 1",
+      "purpose": "A compiled guide, not a primary source: the same PCU5000 body as the ATF4-13, set for the TB 20 and TB 21. Check a value at its source before a model relies on it.",
+      "supports": [
+        "lycoming_o540_a4e5"
+      ],
+      "source": {
+        "landing_url": null,
+        "retrieved": "2026-12-27",
+        "provenance": "Supplied by the owner on 27 December 2026; who compiled it was not recorded"
+      },
+      "file": {
+        "name": "MEDIS_PCU5000_ATF210761_Research_Dossier.pdf",
+        "bytes": 3074117,
+        "pages": 6,
+        "sha256": "a2751c10fd6b13364f03e15baf6acc3c858bc45bc62ff20a4cdb210e54fe3154"
+      },
+      "drive": {
+        "id": "1CEEmjLODRHANulTPhiS8OrjHucu-Qeqk",
+        "path": "MEDIS/Reference/Accessory makers/MEDIS_PCU5000_ATF210761_Research_Dossier.pdf"
+      },
+      "integrity_check": "2026-12-27: Hash computed from the copy uploaded; Drive reports the same byte count.",
+      "cited_by": [
+        "engines/lycoming_o540_a4e5/research/11_aircraft_and_governor.md"
+      ]
+    },
+    {
+      "id": "medis-f210761-dossier",
+      "doc_no": "F210761 research dossier",
+      "title": "Component Research Dossier: Woodward / Ontic F210761 Propeller Governor",
+      "publisher": "Compiled for MEDIS; supplied by the owner",
+      "kind": "research-dossier",
+      "edition": "Compiled 27 December 2026",
+      "applicability": "Woodward F210761, for the fuel-injected IO-540-C4 and TIO-540-AB1AD of the SOCATA TB 20 and TB 21, 0.947 to 1",
+      "purpose": "A compiled guide, not a primary source: the pad's bolt pattern and oil ports, inner parts by number and motions. Its outside sizes are open. Check a value at its source before a model relies on it.",
+      "supports": [
+        "lycoming_o540_a4e5"
+      ],
+      "source": {
+        "landing_url": null,
+        "retrieved": "2026-12-27",
+        "provenance": "Supplied by the owner on 27 December 2026; who compiled it was not recorded"
+      },
+      "file": {
+        "name": "MEDIS_Woodward_F210761_Research_Dossier.pdf",
+        "bytes": 1742973,
+        "pages": 9,
+        "sha256": "1fb8124b176298fa9d3c752d8302d543aa14757d8219c08619492e69e0abf5b5"
+      },
+      "drive": {
+        "id": "1Fc3MaumUerni2bRrhUcZMY6jj6PyEaZi",
+        "path": "MEDIS/Reference/Accessory makers/MEDIS_Woodward_F210761_Research_Dossier.pdf"
+      },
+      "integrity_check": "2026-12-27: Hash computed from the copy uploaded; Drive reports the same byte count.",
+      "cited_by": [
+        "engines/lycoming_o540_a4e5/research/11_aircraft_and_governor.md"
       ]
     },
     {
