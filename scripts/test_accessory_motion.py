@@ -42,6 +42,18 @@ class Lessons(unittest.TestCase):
                     self.assertTrue(all(0 <= rate <= 1 for _, rate in stream.rate), stream.name)
                     self.assertTrue(all(a != b for a, b in zip(stream.points, stream.points[1:])), stream.name)
 
+    def test_no_flow_is_cut_away_with_the_model(self):
+        """The viewer removes what stands in front of the cut, flows too, unless the story says they run there on purpose."""
+        for model, accessory in ACCESSORIES.items():
+            story = accessory.story
+            if story is None or story.in_front:
+                continue
+            axis, at, lower = story.cut
+            self.assertEqual((axis, lower), ("z", True), model)
+            for stream in story.streams:
+                with self.subTest(f"{model}: {stream.name}"):
+                    self.assertTrue(any(-y <= at for _, y, _ in stream.points))  # glTF z is minus CAD y
+
     def test_carburetor_is_built_whole_and_opens_its_lesson_in_section(self):
         carburetor = ACCESSORIES["bendix-psh5bd-carburetor"]
         self.assertEqual(len(carburetor.story.stages), 9)

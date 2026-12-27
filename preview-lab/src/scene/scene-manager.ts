@@ -829,10 +829,10 @@ export class SceneManager {
     return [this.sectionPlane];
   }
 
-  /** Chamber colours and flows are cut with the model they sit in. */
+  /** Chamber colours and flows are cut with the model they sit in, but not those drawn in front of the cut. */
   private clipMotionHelpers(planes: THREE.Plane[]): void {
     this.modelRoot?.traverse((node) => {
-      if (typeof node.userData?.motion_helper !== 'string' || !(node instanceof THREE.Mesh)) return;
+      if (typeof node.userData?.motion_helper !== 'string' || node.userData.in_front || !(node instanceof THREE.Mesh)) return;
       for (const material of Array.isArray(node.material) ? node.material : [node.material]) {
         const changed = (material.clippingPlanes?.length ?? 0) !== planes.length;
         material.clippingPlanes = planes.length ? planes : null;

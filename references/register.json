@@ -2721,7 +2721,40 @@
       },
       "integrity_check": "2026-12-26: Hash computed from the copy uploaded; Drive reports the same byte count.",
       "cited_by": [
-        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md"
+        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md",
+        "accessories/champion_rem38e/research/01_rem38e.md"
+      ]
+    },
+    {
+      "id": "medis-rem38e-scaled-photo",
+      "doc_no": "REM38E scaled photograph",
+      "title": "Champion REM38E spark plug beside a forensic scale",
+      "publisher": "Supplied by the owner",
+      "kind": "photo-set",
+      "edition": "Undated, one photograph",
+      "applicability": "Champion REM38E with its copper gasket, side view",
+      "purpose": "Every outside size of the plug. The scale reads 12.44 pixels to the millimetre and gives 18.1 mm for the 18 mm thread and 15.8 mm for the 5/8 in one.",
+      "supports": [
+        "lycoming_o540_a4e5"
+      ],
+      "source": {
+        "landing_url": null,
+        "download_url": null,
+        "retrieved": "2026-12-26",
+        "provenance": "Supplied by the owner with their own readings; the photographer was not recorded. Kept for reference only."
+      },
+      "file": {
+        "name": "Champion_REM38E_scaled_photo.jpg",
+        "bytes": 142656,
+        "sha256": "6b9949b3b0610a59986056a54af748f1e2ac8b967cb62e3485a3e8117a689751"
+      },
+      "drive": {
+        "id": "1NzZehG4Zv7WLe4UgQj052PMbhcIoJDWQ",
+        "path": "MEDIS/Reference/Accessory makers/Champion_REM38E_scaled_photo.jpg"
+      },
+      "integrity_check": "2026-12-26: uploaded by content hash; Drive reports the same byte count.",
+      "cited_by": [
+        "accessories/champion_rem38e/research/01_rem38e.md"
       ]
     },
     {

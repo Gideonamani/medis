@@ -28,7 +28,7 @@ def _linear(color: str, alpha: float):
 
 class _Drawer:
     def __init__(self, model):
-        self.model, self.doc, self.materials = model, model.doc, {}
+        self.model, self.doc, self.materials, self.extras = model, model.doc, {}, {"motion_helper": CLIP}
 
     def material(self, color: str, alpha: float) -> int:
         key = (color, alpha)
@@ -53,7 +53,7 @@ class _Drawer:
 
     def node(self, name: str, mesh: int) -> int:
         self.doc["nodes"].append({"name": name, "mesh": mesh, "scale": [0.0, 0.0, 0.0],
-                                  "extras": {"motion_helper": CLIP}})
+                                  "extras": dict(self.extras)})
         index = len(self.doc["nodes"]) - 1
         self.model.scene["nodes"].append(index)
         return index
@@ -149,6 +149,8 @@ def story_tracks(model, story, duration: float):
     for fill in story.fills:
         yield _shown(drawer.node(f"Chamber {fill.name}", drawer.mesh(_fill_triangles(fill), fill.color, 0.55)),
                      duration)
+    if story.in_front:
+        drawer.extras["in_front"] = True
     for stream in story.streams:
         if stream.guide:
             vertices, _, _ = _tube_mesh_data([_gltf(p) for p in stream.points], radius=stream.guide / 1000, radial=8)

@@ -237,6 +237,7 @@ def _story() -> Story:
                r"lower_protector|nut|lockwasher)|(diaphragm|oil_seal|arm_return|inlet_valve|outlet_valve)_spring_turn_\d|"
                r"(inlet|outlet)_valve_disc|61544_plunger|idler_hub_eccentric_stand_in|(clamp|cover)_screw_\d|STD-1882_screw_\d)$"),
         streams=_streams(),
+        in_front=True,
         fills=_fills(),
     )
 

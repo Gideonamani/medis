@@ -99,6 +99,7 @@ def _story() -> Story:
         cut=("z", 0.0, True),   # through the rotor's and the distributor's axes, seen from -y; the moving parts stay whole
         whole=rf"^({whole})$",
         streams=_streams(),
+        in_front=True,
     )
 
 
