@@ -231,7 +231,7 @@ class ElectricalTests(unittest.TestCase):
 
     def test_the_starter_has_a_square_of_three_studs_and_a_bolt(self):
         places = {*I.STARTER_STUDS_XY, I.STARTER_BOLT_XY}
-        self.assertEqual(places, {(x, y) for x in (-36.0, -116.0) for y in (32.0, 106.0)})
+        self.assertEqual(places, {(x, y) for x in (-56.0, -136.0) for y in (32.0, 106.0)})
 
     def test_the_magneto_turns_at_crank_speed(self):
         self.assertEqual(I.GEAR_TRAIN.speed("magneto"), -I.GEAR_TRAIN.speed("crank"))

@@ -57,7 +57,7 @@ The pad stood 95 mm behind the ring before the ring moved, which the starters' r
 
 ## Engines that differ
 
-- **O-320-H2AD:** another case, measured from its own figure. Its nose stands 195.6 mm ahead of cylinder 1, against 200 mm for these engines, and its slinger 16 to 25.6 mm behind the nose, against 20 to 30.5. Its case changes only at the starter pad, which is taken to be in the D2J's place. It shares the nose-to-flange distance and the starter support.
+- **O-320-H2AD:** another case, measured from its own figure. Its nose stands 195.6 mm ahead of cylinder 1, against 200 mm for these engines, and its slinger 16 to 25.6 mm behind the nose, against 20 to 30.5. It shares the nose-to-flange distance and the starter support, so its flange moves 2 mm forward and its ring gear 4 mm back. Its case changes only at the starter pad, which follows its ring: middle −96, was −92.
 - **O-540-A4E5:** keeps its own readings, nose +17 and flange +51. Its slinger still stands 10 mm behind the nose, where the fours read 20. That has not been read on a six.
 
 ## Not settled
