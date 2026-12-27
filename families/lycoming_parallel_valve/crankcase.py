@@ -174,18 +174,20 @@ def _make_spline_half_face_yz(
     outer_pts_uz: list[tuple[float, float]],
     x: float,
 ) -> bd.Face:
-    """Create an organic C2 smooth half-section face in YZ plane at `x`.
+    """A smooth half-section face in the YZ plane at `x`: one spline below the crankshaft's level, one above, and a closing line.
 
-    Bounded by EXACTLY 2 edges (one smooth `Spline` + one closing `Line` along `u_min`),
-    producing seamless single-surface NURBS lofts with zero polygonal facets and 100%
-    matched topology across stations.
+    The two meet at the point on z = 0, where the side stands upright. So a change below leaves the upper curve exactly as
+    it was, and two bodies that share it meet without a step.
     """
-    pts = [(side * u, z) for u, z in outer_pts_uz]
-    if side < 0:
-        pts = list(reversed(pts))
-    e_curve = bd.Edge.make_spline([bd.Vector(y, z, 0.0) for y, z in pts])
-    e_close = bd.Edge.make_line(bd.Vector(pts[-1][0], pts[-1][1], 0.0), bd.Vector(pts[0][0], pts[0][1], 0.0))
-    wire = bd.Wire([e_curve, e_close])
+    k, = [i for i, (_, z) in enumerate(outer_pts_uz) if z == 0.0]
+    at = lambda pts: [bd.Vector(side * u, z, 0.0) for u, z in pts]
+    low, high = at(outer_pts_uz[: k + 1]), at(outer_pts_uz[k:])
+    up = bd.Vector(0.0, 1.0, 0.0)
+    wire = bd.Wire([
+        bd.Edge.make_spline(low, tangents=[bd.Vector(float(side), 0.0, 0.0), up]),
+        bd.Edge.make_spline(high, tangents=[up, (high[-1] - high[-2]).normalized()]),
+        bd.Edge.make_line(high[-1], low[0]),
+    ])
     face = bd.Face(wire)
     if face.normal_at().Z < 0:
         face = -face

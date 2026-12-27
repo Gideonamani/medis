@@ -212,7 +212,7 @@ def relieve_parts(parts: list[bd.Shape], voids: dict[str, list[bd.Shape]], moves
         cuts = [c for c in voids.get(label, []) if overlaps(part, c)]
         if cuts:
             shape = _largest(part.cut(*cuts), label)
-            if not shape.is_valid:  # joining faces after the cut breaks a sewn casting (`crankcase.longer_nose`)
+            if not shape.is_valid:  # joining faces after the cut can break a free-form casting
                 with SkipClean():
                     shape = _largest(part.cut(*cuts), label)
                 if not shape.is_valid:
