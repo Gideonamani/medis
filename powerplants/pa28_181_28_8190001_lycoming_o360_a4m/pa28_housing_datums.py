@@ -198,7 +198,7 @@ class Valleys:
         """Depth at `y`, `d` aft of the lip, where the plain skin stands `height` above or below the seam: never more
         than about half that height, so that the two halves cannot fold through each other near the nose."""
         rows = self.upper if upper else self.lower
-        floor, deep, half = (_curve(tuple((r[0], r[k]) for r in rows), d) for k in (1, 2, 3))
+        floor, deep, half = (_curve(tuple((r[0], r[k]) for r in rows), d) for k in range(1, 4))
         t = (abs(y) - floor) / half
         if abs(t) >= 1.0 or deep <= 0.0:
             return 0.0

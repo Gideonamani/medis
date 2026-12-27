@@ -80,3 +80,13 @@ The clear diameter was measured (27.5 px at 5.0 mm/px), so it was kept when the 
 7. Firewall section. Piper prints the crown at WL 52.79, 324.9 mm above the thrust line if that line is level at WL 40. The photographs put it 50 mm lower relative to the propeller's axis, and the belly 84 mm lower than Fig. 6-1's small front view. A propeller axis tilted a few degrees down would explain most of both. If so, the Archer II's firewall, mount and cowling need the same tilt. They were not changed here.
 8. The photographed aircraft's national flag and registration are left off on purpose.
 9. Oil door: photographed at about X -665 with its hinge inboard, while the engine model's filler stands at X -475. One of the two is wrong; the door was drawn where it was measured.
+
+## 7. Checks of 27 December 2026
+
+| Check | Result |
+|---|---|
+| Overlaps at rest, cowling against everything | 1,461 nearby pairs, none unintended (over 1 mm³) |
+| Overlaps at rest, airframe parts against each other and the engine | 778 nearby pairs, none unintended |
+| Archer II against #624 | All 143 airframe solids identical |
+| Room under the skin | Outer skin to exhaust 8.9 mm at stack 1, to the nearest ignition lead 5.3 mm. The skin itself takes part of that, so both are tight and `reconstructed` |
+| Drive renders | Folder `1N0UDV77hvj0x38q-TU7gK7U2zqVn-9Ln`: bare cowling, aircraft and reopened GLB |
