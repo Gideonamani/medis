@@ -35,7 +35,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import ci_checks  # noqa: E402
-from bake_preview_model import BAKERS, library_of  # noqa: E402
+from bake_preview_model import BAKERS, library_of, without_a_card  # noqa: E402
 
 REGISTRY = ROOT / "preview-lab" / "registry" / "models.json"
 SHORT_SHA = re.compile(r"-([0-9a-f]{7,40})$")
@@ -134,6 +134,16 @@ def table(rows: list[dict], markdown: bool) -> str:
     return "\n".join(lines)
 
 
+def first_bakes(listed: set[str]) -> list[str]:
+    """The models with no card yet whose first bake adds it (a new standalone accessory or template engine), only
+    after CI on main: the registry card needs the real asset hashes. A model whose card is written by hand waits for
+    it, and says so on stderr."""
+    waiting = without_a_card(listed)
+    if waiting:
+        print(f"Not baked until their card is in {REGISTRY.relative_to(ROOT)}: {', '.join(waiting)}", file=sys.stderr)
+    return [model_id for model_id in BAKERS if model_id not in listed and model_id not in waiting]
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--registry", type=Path, default=REGISTRY)
@@ -155,10 +165,7 @@ def main() -> int:
     if args.select:
         # A model whose published commit is unknown is rebaked too: nothing shows it is current.
         selected = [r["id"] for r in rows if r["automated"] and r["state"] != "current"]
-        # A bakeable model with no card yet (a new standalone accessory) gets its first bake, only after CI on
-        # main: the registry card needs the real asset hashes.
-        listed = {r["id"] for r in rows}
-        selected += [model_id for model_id in BAKERS if model_id not in listed]
+        selected += first_bakes({r["id"] for r in rows})
         print(" ".join(selected))
         return 0
     print(table(rows, args.markdown))
