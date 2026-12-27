@@ -5,8 +5,10 @@ The OCCT reader test requires the CAD toolchain. Other tests use the standard li
 
 from __future__ import annotations
 
+import contextlib
 import copy
 import importlib.util
+import io
 import json
 import subprocess
 import unittest
@@ -353,6 +355,20 @@ class Freshness(unittest.TestCase):
         self.assertEqual(fresh.published_commit({"sourceCommit": head}), head)
         self.assertEqual(fresh.published_commit({"revision": f"rev-2026.12.16-{head[:7]}"}), head)
         self.assertIsNone(fresh.published_commit({"revision": "rev-2026.12.01-meshopt"}))
+
+    def test_a_model_whose_card_is_written_by_hand_waits_for_it(self):
+        # The PA-28-181 was merged before its card, and every bake after it ended red (#594).
+        archer, others = "pa28-181-o360-a4m-installation", set(bake.BAKERS)
+        with contextlib.redirect_stderr(io.StringIO()) as said:
+            self.assertEqual(fresh.first_bakes(others - {archer}), [])
+        self.assertIn(archer, said.getvalue())
+        self.assertEqual(bake.without_a_card(others - {archer}), [archer])
+        self.assertEqual(bake.without_a_card(others), [], "its card ends the wait")
+
+    def test_a_model_that_brings_its_own_card_still_gets_its_first_bake(self):
+        accessory, engine = "slick-4250-magneto", "lycoming-o360-a4m"
+        self.assertEqual(fresh.first_bakes(set(bake.BAKERS) - {accessory, engine}),
+                         [m for m in bake.BAKERS if m in (accessory, engine)])
 
     def test_a_baked_model_watches_its_import_closure(self):
         paths = fresh.watched_paths("lycoming-o320-d2j", {})

@@ -345,6 +345,15 @@ def bake_jobs(models: list[str]) -> list[dict]:
     return [{**job, "models": " ".join(job["models"])} for job in jobs.values()]
 
 
+def without_a_card(listed: set[str]) -> list[str]:
+    """The models that can bake but not be published: not in the registry, and with no first card to add there.
+
+    An installation's card is written by hand, so between the merge of its bake and that card the workflow leaves it
+    out: its bake would only stop at `view_of` and end the whole run red. Adding its registry entry ends that."""
+    first_cards = {"airborne-211cc", *FIRST_CARDS, *ACCESSORIES}
+    return [model_id for model_id in BAKERS if model_id not in listed and model_id not in first_cards]
+
+
 def view_of(model_id: str) -> dict:
     """The model's registry entry; an accessory baked for the first time uses the card it will get."""
     registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
@@ -560,13 +569,15 @@ def main() -> int:
     ap.add_argument("--model", choices=sorted(BAKERS))
     ap.add_argument("--out", type=Path)
     ap.add_argument("--list-models", action="store_true",
-                    help="print every model this script bakes, space-separated, and stop (the workflow's 'all')")
+                    help="print every model this script bakes and can publish, space-separated, and stop (the workflow's 'all')")
     ap.add_argument("--jobs", metavar="MODELS", help="print the workflow's bake jobs for these space-separated models, as JSON, and stop")
     ap.add_argument("--engine-cache", type=Path, help="keep the built O-320-D2J (BREP) here between bakes")
     ap.add_argument("--allow-dirty", action="store_true", help="bake uncommitted changes (local trials only)")
     args = ap.parse_args()
     if args.list_models:
-        print(" ".join(BAKERS))
+        listed = {m["id"] for m in json.loads(REGISTRY.read_text(encoding="utf-8"))["models"]}
+        waiting = without_a_card(listed)
+        print(" ".join(model_id for model_id in BAKERS if model_id not in waiting))
         return 0
     if args.jobs is not None:
         unknown = sorted(set(args.jobs.split()) - set(BAKERS))
