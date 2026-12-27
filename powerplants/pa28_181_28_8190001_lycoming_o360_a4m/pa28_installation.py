@@ -4,12 +4,12 @@ Composes the complete PA-28-181 Archer II powerplant around the repository's Lyc
 engine (`standalone_groups(engine_id="lycoming_o360_a4m")`):
   - Sensenich `76EM8S5-0-62` 76 in fixed-pitch propeller + `SPM8S5` 1.25 in spacer + Piper
     `65805-00` spinner & `65803-03`/`65804-00` bulkheads (`pa28_propeller.py`)
-  - Piper `62922-02` upper & `62988-05` lower fiberglass split cowling with twin cheek cooling
-    inlets, center PAR-36 nose landing light, oil filler door, draw latches & louvers (`pa28_cowling.py`)
+  - Piper `62922-02` upper & `62988-05` lower fiberglass split cowling with the Archer II's
+    hooded nose and open inlets, PAR-36 nose landing light, air scoop, oil door, latches & louvers (`pa28_cowling.py`)
   - Piper `62986` 6061-T6 cooling baffles & silicone cowl seals + remote starboard-aft `18622-00`
     7-row oil radiator with `62985-00` plenum adapter & `63633-88` 4 in SCAT duct (`pa28_baffles_cooler.py`)
   - Piper `65540-02` dual-muffler crossover exhaust (`2 x 66894-03` mufflers, carb/cabin heat
-    shrouds, 4 risers, twin downward tailpipes) (`pa28_exhaust.py`)
+    shrouds, 4 risers, two tailpipes down through the port side of the chin) (`pa28_exhaust.py`)
   - Piper `62989-00` updraft carburetor airbox & `89308-00` filter + routed carb-heat, cabin-heat,
     fresh-air SCAT ducts, `-8 AN` oil cooler hoses, `-6 AN` fuel line & breather (`pa28_induction_plumbing.py`)
   - Piper `66662-14` welded 4130 5-point firewall / 4-point Type 1 dynafocal engine mount with

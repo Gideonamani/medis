@@ -10,7 +10,9 @@ Models the signature Archer II dual-muffler exhaust from Piper IPC 761-678 Fig. 
   - Two parallel transverse `66894-03` cylindrical mufflers (`65540-02` assembly):
       - Forward muffler wrapped in `62981-06`/`62981-07` carburetor-heat shroud
       - Aft muffler wrapped in `99568-00`/`65543-00` cabin-heat exchanger shroud
-  - Twin parallel 2.00 in downward overboard tailpipes exiting cleanly through the lower cowling
+  - Two 2.00 in tailpipes straight down through the port side of the chin just behind the nose, one behind the other.
+    Fig. 78-1 also draws the left-hand muffler's shroud longer fore and aft than this parallel pair allows, so the
+    mufflers' arrangement stays reconstructed
 """
 
 from __future__ import annotations
@@ -44,21 +46,22 @@ def a4m_exhaust_port(cyl_num: int) -> bd.Vector:
 
 
 def tailpipe_axes() -> tuple[tuple[bd.Vector, bd.Vector], tuple[bd.Vector, bd.Vector]]:
-    """Return `((top_fwd, bot_fwd), (top_aft, bot_aft))` for the twin Archer II downward tailpipes."""
-    z_exit = EX["tailpipe_exit_z"].value
+    """`((top_fwd, bottom_fwd), (top_aft, bottom_aft))` of the two overboard pipes: straight down, one behind the
+    other, on the port side just behind the nose (IPC Fig. 41, MM Fig. 78-1). The single pipe that leaves at the
+    firewall belongs to the Archer III (IPC Fig. 41A)."""
+    y, z_exit = EX["tailpipe_y"].value, EX["tailpipe_exit_z"].value
     r_muf = 0.5 * EX["muffler_od"].value
-    fx, fz = EX["muffler_fwd_x"].value, EX["muffler_fwd_z"].value
-    ax, az = EX["muffler_aft_x"].value, EX["muffler_aft_z"].value
-    return (
-        (bd.Vector(fx, -42.0, fz - r_muf + 10.0), bd.Vector(fx, -42.0, z_exit)),
-        (bd.Vector(ax, 42.0, az - r_muf + 10.0), bd.Vector(ax, 42.0, z_exit)),
+    return tuple(
+        (bd.Vector(EX[f"muffler_{m}_x"].value, y, EX[f"muffler_{m}_z"].value - r_muf + 10.0),
+         bd.Vector(EX[f"muffler_{m}_x"].value, y, z_exit))
+        for m in ("fwd", "aft")
     )
 
 
 def carb_heat_shroud_port() -> tuple[float, float, float]:
     """Aft-lower 2.00 in hot-air collar on the forward muffler carb-heat shroud (`62981-06`/`-07`)."""
     r_sh = 0.5 * EX["muffler_od"].value + EX["shroud_gap"].value
-    return (EX["muffler_fwd_x"].value - r_sh - 12.0, 72.0, EX["muffler_fwd_z"].value - 15.0)
+    return (EX["muffler_fwd_x"].value - r_sh - 12.0, 72.0, EX["muffler_fwd_z"].value - 5.0)
 
 
 def cabin_heat_shroud_ports() -> dict[str, tuple[float, float, float]]:
@@ -98,23 +101,27 @@ def pa28_exhaust_components() -> list[bd.Solid]:
     sh_od = m_od + 2.0 * EX["shroud_gap"].value
     tp_od = EX["tailpipe_od"].value
 
+    # the tailpipes leave through the port ends of the shrouds; the starboard ends clear the chin's skin
+    sh_y0, sh_y1 = -m_half + 28.0, m_half - 16.0
+    holes = [C.cyl_along(top, bottom, tp_od + 2.0) for top, bottom in tailpipe_axes()]
+
     fx, fz = EX["muffler_fwd_x"].value, EX["muffler_fwd_z"].value
     ax, az = EX["muffler_aft_x"].value, EX["muffler_aft_z"].value
 
     # 1. Forward muffler 66894-03 (fed by LH #2 & #4) + carb heat shroud 62981-06 / 62981-07
     muf_fwd = _cyl_y(-m_half, m_half, m_od, fx, fz)
-    sh_fwd = _cyl_y(-m_half + 16.0, m_half - 16.0, sh_od, fx, fz).cut(
-        _cyl_y(-m_half + 10.0, m_half - 10.0, sh_od - 4.0, fx, fz)
+    sh_fwd = _cyl_y(sh_y0, sh_y1, sh_od, fx, fz).cut(
+        _cyl_y(sh_y0 - 6.0, sh_y1 + 6.0, sh_od - 4.0, fx, fz)
     )
     chx, chy, chz = carb_heat_shroud_port()
     ch_collar = C.cyl_x(chx - 10.0, fx - 0.5 * m_od, 52.0, chy, chz)
     parts.append(with_role(styled(muf_fwd, "66894_03_Muffler_Fwd_CarbHeat", EXHAUST_SS), "exhaust"))
-    parts.append(with_role(styled(single_solid(sh_fwd.fuse(ch_collar)), "62981_06_07_Carb_Heat_Shroud", SHROUD_METAL), "exhaust"))
+    parts.append(with_role(styled(single_solid(sh_fwd.fuse(ch_collar).cut(holes[0])), "62981_06_07_Carb_Heat_Shroud", SHROUD_METAL), "exhaust"))
 
     # 2. Aft muffler 66894-03 (fed by RH #1 & #3) + cabin heat shroud 99568-00 / 65543-00
     muf_aft = _cyl_y(-m_half, m_half, m_od, ax, az)
-    sh_aft = _cyl_y(-m_half + 16.0, m_half - 16.0, sh_od, ax, az).cut(
-        _cyl_y(-m_half + 10.0, m_half - 10.0, sh_od - 4.0, ax, az)
+    sh_aft = _cyl_y(sh_y0, sh_y1, sh_od, ax, az).cut(
+        _cyl_y(sh_y0 - 6.0, sh_y1 + 6.0, sh_od - 4.0, ax, az)
     )
     cab_ports = cabin_heat_shroud_ports()
     fi = cab_ports["fresh_in"]
@@ -124,7 +131,7 @@ def pa28_exhaust_components() -> list[bd.Solid]:
     parts.append(with_role(styled(muf_aft, "66894_03_Muffler_Aft_CabinHeat", EXHAUST_SS), "exhaust"))
     parts.append(
         with_role(
-            styled(single_solid(sh_aft.fuse(in_collar).fuse(out_collar)), "99568_65543_Cabin_Heat_Shroud", SHROUD_METAL),
+            styled(single_solid(sh_aft.fuse(in_collar).fuse(out_collar).cut(*holes)), "99568_65543_Cabin_Heat_Shroud", SHROUD_METAL),
             "exhaust",
         )
     )
@@ -145,7 +152,7 @@ def pa28_exhaust_components() -> list[bd.Solid]:
         [
             bd.Vector(p1.X, p1.Y, p1.Z - 6.0),
             bd.Vector(p1.X, p1.Y, -270.0),
-            bd.Vector(ax + 24.0, p1.Y - 8.0, az + 14.0),
+            bd.Vector(ax + 24.0, p1.Y + 44.0, az + 14.0),
             bd.Vector(ax + 24.0, -m_half + 12.0, az + 14.0),
         ],
     )
@@ -159,7 +166,7 @@ def pa28_exhaust_components() -> list[bd.Solid]:
         [
             bd.Vector(p3.X, p3.Y, p3.Z - 6.0),
             bd.Vector(p3.X, p3.Y, -345.0),
-            bd.Vector(ax - 24.0, p3.Y + 45.0, az - 14.0),
+            bd.Vector(ax - 24.0, p3.Y + 66.0, az - 14.0),
             bd.Vector(ax - 24.0, -m_half + 12.0, az - 14.0),
         ],
     )
@@ -194,9 +201,9 @@ def pa28_exhaust_components() -> list[bd.Solid]:
     parts.append(with_role(r4, "exhaust"))
 
     # Slip-joint clamp collars on muffler ends (63243-08)
-    for tag, mx, mz, my in (("Fwd_LH", fx, fz, m_half + 4.0), ("Aft_RH", ax, az, -m_half - 4.0)):
-        clamp = _cyl_y(my - 10.0, my + 10.0, m_od + 8.0, mx, mz).cut(
-            _cyl_y(my - 12.0, my + 12.0, m_od - 2.0, mx, mz)
+    for tag, mx, mz, my in (("Fwd_LH", fx, fz, m_half + 5.0), ("Aft_RH", ax, az, -m_half + 2.0)):
+        clamp = _cyl_y(my - 6.0, my + 6.0, m_od + 7.0, mx, mz).cut(
+            _cyl_y(my - 8.0, my + 8.0, m_od, mx, mz)
         )
         parts.append(with_role(styled(single_solid(clamp), f"63243_08_Exhaust_Clamp_{tag}", CLAMP_STEEL), "exhaust"))
 

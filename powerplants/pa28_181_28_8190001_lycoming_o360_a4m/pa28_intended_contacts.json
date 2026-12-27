@@ -1,5 +1,5 @@
 {
-  "purpose": "Pairs in the PA-28-181 Archer II (28-8190001) + Lycoming O-360-A4M installation that intentionally overlap at rest (fastener shanks in unbored bosses, clamped SCAT cuffs, welded exhaust/baffle joints, exterior latches/doors/louvers seated against cowling gelcoat). Rules marked residual are small documented grazes (< 6 cm3) with tight volume caps tracked for future routing polish.",
+  "purpose": "Pairs in the PA-28-181 Archer II (28-8190001) + Lycoming O-360-A4M installation that intentionally overlap at rest (fastener shanks in unbored bosses, clamped SCAT cuffs, welded exhaust/baffle joints). Rules marked residual are small documented grazes (< 6 cm3) with tight volume caps tracked for future routing polish.",
   "evidence": "reconstructed: measured with core.explode_paths.static_overlaps (> 1 mm3) across all 834 solids (131 PA-28-181 airframe + 703 O-360-A4M engine solids); engine-internal pairs are inherited from engines/lycoming_o360_a4m and excluded here.",
   "rules": [
     {
@@ -19,48 +19,6 @@
       "b": "Prop__65805_00_Spinner_Dome",
       "max_mm3": 100,
       "reason": "65804-00 forward spinner bulkhead lip seated inside 65805-00 spinner dome"
-    },
-    {
-      "a": "Cowl__62922_02_Upper_Cowling",
-      "b": "Cowl__65202_05_Cowl_Latch",
-      "max_mm3": 8500,
-      "reason": "External 65202-05 cowl draw latches riveted flush across curved upper cowling flank"
-    },
-    {
-      "a": "Cowl__62988_05_Lower_Cowling",
-      "b": "Cowl__65202_05_Cowl_Latch",
-      "max_mm3": 7000,
-      "reason": "External 65202-05 cowl draw latch catches riveted flush on curved lower cowling flank"
-    },
-    {
-      "a": "Cowl__Livery_",
-      "b": "Cowl__65202_05_Cowl_Latch",
-      "max_mm3": 300,
-      "reason": "65202-05 forward draw latches pass over the painted blue/gold waist cheatlines"
-    },
-    {
-      "a": "Cowl__62922_02_Upper_Cowling",
-      "b": "Cowl__99096_00_Oil_Filler_Door",
-      "max_mm3": 8500,
-      "reason": "Hinged 99096-00 oil filler door seated on compound-curved starboard upper cowling crown (unpierced skin representation)"
-    },
-    {
-      "a": "Cowl__62922_02_Upper_Cowling",
-      "b": "Cowl__KM610_32_Oil_Door_Latch",
-      "max_mm3": 350,
-      "reason": "KM610-32 oil filler door latch stud passing through upper cowl crown"
-    },
-    {
-      "a": "Cowl__62988_05_Lower_Cowling",
-      "b": "Cowl__65151_00_Lower_Cowl_Louver",
-      "max_mm3": 3800,
-      "reason": "65151-00 lower side cooling louver panels riveted flush onto curved lower cowl flanks"
-    },
-    {
-      "a": "Cowl__62922_02_Upper_Cowling",
-      "b": "Baffle__",
-      "max_mm3": 1000,
-      "reason": "Cooling baffle upper edges / cowl-sealing lips contacting upper cowling inner surface"
     },
     {
       "a": "Firewall__AN6_Firewall_Mount_Bolt",
@@ -318,16 +276,9 @@
     {
       "a": "Exhaust__99568_65543_Cabin_Heat_Shroud",
       "b": "Plumbing__99944_02_Carb_Heat_SCAT_Hose",
-      "max_mm3": 5800,
+      "max_mm3": 5000,
       "residual": true,
-      "reason": "2 in carb-heat SCAT bend grazes port end of aft cabin-heat shroud (5.50 cm3)"
-    },
-    {
-      "a": "Exhaust__66894_03_Muffler_Aft_CabinHeat",
-      "b": "Plumbing__99944_02_Carb_Heat_SCAT_Hose",
-      "max_mm3": 2000,
-      "residual": true,
-      "reason": "Same carb-heat SCAT bend grazing aft muffler port endcap (1.86 cm3)"
+      "reason": "2 in carb-heat SCAT bend grazes port end of aft cabin-heat shroud (4.77 cm3)"
     },
     {
       "a": "Plumbing__63633_38_Cabin_Heat_SCAT_Hose",

@@ -110,44 +110,71 @@ PA28_COWLING: dict[str, Claim] = {
         DRV,
         "Forward nosebowl lip 10 mm aft of 65805-00 spinner skirt (+74 mm) and clear of starter ring gear (+56 mm)",
     ),
+    "cheek_round_length": mm_claim("cheek_round_length", 140.0, M, f"{_MM6} Fig. 6-3 plan view (the nose corner's radius, 115 to 130 mm), lengthened to the N82953 photograph"),
+    "cheek_round_depth": mm_claim("cheek_round_depth", 118.0, M, f"{_MM6} Fig. 6-3 plan view (flat face to about BL 11.6)"),
+    "hood_lip_r": mm_claim("hood_lip_r", 15.0, REC, "N82953 photograph (rounded front edge of the hood)"),
     "cowl_skin_t": mm_claim("cowl_skin_t", 3.5, ILL, f"{_IPC43}: fiberglass laminate wall thickness (watertight CAD shell)"),
     "cowl_split_z": mm_claim("cowl_split_z", -75.0, M, f"{_MM6} Fig. 6-1 side view & {_IPC43} (upper/lower horizontal parting seam)"),
     "firewall_top_z": mm_claim("firewall_top_z", 324.9, D, f"{_MM6} Fig. 6-3 (WL 52.79 - WL 40.00 = 12.79 in)"),
     "firewall_bot_z": mm_claim("firewall_bot_z", -514.0, M, f"{_MM6} Fig. 6-1 front view (85 px x 6.05 mm/px below thrust line)"),
     "firewall_half_width": mm_claim("firewall_half_width", 535.0, M, f"{_MM6} Fig. 6-1 front view & Fig. 6-3 (BL 21.06 in)"),
-    "nose_collar_dia": mm_claim("nose_collar_dia", 374.0, DRV, "Circular spinner collar clearing 362 mm 65805-00 spinner with 6 mm radial gap"),
-    "cheek_inlet_y_inner": mm_claim("cheek_inlet_y_inner", 190.0, M, f"{_MM6} Fig. 6-1 front view (inner crescent lip outside spinner collar)"),
-    "cheek_inlet_y_outer": mm_claim("cheek_inlet_y_outer", 368.0, M, f"{_MM6} Fig. 6-1 front view (outer cheek inlet lip inside BL 16.60)"),
-    "cheek_inlet_z_bot": mm_claim("cheek_inlet_z_bot", -68.0, M, f"{_MM6} Fig. 6-1 front view (just above upper/lower cowl split line)"),
-    "cheek_inlet_z_top": mm_claim("cheek_inlet_z_top", 102.0, M, f"{_MM6} Fig. 6-1 front view (crescent cheek opening top)"),
+    "nose_collar_dia": mm_claim("nose_collar_dia", 374.0, DRV, "Spinner opening clearing the 362 mm 65805-00 spinner with a 6 mm radial gap"),
+    "inlet_end_y": mm_claim("inlet_end_y", 300.0, M, f"{_MM6} Fig. 6-1 front view (centre of the inlet's round outer end)"),
+    "inlet_end_z": mm_claim("inlet_end_z", 16.0, M, f"{_MM6} Fig. 6-1 front view (centre of the inlet's round outer end)"),
+    "inlet_end_r": mm_claim("inlet_end_r", 73.0, M, f"{_MM6} Fig. 6-1 front view (outer edge at BL 14.7, top at WL 43.5)"),
+    "inlet_merge_y": mm_claim("inlet_merge_y", 118.0, M, f"{_MM6} Fig. 6-1 front view (where the inlet's upper edge leaves the spinner opening)"),
+    "inlet_merge_r": mm_claim("inlet_merge_r", 60.0, REC, "Sweep of the upper edge from the hood down to the inlet, SE-KFM photograph"),
+    "lip_t": mm_claim("lip_t", 9.0, REC, "Thickness of the rolled lip round the mouth; SE-KFM photograph shows a rounded edge, not its size"),
     "landing_light_z": mm_claim("landing_light_z", -312.0, M, f"{_MM6} Fig. 6-1 front view (centerline circular PAR-36 nose landing light)"),
     "landing_light_dia": mm_claim("landing_light_dia", 118.0, D, "PAR-36 sealed-beam landing lamp nominal 4.5 in (114.3 mm) + bezel"),
-    "carb_scoop_z_center": mm_claim("carb_scoop_z_center", -445.0, REC, f"{_IPC40} items 16-18 & {_IPC43} items 14-15 (chin carb filter scoop)"),
-    "carb_scoop_w": mm_claim("carb_scoop_w", 148.0, REC, f"{_IPC40} item 18 (89308-00 oval carb filter inlet width)"),
-    "carb_scoop_h": mm_claim("carb_scoop_h", 74.0, REC, f"{_IPC40} item 18 (89308-00 oval carb filter inlet height)"),
+    "landing_light_x": mm_claim("landing_light_x", -23.0, DRV, "Lens rim: as far aft as the PAR-36 bowl can go ahead of the reconstructed forward muffler"),
+    "landing_light_tilt_deg": scalar_claim("landing_light_tilt_deg", 10.0, "deg", REC, "Beam below the thrust line; no source read gives it"),
+    "light_recess_w": mm_claim("light_recess_w", 264.0, M, f"{_MM6} Fig. 6-1 front view (oval round the landing light)"),
+    "light_recess_h": mm_claim("light_recess_h", 172.0, M, f"{_MM6} Fig. 6-1 front view (oval round the landing light)"),
+    "light_recess_z": mm_claim("light_recess_z", -300.0, M, f"{_MM6} Fig. 6-1 front view (oval round the landing light)"),
+    "carb_scoop_x": mm_claim("carb_scoop_x", -296.0, M, "Lip of the carburettor air scoop, SE-KFM photograph (about X -304, just ahead of the starboard louver)"),
+    "carb_scoop_y": mm_claim("carb_scoop_y", -218.0, REC, "Starboard as in the SE-KFM photograph (about Y -230 there), drawn inboard to meet the reconstructed filter"),
+    "carb_scoop_z": mm_claim("carb_scoop_z", -451.0, REC, "Oval mouth across the skin line, as in the SE-KFM photograph"),
+    "carb_scoop_w": mm_claim("carb_scoop_w", 132.0, REC, "SE-KFM photograph and the 89308-00 filter's proportions"),
+    "carb_scoop_h": mm_claim("carb_scoop_h", 74.0, REC, "SE-KFM photograph and the 89308-00 filter's proportions"),
+    "carb_scoop_yaw_deg": scalar_claim("carb_scoop_yaw_deg", 24.0, "deg", REC, "Mouth seen turned outboard on the SE-KFM photograph"),
+    "tailpipe_fairing_y0": mm_claim("tailpipe_fairing_y0", 66.0, REC, "Inboard wall of the chin fairing round the tailpipes, SE-KFM photograph"),
+    "tailpipe_fairing_y1": mm_claim("tailpipe_fairing_y1", 197.0, M, "Port wall of the chin fairing, N82953 and SE-KFM photographs"),
+    "tailpipe_fairing_z": mm_claim("tailpipe_fairing_z", -489.0, M, "Floor of the chin fairing, N82953 and SE-KFM photographs (-480 to -493)"),
+    "louver_x": mm_claim("louver_x", -430.0, M, "Centre of 65151-00, N82953 (-449) and SE-KFM (-406) photographs"),
+    "louver_z": mm_claim("louver_z", -400.0, M, "Centre of 65151-00, N82953 and SE-KFM photographs"),
+    "louver_len": mm_claim("louver_len", 260.0, M, "Panel length, N82953 and SE-KFM photographs"),
+    "louver_h": mm_claim("louver_h", 106.0, M, "Panel height, N82953 and SE-KFM photographs"),
+    "louver_rake_deg": scalar_claim("louver_rake_deg", 17.0, "deg", M, "Panel follows the rising chin, N82953 and SE-KFM photographs"),
+    "louver_count": scalar_claim("louver_count", 11, "slots", M, "Slots counted on N82953 and SE-KFM"),
+    "latch_fwd_x": mm_claim("latch_fwd_x", -181.0, M, "65202-05, N82953 and SE-KFM photographs (about 245 mm aft of the lip)"),
+    "latch_aft_x": mm_claim("latch_aft_x", -866.0, M, "65202-05, N82953 and SE-KFM photographs (just ahead of the firewall seam)"),
     "oil_door_x": mm_claim("oil_door_x", -475.0, DRV, "Aligned over O-360-A4M oil filler boss X = -475.0 mm (starboard upper cowl)"),
     "oil_door_y": mm_claim("oil_door_y", -210.0, DRV, f"{_IPC43} item 3 (99096-00 hinged oil filler door on starboard crown)"),
     "oil_door_w": mm_claim("oil_door_w", 132.0, REC, f"{_IPC43} item 3 (99096-00 door width along X)"),
     "oil_door_h": mm_claim("oil_door_h", 115.0, REC, f"{_IPC43} item 3 (99096-00 door width across Y)"),
-    "exhaust_exit_x_min": mm_claim("exhaust_exit_x_min", -830.0, DRV, f"{_MM6} Fig. 6-3 (STA 44.50 lower cowl cooling-air & tailpipe exit)"),
-    "exhaust_exit_x_max": mm_claim("exhaust_exit_x_max", -490.0, REC, "Lower belly opening clearing nose gear oleo and twin downward tailpipes"),
-    "exhaust_exit_half_y": mm_claim("exhaust_exit_half_y", 220.0, REC, "Cooling air & twin tailpipe exit throat half-width"),
+    "belly_exit_x_max": mm_claim("belly_exit_x_max", -565.0, M, f"{_IPC43}: the notch reaches about a third of the lower cowling's length ahead of its aft edge"),
+    "belly_exit_half_y": mm_claim("belly_exit_half_y", 205.0, REC, f"{_IPC43}: notch open to the aft edge, for the nose strut, breather and cooling air"),
 }
 
-# Smooth aft-to-forward Archer II cowling cross-section stations:
-# (x_mm, half_width_mm, top_z_mm, bottom_z_mm, n_upper, n_lower)
-# Calibrated to Piper MM Fig. 6-1 (Three View) & Fig. 6-3 (STA 48.60, WL 52.79, BL 16.60) and clearing
-# the O-360-A4M rocker covers (|Y| <= 425 mm, Z in [-105, +135] mm) + MA-4-5 carb (Z = -426.6 mm) + airbox.
-PA28_COWL_STATIONS: tuple[tuple[float, float, float, float, float, float], ...] = (
-    (-920.0, 535.0, 324.9, -514.0, 3.05, 3.15),
-    (-760.0, 528.0, 304.0, -512.0, 3.00, 3.05),
-    (-560.0, 514.0, 279.0, -508.0, 2.95, 2.95),
-    (-360.0, 496.0, 254.0, -502.0, 2.90, 2.85),
-    (-160.0, 474.0, 232.0, -490.0, 2.85, 2.70),
-    (-20.0, 444.0, 218.0, -462.0, 2.70, 2.45),
-    (36.0, 412.0, 206.0, -420.0, 2.45, 2.25),
-    (64.0, 384.0, 194.0, -372.0, 2.20, 2.10),
-)
+# The Archer II's outer skin as curves of the distance aft of the nose lip (mm, value).
+#   half_width, crown_z: measured on MM Fig. 6-3 (BL 16.60 behind the rounded cheeks, BL 21.06 and WL 52.79 at the firewall).
+#   chin_z: measured on MM Fig. 6-3 and the photographs in research/01, then lowered by up to about 30 mm behind the first
+#     100 mm, so that the reconstructed mufflers and airbox fit.
+#   n_upper, n_lower (superellipse exponents) and the hood's crease: fitted by eye to MM Fig. 6-1 and the photographs.
+PA28_COWL_CURVES: dict[str, tuple[tuple[float, float], ...]] = {
+    "half_width": ((0.0, 408.0), (70.0, 420.0), (224.0, 456.0), (424.0, 488.0), (624.0, 510.0), (824.0, 527.0), (984.0, 535.0)),
+    "crown_z": ((0.0, 210.0), (84.0, 224.0), (224.0, 243.0), (424.0, 267.0), (624.0, 289.0), (824.0, 309.0), (984.0, 324.9)),
+    "chin_z": ((0.0, -100.0), (12.0, -142.0), (34.0, -186.0), (73.0, -258.0), (137.0, -348.0), (196.0, -408.0), (243.0, -450.0),
+               (302.0, -476.0), (413.0, -496.0), (560.0, -501.0), (984.0, -514.0)),
+    "n_upper": ((0.0, 2.3), (125.0, 3.1), (250.0, 3.4), (984.0, 3.05)),
+    "n_lower": ((0.0, 2.2), (150.0, 2.3), (300.0, 2.6), (984.0, 3.15)),
+    "hood_h": ((0.0, 13.0), (120.0, 12.0), (600.0, 5.0), (984.0, 0.0)),
+    "hood_half_y": ((0.0, 178.0), (200.0, 160.0), (984.0, 125.0)),
+}
+# Where the lofted skin is sectioned: close together round the nose radius, then every 100 to 160 mm.
+PA28_COWL_LOFT_D: tuple[float, ...] = (0.0, 3.0, 8.0, 16.0, 28.0, 44.0, 64.0, 88.0, 116.0, 148.0, 178.0, 206.0, 232.0, 262.0, 300.0, 350.0,
+                                       413.0, 490.0, 580.0, 690.0, 820.0, 930.0, 984.0)
 
 PA28_FIREWALL: dict[str, Claim] = {
     "firewall_x": PA28_AIRFRAME_DATUMS["firewall_x"],
@@ -201,6 +228,8 @@ PA28_BAFFLES: dict[str, Claim] = {
     "cooler_duct_dia": in_claim("cooler_duct_dia", 4.00, REC, f"{_IPC40} item 24 & AF62383-03 photo (4 in SCAT 63633-88 oil cooler air feed)"),
     "cooler_takeoff_y": mm_claim("cooler_takeoff_y", -310.0, REC, f"{_IPC42} item 11 & AF62383-03 photo (4 in circular duct opening on RH rear baffle)"),
     "cooler_takeoff_z": mm_claim("cooler_takeoff_z", 40.0, REC, f"{_IPC42} item 11 & AF62383-03 photo (oil cooler air takeoff Z)"),
+    "tie_rod_y": mm_claim("tie_rod_y", 398.0, DRV, "Under the rocker covers with 30 mm to the engine and to the cowling's skin"),
+    "tie_rod_z": mm_claim("tie_rod_z", -99.0, DRV, "Lower edge of the front and rear sheets, below the cylinders"),
     "tie_rod_dia": mm_claim("tie_rod_dia", 6.35, REC, f"{_IPC42} item 12 (2x 87392-02 1/4 in steel baffle tie rods)"),
 }
 
@@ -222,13 +251,14 @@ PA28_EXHAUST: dict[str, Claim] = {
     "flange_t": mm_claim("flange_t", 8.0, REC, "Lycoming 2-bolt exhaust port flange thickness"),
     "muffler_od": in_claim("muffler_od", 4.50, REC, f"{_IPC41} item 11 (2x 66894-03 parallel cylindrical mufflers)"),
     "muffler_len": mm_claim("muffler_len", 310.0, REC, f"{_IPC41} item 8/11 & {_MM78} Fig. 78-1 (65540-02 dual muffler body length)"),
-    "muffler_fwd_x": mm_claim("muffler_fwd_x", -132.0, REC, f"{_IPC41} & {_MM78} Fig. 78-1 (forward muffler for LH #2/#4 + carb heat shroud)"),
+    "muffler_fwd_x": mm_claim("muffler_fwd_x", -134.0, REC, f"{_IPC41} & {_MM78} Fig. 78-1 (forward muffler for LH #2/#4 + carb heat shroud)"),
     "muffler_fwd_z": mm_claim("muffler_fwd_z", -290.0, DRV, "Clears O-360-A4M alternator (-191 mm Z) and aft muffler shroud"),
     "muffler_aft_x": mm_claim("muffler_aft_x", -238.0, REC, f"{_IPC41} & {_MM78} Fig. 78-1 (aft muffler for RH #1/#3 + cabin heat shroud, ahead of sump -309 mm)"),
-    "muffler_aft_z": mm_claim("muffler_aft_z", -395.0, DRV, "Clears forward muffler shroud (149 mm C-C), sump (-309 mm X), and lower cowl (-498 mm Z)"),
+    "muffler_aft_z": mm_claim("muffler_aft_z", -386.0, DRV, "Clears forward muffler shroud (142 mm C-C), sump (-309 mm X), and the chin skin"),
     "shroud_gap": mm_claim("shroud_gap", 12.0, REC, f"{_IPC41} items 7,9 (air-jacket radial annulus around 66894-03 mufflers)"),
     "tailpipe_od": in_claim("tailpipe_od", 2.00, REC, f"{_IPC41} & {_MM78} Fig. 78-1 (twin parallel downward overboard tailpipes)"),
-    "tailpipe_exit_z": mm_claim("tailpipe_exit_z", -565.0, REC, "Protrudes ~60 mm cleanly below lower cowling belly (Z = -502 mm)"),
+    "tailpipe_y": mm_claim("tailpipe_y", 128.0, M, f"{_MM78} Fig. 78-1 fitted to the model's four exhaust ports puts both pipes at Y 136 +/- 10; both photographs show them port of the light"),
+    "tailpipe_exit_z": mm_claim("tailpipe_exit_z", -512.0, M, "N82953 and SE-KFM photographs: a short stub, about 25 mm below the chin fairing (about -500)"),
 }
 
 PA28_INDUCTION: dict[str, Claim] = {
@@ -236,10 +266,11 @@ PA28_INDUCTION: dict[str, Claim] = {
     "carb_inlet_z": mm_claim("carb_inlet_z", -426.6, DRV, "Bottom flange of the O-360-A4M's own carburetor (its spec's carb_depth, 40.4 mm deeper than the O-320-D2J's)"),
     "box_w_x": mm_claim("box_w_x", 112.0, REC, f"{_IPC40} item 15 (62921-00 carburetor airbox X length under carb)"),
     "box_w_y": mm_claim("box_w_y", 112.0, REC, f"{_IPC40} item 15 (62921-00 carburetor airbox Y width)"),
-    "box_h_z": mm_claim("box_h_z", 68.0, REC, f"{_IPC40} item 15 (62921-00 height below the carb inlet)"),
-    "filter_x": mm_claim("filter_x", -332.0, REC, f"{_IPC40} items 16-18 (89308-00 filter housing mounted directly ahead of 62921-00 airbox)"),
+    "box_h_z": mm_claim("box_h_z", 58.0, REC, f"{_IPC40} item 15 (62921-00 height below the carb inlet)"),
+    "filter_x": mm_claim("filter_x", -330.0, REC, f"{_IPC40} items 16-18 (89308-00 filter housing mounted directly ahead of 62921-00 airbox)"),
+    "filter_y": mm_claim("filter_y", -126.0, REC, f"{_IPC40} items 16-18: the oval filter housing sits on the starboard side of the airbox, behind the cowling's scoop"),
     "filter_w": mm_claim("filter_w", 142.0, REC, f"{_IPC40} item 18 (89308-00 oval air filter width)"),
-    "filter_h": mm_claim("filter_h", 64.0, REC, f"{_IPC40} item 18 (89308-00 oval air filter height)"),
+    "filter_h": mm_claim("filter_h", 48.0, REC, f"{_IPC40} item 18 (89308-00 oval air filter height)"),
     "filter_t": mm_claim("filter_t", 24.0, REC, f"{_IPC40} item 18 (89308-00 pleated filter element depth)"),
     "carb_heat_duct_od": in_claim("carb_heat_duct_od", 2.00, REC, f"{_IPC40} item 25 (99944-02 2 in carb heat SCAT hose)"),
 }
