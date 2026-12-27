@@ -26,22 +26,23 @@ McFarlane's AF15472 photos, a parts seller's weights) were not fetched or checke
 
 | Claim or feature | Value / CAD value | Evidence status | Source | Datum or next measurement |
 | --- | --- | --- | --- | --- |
-| Mounting stack | 60096 gasket, 2x STD-33 3/8 washers, 2x STD-1882 3/8-16 x 1-9/32 screws | `documented` | PC-203-6 Fig. 17 | Pad face on the accessory housing, turned -12 deg about +X |
-| Drive | 61544 plunger on the eccentric of the left 75072 idler gear hub | `documented` | 60294-7 5-28, PC-203-6 Fig. 5 | Plunger axis and eccentric throw are `illustrative` (no drawing) |
-| Plunger fit in housing | .0015L-.003L new, .005L service | `documented` | SSP-1776 Ref. 719 | Not modelled: the housing has no plunger bore yet |
+| Mounting stack | 60096 gasket, 2x STD-33 3/8 washers, 2x STD-1882 3/8-16 x 1-9/32 screws | `documented` | PC-203-6 Fig. 17 | Pad face on the accessory housing, leaning 6.1 deg (L01-02) |
+| Drive | 61544 plunger on the eccentric of the left 75072 idler gear hub | `documented` | 60294-7 5-28, PC-203-6 Fig. 5 | The plunger's line is `reconstructed` from its guide in Superior L01-02 Fig. 2 (dossier 08 of the O-320-D2J); the eccentric's throw is `illustrative` |
+| Plunger fit in housing | .0015L-.003L new, .005L service | `documented` | SSP-1776 Ref. 719 | Bore 7.95 mm, plunger 7.90 mm (L01-02 Fig. 2 gives the bore as .3125-.3135 in) |
 | Inlet and outlet ports | 1/4 NPT; CAD bore 11.11 mm (7/16 in tap drill), boss 22 mm | size `reconstructed` (compilation, "PARTIAL"); bore `derived` | Compilation p. 3 | Port clocking and boss length `illustrative` |
 | Vent drain | 1/8 NPT, under the diaphragm stack; CAD bore 8.73 mm (11/32 in tap drill), boss 16 mm | size `reconstructed` (compilation, "PARTIAL"); position `illustrative` | Compilation pp. 2-4 | Confirm position from a photo with scale |
 | Operating pressure | 4-6 psi | `reconstructed` (compilation) | Compilation p. 3 | Not used by the geometry |
 | Dry weight | 1.82 lb (0.83 kg) pump, 0.084 lb (38.1 g) plunger | `reconstructed` (compilation) | Compilation p. 3 | Not used by the geometry |
-| Body size | Shipping box 4.63 x 4.82 x 7.69 in only | `reconstructed` upper bound | Compilation p. 3 | CAD body 85 x 122 x 108 mm fits inside that box. Real size still open. |
-| Bolt spacing, flange outline, stack OD and height, arm length and pivot, plunger length and diameters | none | `unresolved` | The compilation lists them as not in public PDFs | Measure a 60096 gasket, an LW-15472 and a 61544 |
+| Body size | Shipping box 4.63 x 4.82 x 7.69 in only | `reconstructed` upper bound | Compilation p. 3 | The body fits inside that box. Real size still open. |
+| Bolt spacing | 44.3 mm | `reconstructed` | Superior L01-02 Figs. 1 and 2 | Measure a 60096 gasket |
+| Stack OD and height, arm length and pivot, plunger length | see the accessory's own page | `reconstructed` | Photographs, on the scale of the bolt spacing | Measure an LW-15472 and a 61544 |
 
 ## Readiness and handoff
 
 - **Ready to model**: mounting stack, part numbers, drive arrangement, port thread sizes.
 - **Provisional**: body shape and size (scaled from the owner's photo), plunger length and diameter, port clocking,
   vent position, arm path.
-- **Open measurements**: (1) 60096 bolt spacing and outline, which sets the pad; (2) stack OD and height, which set
+- **Open measurements**: (1) 60096 bolt spacing and outline, to confirm the pad; (2) stack OD and height, which set
   clearance to the left magneto's lower harness leads; (3) 61544 length, shaft and head OD; (4) eccentric throw and
   axial station on the 75072 hub.
 

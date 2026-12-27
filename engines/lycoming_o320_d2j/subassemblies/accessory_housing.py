@@ -24,7 +24,7 @@ from families.lycoming_parallel_valve.sump_interface import GASKET_COLOR, pickup
 from families.lycoming_parallel_valve.wide_deck import housing_stations as H, rear_housing
 
 COVER_GASKET = 0.5
-FUEL_PUMP_COVER = ((62.0, 65.0), 0.0)  # size, turn
+FUEL_PUMP_COVER = ((62.0, 65.0), H.FUEL_PUMP_TILT_DEG)  # size, turn
 GOVERNOR_COVER = ((H.GOVERNOR_COVER_SIDE, H.GOVERNOR_COVER_SIDE), H.GOVERNOR_TILT_DEG)
 
 

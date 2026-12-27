@@ -34,14 +34,38 @@ The figures and photographs belong to their publishers: they are cited, not copi
 - **Case bolts**: Fig. 16 of PC-O-320-D2J and of PC-515-A4E5 point the two 1.44 in bolts at the lowest hole on each leg and the
   1.13 in one at (−102.8, −61.6). The first version had them at the top.
 
+## The fuel pump's pad and drive (27 December 2026)
+
+The first version left the pad where our old pump met it. The pump now goes where the pad is.
+
+| What | Value | Evidence |
+|---|---|---|
+| Pad's two screws | (75.2, −80.2) and (31.2, −84.9): 44.3 mm apart, leaning 6.1° | L01-02 Figs. 1 and 2, which agree within 0.2 mm; `reconstructed` |
+| Plunger's bore | .3125–.3135 in, clearance .0015–.0050 in | L01-02 Fig. 2; `documented` |
+| Plunger's guide | from (45.5, 15) to (50.3, −54), 16.2 mm wide, leaning 4.0° | L01-02 Fig. 2; `reconstructed` |
+| Pad's depth | 71 mm | Fig. 15 gives 70 ± 3 when all its pads, studs and lugs are fitted together; `reconstructed` |
+| Guide's depth | 16.5 mm | the pad's depth less the pump arm's length; `derived` |
+
+Three things that were not used to place it agree:
+
+- The guide's line passes 0.3 mm from the left idler gear's centre, where the eccentric turns. At its other end it meets the
+  middle of the pump's arm. So the pump and its arm are straight, and the sideways foot our arm had was an error of ours.
+- With the pad at 71 mm, the crest of the pump's arm (55.3 mm out, from a side photograph) stands under the eccentric.
+- The plunger that fills the gap is 88.7 mm long. A photograph of a `61544`, scaled by its documented diameter, gives 88.
+
+Two of the lower ignition leads, cylinders 1 and 3 from the left magneto to the crossover clamp, touched the pump in its
+new place, so those two spans were routed again. The left magneto itself is 28 mm from the pump (21 before). The pumped
+engines are now 5.7 mm longer, which brings them that much nearer Lycoming's published length.
+
 ## Checks that agree
 
 The idler gears' centres, which were never used to place anything, fall on the real housing's core plugs.
 
 ## Known differences from the real part
 
-- **Fuel pump pad** is at depth 58.5 and Y 59; the drawing has about 72 and 53–54. Our LW-15472 pump's arm and plunger are
-  modelled for the old place.
+- **Fuel pump pad**: its cover `03D23350` and the gasket under it are plain rounded rectangles; Fig. 17 draws both to the
+  diamond shape of the pump's flange. The two holes and the lean are right.
+- **Plunger's guide** is a plain slab. Whether the O-540-A4E5's housing has one is not known, so that one has none.
 - **Vacuum pump** accessory has a 40 mm stud square; the pad has 47.6 mm.
 - **Oil pump body**: its studs and driven bore are turned from the drawing's (driven bore at (−11, −35), ours at (−0.2, −29)).
 - **Breather hole** stays at (35, 140); the drawing has a slanted one near (31, 133).

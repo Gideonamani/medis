@@ -15,13 +15,14 @@ from check_accessory import ROOT, check, report
 import build123d as bd
 
 from accessories.lycoming_lw15472 import geometry as G
-from accessories.lycoming_lw15472.spec import dim
+from accessories.lycoming_lw15472.spec import SCALE, dim
 
-MIRRORED = (("XS", G.XS), ("PX", G.PX), ("PZ", G.PZ), ("ARM_TOP", G.ARM_TOP), ("PLX", G.PLX), ("R_PL", G.R_PL),
-            ("ECC_E", G.ECC_E), ("PLY", G.PLY), ("ECC_R", G.ECC_R), ("ECC_Y", G.ECC_Y), ("ECC_Z", G.ECC_Z),
-            ("LINK_TOP", G.LINK_TOP), ("HEAD_R", G.HEAD_R), ("LINK_Y_INNER0", G.LINK_Y_INNER[0]),
-            ("SPRING_X", G.SPRING_X), ("SPRING_REACH", sum(G.SPRING_COIL)), ("VALVE_LIFT", G.VALVE_LIFT),
-            ("INLET_X", G.INLET_X), ("OUTLET_X", G.OUTLET_X))
+MM = tuple((name, getattr(G, name)) for name in (
+    "CREST_X", "CREST_Z", "CREST_R", "PLUNGER_R", "ECC_E", "ECC_R", "ECC_Y", "ECC_Z", "SLANT"))
+DRAWN = (("XS", G.XS), ("PX", G.PX), ("PZ", G.PZ), ("LINK_TOP", G.LINK_TOP), ("HEAD_R", G.HEAD_R),
+         ("LINK_Y_INNER0", G.LINK_Y_INNER[0]), ("SPRING_X", G.SPRING_X), ("SPRING_REACH", sum(G.SPRING_COIL)),
+         ("VALVE_LIFT", G.VALVE_LIFT), ("INLET_X", G.INLET_X), ("OUTLET_X", G.OUTLET_X))
+MIRRORED = (*MM, *((name, value * SCALE) for name, value in DRAWN))
 
 
 def main() -> int:
@@ -37,6 +38,14 @@ def main() -> int:
             errors.append(f"drive law differs from the geometry's at a {stroke} mm stroke")
     if abs(definition["PHI_REST"] - G.PHI_REST) > 1e-9:
         errors.append("rest angle of the eccentric differs from the geometry's")
+
+    # The arm's crest stays under the plunger, and the plunger under the eccentric, all the way round.
+    for phi in range(0, 360, 45):
+        at = {n: s for n, s, _ in (*G.moving(phi), *G.drive(phi))}
+        for a, b, most in (("rocker_arm", "61544_plunger", 0.3), ("61544_plunger", "idler_hub_eccentric_stand_in", 0.2)):
+            gap, both = at[a].distance_to(at[b]), at[a].intersect(at[b])
+            if gap > most or (both and sum(x.volume for x in both.solids()) > 0.01):
+                errors.append(f"{a} and {b} are {gap:.2f} mm apart, or cross, with the eccentric turned {phi} deg")
 
     parts = {n: s for n, s, _ in G.build_parts()}
     radii = [round(f.radius, 3) for n in ("STD-1882_screw_1",)
