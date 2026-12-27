@@ -170,7 +170,7 @@ ALT_AFT_PAD_X_RANGE = DATUMS.alt_aft_pad_x_range
 ALT_PAD_Y_OUTER = DATUMS.alt_pad_y_outer
 ALT_FWD_PAD_Z = DATUMS.alt_fwd_pad_z
 ALT_AFT_PAD_Z = DATUMS.alt_aft_pad_z
-ALT_PAD_BOLT_XS = ((-108.0, -88.0), (-210.0, -182.0))
+ALT_PAD_BOLT_XS = ((-93.0, -73.0), (-198.0, -170.0))
 ALT_PAD_BOLT_Y = -18.0
 ALT_ADJUSTING_BOSS = (-75.0, -96.0, -36.0)
 

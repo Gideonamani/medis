@@ -58,8 +58,10 @@ class O360A4MTest(unittest.TestCase):
                 v = case.Variant(datums, spec)
                 parts = conrod_parts(rod_values(spec), rod_part_number(datums))
                 points = np.array([(p.Y, p.Z) for part in parts for p in part.tessellate(0.1, 0.2)[0] if p.Y < 100.0])
-                # The room for a rod under the closed belly, both halves of it: the bay with its 9 mm corners, and the relief.
-                bay = Polygon(case.belly_bay_uz(v)).buffer(-9.0).buffer(9.0).union(Polygon(case.rod_relief_uz(v)))
+                # The room for a rod under the closed belly, both halves of it, with the bay's 9 mm corners. The floor falls
+                # toward the sump, so the front end of the first throw has the least.
+                first = max(c.x for c in datums.CYLINDERS.values()) + 0.5 * spec.crankpin_width
+                bay = Polygon(case.belly_bay_uz(v, first)).buffer(-9.0).buffer(9.0)
                 room = bay.union(Polygon([(-y, z) for y, z in bay.exterior.coords])).buffer(-0.5)
                 cam, outside = [], {}
                 for degrees in range(0, 360, 3):  # one rod is enough: the four are alike, and so is the mirrored bank

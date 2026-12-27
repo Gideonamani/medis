@@ -199,14 +199,9 @@ def _generator(fit):
     exterior = _placed(charging_variants.build_variant("1101915"),
                        _rear(x, (y, z), 90), "Delco_1101915", options,
                        turning=("v_belt_pulley_study", "armature_shaft"), belt="generator")
-    shoes = [
-        _box(-116, -104, I.ALT_FWD_PAD_Z - 11.5, 38, 92, 11.4),
-        _box(-221, -105, I.ALT_AFT_PAD_Z - 11.5, 47, 93, 11.4),
-    ]
-    arms = [
-        C.cyl_along((-87, -66, -122), (x - 4, y + 68, z + 4), 12),
-        C.cyl_along((-184, -69, -118), (x - 122, y + 68, z + 4), 12),
-    ]
+    pads = [(sum(ends) / 2, pad_z) for ends, pad_z in ((I.ALT_FWD_PAD_X_RANGE, I.ALT_FWD_PAD_Z), (I.ALT_AFT_PAD_X_RANGE, I.ALT_AFT_PAD_Z))]
+    shoes = [_box(px - 19, -104, pz - 11.5, 38, 92, 11.4) for px, pz in pads]
+    arms = [C.cyl_along((px, -66, pz - 6), (x - reach, y + 68, z + 4), 12) for (px, pz), reach in zip(pads, (4, 122), strict=True)]
     mounts = [_part(shoe.fuse(arm), f"Delco_{end}_bracket")
               for end, shoe, arm in zip(("forward", "aft"), shoes, arms, strict=True)]
     # The convex envelope produces both external tangents and the two wrap arcs.
