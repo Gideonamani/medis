@@ -69,7 +69,7 @@ def _stock(k: CastPart, sump_z: float, H: ModuleType) -> list[bd.Solid]:
         # The lower block, its two pads and the pump's rib between them, which carries the pickup down to the sump.
         k.block(tuple((side * H.LOWER_HALF_Y, z) for side, z in ((1, H.LOWER_TOP_Z), (-1, H.LOWER_TOP_Z), (-1, sump_z - 20.0), (1, sump_z - 20.0))),
                 0.0, H.LOWER_DEPTH, 5.0, corner=14.0, edge=7.0),
-        k.block(H.FUEL_PUMP_PAD, 36.0, H.FUEL_PUMP_DEPTH, 3.0, corner=12.0, edge=1.5),
+        k.block(H.FUEL_PUMP_PAD, 22.0, H.FUEL_PUMP_DEPTH, 3.0, corner=12.0, edge=1.5),
         k.block(H.GOVERNOR_PAD, 36.0, H.GOVERNOR_DEPTH, 3.0, corner=8.0, edge=1.5),
         k.rod(H.PUMP_RIB[0], (H.PUMP_RIB[1][0], sump_z + 16.0, H.PUMP_RIB[1][1]), H.PUMP_RIB_D),
         k.rod(H.COOLER_TO_FILTER[0], H.COOLER_TO_FILTER[1], 24.0),

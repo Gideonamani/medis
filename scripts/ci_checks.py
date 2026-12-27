@@ -214,6 +214,9 @@ CHECKS: tuple[Check, ...] = (
     Check("harness-audit-d2j", (PY, "scripts/check_harness_audit.py", "--engine", "o320-d2j", "--json",
                                 "{out}/harness_audit_d2j.json"), "cad", timeout=2400, shard="o320-engines",
           engines=("lycoming_o320_d2j",)),
+    # The same leads past the fuel pump, which the D2J does not carry.
+    Check("harness-audit-e2d", (PY, "scripts/check_harness_audit.py", "--engine", "o320-e2d", "--json",
+                                "{out}/harness_audit_e2d.json"), "cad", timeout=2400, shard="o320-engines"),
     Check("harness-audit-io320", (PY, "scripts/check_harness_audit.py", "--engine", "io320-b1a", "--json",
                                   "{out}/harness_audit_io320.json"), "cad", timeout=2400, shard="io320-full-assembly",
           engines=("lycoming_io320_b1a",)),

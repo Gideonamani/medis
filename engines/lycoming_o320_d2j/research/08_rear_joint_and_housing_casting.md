@@ -53,6 +53,10 @@ Three things that were not used to place it agree:
 - With the pad at 71 mm, the crest of the pump's arm (55.3 mm out, from a side photograph) stands under the eccentric.
 - The plunger that fills the gap is 88.7 mm long. A photograph of a `61544`, scaled by its documented diameter, gives 88.
 
+Two of the lower ignition leads, cylinders 1 and 3 from the left magneto to the crossover clamp, touched the pump in its
+new place, so those two spans were routed again. The left magneto itself is 28 mm from the pump (21 before). The pumped
+engines are now 5.7 mm longer, which brings them that much nearer Lycoming's published length.
+
 ## Checks that agree
 
 The idler gears' centres, which were never used to place anything, fall on the real housing's core plugs.
