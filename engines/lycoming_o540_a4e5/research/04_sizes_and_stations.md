@@ -69,7 +69,7 @@ What the check found, and what was done:
 1. **The oil filler's boss reached 0.7 mm³ into the crankshaft's swing**, at 125 to 130° of crank. Dossier 03 had said nothing did. The boss now ends 2 mm outside the swing.
 2. **The deeper chamber left a slit through both side walls**, seen in a render, not by a check. A six now has a wall of its own there, and the check looks for it.
 3. **The four's two corner pockets** in the rear flange lie where a six has its mount studs. They are left out on a case without mount ears.
-4. **The pistons touch the crankshaft at bottom dead centre**, by 0.8 mm. The O-360-A4M has the same fault, because it has the same piston, throw and rod. Not changed here: [#575](https://github.com/Gideonamani/medis/issues/575).
+4. **The pistons touch the crankshaft at bottom dead centre**, by 0.8 mm. The O-360-A4M has the same fault, because it has the same piston, throw and rod. Corrected later: the webs reached too far past their pins, and the piston now clears them by 2.5 mm ([#575](https://github.com/Gideonamani/medis/issues/575)).
 
 ## Open
 

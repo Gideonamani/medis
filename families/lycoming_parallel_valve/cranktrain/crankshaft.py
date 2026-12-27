@@ -123,6 +123,8 @@ def _bellied_flying_web_yz(pin_r: float = 35.8, y_pin: float = 49.2125, belly_ha
 # out by the difference in throw, and grow around the pin by the difference in pin radius, so the walls stay as thick.
 _DRAWN_THROW = S.crank_radius
 _DRAWN_PIN_R = S.crankpin_dia / 2.0
+_DRAWN_WEB_PAST_PIN = 35.8 - _DRAWN_PIN_R  # mm of web past the outside of its pin
+ROOT_FILLET = 2.5
 
 
 def _build_main_cheek(
@@ -139,6 +141,7 @@ def _build_main_cheek(
     fillet_r: float = 4.6,
     flat_n38_pad: bool = False,
     pin_growth: float = 0.0,
+    tip: float = 0.0,
 ) -> bd.Part:
     """Beefy closed-die drop-forged pear/teardrop cheek between a main journal and crankpin.
 
@@ -156,7 +159,7 @@ def _build_main_cheek(
 
     heel_center = (-sgn_pin * heel_offset, 0.0)
     further = abs(pin_y) - _DRAWN_THROW
-    yz_face = _hull_yz(heel_center, heel_r, (pin_y, 0.0), pin_boss_r + pin_growth, mid_width_z=mid_width_z)
+    yz_face = _hull_yz(heel_center, heel_r, (pin_y, 0.0), pin_boss_r + pin_growth + tip, mid_width_z=mid_width_z)
     blank = bd.extrude(C.yz_plane(x_lo) * yz_face, amount=thick)
 
     cuts: list[bd.Part] = []
@@ -164,7 +167,7 @@ def _build_main_cheek(
     # 1. Local outer-crown axial bevel (keeps straight parallel walls across mid-body per AirPower & Fig 7-17)
     if main_taper > 0.5:
         y_start = sgn_pin * (35.0 + further)
-        y_end = sgn_pin * (90.0 + further + pin_growth)
+        y_end = sgn_pin * (90.0 + further + pin_growth + tip)
         if main_is_hi:
             poly = [
                 (x_hi + 2.5, y_start),
@@ -239,6 +242,17 @@ def _build_main_cheek(
     return blank
 
 
+def _long_web_at_origin(thick: float, throw: float, fillet_r: float, pin_growth: float, tip: float) -> bd.Part:
+    """The long web between two crankpins, in the middle of X 0, its forward pin toward -Y. Its sides bend in broad curves,
+    as photographed: a tight bend is a face too narrow to round the edges past. Far from X 0 the kernel cannot round them
+    either, so the web is drawn once here and moved to each bay."""
+    web = _build_oblique_flying_web(thick / 2, -thick / 2, -throw, throw, fillet_r=fillet_r, pin_growth=pin_growth, tip=tip,
+                                    knee_r=100.0)
+    if len(web.faces()) <= 10:
+        raise RuntimeError("the long web's edges could not be rounded")
+    return web
+
+
 def _waisted_rear_boss_yz(pin_y: float = -49.2125, pin_r: float = 34.5, neck_r: float = 23.0, waist_z: float = 24.5) -> bd.Face:
     """Pinched-waist ('keyhole / lightbulb') inner forging boss profile in YZ for Rear Cheek #6.
 
@@ -275,6 +289,7 @@ def _build_rear_cheek_6(
     pin_y: float,
     fillet_r: float = 4.2,
     pin_growth: float = 0.0,
+    tip: float = 0.0,
 ) -> bd.Part:
     """Two-tier stepped/waisted forged Rear Cheek #6 matching AirPower photo, redtag photo & IPC Fig 4.
 
@@ -292,11 +307,11 @@ def _build_rear_cheek_6(
     further = abs(pin_y) - _DRAWN_THROW
 
     # Tier 1 (aft broad rear-main flange): full rounded contour clearing rear main fillet
-    outer_face = _hull_yz((0.0, 0.0), 34.2, (pin_y, 0.0), 35.4 + pin_growth, mid_width_z=76.0)
+    outer_face = _hull_yz((0.0, 0.0), 34.2, (pin_y, 0.0), 35.4 + pin_growth + tip, mid_width_z=76.0)
     tier_aft = bd.extrude(C.yz_plane(x_lo) * outer_face, amount=(x_step - x_lo) + 1.0)
 
     # Tier 2 (forward pinched-waist raised keyhole boss): narrower upper neck -> flared Pin 4 lobe
-    inner_face = _waisted_rear_boss_yz(pin_y=pin_y, pin_r=34.8 + pin_growth, neck_r=23.2, waist_z=24.8)
+    inner_face = _waisted_rear_boss_yz(pin_y=pin_y, pin_r=34.8 + pin_growth + tip, neck_r=23.2, waist_z=24.8)
     tier_fwd = bd.extrude(C.yz_plane(x_step - 1.5) * inner_face, amount=(x_hi - x_step) + 1.5)
 
     cheek = C.fuse_all([tier_aft, tier_fwd])
@@ -305,7 +320,7 @@ def _build_rear_cheek_6(
     cuts: list[bd.Part] = []
     # 1. Local outer-crown bevel on rear-main face toward Pin 4 crown (starts at |Y|=35 mm)
     y_start = sgn_pin * (35.0 + further)
-    y_end = sgn_pin * (90.0 + further + pin_growth)
+    y_end = sgn_pin * (90.0 + further + pin_growth + tip)
     poly_crown = [
         (x_lo - 2.5, y_start),
         (x_lo, y_start),
@@ -353,6 +368,8 @@ def _build_oblique_flying_web(
     crown_thick: float = 10.6,
     fillet_r: float = 4.6,
     pin_growth: float = 0.0,
+    tip: float = 0.0,
+    knee_r: float = 8.5,
 ) -> bd.Part:
     """Closed-die drop-forged flying web (Cheeks 2 & 5) with straight parallel center walls + local tip bevels.
 
@@ -370,7 +387,7 @@ def _build_oblique_flying_web(
     s2 = -s1
 
     # 1. Plump convex-bellied oval YZ extrusion spanning [x2, x1]
-    yz_face = _bellied_flying_web_yz(pin_r=35.8 + pin_growth, y_pin=abs(y_fwd_pin), belly_half_z=44.5 + pin_growth)
+    yz_face = _bellied_flying_web_yz(pin_r=35.8 + pin_growth + tip, y_pin=abs(y_fwd_pin), belly_half_z=44.5 + pin_growth)
     yz_solid = bd.extrude(
         C.yz_plane(x2 - 2.0) * yz_face,
         amount=(x1 - x2) + 4.0,
@@ -378,7 +395,7 @@ def _build_oblique_flying_web(
 
     # 2. Straight-sided parallel-walled hexagon in XY with short local outer-crown bevels!
     further = abs(y_fwd_pin) - _DRAWN_THROW
-    y_outer = 88.0 + further + pin_growth
+    y_outer = 88.0 + further + pin_growth + tip
     y_knee = 44.0 + further  # Dead-straight vertical walls across [-44, +44] at the O-320 throw, bevels strictly on outer tips!
     pts_xy = [
         (x1, s1 * y_outer),                     # Pin 1 outer fwd crown (flush at x1)
@@ -399,7 +416,7 @@ def _build_oblique_flying_web(
     try:
         knee_verts = [v for v in xy_face.vertices() if abs(abs(v.Y) - y_knee) < 2.0]
         if knee_verts:
-            xy_face = bd.fillet(knee_verts, radius=8.5)
+            xy_face = bd.fillet(knee_verts, radius=knee_r)
     except Exception:
         pass
     xy_solid = bd.extrude(bd.Plane.XY.offset(-60.0) * xy_face, amount=120.0)
@@ -498,13 +515,15 @@ def body_values(stations, sizes, cylinders, rear_holes, center_mains=None, ear_b
     and `_BODY_SIZES`; `rear_holes` are (diameter, y, z, depth) in the rear end face. `center_mains` are the main
     journals between the front and rear ones as (forward end, aft end, middle), front first: one fewer than the engine
     has pairs of cylinders. Without them it is the single one in `stations`. `ear_bays` are the bays, counted from 0 at the
-    front, whose long web carries counterweights; a crankshaft without any keeps the values it had."""
+    front, whose long web carries counterweights, and `web_past_pin` is how far the webs reach past the outside of their pins;
+    a crankshaft without them keeps the values it had."""
     if center_mains is None:
         center_mains = (tuple(float(getattr(stations, n)) for n in _CENTER_MAIN),)
     pins = tuple((n, c.x, c.crankpin_vec_yz) for n, c in sorted(cylinders.items()))
     return (*((n, float(getattr(stations, n))) for n in _BODY_STATIONS), *((n, float(getattr(sizes, n))) for n in _BODY_SIZES),
             ("center_mains", tuple(center_mains)), ("pins", pins), ("rear_holes", tuple(rear_holes)),
-            *((("ear_bays", tuple(ear_bays)),) if ear_bays else ()))
+            *((("ear_bays", tuple(ear_bays)),) if ear_bays else ()),
+            *((("web_past_pin", float(sizes.web_past_pin)),) if getattr(sizes, "web_past_pin", None) is not None else ()))
 
 
 def _crank_bays(b: SimpleNamespace) -> tuple[SimpleNamespace, ...]:
@@ -546,7 +565,7 @@ _B1A_BODY: BodyValues = body_values(I, S, I.CYLINDERS, ((7.1, 0.0, 0.0, 24.0), (
 def variant_body_values(interfaces=I, spec=S_B1A) -> BodyValues:
     """The body of a parallel-valve engine: its own throw, crankpins and cylinder stations; the family baseline's value
     for a size its spec does not claim."""
-    sizes = SimpleNamespace(**{n: getattr(spec, n, getattr(S, n)) for n in _BODY_SIZES})
+    sizes = SimpleNamespace(**{n: getattr(spec, n, getattr(S, n)) for n in _BODY_SIZES}, web_past_pin=getattr(spec, "web_past_pin", None))
     for n, c in interfaces.CYLINDERS.items():
         if abs(c.crank_radius - sizes.crank_radius) > 1e-6:
             raise ValueError(f"{interfaces.__name__}: cylinder {n} has a throw of {c.crank_radius} and the spec {sizes.crank_radius}")
@@ -904,6 +923,12 @@ def _build_forged_crankshaft_solid(
     half_pin = b.crankpin_width / 2.0
     R = b.crank_radius
     grown = r_pin - _DRAWN_PIN_R
+    # How much less far the webs reach past their pins than they were drawn, and rounder edges than the pin's own fillet
+    # leaves room for are not possible then.
+    reach = getattr(b, "web_past_pin", None)
+    tip = 0.0 if reach is None else reach - _DRAWN_WEB_PAST_PIN
+    def rounded(radius: float) -> float:
+        return radius if reach is None else min(radius, reach - ROOT_FILLET - 0.2)
 
     # 1. Revolved front nose + long front main journal
     nose = _build_revolved_front_nose(flange, b)
@@ -925,16 +950,19 @@ def _build_forged_crankshaft_solid(
     # 4. Crankpins, and 5. the plump closed-die drop-forged cheeks, three to a bay (SB-475C Fig 7, AirPower & IPC Fig 4 calibrated!)
     # Beside a middle main: plump Z belly + softly rounded tapered heel
     middle = dict(heel_r=31.8, heel_offset=0.0, pin_boss_r=35.5, mid_width_z=78.0, main_taper=11.0, heel_back_taper=9.5,
-                  heel_main_taper=4.2, fillet_r=4.8, pin_growth=grown)
+                  heel_main_taper=4.2, fillet_r=rounded(4.8), pin_growth=grown, tip=tip)
     # Behind the front main: the thrust cheek, a plump pear belly + tight Ø75 collar
     thrust = dict(heel_r=36.6, heel_offset=0.0, pin_boss_r=35.4, mid_width_z=78.0, main_taper=9.8, heel_back_taper=6.2,
-                  heel_main_taper=2.8, fillet_r=4.8, pin_growth=grown)
+                  heel_main_taper=2.8, fillet_r=rounded(4.8), pin_growth=grown, tip=tip)
     mains, pins, cheeks, turned = [], [], [], []
     ear_bays = [b.bays[n] for n in getattr(b, "ear_bays", ())]
+    long_webs: dict[float, bd.Part] = {}
     for bay, (main_aft, main_fwd) in zip(b.bays, mains_behind):
         # A turned bay is drawn flat with its forward pin at X 0, joined to the main journal behind it, then moved and
         # turned as one. Drawn where it stands, a web's blends can come out too rough to fuse once it is turned.
-        x0 = bay.fwd.x if bay.turn else 0.0
+        # Thinner tips need it for the same reason: far from the origin the second long web keeps its sharp edges.
+        alone = bool(bay.turn) or reach is not None
+        x0 = bay.fwd.x if alone else 0.0
         x_fwd, x_aft = bay.fwd.x - x0, bay.aft.x - x0
         main = C.cyl_x(main_aft - x0, main_fwd - x0, b.main_journal_dia)
         journals = [C.cyl_x(x - half_pin - 2.5, x + half_pin + 2.5, b.crankpin_dia, side * R, 0.0)
@@ -942,26 +970,34 @@ def _build_forged_crankshaft_solid(
         ahead = _build_main_cheek(x_main_face=bay.x_ahead - x0, x_pin_face=x_fwd + half_pin, pin_y=bay.side * R,
                                   **(thrust if bay is b.bays[0] else middle))
         # Straight-walled drop-forged flying web with local outer-crown bevels (AirPower & Fig 7-17!)
-        flying = _build_oblique_flying_web(
-            x_fwd_pin_aft_face=x_fwd - half_pin, x_aft_pin_fwd_face=x_aft + half_pin,
-            y_fwd_pin=bay.side * R, y_aft_pin=-bay.side * R, crown_thick=10.6, fillet_r=4.6, pin_growth=grown)
+        if reach is None:
+            flying = _build_oblique_flying_web(
+                x_fwd_pin_aft_face=x_fwd - half_pin, x_aft_pin_fwd_face=x_aft + half_pin,
+                y_fwd_pin=bay.side * R, y_aft_pin=-bay.side * R, crown_thick=10.6, fillet_r=4.6, pin_growth=grown)
+        else:
+            thick = round(x_fwd - x_aft - 2 * half_pin, 6)
+            if thick not in long_webs:
+                long_webs[thick] = _long_web_at_origin(thick, R, rounded(4.6), grown, tip)
+            flying = _turned(long_webs[thick], 180.0 if bay.side > 0 else 0.0).moved(bd.Location((0.5 * (x_fwd + x_aft), 0.0, 0.0)))
         if bay in ear_bays:
             middle_x = 0.5 * (x_fwd + x_aft)
             flying = counterweights.web_with_ears(flying.moved(bd.Location((-middle_x, 0.0, 0.0)))).moved(bd.Location((middle_x, 0.0, 0.0)))
         faces = dict(x_main_face=bay.x_behind - x0, x_pin_face=x_aft - half_pin, pin_y=-bay.side * R)
         # Ahead of the rear main: two-tier stepped/waisted cheek (AirPower, redtag photo & PC-O-320-B1A Fig 4!)
-        behind = (_build_rear_cheek_6(**faces, fillet_r=4.2, pin_growth=grown) if bay is b.bays[-1]
+        behind = (_build_rear_cheek_6(**faces, fillet_r=rounded(4.2), pin_growth=grown, tip=tip) if bay is b.bays[-1]
                   else _build_main_cheek(**faces, **middle))
-        if bay.turn:
-            block = C.fuse_all([main, *journals, ahead, flying, behind])
+        if alone:
+            with C.strict_check_later():
+                block = C.fuse_all([main, *journals, ahead, flying, behind])
             turned.append(_turned(block.moved(bd.Location((x0, 0.0, 0.0))), bay.turn))
         else:
             mains.append(main)
             pins += journals
             cheeks += [ahead, flying, behind]
 
-    body = C.fuse_all([nose, thrust_collar, *mains, *pins, *cheeks, *turned])
-    assert C.is_sound(body), "fused crankshaft blank unsound"
+    with C.strict_check_later():  # made once, on the finished crankshaft
+        body = C.fuse_all([nose, thrust_collar, *mains, *pins, *cheeks, *turned])
+        assert C.is_sound(body), "fused crankshaft blank unsound"
 
     # 6. Rolled 3D root fillets where EVERY crankpin and main journal enters its cheeks!
     root_edges = []
@@ -972,7 +1008,8 @@ def _build_forged_crankshaft_solid(
         for sx in (-1.0, 1.0):
             root_edges += C.circle_edges_x(body, r_pin, st.x + sx * half_pin, py, pz, tol=0.6)
     if root_edges:
-        body, _ = C.safe_fillet(body, root_edges, 2.5, min_r=1.4)
+        with C.strict_check_later():
+            body, _ = C.safe_fillet(body, root_edges, ROOT_FILLET, min_r=1.4)
 
     # 7. Machine-Shop Cuts
     cuts: list[bd.Part] = []
@@ -1034,13 +1071,15 @@ def _build_forged_crankshaft_solid(
     # (e) Radial Oil Feed Drillings
     cuts += _oil_drillings(b)
 
-    body = C.cut_all(body, cuts)
+    with C.strict_check_later():
+        body = C.cut_all(body, cuts)
 
     # (f) Crisp machine-shop edge breaks on rear journal rim (45 deg x 0.8 mm per SB-475C Fig 1)
     rear_rim = C.circle_edges_x(body, r_main, b.X_REAR_MAIN_END, tol=0.5)
-    body, _ = C.safe_chamfer(body, rear_rim, 0.8, min_length=0.3)
+    with C.strict_check_later():
+        body, _ = C.safe_chamfer(body, rear_rim, 0.8, min_length=0.3)
 
-    assert C.is_sound(body), "machined crankshaft solid unsound"
+    assert C.is_sound(body, bop_check=True), "machined crankshaft solid unsound"
 
     # 8. Authentic multi-finish styling: forged steel base + bright turned flange/nose + gleaming journals
     M.style(body, label, "forged_steel")

@@ -40,6 +40,18 @@ class O360A4MTest(unittest.TestCase):
     def test_the_uncertain_sizes_say_so(self) -> None:
         self.assertEqual(SPEC["crankpin_dia"].status, EvidenceStatus.RECONSTRUCTED)
         self.assertEqual(SPEC["cylinder_head_lift"].status, EvidenceStatus.DERIVED)
+        self.assertEqual(SPEC["web_past_pin"].status, EvidenceStatus.RECONSTRUCTED)
+
+    def test_the_six_has_the_same_piston_over_the_same_webs(self) -> None:
+        """`check_o540_a4e5_case.py` measures the piston's room over the webs on the O-540-A4E5. It holds here for as long
+        as the sizes are the same (#575)."""
+        from engines.lycoming_o540_a4e5.spec import S as SIX
+
+        for name in ("crank_radius", "conrod_length", "crankpin_dia", "web_past_pin"):
+            self.assertEqual(getattr(SIX, name), getattr(S, name), name)
+        for name in ("piston_od_skirt", "piston_height", "piston_compression_height"):  # neither has its own piston sizes
+            self.assertIs(SPEC.get(name, WIDE_DECK.get(name)), WIDE_DECK.get(name), name)
+            self.assertNotIn(name, vars(SIX))
 
     @unittest.skipUnless(HAS_CAD, "build123d required (runs in the cad CI job)")
     def test_the_rod_clears_the_camshaft_and_the_case_at_every_angle(self) -> None:
