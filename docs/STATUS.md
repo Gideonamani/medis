@@ -211,6 +211,7 @@ The nine characteristics are in `AGENTS.md` (What every model must have). For ea
 | `slick-4250-magneto` | yes | yes | Slick 4250 magneto | yes |
 | `slick-4251-magneto` | yes | yes | Slick 4251 magneto | yes |
 | `slick-4373-magneto` | yes | yes | Slick 4373 magneto | yes |
+| `slick-6351-magneto` | yes | yes | no | no |
 
 Not recorded per model yet, so not shown: 1 Comparable, 2 Scalable, 3 2D walkthrough, 8 Functions, 9 Faults and condition.
 
