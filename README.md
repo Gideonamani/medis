@@ -69,24 +69,16 @@ Explore all published models directly in your browser on phone or desktop—no i
 
 ## Roadmap
 
-### Now
+**[docs/ROADMAP.md](docs/ROADMAP.md)** has the plan: nine aircraft powerplants, their order, what to settle first and how finished each should be. [docs/STATUS.md](docs/STATUS.md) says what is done.
 
-- **Automated bake & publish CI follow-ups** ([#145](https://github.com/Gideonamani/medis/issues/145)) — auto-merge passing bake PRs, trigger Pages deploys, and harden the automated bake workflow shipped in [#118](https://github.com/Gideonamani/medis/issues/118).
-- **Reliable cross-device Share URLs** ([#119](https://github.com/Gideonamani/medis/issues/119)) — compact visibility encoding and exact camera/zoom restoration.
-- **C172P installation polish** ([#11](https://github.com/Gideonamani/medis/issues/11)) — clear remaining explode-path collisions and bring firewall/mount/battery checks into CI.
+Alongside it:
 
-### Next
-
-- **Standalone operating accessories** ([#102](https://github.com/Gideonamani/medis/issues/102) – [#108](https://github.com/Gideonamani/medis/issues/108)) — dedicated builds, operating mechanisms, and versioned releases for Bendix S-20, Slick 4373, Champion spin-on oil filters, Electro MZ-6222 starter, Plane-Power alternator, and Airborne 211CC vacuum pump.
-- **Piper PA-30 Left Nacelle Parts 2 & 3** ([#9](https://github.com/Gideonamani/medis/issues/9), [#10](https://github.com/Gideonamani/medis/issues/10)) — Tiger Shark cowling, full baffles/oil cooler, Type 2 (18°) dynafocal mount truss, and layered installation story.
-- **Preview Lab Component Anatomy** ([#113](https://github.com/Gideonamani/medis/issues/113)) — feature-level annotations and highlighting on isolated parts.
-
-### Longer term
-
-- **Engine family expansion** ([#101](https://github.com/Gideonamani/medis/issues/101)) — additional O-320 variants and the Continental IO-520, built on the same port-anchored methodology.
-- **Frontier probes** ([`docs/frontier.md`](docs/frontier.md)) — tasks AI cannot do here yet, retested monthly to choose what to build next.
-- **How an engine is built** ([`docs/engine-construction.md`](docs/engine-construction.md)) — the order of work for a new engine, first draft, with [what the O-320 family taught us](docs/checkpoint-o320-family.md) and [what the O-320-H2AD added](docs/checkpoint-h2ad.md), including what to strengthen next.
-- **Per-PR visual checkpoint gallery** ([#12](https://github.com/Gideonamani/medis/issues/12)) — fixed-camera before/after renders recording the full engineering history of every model.
+- **C172P installation polish** ([#11](https://github.com/Gideonamani/medis/issues/11)): clear remaining explode-path collisions and bring firewall, mount and battery checks into CI.
+- **Standalone operating accessories** ([#102](https://github.com/Gideonamani/medis/issues/102)): each accessory with its own build, operating mechanism and versioned release.
+- **Preview Lab Component Anatomy** ([#113](https://github.com/Gideonamani/medis/issues/113)): notes and highlighting on the features of a single part.
+- **Per-PR visual checkpoint gallery** ([#12](https://github.com/Gideonamani/medis/issues/12)): fixed-camera before and after renders of every model.
+- **Frontier probes** ([`docs/frontier.md`](docs/frontier.md)): tasks AI cannot do here yet, retested monthly.
+- **How an engine is built** ([`docs/engine-construction.md`](docs/engine-construction.md)): the order of work for a new engine, with [what the O-320 family taught us](docs/checkpoint-o320-family.md) and [what the O-320-H2AD added](docs/checkpoint-h2ad.md).
 
 ---
 

@@ -1,6 +1,8 @@
 # O-540-A4E5: which aircraft, and which governor
 
-For step 6, the powerplant installation. 27 December 2026. Recommendation, waiting for the owner's choice.
+For step 6, the powerplant installation. 27 December 2026.
+
+> **Decided 27 December 2026:** the Comanche installation uses the **O-540-A1D5**, which Lycoming lists for the PA-24-250 by name (SSP-110-3). The A4E5 stays in the library as an engine on its own, with no aircraft. See [the A1D5's differences](../../lycoming_o540_a1d5/research/01_differences_from_a4e5.md) and [#618](https://github.com/Gideonamani/medis/issues/618). The aircraft section below is kept as the record of how the A4E5 was first matched. The governor section still holds for the A4E5 (0.947 to 1), but not for the A1D5 (0.895 to 1).
 
 ## The aircraft: Piper PA-24-250 Comanche, with the aluminum-hub propeller
 

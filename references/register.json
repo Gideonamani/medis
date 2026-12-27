@@ -41,6 +41,10 @@
       {
         "id": "lycoming_o540_a4e5",
         "repo_path": "engines/lycoming_o540_a4e5"
+      },
+      {
+        "id": "lycoming_o540_a1d5",
+        "repo_path": "engines/lycoming_o540_a1d5"
       }
     ],
     "powerplants": [
@@ -656,7 +660,8 @@
       "supports": [
         "lycoming_io320_b1a",
         "lycoming_o320_d2j",
-        "lycoming_o320_h2ad"
+        "lycoming_o320_h2ad",
+        "lycoming_o540_a1d5"
       ],
       "source": {
         "landing_url": null,
@@ -684,7 +689,8 @@
       "integrity_check": "2026-12-03: Drive server-side copy of the original; byte count matches. SHA-256 is the original's, recorded at download.",
       "cited_by": [
         "engines/lycoming_io320_b1a/research/01_core_datums_crankcase_cranktrain.md",
-        "engines/lycoming_o320_h2ad/research/01_architecture_and_sources.md"
+        "engines/lycoming_o320_h2ad/research/01_architecture_and_sources.md",
+        "engines/lycoming_o540_a1d5/research/01_differences_from_a4e5.md"
       ]
     },
     {
@@ -791,7 +797,8 @@
         "lycoming_o320_d2j",
         "lycoming_o320_h2ad",
         "lycoming_o360_a4m",
-        "lycoming_o540_a4e5"
+        "lycoming_o540_a4e5",
+        "lycoming_o540_a1d5"
       ],
       "source": {
         "landing_url": null,
@@ -821,7 +828,8 @@
         "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md",
         "engines/lycoming_o540_a4e5/research/02_engine_mount_brackets.md",
         "engines/lycoming_o540_a4e5/spec.py",
-        "engines/lycoming_o540_a4e5/research/11_aircraft_and_governor.md"
+        "engines/lycoming_o540_a4e5/research/11_aircraft_and_governor.md",
+        "engines/lycoming_o540_a1d5/research/01_differences_from_a4e5.md"
       ]
     },
     {
@@ -2291,7 +2299,8 @@
       "applicability": "exact-model (O-540-A4E5)",
       "purpose": "Part numbers and figures for the O-540-A4E5, and the part-number comparison with the O-360-A4M.",
       "supports": [
-        "lycoming_o540_a4e5"
+        "lycoming_o540_a4e5",
+        "lycoming_o540_a1d5"
       ],
       "source": {
         "landing_url": "https://www.lycoming.com/contact/knowledge-base/publications",
@@ -2322,7 +2331,40 @@
         "engines/lycoming_o540_a4e5/research/10_governor_drive_and_front_end.md",
         "families/lycoming_parallel_valve/wide_deck/six_governor_drive.py",
         "families/lycoming_parallel_valve/wide_deck/six_starter_ring.py",
-        "families/lycoming_parallel_valve/wide_deck/six_fittings.py"
+        "families/lycoming_parallel_valve/wide_deck/six_fittings.py",
+        "engines/lycoming_o540_a1d5/research/01_differences_from_a4e5.md"
+      ]
+    },
+    {
+      "id": "lyc-pc-115-1",
+      "doc_no": "PC-115-1",
+      "title": "O-540-A Series Parts Catalog, Standard Cylinder Flange Crankcase Model Engines",
+      "publisher": "Lycoming",
+      "kind": "parts-catalog",
+      "edition": "March 1991, revised October 1991",
+      "applicability": "O-540-A1A, -A1A5, -A1B5, -A1C5, -A1D, -A1D5, -A2B and -A3D5 on the standard-flange (narrow-deck) case",
+      "purpose": "Part numbers and figures for the O-540-A1D5, and its part-by-part comparison with the wide-flange O-540-A4E5.",
+      "supports": [
+        "lycoming_o540_a1d5"
+      ],
+      "source": {
+        "landing_url": "https://www.lycoming.com/contact/knowledge-base/publications",
+        "retrieved": "2026-12-25",
+        "provenance": "The owner placed a copy in Drive on 25 December 2026; the exact download address was not recorded"
+      },
+      "file": {
+        "name": "PC115-1.pdf",
+        "bytes": 2682675,
+        "pages": 72,
+        "sha256": "e0d405da5efb26de16c2228031ead4b96cdfdda78c880ca50dc41b0e082d78f3"
+      },
+      "drive": {
+        "id": "1P6fR8bZbfDPU2FgeJ_ULsNrdgeN2iHin",
+        "path": "MEDIS/Reference/Lycoming/PC115-1.pdf"
+      },
+      "integrity_check": "2026-12-27: Hash computed from the copy read; the Drive copy reports the same byte count and was not hashed separately.",
+      "cited_by": [
+        "engines/lycoming_o540_a1d5/research/01_differences_from_a4e5.md"
       ]
     },
     {
@@ -2443,7 +2485,8 @@
       "applicability": "family (O-540, IO-540)",
       "purpose": "Left and rear views and the connection points of the O-540s.",
       "supports": [
-        "lycoming_o540_a4e5"
+        "lycoming_o540_a4e5",
+        "lycoming_o540_a1d5"
       ],
       "source": {
         "landing_url": "https://www.lycoming.com/contact/knowledge-base/publications",
@@ -2463,7 +2506,8 @@
       },
       "integrity_check": "2026-12-26: Hash computed from a copy downloaded from lycoming.com; the owner's Drive copy has the same byte count.",
       "cited_by": [
-        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md"
+        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md",
+        "engines/lycoming_o540_a1d5/research/01_differences_from_a4e5.md"
       ]
     },
     {
@@ -2607,7 +2651,8 @@
       "applicability": "Hartzell B-4-2 governor, as listed for the Piper PA-24-250 with the O-540-A1A and its 0.895 to 1 drive; not listed there for the O-540-A4E5, whose drive is 0.947 to 1",
       "purpose": "A compiled guide, not a primary source: the governor's outside, inner parts, motions, torques and the addresses of the maker's documents. Its sizes are open. Check a value at its source before a model relies on it.",
       "supports": [
-        "lycoming_o540_a4e5"
+        "lycoming_o540_a4e5",
+        "lycoming_o540_a1d5"
       ],
       "source": {
         "landing_url": null,
@@ -2627,7 +2672,8 @@
       "integrity_check": "2026-12-26: Hash computed from the copy uploaded; Drive reports the same byte count.",
       "cited_by": [
         "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md",
-        "engines/lycoming_o540_a4e5/research/11_aircraft_and_governor.md"
+        "engines/lycoming_o540_a4e5/research/11_aircraft_and_governor.md",
+        "engines/lycoming_o540_a1d5/research/01_differences_from_a4e5.md"
       ]
     },
     {
@@ -2930,7 +2976,8 @@
       "applicability": "Lycoming 540 and 541 family",
       "purpose": "A guide to the 540 models, not a primary source: which certificate, catalogue and manual covers each, the wide and narrow decks, accessory drives, and the 31 degree six-cylinder mount angle.",
       "supports": [
-        "lycoming_o540_a4e5"
+        "lycoming_o540_a4e5",
+        "lycoming_o540_a1d5"
       ],
       "source": {
         "landing_url": null,
@@ -2949,7 +2996,8 @@
       },
       "integrity_check": "2026-12-26: Hash computed from the copy uploaded; Drive reports the same byte count.",
       "cited_by": [
-        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md"
+        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md",
+        "engines/lycoming_o540_a1d5/research/01_differences_from_a4e5.md"
       ]
     },
     {
@@ -2962,7 +3010,8 @@
       "applicability": "Lycoming 540 and 541 family",
       "purpose": "A guide, not a primary source: 208 models with ratings and magnetos, page references into the publications, and a list of where they disagree.",
       "supports": [
-        "lycoming_o540_a4e5"
+        "lycoming_o540_a4e5",
+        "lycoming_o540_a1d5"
       ],
       "source": {
         "landing_url": null,
@@ -2981,7 +3030,8 @@
       },
       "integrity_check": "2026-12-26: Hash computed from the copy uploaded; Drive reports the same byte count.",
       "cited_by": [
-        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md"
+        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md",
+        "engines/lycoming_o540_a1d5/research/01_differences_from_a4e5.md"
       ]
     },
     {
@@ -3146,7 +3196,8 @@
       "applicability": "All Lycoming engines with counterweights",
       "purpose": "Which counterweights and rollers each engine has and where they hang; the counterweights' hole height, least weight and outline (Table A-2, Fig. A-1).",
       "supports": [
-        "lycoming_o540_a4e5"
+        "lycoming_o540_a4e5",
+        "lycoming_o540_a1d5"
       ],
       "source": {
         "landing_url": "https://www.lycoming.com/sites/default/files/attachments/SI1012L%2520Counterweights%2520and%2520Rollers.pdf",
@@ -3165,7 +3216,8 @@
       },
       "integrity_check": "2026-12-26: Hash computed from the copy uploaded; Drive reports the same byte count.",
       "cited_by": [
-        "engines/lycoming_o540_a4e5/research/08_counterweights.md"
+        "engines/lycoming_o540_a4e5/research/08_counterweights.md",
+        "engines/lycoming_o540_a1d5/research/01_differences_from_a4e5.md"
       ]
     },
     {

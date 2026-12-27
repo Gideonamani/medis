@@ -6,6 +6,8 @@ This is the home of **MEDIS**, the Mechanical Engineering Design Intelligence Sy
 
 This repository is public. It continues the private [lycoming-io320-ttc](https://github.com/Gideonamani/lycoming-io320-ttc) repository, now a read-only archive, with the full history carried over and personal contact details removed. Issues still open there were carried over (medis #3–#15). Links to `lycoming-io320-ttc` issues and pull requests in older documents are historical records that only the owner can open: do not rewrite them, and never open new work there. Never commit personal contact details; use the GitHub noreply address in commits.
 
+What to build next, and in what order, is in the [roadmap](docs/ROADMAP.md).
+
 ## What every model must have
 
 MEDIS makes good models of engines, powerplants and accessories. What people do with them is up to students, enthusiasts and designers; lessons, courses and assessment belong to teaching platforms such as 4212PistonEngine. Design every model for these nine characteristics from the start:
