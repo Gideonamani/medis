@@ -27,6 +27,7 @@ INSTALLATIONS = {
     "pa30-io320-b1a-left": "pa30_30_1231_left_lycoming_io320_b1a",
     "c172p-o320-d2j-installation": "c172p_17274010_lycoming_o320_d2j",
     "pa28-181-o360-a4m-installation": "pa28_181_28_8190001_lycoming_o360_a4m",
+    "pa28-181-archer3-o360-a4m-installation": "pa28_181_28_8190001_lycoming_o360_a4m",  # same folder, variant="archer3"
 }
 
 

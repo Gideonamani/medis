@@ -17,12 +17,12 @@
   ],
   "roles": [
     {
-      "parts": "^Exhaust__62892_03_Cyl2_Exhaust_Flange$",
+      "parts": "^Exhaust__(62892_03|Archer_III)_Cyl2_Exhaust_Flange$",
       "role": "exhaust:cyl2_flange",
       "reason": "Cylinder 2 exhaust port flange sits directly above the sweeping elbow of the Cyl 2 induction pipe and steps outboard slightly as it clears the studs."
     },
     {
-      "parts": "^Exhaust__62232_03_Cyl3_Exhaust_Flange$",
+      "parts": "^Exhaust__(62232_03|Archer_III)_Cyl3_Exhaust_Flange$",
       "role": "exhaust:cyl3_flange",
       "reason": "The O-360-A4M's cylinder 1 induction pipe passes close under the cylinder 3 exhaust port flange."
     }

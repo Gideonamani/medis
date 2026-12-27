@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Multi-angle review renders of the PA-28-181 Archer II installation (reopened GLB, `cad glb snapshot`).
+"""Multi-angle review renders of the PA-28-181 Archer II or Archer III installation (reopened GLB, `cad glb snapshot`).
 
 Exports the complete installation twice (cowling on; cowling off), renders exterior and
 uncowled service views plus focused bay close-ups from the reopened GLBs, and stitches
 them into review contact sheets.
 
-  .venv/bin/python scripts/render_pa28_review.py --out build/pa28_review
+  .venv/bin/python scripts/render_pa28_review.py --out build/pa28_review [--variant archer3]
 """
 
 from __future__ import annotations
@@ -27,7 +27,9 @@ CLOSEUPS = {
         (
             "OilCooler__",
             "Baffle__62383",
+            "Baffle__Archer_III_LH_Rear",
             "Plumbing__63901",
+            "Plumbing__Archer_III_Oil",
             "Mount__66662_14_Engine_Mount_Truss",
             "AccHousing__",
             "Firewall__65845_05_Firewall_Stainless_Plate",
@@ -64,7 +66,10 @@ CLOSEUPS = {
 }
 
 
-def export(out: Path) -> dict[str, Path]:
+NAMES = {"archer2": "Archer II (S/N 28-8190001)", "archer3": "Archer III (S/N 2890206 and up)"}
+
+
+def export(out: Path, variant: str = "archer2") -> dict[str, Path]:
     import build123d as bd
 
     from core.shared_parts import sharing
@@ -82,7 +87,7 @@ def export(out: Path) -> dict[str, Path]:
         eng: list[bd.Solid] = []
         for gname, fn, args in standalone_groups(crank_deg=REST_CRANK_DEG, engine_id=ENGINE_ID):
             eng.extend(cached_list(f"o360_a4m_{gname}", fn, *args))
-        items = pa28_installation_parts(include_cowling=True, include_engine=True, engine_parts=eng)
+        items = pa28_installation_parts(include_cowling=True, include_engine=True, engine_parts=eng, variant=variant)
 
     solids = [i.solid for i in items]
     paths = {"on": out / "pa28_cowled.glb", "off": out / "pa28_uncowled.glb"}
@@ -129,17 +134,19 @@ def sheet(title: str, panels: list[tuple[Path, str]], dst: Path, cols: int = 2, 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--out", type=Path, default=ROOT / "build" / "pa28_review")
+    ap.add_argument("--variant", choices=sorted(NAMES), default="archer2")
     ap.add_argument("--glb-on", type=Path, default=None)
     ap.add_argument("--glb-off", type=Path, default=None)
     ap.add_argument("--closeups-only", action="store_true")
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
+    title = f"PA-28-181 {NAMES[args.variant]}"
     cad = str(Path(sys.executable).with_name("cad"))
 
     if args.glb_on and args.glb_off:
         paths = {"on": args.glb_on, "off": args.glb_off}
     else:
-        paths = export(args.out)
+        paths = export(args.out, args.variant)
 
     cowled_views = [
         ("cowled_front", paths["on"], "right", "Front elevation (nose-on from +X), cowling on"),
@@ -150,12 +157,12 @@ def main() -> int:
         ("cowled_top", paths["on"], "top", "Top plan view (from +Z), cowling on"),
     ]
     uncowled_views = [
-        ("uncowled_front_stbd_34", paths["off"], "45:20", "Front-starboard 3/4 (oil cooler + baffles + mount)"),
+        ("uncowled_front_stbd_34", paths["off"], "45:20", "Front-starboard 3/4 (baffles + mount)"),
         ("uncowled_front_port_34", paths["off"], "135:20", "Front-port 3/4 (mount + boost pump + carb/cabin ducts)"),
-        ("uncowled_stbd_aft_34", paths["off"], "20:18", "Starboard-aft bay (oil cooler + 4 in SCAT + firewall)"),
+        ("uncowled_stbd_aft_34", paths["off"], "20:18", "Starboard-aft bay (cooling duct side + firewall)"),
         ("uncowled_port_aft_34", paths["off"], "160:18", "Port-aft bay (gascolator + boost pump + brake reservoir)"),
         ("uncowled_starboard", paths["off"], "front", "Starboard elevation, cowling off"),
-        ("uncowled_belly", paths["off"], "bottom", "Underside (dual mufflers + 4 risers + carb airbox)"),
+        ("uncowled_belly", paths["off"], "bottom", "Underside (exhaust + carb airbox)"),
     ]
 
     if not args.closeups_only:
@@ -164,14 +171,14 @@ def main() -> int:
             png = args.out / f"{name}.png"
             snap(cad, glb, png, cam)
             made_on.append((png, label))
-        sheet("PA-28-181 Archer II (S/N 28-8190001) + O-360-A4M — Cowling On", made_on, args.out / "sheet_cowled.png")
+        sheet(f"{title} + O-360-A4M — Cowling On", made_on, args.out / "sheet_cowled.png")
 
         made_off: list[tuple[Path, str]] = []
         for name, glb, cam, label in uncowled_views:
             png = args.out / f"{name}.png"
             snap(cad, glb, png, cam)
             made_off.append((png, label))
-        sheet("PA-28-181 Archer II (S/N 28-8190001) + O-360-A4M — Service View (Cowling Off)", made_off, args.out / "sheet_uncowled.png")
+        sheet(f"{title} + O-360-A4M — Service View (Cowling Off)", made_off, args.out / "sheet_uncowled.png")
 
     labels = json.loads((args.out / "labels.json").read_text())
     close: list[tuple[Path, str]] = []
@@ -184,7 +191,7 @@ def main() -> int:
             snap(cad, paths["off"], png, cam, isolated=iso)
             close.append((png, f"{name.replace('_', ' ')} ({cam})"))
     if close:
-        sheet("PA-28-181 Archer II — Key Junction Close-ups", close, args.out / "sheet_closeups.png")
+        sheet(f"{title} — Key Junction Close-ups", close, args.out / "sheet_closeups.png")
 
     print(f"wrote {args.out}")
     return 0

@@ -352,6 +352,42 @@
       "b": "211CC_Dry_air_pump_body",
       "max_mm3": 60,
       "reason": "Residual: upper mount arch grazes the vacuum pump body, whose pad moved with the measured accessory housing (0.05 cm3)"
+    },
+    {
+      "a": "Prop__Archer_III_Aft_Spinner_Bulkhead",
+      "b": "Prop__Archer_III_Spinner_Dome",
+      "max_mm3": 250,
+      "reason": "Archer III: aft spinner bulkhead's rolled flange seated inside the dome skirt"
+    },
+    {
+      "a": "Prop__Archer_III_Fwd_Spinner_Bulkhead",
+      "b": "Prop__Archer_III_Spinner_Dome",
+      "max_mm3": 30,
+      "reason": "Archer III: forward spinner bulkhead lip seated inside the dome"
+    },
+    {
+      "a": "Exhaust__Archer_III_Cyl",
+      "b": "Exhaust__Archer_III_Exhaust_Stack_",
+      "max_mm3": 400,
+      "reason": "Archer III: stacks welded into their port flanges"
+    },
+    {
+      "a": "Exhaust__Archer_III_Cyl",
+      "b": "Cylinder_",
+      "max_mm3": 200,
+      "reason": "Archer III: exhaust port studs through the unbored holes of the flanges"
+    },
+    {
+      "a": "Exhaust__Archer_III_Exhaust_Stack_",
+      "b": "Cylinder_",
+      "max_mm3": 15,
+      "reason": "Archer III: the same studs graze the weld end of the stacks"
+    },
+    {
+      "a": "OilCooler__Archer_III_Cooler_Fitting_",
+      "b": "Plumbing__Archer_III_Oil_Cooler_",
+      "max_mm3": 50,
+      "reason": "Archer III: hose ends seated on the cooler's fittings"
     }
   ]
 }

@@ -21,6 +21,7 @@ from core.materials import Palette
 from core.part_roles import with_role
 from powerplants.geometry import single_solid, styled
 from powerplants.pa28_181_28_8190001_lycoming_o360_a4m import pa28_housing_datums as H
+from powerplants.pa28_181_28_8190001_lycoming_o360_a4m.archer3_spec import ARCHER3_EXHAUST as A3E
 from powerplants.pa28_181_28_8190001_lycoming_o360_a4m.spec import PA28_FIREWALL as FW
 
 SYSTEM_TAG = "firewall"
@@ -65,18 +66,31 @@ def _box(x0: float, x1: float, y0: float, y1: float, z0: float, z1: float) -> bd
     return bd.Solid.make_box(x1 - x0, y1 - y0, z1 - z0).moved(bd.Location((x0, y0, z0)))
 
 
+def _tailpipe_gap() -> bd.Solid:
+    """Gap in the lower edge of the Archer III's firewall, open downwards, for the tailpipe."""
+    y, z = A3E["tailpipe_exit_y"].value, A3E["tailpipe_exit_z"].value
+    half = 0.5 * A3E["tailpipe_od"].value + A3E["firewall_gap"].value
+    # the pipe still falls and moves outboard between the firewall and its end
+    y0, y1, z1 = y - half, y + half + 6.0, z + half + 24.0
+    gap = _box(FIREWALL_AFT_X - 60.0, FIREWALL_FWD_X + 10.0, y0, y1, z - 80.0, z1)
+    return bd.fillet(gap.edges().filter_by(bd.Axis.X).sort_by(bd.Axis.Z)[-2:], 0.8 * half).solid()
+
+
 @memo
-def pa28_firewall_components() -> list[bd.Solid]:
+def pa28_firewall_components(variant: str = "archer2") -> list[bd.Solid]:
     """Build the Piper 65845-05 stainless firewall, mount doublers, and firewall-mounted units."""
     parts: list[bd.Solid] = []
-    st_fw = H.interpolate_station(FIREWALL_FWD_X)
+    st_fw = H.SHAPES[variant].station(FIREWALL_FWD_X)
 
     # 1. Main stainless firewall bulkhead plate matching cowling inner profile at STA 48.60
+    past_pipe = _tailpipe_gap() if variant == "archer3" else None
     face_fw = H.cowl_section_face(st_fw, inset=H.COWL_SKIN_T + 1.0, samples=48)
     sheet = single_solid(
         bd.Solid.extrude(face_fw, bd.Vector(-FW["sheet_t"].value, 0.0, 0.0)),
         "65845-05 sheet",
     )
+    if past_pipe:
+        sheet = single_solid(sheet.cut(past_pipe), "firewall sheet past the tailpipe")
     parts.append(with_role(styled(sheet, "65845_05_Firewall_Stainless_Plate", FIREWALL_STAINLESS), "firewall"))
 
     # 2. Perimeter cowl attachment flange seated flush against aft face of stainless plate
@@ -91,10 +105,14 @@ def pa28_firewall_components() -> list[bd.Solid]:
         bd.Location((flange_shift, 0.0, 0.0))
     )
     flange = single_solid(flange_outer.cut(flange_inner), "65845-05 perimeter flange")
+    if past_pipe:
+        flange = single_solid(flange.cut(past_pipe), "perimeter flange past the tailpipe")
     parts.append(with_role(styled(flange, "65845_05_Firewall_Perimeter_Flange", FIREWALL_DOUBLER), "firewall"))
 
     # 3. Structural horizontal stiffener beam across upper firewall (IPC Fig. 8-5 `67266-02`)
     beam = _box(FIREWALL_AFT_X - 18.0, FIREWALL_AFT_X, -380.0, 380.0, 175.0, 240.0)
+    if variant == "archer3":  # its corners follow the lower crown
+        beam = single_solid(beam.intersect(bd.Solid.extrude(face_inner, bd.Axis.X.direction * -60.0)), "upper beam")
     parts.append(with_role(styled(beam, "67266_02_Firewall_Upper_Beam", FIREWALL_DOUBLER), "firewall"))
 
     # 4. Five engine mount firewall attach doubler pads (forward face) & AN6 bolts

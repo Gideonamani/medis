@@ -227,6 +227,28 @@ def _oil_door_outline(grow: float = 0.0) -> bd.Solid:
     return bd.extrude(bd.Pos(x, y, 60.0) * sketch, 400.0).solid()
 
 
+def oil_door_parts(skin, upper_z) -> list[bd.Solid]:
+    """The oil filler door with its latch and hinge, lying on the skin `skin(out)` whose crown height is `upper_z`."""
+    band = lambda prism, inner, outer: single_solid(_meet(prism, skin(outer)).cut(skin(inner)), "oil door hinge leaf")  # noqa: E731
+    parts: list[bd.Solid] = []
+    door = _meet(_oil_door_outline(), skin(0.0)).cut(skin(-2.4))
+    od_x, od_y, od_w, od_h = (_v(f"oil_door_{k}") for k in "xywh")
+    catch_x = od_x - 0.5 * od_w + 20.0
+    catch_z = upper_z(catch_x, od_y, 0.0)
+    catch = C.cyl_z(catch_z - 14.0, catch_z + 1.6, 22.0, catch_x, od_y)
+    catch = catch.cut(_box(catch_x - 8.0, catch_x + 8.0, od_y - 1.2, od_y + 1.2, catch_z + 0.4, catch_z + 5.0))
+    door = single_solid(door.cut(C.cyl_z(catch_z - 40.0, catch_z + 40.0, 22.0, catch_x, od_y)), "99096-00 oil door")
+    hinge_x = od_x + 0.5 * od_w
+    leaf = _box(hinge_x - 18.0, hinge_x + 18.0, od_y - 0.36 * od_h, od_y + 0.36 * od_h, 60.0, 460.0)
+    leaf = band(leaf, -5.2, -SKIN)
+    ends = [bd.Vector(hinge_x + 0.6, od_y + s * 0.36 * od_h, upper_z(hinge_x, od_y + s * 0.36 * od_h, 0.0) - 6.4) for s in (-1.0, 1.0)]
+    hinge = single_solid(leaf.fuse(C.cyl_along(ends[0], ends[1], 4.6)), "65291-03 hinge").cut(skin(0.0).cut(skin(-SKIN)))
+    parts.append(with_role(styled(door, "99096_00_Oil_Filler_Door", COWL_WHITE), "cowl_upper"))
+    parts.append(with_role(styled(catch, "KM610_32_Oil_Door_Latch", LATCH_STEEL), "cowl_upper"))
+    parts.append(with_role(styled(single_solid(hinge), "65291_03_Oil_Door_Hinge", LATCH_STEEL), "cowl_upper"))
+    return parts
+
+
 def _latch(x: float, stripes: list[bd.Solid]) -> tuple[bd.Solid, bd.Solid]:
     """A starboard 65202-05: riveted strap on the upper half, over-centre lever and wire bail; and the catch on
     the lower half that the bail hooks under."""
@@ -310,21 +332,7 @@ def pa28_cowling_components() -> list[bd.Solid]:
         *trim_parts,
     ]
 
-    door = _meet(_oil_door_outline(), _skin(0.0)).cut(_skin(-2.4))
-    od_x, od_y, od_w, od_h = (_v(f"oil_door_{k}") for k in "xywh")
-    catch_x = od_x - 0.5 * od_w + 20.0
-    catch_z = H.cowl_upper_z(catch_x, od_y, 0.0)
-    catch = C.cyl_z(catch_z - 14.0, catch_z + 1.6, 22.0, catch_x, od_y)
-    catch = catch.cut(_box(catch_x - 8.0, catch_x + 8.0, od_y - 1.2, od_y + 1.2, catch_z + 0.4, catch_z + 5.0))
-    door = single_solid(door.cut(C.cyl_z(catch_z - 40.0, catch_z + 40.0, 22.0, catch_x, od_y)), "99096-00 oil door")
-    hinge_x = od_x + 0.5 * od_w
-    leaf = _box(hinge_x - 18.0, hinge_x + 18.0, od_y - 0.36 * od_h, od_y + 0.36 * od_h, 60.0, 460.0)
-    leaf = _band(leaf, -5.2, -SKIN)
-    ends = [bd.Vector(hinge_x + 0.6, od_y + s * 0.36 * od_h, H.cowl_upper_z(hinge_x, od_y + s * 0.36 * od_h, 0.0) - 6.4) for s in (-1.0, 1.0)]
-    hinge = single_solid(leaf.fuse(C.cyl_along(ends[0], ends[1], 4.6)), "65291-03 hinge").cut(_skin(0.0).cut(_skin(-SKIN)))
-    parts.append(with_role(styled(door, "99096_00_Oil_Filler_Door", COWL_WHITE), "cowl_upper"))
-    parts.append(with_role(styled(catch, "KM610_32_Oil_Door_Latch", LATCH_STEEL), "cowl_upper"))
-    parts.append(with_role(styled(single_solid(hinge), "65291_03_Oil_Door_Hinge", LATCH_STEEL), "cowl_upper"))
+    parts += oil_door_parts(_skin, H.cowl_upper_z)
 
     for pos in ("aft", "fwd"):
         latch, catch = _latch(_v(f"latch_{pos}_x"), stripes)
