@@ -21,7 +21,7 @@ Sources:
   the left idler gear and, below, at the middle of the pump's arm; neither was used to draw it.
 
 What is not sourced: the pump's internals (owner's photographs and a standard AC pump), the eccentric's throw, diameter and
-width (`illustrative`), and the plunger's length, which follows from them: 86 mm, where its photograph scales to 88.
+width (`illustrative`), and the plunger's length, which follows from them: 88.7 mm, where its photograph scales to 88.
 """
 
 from __future__ import annotations
