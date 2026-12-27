@@ -36,6 +36,7 @@ from cad import model
 from core.boolean_guard import guarded
 from core.part_roles import carry_role
 from engines.lycoming_o320_d2j.assemblies.standalone_engine import standalone_groups
+from engines.lycoming_o360_a4m import interfaces as A4M_I
 from powerplants.geometry import styled
 from powerplants.pa28_181_28_8190001_lycoming_o360_a4m import (
     pa28_archer3_cowling as CW3,
@@ -138,7 +139,13 @@ def layer_of(name: str) -> str:
 VARIANTS = ("archer2", "archer3")
 
 
-def pa28_airframe_parts(*, include_cowling: bool = True, variant: str = "archer2") -> list[LayerPart]:
+def _propeller_at(crank_deg: float, variant: str) -> list[bd.Solid]:
+    """The propeller, spinner and bolts turned with the crankshaft, so the bolts meet its flange bushings."""
+    turn = A4M_I.CRANK_ROTATION_SIGN * crank_deg
+    return [carry_role(p, styled(p.rotate(bd.Axis.X, turn), p.label, p.color)) for p in PROP.pa28_propeller_components(variant)]
+
+
+def pa28_airframe_parts(*, crank_deg: float = REST_CRANK_DEG, include_cowling: bool = True, variant: str = "archer2") -> list[LayerPart]:
     """Build only the PA-28-181 firewall-forward airframe hardware (without engine core)."""
     if variant == "archer2":
         own = [
@@ -160,7 +167,7 @@ def pa28_airframe_parts(*, include_cowling: bool = True, variant: str = "archer2
         cowling = CW3.pa28_archer3_cowling_components
     else:
         raise ValueError(f"unknown PA-28-181 variant {variant!r}: one of {VARIANTS}")
-    tagged: list[bd.Solid] = _relabel(PROP.pa28_propeller_components(variant), PREFIX_PROP)
+    tagged: list[bd.Solid] = _relabel(_propeller_at(crank_deg, variant), PREFIX_PROP)
     for build, prefix in own:
         tagged += _relabel(build(), prefix)
     tagged += _relabel(EM.pa28_engine_mount_components(), PREFIX_MOUNT)
@@ -180,7 +187,7 @@ def pa28_installation_parts(
     variant: str = "archer2",
 ) -> list[LayerPart]:
     """Build every installed solid of the PA-28-181 + O-360-A4M installation, Archer II unless `variant` says otherwise."""
-    parts = pa28_airframe_parts(include_cowling=include_cowling, variant=variant)
+    parts = pa28_airframe_parts(crank_deg=crank_deg, include_cowling=include_cowling, variant=variant)
     if include_engine:
         if engine_parts is None:
             raw_eng: list[bd.Solid] = []

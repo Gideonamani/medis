@@ -4,9 +4,9 @@
   "rules": [
     {
       "a": "Prop__AN8H_57AS_Prop_Bolt",
-      "b": "StarterRing__LW-16064",
-      "max_mm3": 2600,
-      "reason": "1/2-20 AN8H-57AS propeller bolts seated through starter ring support flange holes"
+      "b": "Crankshaft__prop_bushing_",
+      "max_mm3": 200,
+      "reason": "1/2-20 AN8H-57AS propeller bolts threaded into the flange's drive bushings (thread engagement)"
     },
     {
       "a": "Prop__65803_03_Aft_Spinner_Bulkhead",

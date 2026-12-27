@@ -58,7 +58,7 @@ class C172PHousingSpecTest(unittest.TestCase):
         """RH bank (#1/#3) is forward of LH bank (#2/#4) matching Lycoming 58 mm bank stagger."""
         self.assertGreater(C172P_BAFFLES["baffle_rh_fwd_x"].value, C172P_BAFFLES["baffle_lh_fwd_x"].value)
         self.assertGreater(C172P_BAFFLES["baffle_rh_aft_x"].value, C172P_BAFFLES["baffle_lh_aft_x"].value)
-        self.assertGreater(C172P_COWLING["nose_x"].value, 56.1, "Nosebowl front must clear 74414 starter ring gear")
+        self.assertGreater(C172P_COWLING["nose_x"].value, 63.1, "Nosebowl front must clear 74414 starter ring gear")
         self.assertNotIn("spinner_backplate_x", C172P_COWLING)
         self.assertNotIn("spinner_length", C172P_COWLING)
         # Nosebowl sits 0.50-0.60 in (12.70-15.24 mm) aft of the 0550236-8 dome skirt / 0550321-10 rim (SB08-53-01)

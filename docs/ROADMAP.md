@@ -16,7 +16,7 @@ Model a machine once and explain it in a hundred different ways. So we build a *
 | 2 | Piper PA-30 Twin Comanche | IO-320-B1A | Fuel injection, a twin, feathering | Existing | Published; refining |
 | 3 | Piper Archer II | O-360-A4M | Displacement: a 172P with a bigger engine | Immediate | Under way ([#589](https://github.com/Gideonamani/medis/issues/589), pull request #594) |
 | 4 | EM-11C Orka | IO-320-B1A | A pusher, and how it is cooled | Immediate | Under way ([#608](https://github.com/Gideonamani/medis/issues/608), pull request #614) |
-| 5 | Robinson R22 Beta | O-320-B2C | A helicopter drive, and forced-air cooling | Immediate | No issue yet |
+| 5 | Robinson R22 Beta | O-320-B2C | A helicopter drive, and forced-air cooling | Immediate | Started: branch `antigravity/r22-powerplant-o320-b2c` |
 | 6 | Piper PA-24-250 Comanche | O-540-A1D5 | Six cylinders and dynamic counterweights | High | Engine research ([#618](https://github.com/Gideonamani/medis/issues/618)) |
 | 7 | Super Decathlon | AEIO-360-H1B | Oil supply when inverted | High | Not started |
 | 8 | Cessna U206G Stationair | IO-520-F | Continental's way of building an engine | Strategic | Not started |
@@ -36,7 +36,7 @@ Lycoming's own application table (SSP-110-3) confirms rows 4 to 7: the engine an
 
 Both affect four-cylinder models that installations are built on, so they come before more installations are frozen.
 
-1. **[#602](https://github.com/Gideonamani/medis/issues/602):** the fours' case nose and propeller flange may stand 17 to 20 mm too far back. This is a hypothesis to test, not a finding.
+1. **[#602](https://github.com/Gideonamani/medis/issues/602):** the fours' case nose and propeller flange stood 20 and 22 mm too far back. Settled by [independent readings](../families/lycoming_parallel_valve/research/front_end_stations.md): the four-cylinder engines and both finished installations moved.
 2. **[#575](https://github.com/Gideonamani/medis/issues/575):** the O-360's piston skirt overlaps the crankshaft at bottom dead centre.
 
 ## Five layers of reuse

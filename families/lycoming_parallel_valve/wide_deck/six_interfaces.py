@@ -59,17 +59,16 @@ X_REAR_MAIN_END = FOUR.X_REAR_MAIN_END - PITCH
 X_REAR_PILOT_SEAT = FOUR.X_REAR_PILOT_SEAT - PITCH
 X_CRANK_GEAR_HUB_AFT = FOUR.X_CRANK_GEAR_HUB_AFT - PITCH
 
-# The front end stands further forward than the four's model, and the front bearing starts there (dossier 10 of the O-540-A4E5).
-# reconstructed: the case's nose reads 17.6 and 17 mm ahead of ours in PC-515-A4E5 Figs. 7 and 2, and the propeller flange
+# The six's own front end (dossier 10 of the O-540-A4E5). The fours were read later, at 20 and 56 mm (research/front_end_stations.md
+# of the family); the slinger's 10 mm behind the nose has not been read again here.
+# reconstructed: the case's nose reads 17.6 and 17 mm ahead of the origin in PC-515-A4E5 Figs. 7 and 2, and the propeller flange
 # 16.6 in the side view of 60297-43 and 17 from its published length, 37.22 in to the magnetos' ends.
-NOSE_AHEAD = 17.0
-X_CRANKCASE_NOSE = FOUR.X_CRANKCASE_NOSE + NOSE_AHEAD
-X_PROP_FLANGE_FRONT = FOUR.X_PROP_FLANGE_FRONT + NOSE_AHEAD
-X_PROP_FLANGE_BACK = FOUR.X_PROP_FLANGE_BACK + NOSE_AHEAD
-X_OIL_SLINGER_FWD = FOUR.X_OIL_SLINGER_FWD + NOSE_AHEAD
-X_OIL_SLINGER_AFT = FOUR.X_OIL_SLINGER_AFT + NOSE_AHEAD
-X_OIL_SLINGER_CENTER = FOUR.X_OIL_SLINGER_CENTER + NOSE_AHEAD
-X_FRONT_MAIN_START = FOUR.X_FRONT_MAIN_START + NOSE_AHEAD
+X_CRANKCASE_NOSE = 17.0
+X_PROP_FLANGE_FRONT = X_CRANKCASE_NOSE + 34.0
+X_PROP_FLANGE_BACK = X_PROP_FLANGE_FRONT - (FOUR.X_PROP_FLANGE_FRONT - FOUR.X_PROP_FLANGE_BACK)
+X_OIL_SLINGER_FWD, X_OIL_SLINGER_AFT = X_CRANKCASE_NOSE - 10.0, X_CRANKCASE_NOSE - 20.5
+X_OIL_SLINGER_CENTER = 0.5 * (X_OIL_SLINGER_FWD + X_OIL_SLINGER_AFT)
+X_FRONT_MAIN_START = X_OIL_SLINGER_AFT
 
 X_CRANKCASE_REAR = X_CYL6 - REAR_FACE_BEHIND_LAST
 X_REAR_WALL = FOUR.X_CRANKCASE_REAR - PITCH  # where a four's rear face would be, which the bosses round the bearing are placed from

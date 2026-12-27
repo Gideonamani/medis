@@ -125,7 +125,7 @@ C172P_PROPELLER = {
     "bolt_head_h": in_claim("bolt_head_h", 0.30, EvidenceStatus.ILLUSTRATIVE, "A2513-38 head height, not published"),
     "washer_od": in_claim("washer_od", 0.875, EvidenceStatus.ILLUSTRATIVE, f"{_FIG64} item 3 A1638-11, not dimensioned"),
     "washer_t": in_claim("washer_t", 0.063, EvidenceStatus.ILLUSTRATIVE, f"{_FIG64} item 3 A1638-11, not dimensioned"),
-    "ring_support_land_t": mm_claim("ring_support_land_t", 22.08, EvidenceStatus.DERIVED, "74414 starter ring-gear support between the crank flange front face and the spacer: its forward hub face sits 22.08 mm ahead of X_PROP_FLANGE_FRONT in pa30_accessories._ring_on_crank (ring origin +0.08, hub face at local Z 70.0); the support itself is reconstructed"),
+    "ring_support_land_t": mm_claim("ring_support_land_t", 7.08, EvidenceStatus.DERIVED, "74414 starter ring-gear support between the crank flange front face and the spacer: its 7 mm web and 0.08 mm of clearance (families/lycoming_parallel_valve/placement.py RING_WEB_T); the support itself is reconstructed"),
     "aft_bulkhead_t": mm_claim("aft_bulkhead_t", 1.6, EvidenceStatus.ILLUSTRATIVE, f"{_FIG64} item 9 0550321-10, clamped between spacer and hub; gauge not published"),
     "aft_bulkhead_rim": mm_claim("aft_bulkhead_rim", 25.0, EvidenceStatus.ILLUSTRATIVE, "0550321-10 aft-turned rim carrying the 8 NAS697A08 nutplates for the dome skirt; depth not published"),
     "aft_rim_gap": mm_claim("aft_rim_gap", 0.5, EvidenceStatus.ILLUSTRATIVE, "Radial gap between the aft bulkhead rim and the dome skirt (they are screwed together; the gap keeps the solids apart)"),
@@ -164,13 +164,13 @@ C172P_COWLING["nose_x"] = mm_claim(
     EvidenceStatus.DERIVED,
     "0552019-6/-25 nosebowl front face: X_DOME_BASE = X_PROP_FLANGE_FRONT + ring_support_land_t + "
     "spacer_t - aft_bulkhead_rim, minus nosebowl_to_spinner_gap (0.55 in, SB08-53-01 Fig. 3 Detail C); "
-    "centers the C-4516 spacer in the nosebowl opening and clears the 74414 ring gear (+56.1 mm)",
+    "centers the C-4516 spacer in the nosebowl opening and clears the 74414 ring gear",
 )
 
 
 # G2 Bezier guide curves for the Cessna 172P streamlined cowling OML (issue #14).
 # Each guide curve is a 2D Bezier in (X_mm, value_mm) from firewall (X = -790.0) to the
-# nosebowl spinner collar (X = nose_x = +102.835). No Cessna production loft table is
+# nosebowl spinner collar (X = nose_x = +109.835). No Cessna production loft table is
 # available. PH-WVO is the primary silhouette. N2462E (172N) is historical only.
 # Additional sources include 1981 172P POH Section 1 Fig. 1-1 Three View (cessna-172p-poh-sec1-threeview),
 # P696-12 Fig. 67A (items 20/51), and multi-angle 172P photos (LN-MTX, C-GDHO, PH-WVO,

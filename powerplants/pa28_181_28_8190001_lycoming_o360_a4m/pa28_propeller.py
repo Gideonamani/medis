@@ -2,7 +2,7 @@
 
 Stack, aft to forward, from Piper IPC 761-678 Fig. 40, MM 61-10-00 Fig. 61-2, and Sensenich 76EM8S5
 specifications:
-  O-360-A4M prop flange (+34.00 mm) -> LW-16064 starter ring gear support (+56.08 mm)
+  O-360-A4M prop flange (+56.00 mm) -> LW-16064 starter ring gear support (+63.08 mm)
   -> SPM8S5 1.25 in spacer -> 65803-03 aft spinner bulkhead -> 76EM8S5-0-62 76 in forged aluminum
   propeller hub & blades -> 65804-00 forward spinner bulkhead -> 6x 62833-29 washers
   -> 6x AN8H-57AS 1/2-20 bolts; 65805-00 spun-aluminum spinner dome over both bulkheads.
@@ -51,6 +51,8 @@ X_WASHER_FWD = X_FWD_BH_FWD + P["washer_t"].value
 X_BOLT_HEAD_FWD = X_WASHER_FWD + P["bolt_head_h"].value
 
 X_DOME_BASE = X_SPACER_FWD - P["aft_bulkhead_rim"].value
+
+BUSHING_BORE_GAP, BUSHING_END_GAP = 0.2, 0.5  # illustrative: on the diameter of a drive bushing, and ahead of it
 
 PROP_RADIUS = 0.5 * P["prop_diameter"].value
 HUB_RADIUS = 0.5 * P["hub_dia"].value
@@ -151,6 +153,11 @@ def _build_spacer() -> bd.Solid:
     part = outer.cut(bore)
     for h in _bolt_holes(X_SPACER_AFT - 1.0, X_SPACER_FWD + 1.0, P["bolt_hole_dia"].value):
         part = part.cut(h)
+    # The long drive bushings come through the ring support's web and seat in counterbores.
+    for bushing, (y, z) in zip(A4M_I.PROP_FLANGE_BUSHINGS, _bolt_positions_yz(), strict=True):
+        tip = A4M_I.X_PROP_FLANGE_BACK + bushing.dim_b_len
+        if tip > X_SPACER_AFT:
+            part = part.cut(C.cyl_x(X_SPACER_AFT - 1.0, tip + BUSHING_END_GAP, bushing.od + BUSHING_BORE_GAP, y, z))
     return with_role(styled(single_solid(part, "SPM8S5"), "SPM8S5_Propeller_Spacer", SPACER_ALUM), "propeller_spacer")
 
 

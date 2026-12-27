@@ -92,7 +92,7 @@ NOTE 1: "Model 1C160/DTM is for use on SAE No. 2 modified flange with (6) 7/16" 
 | Bolt holes | 6 × 29/64 in / 11.51 mm | `documented` | P-910 page 1 | Clears the 7/16 in (11.11 mm) bolts, `prop_bolt_dia` |
 | Pilot hole | 2-1/4 in / 57.15 mm | `documented` | P-910 page 1 | Equals the engine's `prop_flange_pilot_od` (57.15 mm): the pilot centres the spacer, and the spacer centres the propeller |
 | Hub diameter | 6-1/4 in / 158.75 mm | `documented` | P-910 page 1 | — |
-| Hub plus spacer thickness | 6-13/16 in / 173.04 mm | `documented` | P-910 page 1 (the weight footnote says the spacer is included; the thickness is read the same way) | Stack from the flange front face `X_PROP_FLANGE_FRONT` (+34.0 mm) forward |
+| Hub plus spacer thickness | 6-13/16 in / 173.04 mm | `documented` | P-910 page 1 (the weight footnote says the spacer is included; the thickness is read the same way) | Stack from the flange front face `X_PROP_FLANGE_FRONT` (+56.0 mm) forward |
 | Spacer C-4516 thickness | 3-3/8 in / 85.73 mm | `reconstructed` | Sister models without a spacer (EGM, MGM, MDM) list a 3-7/16 in hub with the same 6-1/4 in diameter; 6-13/16 − 3-7/16 = 3-3/8 | Measure the spacer or obtain McCauley Dwg C-4518 |
 | Propeller hub thickness (without spacer) | 3-7/16 in / 87.31 mm | `reconstructed` | Same inference | — |
 | Spacer doweling | Integral, doweled; seats over the six flange drive bushings | `documented` (doweled) / `reconstructed` (bores) | P-910 footnote; engine `PROP_FLANGE_BUSHINGS` (LW-18817-S / LW-18815-S, 25.654 mm long in a 9.652 mm flange, so about 16 mm proud) | The spacer's aft face needs six bushing counterbores, at least 16 mm deep |
@@ -107,13 +107,15 @@ Assume the Cessna 172 datum is the firewall front face at the current `firewall_
 
 **Correction (2026-12-05).** The first version of this check stacked the spacer directly on the crank flange front face (X = +34.0). The engine model carries the **74414 starter ring-gear support** clamped on that face, as on the real O-320-D2J. Its forward hub face is at X = +56.08 (`ring_support_land_t` = 22.08 mm, `derived` from the engine model; the support itself is `reconstructed`). The spacer seats there.
 
+**Correction (2026-12-27, #602).** The flange's front face is at +56 and the support's web is 7 mm thick, so the spacer seats at +63.08 ([the readings](../../../families/lycoming_parallel_valve/research/front_end_stations.md)). The table has the new stack.
+
 | Part | POH arm | X from arm | X from the stack (centre) | Difference |
 | --- | --- | --- | --- | --- |
-| C4516 spacer | −35.5 in | +111.7 mm | 56.08 + 85.73 / 2 = **+98.9** | 12.8 mm |
-| 1C160/DTM7557 propeller | −38.7 in | +193.0 mm | hub centre **+187.1** (aft bulkhead 1.6 mm between spacer and hub) | 5.9 mm |
-| 0550321-4 fwd bulkhead | −40.8 in | +246.3 mm | plate on the hub face at **+230.7**; cup to +267 | the cup's centre of mass is forward of the plate |
+| C4516 spacer | −35.5 in | +111.7 mm | 63.08 + 85.73 / 2 = **+105.9** | 5.8 mm |
+| 1C160/DTM7557 propeller | −38.7 in | +193.0 mm | hub centre **+194.1** (aft bulkhead 1.6 mm between spacer and hub) | −1.1 mm |
+| 0550321-4 fwd bulkhead | −40.8 in | +246.3 mm | plate on the hub face at **+237.7**; cup to +274 | the cup's centre of mass is forward of the plate |
 
-The remaining differences are 6–13 mm, within what centres of mass of a dished spacer and a propeller with blades can explain. **The earlier hint that `firewall_x` should move about 33 mm aft (to about −823 mm) came almost entirely from leaving out the support. It is withdrawn.** The arms still allow `firewall_x` to sit up to about 10 mm further aft; that is not enough to open an issue on its own.
+The remaining differences are up to 9 mm, within what centres of mass of a dished spacer and a propeller with blades can explain. **The earlier hint that `firewall_x` should move about 33 mm aft (to about −823 mm) came almost entirely from leaving out the support. It is withdrawn.** The arms still allow `firewall_x` to sit up to about 10 mm further aft; that is not enough to open an issue on its own.
 
 ## Readiness and handoff
 
@@ -149,16 +151,16 @@ The stack is placed from `X_PROP_FLANGE_FRONT` and the 74414 support only. The b
 
 | Station | X (mm) |
 | --- | --- |
-| Crank flange back / front (O-320-D2J 0.38 in) | 24.35 / 34.00 |
-| Flange bushings (`LW-18817-S` / `LW-18815-S`) | 20.32 / 50.00 |
-| 74414 support face = spacer aft face | 56.08 |
-| C172P nosebowl front face (`nose_x`, derived from the spinner stack and the 0.55 in gap) | 102.84 |
-| Spacer front = aft bulkhead | 141.81 |
-| Hub aft / front | 143.41 / 230.72 |
-| Bolt heads, forward | 241.54 |
-| Dome skirt / tip | 116.80 / 446.81 |
+| Crank flange back / front (O-320-D2J 0.38 in) | 46.35 / 56.00 |
+| Flange bushings (`LW-18817-S` / `LW-18815-S`) | 42.32 / 72.00 |
+| 74414 support face = spacer aft face | 63.08 |
+| C172P nosebowl front face (`nose_x`, derived from the spinner stack and the 0.55 in gap) | 109.84 |
+| Spacer front = aft bulkhead | 148.81 |
+| Hub aft / front | 150.41 / 237.72 |
+| Bolt heads, forward | 248.54 |
+| Dome skirt / tip | 123.80 / 453.81 |
 
-**Bolts thread into the flange bushings.** Figure 64 lists no nuts. The engine model's drive bushings carry a 7/16-20 internal thread (about 10.0 mm bore, 11.11 mm counterbore at the front). The modelled bolt is a 7/16 in shank to the bushing front face (from `X_PROP_FLANGE_BACK` + Dim B), then a 0.3797 in minor-diameter core for an `illustrative` 16.7 mm (1.5 D) engagement. Length under the head comes out at about 200.6 mm, a consequence of the stack, not a claim.
+**Bolts thread into the flange bushings.** Figure 64 lists no nuts. The engine model's drive bushings carry a 7/16-20 internal thread (about 10.0 mm bore, 11.11 mm counterbore at the front). The modelled bolt is a 7/16 in shank to the bushing front face (from `X_PROP_FLANGE_BACK` + Dim B), then a 0.3797 in minor-diameter core for an `illustrative` 16.7 mm (1.5 D) engagement. Length under the head comes out at about 185.6 mm, a consequence of the stack, not a claim.
 
 **Blades.** The blades follow a helix of the documented 57 in pitch (17.9° at 0.75 R) and turn about +X with `CRANK_ROTATION_SIGN`. The leading edge leads the rotation and the cambered face points forward. The planform is `illustrative`.
 
@@ -188,7 +190,7 @@ The stack is placed from `X_PROP_FLANGE_FRONT` and the 74414 support only. The b
   - O-320-D2J flange thickness `9.652 mm` (`0.38 in`, `X = [24.348, 34.000] mm`);
   - all 6 D2J bushings (`prop_bushing_A_LW-18817-S` + 5× `LW-18815-S`) span `X = [20.318, 50.002] mm` with uniform `16.70 mm` bolt thread engagement (`8.95 mm` aft margin to flange back);
   - tip radius `952.5 mm` = `75 in / 2`;
-  - spacer aft face = support face (`56.08 mm`);
+  - spacer aft face = support face (`63.08 mm`);
   - bolt length under the head `200.6 mm`.
 - **Interference:**
   - inside the group: `63` pairs, `0` overlaps;

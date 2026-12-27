@@ -23,9 +23,9 @@ BASELINE: dict[str, Claim] = {
     "crank_radius": in_claim("crank_radius", 3.875 / 2.0, DRV, "stroke / 2 (1.9375 in = 49.2125 mm)"),
     "crank_nose_protrusion": mm_claim(
         "crank_nose_protrusion",
-        34.0,
-        M,
-        "Forward face of prop flange ahead of crankcase nose X=0 (pilot reaches +53.5 mm; flange back +27.14 mm -> 37.14 mm to oil slinger at -10.0 mm per 60294-7 Fig 7-13, Fig 7-17 & AirPower photo)",
+        36.0,
+        REC,
+        "Forward face of the propeller flange ahead of the crankcase nose: flange front 56 mm and nose 20 mm ahead of the model's origin, each read by independent routes (research/front_end_stations.md)",
     ),
     "prop_flange_od": in_claim(
         "prop_flange_od", 6.000, M, "AS-127 Type 2 flange envelope; verified 380/150 ratio on PC-O-320-B1A Fig 4"

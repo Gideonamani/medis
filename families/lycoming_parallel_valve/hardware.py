@@ -10,6 +10,7 @@ from __future__ import annotations
 from collections import Counter
 
 import build123d as bd
+from build123d.topology import SkipClean
 
 from core.hardware_names import name_stem
 from core.part_roles import carry_role
@@ -192,6 +193,13 @@ class Kit:
         self.bore(hosts, origin, axis, od + 0.1, -0.05, t + 0.1)
 
 
+def _largest(cut: bd.Shape, label: str) -> bd.Solid:
+    solids = sorted(cut.solids(), key=lambda s: -s.volume)
+    if not solids:
+        raise ValueError(f"hardware relief removed all of {label}")
+    return solids[0]
+
+
 def relieve_parts(parts: list[bd.Shape], voids: dict[str, list[bd.Shape]], moves: dict[str, bd.Vector]) -> list[bd.Shape]:
     """`parts` with each one moved by `moves` and cut by the `voids` under its label; the rest are returned as given."""
     out = []
@@ -203,11 +211,12 @@ def relieve_parts(parts: list[bd.Shape], voids: dict[str, list[bd.Shape]], moves
             part = moved
         cuts = [c for c in voids.get(label, []) if overlaps(part, c)]
         if cuts:
-            cut = part.cut(*cuts)
-            solids = sorted(cut.solids(), key=lambda s: -s.volume)
-            if not solids:
-                raise ValueError(f"hardware relief removed all of {label}")
-            shape = solids[0]
+            shape = _largest(part.cut(*cuts), label)
+            if not shape.is_valid:  # joining faces after the cut breaks a sewn casting (`crankcase.longer_nose`)
+                with SkipClean():
+                    shape = _largest(part.cut(*cuts), label)
+                if not shape.is_valid:
+                    raise ValueError(f"hardware relief broke {label}")
             if shape.volume < 0.6 * part.volume:
                 raise ValueError(f"hardware relief removed {1 - shape.volume / part.volume:.0%} of {label}")
             shape.label, shape.color = label, part.color

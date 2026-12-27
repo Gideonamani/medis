@@ -306,7 +306,7 @@ def _outside(v, side: int) -> list[bd.Shape]:
         (px0, px1), (py0, py1) = v.starter_x, v.starter_y
         pad = _box((px0, px1), (py0, py1), (v.starter_z, v.starter_z + 13.0))
         out += [bd.fillet([e for e in pad.edges().filter_by(bd.Axis.Z) if e.center().Y > 60.0], 14.0),
-                _box((-62.0, px1 - 1.0), (py0, 48.0), (v.starter_z + 2.0, -80.0)),  # up to the nose
+                _box((px1 - 19.0, px1 - 1.0), (py0, 48.0), (v.starter_z + 2.0, -80.0)),  # up to the nose
                 # three tubes run out over it, on two webs
                 *(_cyl_y(x, -74.0, 24.0, 112.0, 19.0) for x in (-76.0, -114.0)), _cyl_y(-145.0, -64.0, 38.0, 97.0, 18.0),
                 *(_box((x - 4.0, x + 4.0), (30.0, 110.0), (v.starter_z + 5.0, -74.0)) for x in (-76.0, -114.0)),
@@ -406,8 +406,8 @@ def _cuts(v, side: int) -> list[bd.Shape]:
     if side > 0:
         out.append(C.cyl_z(v.sump_z - 1.0, v.sump_z + 34.0, OIL_HOLE, *v.sump_oil_hole))
         (py, pz), idler = v.pump_shaft, v.pump_idler
-        out += [_box((-141.5, -42.5), (22.0, 117.0), (-170.0, v.starter_z)),
-                _box((-147.6, -141.0), (45.0, 117.0), (-170.0, -119.0)),  # clear of the starter's drive housing
+        out += [_box((v.starter_x[0] - 0.5, v.starter_x[1] + 0.5), (22.0, 117.0), (-170.0, v.starter_z)),
+                _box((v.starter_x[0] - 6.6, v.starter_x[0]), (45.0, 117.0), (-170.0, -119.0)),  # clear of the starter's drive housing
                 *(C.cyl_z(v.starter_z - 1.0, v.starter_z + 12.0, 8.0, x, y) for x, y in v.starter_studs),
                 *(_cyl_y(x, z, v.pump_pad[0] - 18.0, v.pump_pad[0] + 1.0, 9.525) for x, z in v.pump_pad[2]),
                 C.cyl_x(x_rear - 8.0, x_rear + 0.8, v.pump_bore, *v.pump),

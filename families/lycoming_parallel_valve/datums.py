@@ -204,12 +204,14 @@ def build_lycoming_4cyl_datums(
     dynafocal_counterbore: float = 40.0,
 ) -> Lycoming4CylDatums:
     """Build a verified Lycoming parallel-valve 4-cylinder datum skeleton from `spec`."""
-    x_nose = 0.0
-    x_prop_front = spec.crank_nose_protrusion
+    # The front end, read against the cylinders and through-studs (research/front_end_stations.md). The origin is where
+    # the nose was first drawn; every other station of the family is measured from it, so it stays and the nose moves.
+    x_nose = 20.0
+    x_prop_front = x_nose + spec.crank_nose_protrusion
     x_prop_back = x_prop_front - spec.prop_flange_thickness
 
-    x_slinger_fwd = -10.0
-    x_slinger_aft = -20.5
+    x_slinger_fwd = 0.0
+    x_slinger_aft = -10.5
     x_slinger_center = 0.5 * (x_slinger_fwd + x_slinger_aft)
 
     x_front_start = x_slinger_aft
@@ -398,7 +400,7 @@ def build_lycoming_4cyl_datums(
         front_main_clamp_bolt_xzs=((-43.5, +45.5), (-45.5, -47.0)),
         closed_belly_bolt_xzs=((-145.0, -96.0), (-205.0, -99.0), (-265.0, -102.0)),
         sump_bay_split_bolt_xs=(-368.0, -428.0, -488.0),
-        starter_pad_x_range=(-43.0, -141.0),
+        starter_pad_x_range=(-27.0, -125.0),  # research/front_end_stations.md, "The starter pad"
         starter_pad_y_range=(+22.0, +116.0),
         starter_pad_z_inner=-108.0,
         starter_pad_tilt_deg=3.0,

@@ -49,13 +49,16 @@ Oil sump `LW-13901`, carburetor MA-4-5 (10-4404-1), intake pipes `70485` with th
 ## The propeller and governor that follow
 
 - 0.895 to 1 at 2,575 rpm turns the governor at 2,305 rpm.
-- Our B-4-2 dossier (`medis-b-4-2-dossier`) lists that governor for the PA-24-250 with the O-540-A1A, with the 0.895 drive, and with the counterweighted Hartzell HC82XK, HC-A2XK and HC-A2VK propellers. That makes it the first candidate here. It is **not confirmed for the A1D5**, and its outside sizes are open.
+- **The B-4-2 is approved.** The Comanche's type certificate sheet (`faa-tcds-1a15`, rev. 34, item 3) lists Hartzell's `B-4-2`, or Woodward's `210185` or `210250`, for the PA-24-250 with a Hartzell propeller. Our B-4-2 dossier (`medis-b-4-2-dossier`) agrees on the 0.895 drive. Its outside sizes are open.
+- **The propeller is the counterweighted Hartzell:** hub `HC82XK-1D` or `HC-A2XK-1` with `8433-7` blades, or `HC-A2VK-1` with `V8433N-7` blades. Diameter 76 to 77 7/16 in, low pitch 14.5 degrees and high 31 to 33 at the 30 in station. The sheet's other choice is McCauley's `2D36C28` with `80MM-6` blades and Woodward `A210185` or `A210305` (item 5).
+- **No aluminum-hub propeller is listed for the PA-24-250** in this sheet; `HC-C2YK` appears only for the PA-24-260. Lycoming's note "Comanche (250) - (Aluminum Hub Prop)" must rest on another approval.
+- Also from the sheet: the spinner is Hartzell's `C-888` with adapter `C-885`, or Piper's own (item 4); the starter is Delco-Remy `1109695`, `1109504` or `1109511`, 12 volt (item 108); the fuel pump is AC `5623467`, Lycoming `74060`, or `5656880`, Lycoming `74082` (item 107).
 - The PCU5000 recommended for the A4E5 in [its dossier 11](../../lycoming_o540_a4e5/research/11_aircraft_and_governor.md) is for 0.947 to 1 and does not carry over.
 
 ## Open, in the order that helps most
 
 1. **The standard flange itself:** the cylinder's base outline, stud circle and hold-down plate `69531`. A square-on photograph of one narrow-deck cylinder base with a ruler would settle most of it.
-2. **Type certificate data sheet 1A15 revision 34:** the propeller, governor and serial numbers approved with the A1D5.
+2. ~~Type certificate data sheet 1A15 revision 34~~ Read 27 December 2026. It lists the O-540-A1D5 by name as an optional engine (item 109(d)) with flight manual 1179 (item 401(s)), for **serial numbers 24-2563 and 24-2844 to 24-3687**. The airplane to model is one of those. Still open: which of the two makers' propellers, and the governor's outside sizes.
 3. The governor gears' tooth counts at 0.895 to 1.
 4. How crankshaft `13E17648` and housing `76152` differ in shape from the A4E5's.
 5. Whether the standard-flange case is a different length or height. Part numbers cannot say.

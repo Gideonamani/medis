@@ -320,25 +320,6 @@ def _magneto_bosses(datums, side: int) -> tuple[list[bd.Solid], list[bd.Solid]]:
         disc(-12.0, 2.4, IDLER_ROOM_D, IDLER_LEFT_YZ if side > 0 else IDLER_RIGHT_YZ)]
 
 
-NECK_X = -21.5  # just behind the slinger's groove, where the four's nose keeps one section
-
-
-def longer_nose(half: bd.Solid, by: float) -> bd.Solid:
-    """The half with its nose carried forward `by` mm on a straight neck.
-
-    The three pieces meet in one plane face to face, so they are sewn: a fuse breaks where the skin there is a free-form surface.
-    Do this last of all: a later cut or fuse cleans up faces that lie in one surface, and breaks this skin.
-    """
-    behind, ahead = (single_solid(half.cut(_box(x, (-400.0, 400.0), (-500.0, 500.0))), "case half beside its neck")
-                     for x in ((NECK_X, 200.0), (-2000.0, NECK_X)))
-    ends = lambda f, *xs: any(abs(f.center().X - x) < 1e-4 for x in xs) and abs(abs(f.normal_at().X) - 1.0) < 1e-6
-    mouth, = [f for f in ahead.faces() if ends(f, NECK_X)]
-    neck, moved = bd.Solid.extrude(mouth, (by, 0, 0)), ahead.moved(bd.Location((by, 0, 0)))
-    skin = [f for f in behind.faces() if not ends(f, NECK_X)] + [f for f in neck.faces() if not ends(f, NECK_X, NECK_X + by)]
-    skin += [f for f in moved.faces() if not ends(f, NECK_X + by)]
-    return bd.Solid(bd.Shell(bd.Face.sew_faces(skin)[0]))
-
-
 def dress(v: crankcase.Variant, half: bd.Solid, side: int) -> bd.Solid:
     """Add the six's own pads and openings to one case half.
 

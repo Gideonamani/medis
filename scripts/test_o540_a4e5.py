@@ -89,9 +89,10 @@ class O540A4E5Test(unittest.TestCase):
         for name in ("dynafocal_ear", "DATUMS", "OIL_FILLER_BOSS_PROFILE", "CRANK_GEAR_TEETH", "X_CENTER_MAIN_START", "SUMP_CASE_BOLT_XY"):
             self.assertFalse(hasattr(I, name), name)
 
-    def test_the_whole_front_end_stands_further_forward_together(self) -> None:
-        for name in ("X_CRANKCASE_NOSE", "X_OIL_SLINGER_FWD", "X_OIL_SLINGER_AFT", "X_FRONT_MAIN_START", "X_PROP_FLANGE_FRONT"):
-            self.assertAlmostEqual(getattr(I, name) - getattr(FOUR, name), 17.0, msg=name)
+    def test_the_front_end_stands_where_it_was_read(self) -> None:
+        read = {"X_CRANKCASE_NOSE": 17.0, "X_OIL_SLINGER_FWD": 7.0, "X_OIL_SLINGER_AFT": -3.5, "X_FRONT_MAIN_START": -3.5, "X_PROP_FLANGE_FRONT": 51.0}
+        for name, station in read.items():
+            self.assertAlmostEqual(getattr(I, name), station, msg=name)
         self.assertAlmostEqual(I.X_PROP_FLANGE_FRONT - I.X_PROP_FLANGE_BACK, I._FT)
         self.assertEqual(I.X_FRONT_MAIN_END, FOUR.X_FRONT_MAIN_END)
 

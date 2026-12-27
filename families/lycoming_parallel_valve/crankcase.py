@@ -33,6 +33,7 @@ from shapely.geometry import Polygon, box
 from core import castings as C
 from core.materials import paint_faces, style
 from core.part_roles import with_role
+from core.shape_ops import single_solid
 from core.shared_parts import Datums, shared
 from families.lycoming_parallel_valve import mount_flange
 from families.lycoming_parallel_valve.datums import REAR_JOINT_DOWELS_YZ
@@ -862,7 +863,7 @@ def _build_decks_tappets_and_side_bosses(v: Variant, side: int, *, legacy_filler
         pieces.append(_cone_y(fx - 18.0, -66.0, side * 84.0, side * 105.0, 21.0, 16.5))
 
         # b) Flush Outboard Starter Housing (Z=-108, cleanly proud below raised -100 belly!)
-        x_sf, x_sa = I.STARTER_PAD_X_RANGE       # -43.0, -141.0
+        x_sf, x_sa = I.STARTER_PAD_X_RANGE       # -27.0, -125.0
         y_si, y_so = I.STARTER_PAD_Y_RANGE       # +22.0, +116.0
         tilt = math.radians(I.STARTER_PAD_TILT_DEG)  # +3.0 deg
         z_in = I.STARTER_PAD_Z_INNER             # -108.0
@@ -1315,8 +1316,8 @@ def _build_precision_bores(
     front_mouth_bevel = C.revolve_x([
         (-1.0, 0.0), (+1.5, 0.0), (+1.5, 42.0), (-1.0, 39.25),
     ])
-    # The nose is drawn at the four's stations. A six's is carried forward once it is whole (`six_case.longer_nose`).
-    nose_bearing = I.X_FRONT_MAIN_START - getattr(I, "X_CRANKCASE_NOSE", 0.0)
+    # The nose is drawn here and carried forward to the engine's own stations once the half is whole (`carried_nose`).
+    nose_bearing = DRAWN_SLINGER_AFT
     crank_tunnel = C.fuse_all([
         front_mouth_bevel,
         C.cyl_x(-2.0, +4.0, 78.5),
@@ -1532,11 +1533,11 @@ def _classify_machined_faces(v: Variant, part: bd.Shape, side: int) -> list[bd.F
 
     tilt = math.radians(I.STARTER_PAD_TILT_DEG)
     n_starter = bd.Vector(0.0, math.sin(tilt), -math.cos(tilt)).normalized()
-    p_starter = bd.Vector(-92.0, I.STARTER_PAD_Y_RANGE[0], I.STARTER_PAD_Z_INNER)
+    p_starter = bd.Vector(sum(I.STARTER_PAD_X_RANGE) / 2, I.STARTER_PAD_Y_RANGE[0], I.STARTER_PAD_Z_INNER)
     g_dir = bd.Vector(0.0, -math.cos(math.radians(28.0)), math.sin(math.radians(28.0))).normalized()
     p_gov_tip = bd.Vector(-78.0, -48.0, +16.0) + g_dir * 62.0
 
-    nose = getattr(I, "X_CRANKCASE_NOSE", 0.0)
+    nose, groove = getattr(I, "X_CRANKCASE_NOSE", 0.0), slinger_shift(I)
 
     machined: list[bd.Face] = []
     for f in part.faces():
@@ -1583,8 +1584,8 @@ def _classify_machined_faces(v: Variant, part: bd.Shape, side: int) -> list[bd.F
             if abs(abs(n.X) - 1.0) < 0.02 and (
                 abs(c.X - (I.X_FRONT_MAIN_END + 2.5)) < 0.35
                 or abs(c.X - nose - (-1.6)) < 0.35
-                or abs(c.X - nose - (-8.2)) < 0.35
-                or abs(c.X - nose - (-9.8)) < 0.35
+                or abs(c.X - groove - (-8.2)) < 0.35
+                or abs(c.X - groove - (-9.8)) < 0.35
                 or abs(c.X - I.X_FRONT_MAIN_START) < 0.35
             ) and math.hypot(c.Y, c.Z) < 62.0:
                 machined.append(f)
@@ -1594,7 +1595,7 @@ def _classify_machined_faces(v: Variant, part: bd.Shape, side: int) -> list[bd.F
                 continue
 
         elif gt in (bd.GeomType.CYLINDER, bd.GeomType.CONE):
-            if gt == bd.GeomType.CONE and -2.0 <= c.X <= 0.5 and math.hypot(c.Y, c.Z) < 46.0:
+            if gt == bd.GeomType.CONE and -2.0 <= c.X - nose <= 0.5 and math.hypot(c.Y, c.Z) < 46.0:
                 machined.append(f)
                 continue
             r = getattr(f, "radius", None)
@@ -1619,6 +1620,43 @@ def _classify_machined_faces(v: Variant, part: bd.Shape, side: int) -> list[bd.F
 # ---------------------------------------------------------------------------
 # Master Bare Crankcase Half Builder (Two-Stage Foundry -> Machine Shop)
 # ---------------------------------------------------------------------------
+
+# The nose is drawn with its face at X 0 and its slinger groove ending here, and carried forward on straight stretches.
+DRAWN_SLINGER_AFT = -20.5
+NECK_X = -21.5  # just behind the slinger's groove, where the nose keeps one section
+SEAT_X = -5.0   # inside the oil seal's seat
+
+
+def slinger_shift(I) -> float:
+    """How far ahead of where it is drawn an engine's slinger groove stands."""
+    return I.X_FRONT_MAIN_START - DRAWN_SLINGER_AFT
+
+
+def longer_nose(half: bd.Solid, by: float, at: float = NECK_X) -> bd.Solid:
+    """The half with everything ahead of the plane X = `at` carried forward `by` mm on a straight stretch.
+
+    The three pieces meet in one plane face to face, so they are sewn: a fuse breaks where the skin there is a free-form surface.
+    Do this last of all: a later cut or fuse cleans up faces that lie in one surface, and breaks this skin.
+    """
+    box = lambda x0, x1: bd.Pos(0.5 * (x0 + x1), 0, 0) * bd.Box(x1 - x0, 800.0, 1000.0)
+    behind, ahead = (single_solid(half.cut(box(*x)), "case half beside its neck") for x in ((at, 200.0), (-2000.0, at)))
+    ends = lambda f, *xs: any(abs(f.center().X - x) < 1e-4 for x in xs) and abs(abs(f.normal_at().X) - 1.0) < 1e-6
+    mouth, = [f for f in ahead.faces() if ends(f, at)]
+    neck, moved = bd.Solid.extrude(mouth, (by, 0, 0)), ahead.moved(bd.Location((by, 0, 0)))
+    skin = [f for f in behind.faces() if not ends(f, at)] + [f for f in neck.faces() if not ends(f, at, at + by)]
+    skin += [f for f in moved.faces() if not ends(f, at + by)]
+    return bd.Solid(bd.Shell(bd.Face.sew_faces(skin)[0]))
+
+
+def carried_nose(half: bd.Solid, I) -> bd.Solid:
+    """The half with its slinger groove and its nose face at the engine's own stations: the neck takes the groove's
+    shift and the oil seal's seat the rest."""
+    neck = slinger_shift(I)
+    seat = getattr(I, "X_CRANKCASE_NOSE", 0.0) - neck
+    if seat > 1e-6:
+        half = longer_nose(half, seat, SEAT_X)
+    return longer_nose(half, neck) if neck > 1e-6 else half
+
 
 def build_crankcase_half(
     v: Variant, side: int, *, rear_mount: RearMountGeometry | None = None, legacy_filler: bool = True,
@@ -1689,6 +1727,7 @@ def build_crankcase_half(
         part = C.cut_all(part, primary_bores)
         part = C.cut_all(part, fastener_holes)
         part = rear_mount.machine(part, side) if rear_mount else mount_flange.mill_seats(part, _legacy_seats(v, side))
+        part = carried_nose(part, I)
     finally:
         C.BOP_CHECK = prev_bop
 
@@ -2157,7 +2196,7 @@ def build_crankcase_hardware(v: Variant) -> list[bd.Solid]:
             if front_standard:
                 # Two 18D26098 pairs fill the long front saddle, one at each end, the oil hole between (illustrative:
                 # the parts catalogue lists eight halves, no source places them).
-                for k, (x_aft, x_fwd) in enumerate(((-139.5, -99.6), (-61.4, -21.5)), 1):
+                for k, (x_aft, x_fwd) in enumerate(((-139.5, -99.6), (I.X_FRONT_MAIN_START - 40.9, I.X_FRONT_MAIN_START - 1.0)), 1):
                     mid = (x_aft + x_fwd) / 2.0
                     hw.append(_make_bearing_shell_half(
                         side=side, x_aft=x_aft, x_fwd=x_fwd, od=68.05, id_=60.55,
@@ -2166,10 +2205,10 @@ def build_crankcase_hardware(v: Variant) -> list[bd.Solid]:
                         label=f"Bearing_{s_tag}_Front_{k}_18D26098",
                     ))
             else:
-                # Long Thin-Wall Front Main Bearing (X=-139.5..-21.5 clears -140.1 crank fillet & -20.5 slinger!)
+                # Long Thin-Wall Front Main Bearing (clears the -140.1 crank fillet and, by 1 mm, the slinger)
                 front_dowels = (I.X_FRONT_MAIN_END + 26.87, I.X_FRONT_MAIN_END + 51.56) if side > 0 else ()
                 hw.append(_make_bearing_shell_half(
-                    side=side, x_aft=-139.5, x_fwd=-21.5, od=65.00, id_=60.55,
+                    side=side, x_aft=-139.5, x_fwd=I.X_FRONT_MAIN_START - 1.0, od=65.00, id_=60.55,
                     groove_x0=-84.0, groove_x1=-60.0, groove_id=62.30,
                     oil_hole_x=-72.0, oil_hole_d=5.0, dowel_xs=front_dowels,
                     label=f"Bearing_{s_tag}_Front_18A26093",
@@ -2188,7 +2227,8 @@ def build_crankcase_hardware(v: Variant) -> list[bd.Solid]:
                 ))
 
         # --- 7. 1x Captive Front Crankshaft Oil Seal (LW-13792) ---
-        hw.append(_make_front_oil_seal_lw13792())
+        seal = _make_front_oil_seal_lw13792()
+        hw.append(style(seal.moved(bd.Location((slinger_shift(I), 0, 0))), seal.label, "rubber_seal"))
     finally:
         C.BOP_CHECK = prev_bop
 

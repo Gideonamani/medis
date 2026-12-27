@@ -7,7 +7,7 @@ Sensenich `76EM8S5` specifications, or calibrated measurements from Piper's 300 
 (`Fig. 6-1`) and Station Reference drawings (`Fig. 6-3`).
 
 World coordinate convention (millimetres, Lycoming O-360-A4M engine frame):
-  +X = Forward (toward propeller flange at X = +34.00 mm)
+  +X = Forward (toward propeller flange at X = +56.00 mm)
   +Y = Port / Left (Cylinders #2 and #4)
   -Y = Starboard / Right (Cylinders #1 and #3)
   +Z = Up (WL 40.00 thrust line at Z = 0.0 mm)
@@ -51,7 +51,7 @@ PA28_AIRFRAME_DATUMS: dict[str, Claim] = {
         "firewall_x",
         -920.0,
         DRV,
-        "Registers Piper STA 48.60 so STA 7.00 (+136.6 mm) agrees within 2.0 mm of Sensenich 76EM8S5 blade center (+134.7 mm) and STA 27.5 (-384.1 mm) sits in the O-360-A4M oil sump",
+        "Registers Piper STA 48.60 so STA 7.00 (+136.6 mm) stands within 6 mm of Sensenich 76EM8S5 blade center (+141.7 mm, issue #602) and STA 27.5 (-384.1 mm) sits in the O-360-A4M oil sump",
     ),
 }
 
@@ -69,9 +69,9 @@ PA28_PROPELLER: dict[str, Claim] = {
     "pilot_bore": in_claim("pilot_bore", 2.250, D, "SAE No. 2 crankshaft pilot bore (57.15 mm)"),
     "ring_support_land_t": mm_claim(
         "ring_support_land_t",
-        22.08,
+        7.08,
         DRV,
-        "Starter ring gear support forward face (+56.08 mm) minus O-360-A4M X_PROP_FLANGE_FRONT (+34.00 mm)",
+        "Starter ring gear support forward face (+63.08 mm) minus O-360-A4M X_PROP_FLANGE_FRONT (+56.00 mm)",
     ),
     "spacer_t": in_claim("spacer_t", 1.250, D, f"{_SENS} (SPM8S5 1-1/4 in spacer attached to 76EM8S5 hub)"),
     "spacer_od": mm_claim("spacer_od", 160.0, REC, f"{_SENS} (SPM8S5 forged aluminum spacer OD clearing 4.75 in BCD)"),
@@ -106,9 +106,9 @@ PA28_COWLING: dict[str, Claim] = {
     "firewall_x": PA28_AIRFRAME_DATUMS["firewall_x"],
     "nose_x": mm_claim(
         "nose_x",
-        64.0,
+        71.0,
         DRV,
-        "Forward nosebowl lip 10 mm aft of 65805-00 spinner skirt (+74 mm) and clear of starter ring gear (+56 mm)",
+        "Forward nosebowl lip 10 mm aft of 65805-00 spinner skirt (+81 mm)",
     ),
     "cheek_round_length": mm_claim("cheek_round_length", 140.0, M, f"{_MM6} Fig. 6-3 plan view (the nose corner's radius, 115 to 130 mm), lengthened to the N82953 photograph"),
     "cheek_round_depth": mm_claim("cheek_round_depth", 118.0, M, f"{_MM6} Fig. 6-3 plan view (flat face to about BL 11.6)"),
@@ -127,7 +127,7 @@ PA28_COWLING: dict[str, Claim] = {
     "lip_t": mm_claim("lip_t", 9.0, REC, "Thickness of the rolled lip round the mouth; SE-KFM photograph shows a rounded edge, not its size"),
     "landing_light_z": mm_claim("landing_light_z", -312.0, M, f"{_MM6} Fig. 6-1 front view (centerline circular PAR-36 nose landing light)"),
     "landing_light_dia": mm_claim("landing_light_dia", 118.0, D, "PAR-36 sealed-beam landing lamp nominal 4.5 in (114.3 mm) + bezel"),
-    "landing_light_x": mm_claim("landing_light_x", -23.0, DRV, "Lens rim: as far aft as the PAR-36 bowl can go ahead of the reconstructed forward muffler"),
+    "landing_light_x": mm_claim("landing_light_x", -16.0, DRV, "Lens rim: as far aft as the PAR-36 bowl can go ahead of the reconstructed forward muffler"),
     "landing_light_tilt_deg": scalar_claim("landing_light_tilt_deg", 10.0, "deg", REC, "Beam below the thrust line; no source read gives it"),
     "light_recess_w": mm_claim("light_recess_w", 264.0, M, f"{_MM6} Fig. 6-1 front view (oval round the landing light)"),
     "light_recess_h": mm_claim("light_recess_h", 172.0, M, f"{_MM6} Fig. 6-1 front view (oval round the landing light)"),
@@ -147,7 +147,7 @@ PA28_COWLING: dict[str, Claim] = {
     "louver_h": mm_claim("louver_h", 106.0, M, "Panel height, N82953 and SE-KFM photographs"),
     "louver_rake_deg": scalar_claim("louver_rake_deg", 17.0, "deg", M, "Panel follows the rising chin, N82953 and SE-KFM photographs"),
     "louver_count": scalar_claim("louver_count", 11, "slots", M, "Slots counted on N82953 and SE-KFM"),
-    "latch_fwd_x": mm_claim("latch_fwd_x", -181.0, M, "65202-05, N82953 and SE-KFM photographs (about 245 mm aft of the lip)"),
+    "latch_fwd_x": mm_claim("latch_fwd_x", -174.0, M, "65202-05, N82953 and SE-KFM photographs (about 245 mm aft of the lip)"),
     "latch_aft_x": mm_claim("latch_aft_x", -866.0, M, "65202-05, N82953 and SE-KFM photographs (just ahead of the firewall seam)"),
     "oil_door_x": mm_claim("oil_door_x", -475.0, DRV, "Aligned over O-360-A4M oil filler boss X = -475.0 mm (starboard upper cowl)"),
     "oil_door_y": mm_claim("oil_door_y", -210.0, DRV, f"{_IPC43} item 3 (99096-00 hinged oil filler door on starboard crown)"),
@@ -160,21 +160,21 @@ PA28_COWLING: dict[str, Claim] = {
 # The Archer II's outer skin as curves of the distance aft of the nose lip (mm, value).
 #   half_width, crown_z: measured on MM Fig. 6-3 (BL 16.60 behind the rounded cheeks, BL 21.06 and WL 52.79 at the firewall).
 #   chin_z: measured on MM Fig. 6-3 and the photographs in research/01, then lowered by up to about 30 mm behind the first
-#     100 mm, so that the reconstructed mufflers and airbox fit.
+#     100 mm, so that the reconstructed mufflers and airbox fit, and by 12 mm at 34 mm, where the starter's nose stands (#602).
 #   n_upper, n_lower (superellipse exponents) and the hood's crease: fitted by eye to MM Fig. 6-1 and the photographs.
 PA28_COWL_CURVES: dict[str, tuple[tuple[float, float], ...]] = {
-    "half_width": ((0.0, 408.0), (70.0, 420.0), (224.0, 456.0), (424.0, 488.0), (624.0, 510.0), (824.0, 527.0), (984.0, 535.0)),
-    "crown_z": ((0.0, 210.0), (84.0, 224.0), (224.0, 243.0), (424.0, 267.0), (624.0, 289.0), (824.0, 309.0), (984.0, 324.9)),
-    "chin_z": ((0.0, -100.0), (12.0, -142.0), (34.0, -186.0), (73.0, -258.0), (137.0, -348.0), (196.0, -408.0), (243.0, -450.0),
-               (302.0, -476.0), (413.0, -496.0), (560.0, -501.0), (984.0, -514.0)),
-    "n_upper": ((0.0, 2.3), (125.0, 3.1), (250.0, 3.4), (984.0, 3.05)),
-    "n_lower": ((0.0, 2.2), (150.0, 2.3), (300.0, 2.6), (984.0, 3.15)),
-    "hood_h": ((0.0, 13.0), (120.0, 12.0), (600.0, 5.0), (984.0, 0.0)),
-    "hood_half_y": ((0.0, 178.0), (200.0, 160.0), (984.0, 125.0)),
+    "half_width": ((0.0, 408.0), (70.0, 420.0), (224.0, 456.0), (424.0, 488.0), (624.0, 510.0), (824.0, 527.0), (991.0, 535.0)),
+    "crown_z": ((0.0, 210.0), (84.0, 224.0), (224.0, 243.0), (424.0, 267.0), (624.0, 289.0), (824.0, 309.0), (991.0, 324.9)),
+    "chin_z": ((0.0, -100.0), (12.0, -146.0), (34.0, -198.0), (73.0, -266.0), (137.0, -350.0), (196.0, -408.0), (243.0, -450.0),
+               (302.0, -476.0), (413.0, -496.0), (560.0, -501.0), (991.0, -514.0)),
+    "n_upper": ((0.0, 2.3), (125.0, 3.1), (250.0, 3.4), (991.0, 3.05)),
+    "n_lower": ((0.0, 2.2), (150.0, 2.3), (300.0, 2.6), (991.0, 3.15)),
+    "hood_h": ((0.0, 13.0), (120.0, 12.0), (600.0, 5.0), (991.0, 0.0)),
+    "hood_half_y": ((0.0, 178.0), (200.0, 160.0), (991.0, 125.0)),
 }
 # Where the lofted skin is sectioned: close together round the nose radius, then every 100 to 160 mm.
 PA28_COWL_LOFT_D: tuple[float, ...] = (0.0, 3.0, 8.0, 16.0, 28.0, 44.0, 64.0, 88.0, 116.0, 148.0, 178.0, 206.0, 232.0, 262.0, 300.0, 350.0,
-                                       413.0, 490.0, 580.0, 690.0, 820.0, 930.0, 984.0)
+                                       413.0, 490.0, 580.0, 690.0, 820.0, 930.0, 991.0)
 
 PA28_FIREWALL: dict[str, Claim] = {
     "firewall_x": PA28_AIRFRAME_DATUMS["firewall_x"],
