@@ -155,9 +155,9 @@ def runner(cylinder: int, port_xy: tuple[float, float]) -> tuple[tuple, tuple[fl
     shoulder, end = ((x + way[0] * r, y + way[1] * r, RUNNER_Z) for r in (RUNNER_SHOULDER, RUNNER_SHOULDER + RUNNER_SPIGOT))
     return ((S.plenum_x, 0.0, RUNNER_Z), (x, y, RUNNER_Z), shoulder), end, way
 # The starter, its ring gear and its three studs are the D2J's parts, so its pad is taken to be in the D2J's place.
-STARTER_PAD_X, STARTER_PAD_Y, STARTER_PAD_Z = (-141.0, -43.0), (22.0, 116.0), -108.0
-STARTER_STUDS_XY = ((-52.0, 106.0), (-132.0, 106.0), (-132.0, 32.0))
-STARTER_BOLT_XY = (-52.0, 32.0)  # LW-31-1.16 takes the place of the fourth stud (Fig. 19)
+STARTER_PAD_X, STARTER_PAD_Y, STARTER_PAD_Z = (-125.0, -27.0), (22.0, 116.0), -108.0
+STARTER_STUDS_XY = ((-36.0, 106.0), (-116.0, 106.0), (-116.0, 32.0))
+STARTER_BOLT_XY = (-36.0, 32.0)  # LW-31-1.16 takes the place of the fourth stud (Fig. 19)
 # Alternator mount, PC-122-H Fig. 1: two bolts up into the right half, a strut from the left one and the slotted link from the
 # right side. The figure is not dimensioned; the bosses stand where these parts reach the D2J's alternator place.
 ALTERNATOR_CENTER_YZ = (-137.0, -130.0)

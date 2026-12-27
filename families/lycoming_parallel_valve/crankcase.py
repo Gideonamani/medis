@@ -863,7 +863,7 @@ def _build_decks_tappets_and_side_bosses(v: Variant, side: int, *, legacy_filler
         pieces.append(_cone_y(fx - 18.0, -66.0, side * 84.0, side * 105.0, 21.0, 16.5))
 
         # b) Flush Outboard Starter Housing (Z=-108, cleanly proud below raised -100 belly!)
-        x_sf, x_sa = I.STARTER_PAD_X_RANGE       # -43.0, -141.0
+        x_sf, x_sa = I.STARTER_PAD_X_RANGE       # -27.0, -125.0
         y_si, y_so = I.STARTER_PAD_Y_RANGE       # +22.0, +116.0
         tilt = math.radians(I.STARTER_PAD_TILT_DEG)  # +3.0 deg
         z_in = I.STARTER_PAD_Z_INNER             # -108.0
@@ -1533,7 +1533,7 @@ def _classify_machined_faces(v: Variant, part: bd.Shape, side: int) -> list[bd.F
 
     tilt = math.radians(I.STARTER_PAD_TILT_DEG)
     n_starter = bd.Vector(0.0, math.sin(tilt), -math.cos(tilt)).normalized()
-    p_starter = bd.Vector(-92.0, I.STARTER_PAD_Y_RANGE[0], I.STARTER_PAD_Z_INNER)
+    p_starter = bd.Vector(sum(I.STARTER_PAD_X_RANGE) / 2, I.STARTER_PAD_Y_RANGE[0], I.STARTER_PAD_Z_INNER)
     g_dir = bd.Vector(0.0, -math.cos(math.radians(28.0)), math.sin(math.radians(28.0))).normalized()
     p_gov_tip = bd.Vector(-78.0, -48.0, +16.0) + g_dir * 62.0
 

@@ -13,6 +13,7 @@ Issue [#602](https://github.com/Gideonamani/medis/issues/602). 27 December 2026.
 | Starter ring support, front face of its web | +56.08 | **+63.08** | reconstructed |
 | That web's thickness | 22 mm | **7 mm** | reconstructed |
 | Starter ring's teeth, middle | +3.1 | **+19.1** | reconstructed |
+| Starter pad on the case, middle | −92 | **−76** | reconstructed |
 
 Cylinders, through-studs, main bearings and rear face are unchanged: PC-306-A4M Fig. 8 puts the rear face at −506.5 and the front bearing's rear end at −141.3, against −506 and −144 here.
 
@@ -33,10 +34,22 @@ Each was scaled by the engine's own cylinder, crankpin or stud pitch. None is a 
 
 The readings of the flange spread over 8 mm, and +56 is within 5 mm of every one. They show no difference between the 320s and the 360, so all six engines get the same stations.
 
-Two checks from outside the engine:
+Three checks from outside these readings:
 
+- **The published lengths.** Every engine measures 19.4 mm longer and closer to Lycoming's figure: the O-320-E2D and -D2G now agree within 3 mm, and the O-360-A4M's gap falls from 35 to 16 mm.
 - **The Cessna 172P's propeller.** The handbook's arms put the spacer at X +111.7 and the propeller at +193.0. Our stack gave +98.9 and +187.1; it now gives +105.9 and +194.1. That station depends on `firewall_x`, which is itself reconstructed.
 - **The pilot.** The crankshaft's pilot stands 19.5 mm ahead of the flange. A 22 mm support web hid it completely, so the propeller had nothing to centre on. Through a 7 mm web it reaches 12 mm into the propeller or spacer, and the long drive bushings reach 9 mm in. Both propellers now have counterbores for those bushings.
+
+## The starter pad
+
+The ring moved 16 mm, and the pinion then stopped 20 mm short of its middle. The left side views show the starter's two upper bolts, so the pad can be read against the ring and against the support's front face:
+
+| Witness | Pad's middle behind the ring's teeth | Pad's middle, X |
+|---|---|---|
+| `60297-30` Fig. 7-6, O-320-D and -E | 92 mm | −72 |
+| `60297-31` Fig. 7-5, IO-320-B | 96 mm | −73 |
+
+The pad stood 95 mm behind the ring before the ring moved, which the starters' reach was fitted to. It moves with the ring, to −76, and each pinion meets the teeth as before. The two bolts read 71 and 74 mm apart in these views; the pad has 80, which was not changed.
 
 ## Where the old numbers came from
 
@@ -44,7 +57,7 @@ Two checks from outside the engine:
 
 ## Engines that differ
 
-- **O-320-H2AD:** another case, measured from its own figure. Its nose stands 195.6 mm ahead of cylinder 1, against 200 mm for these engines, and its slinger 16 to 25.6 mm behind the nose, against 20 to 30.5. Its case is unchanged. It shares the nose-to-flange distance and the starter support.
+- **O-320-H2AD:** another case, measured from its own figure. Its nose stands 195.6 mm ahead of cylinder 1, against 200 mm for these engines, and its slinger 16 to 25.6 mm behind the nose, against 20 to 30.5. Its case changes only at the starter pad, which is taken to be in the D2J's place. It shares the nose-to-flange distance and the starter support.
 - **O-540-A4E5:** keeps its own readings, nose +17 and flange +51. Its slinger still stands 10 mm behind the nose, where the fours read 20. That has not been read on a six.
 
 ## Not settled
@@ -54,7 +67,7 @@ Two checks from outside the engine:
 - Fig. 8 draws the seal's seat as one plain bore. The model keeps a small lip at its front.
 - The belt groove reads about 23 mm behind the ring's teeth in the side views; the model has 30.
 - The support's web, 7 mm, comes from the difference between the witnesses, and from the 8 mm read on the six's support. A caliper on a `74414` would settle it, and with it the flange.
-- The published lengths, 29.05 and 29.56 in, were not matched to a pair of faces.
+- The published overall lengths still name no faces.
 
 ## Design reflection
 

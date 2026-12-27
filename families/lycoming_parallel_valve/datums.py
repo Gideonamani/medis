@@ -400,7 +400,7 @@ def build_lycoming_4cyl_datums(
         front_main_clamp_bolt_xzs=((-43.5, +45.5), (-45.5, -47.0)),
         closed_belly_bolt_xzs=((-145.0, -96.0), (-205.0, -99.0), (-265.0, -102.0)),
         sump_bay_split_bolt_xs=(-368.0, -428.0, -488.0),
-        starter_pad_x_range=(-43.0, -141.0),
+        starter_pad_x_range=(-27.0, -125.0),  # research/front_end_stations.md, "The starter pad"
         starter_pad_y_range=(+22.0, +116.0),
         starter_pad_z_inner=-108.0,
         starter_pad_tilt_deg=3.0,

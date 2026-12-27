@@ -181,7 +181,7 @@ def _starter(fit):
     terminal = C.cyl_x(back - 15, back - 7, 9, y + 21, z - 10)
     shoe_center_y = y
     pad_z = I.STARTER_PAD_Z_INNER + (shoe_center_y - I.STARTER_PAD_Y_RANGE[0]) * sin(radians(I.STARTER_PAD_TILT_DEG))
-    shoe = (bd.Pos(-94, shoe_center_y, pad_z - .12) * bd.Rot(X=I.STARTER_PAD_TILT_DEG)
+    shoe = (bd.Pos(sum(I.STARTER_PAD_X_RANGE) / 2 - 2, shoe_center_y, pad_z - .12) * bd.Rot(X=I.STARTER_PAD_TILT_DEG)
             * bd.Box(80, 43, 8, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MAX)))
     return [
         _part(shell.fuse(face, cap, nose), "MZ_6222_motor_envelope", Palette.DARK_CAST_GRAY),
