@@ -47,6 +47,11 @@ def _box(x0: float, x1: float, y0: float, y1: float, z0: float, z1: float) -> bd
     return bd.Solid.make_box(x1 - x0, y1 - y0, z1 - z0).moved(bd.Location((x0, y0, z0)))
 
 
+def _inside_cowl(sheet: bd.Solid, gap: float = 14.0) -> bd.Solid:
+    """A baffle sheet trimmed to follow the cowling's inner skin, `gap` mm inside it, where the seal strip bridges."""
+    return single_solid(sheet.intersect(H.cowl_loft(H.COWL_SKIN_T + gap)), "baffle sheet inside the cowling")
+
+
 def oil_cooler_port_points() -> dict[str, tuple[float, float, float]]:
     """Return `(x, y, z)` of the two `-8 AN` fittings on the inboard (+Y) tank of the 18622-00 cooler."""
     cx = OC["center_x"].value
@@ -83,19 +88,19 @@ def pa28_baffles_components() -> list[bd.Solid]:
 
     # 1. Outer side baffle walls (left +Y: 63093-00 / 62233-00; right -Y: 63092-00 / 62234-00)
     # Left side wall spans x_aft_lh to x_fwd_lh
-    lh_side = _box(x_aft_lh, x_fwd_lh, y_side, y_side + t, z_bot, z_top)
+    lh_side = _inside_cowl(_box(x_aft_lh, x_fwd_lh, y_side, y_side + t, z_bot, z_top))
     parts.append(with_role(styled(lh_side, "63093_62233_LH_Side_Baffle", BAFFLE_ALUM), "baffles", "left"))
     # Right side wall spans x_aft_rh to x_fwd_rh
-    rh_side = _box(x_aft_rh, x_fwd_rh, -(y_side + t), -y_side, z_bot, z_top)
+    rh_side = _inside_cowl(_box(x_aft_rh, x_fwd_rh, -(y_side + t), -y_side, z_bot, z_top))
     parts.append(with_role(styled(rh_side, "63092_62234_RH_Side_Baffle", BAFFLE_ALUM), "baffles", "right"))
 
     # 2. Front cheek baffle ramps (63244-02 LH, 99577-00 RH) staying clear of crankcase/alternator/starter
     # Start inboard at |Y| = 215 mm (outside crankcase & alternator) and slope up to z_top
-    lh_fwd = _box(x_fwd_lh - t, x_fwd_lh, 215.0, y_side + t, 18.0, z_top)
-    rh_fwd = _box(x_fwd_rh - t, x_fwd_rh, -(y_side + t), -218.0, 18.0, z_top)
+    lh_fwd = _inside_cowl(_box(x_fwd_lh - t, x_fwd_lh, 215.0, y_side + t, 18.0, z_top))
+    rh_fwd = _inside_cowl(_box(x_fwd_rh - t, x_fwd_rh, -(y_side + t), -218.0, 18.0, z_top))
     # Lower front chin deflectors under #1 and #2 cylinders (outside alternator)
-    lh_fwd_lo = _box(x_fwd_lh - t, x_fwd_lh, 225.0, y_side + t, z_bot, -45.0)
-    rh_fwd_lo = _box(x_fwd_rh - t, x_fwd_rh, -(y_side + t), -225.0, z_bot, -45.0)
+    lh_fwd_lo = _inside_cowl(_box(x_fwd_lh - t, x_fwd_lh, 225.0, y_side + t, z_bot, -45.0))
+    rh_fwd_lo = _inside_cowl(_box(x_fwd_rh - t, x_fwd_rh, -(y_side + t), -225.0, z_bot, -45.0))
     parts.append(with_role(styled(lh_fwd, "63244_02_LH_Front_Baffle", BAFFLE_ALUM), "baffles", "left"))
     parts.append(with_role(styled(rh_fwd, "99577_00_RH_Front_Baffle", BAFFLE_ALUM), "baffles", "right"))
     parts.append(with_role(styled(lh_fwd_lo, "99578_00_LH_Front_Fairing", BAFFLE_ALUM), "baffles", "left"))
@@ -138,22 +143,22 @@ def pa28_baffles_components() -> list[bd.Solid]:
     parts.append(with_role(styled(def_rh, "PA28_RH_Inter_Cylinder_Deflector", BAFFLE_ALUM), "baffles", "right"))
     parts.append(with_role(styled(def_lh, "PA28_LH_Inter_Cylinder_Deflector", BAFFLE_ALUM), "baffles", "left"))
 
-    # 5. Two steel baffle tie rods (87392-02, IPC Fig. 42-12) outboard along both banks (below curved cowl shoulder)
+    # 5. Two steel baffle tie rods (87392-02, IPC Fig. 42-12) under each bank, between the front and rear sheets' lower edges
     rod_d = B["tie_rod_dia"].value
-    rod_z = z_top - 48.0
-    rod_lh = C.cyl_x(x_aft_lh - 6.0, x_fwd_lh + 6.0, rod_d, y_side + 6.0, rod_z)
-    rod_rh = C.cyl_x(x_aft_rh - 6.0, x_fwd_rh + 6.0, rod_d, -(y_side + 6.0), rod_z)
+    rod_y, rod_z = B["tie_rod_y"].value, B["tie_rod_z"].value
+    rod_lh = C.cyl_x(x_aft_lh - 6.0, x_fwd_lh + 6.0, rod_d, rod_y, rod_z)
+    rod_rh = C.cyl_x(x_aft_rh - 6.0, x_fwd_rh + 6.0, rod_d, -rod_y, rod_z)
     parts.append(with_role(styled(rod_lh, "87392_02_LH_Baffle_Tie_Rod", TIE_ROD_STEEL), "baffles", "left"))
     parts.append(with_role(styled(rod_rh, "87392_02_RH_Baffle_Tie_Rod", TIE_ROD_STEEL), "baffles", "right"))
 
     # 6. Silicone upper cowl-sealing strips tracking `H.cowl_upper_z` strictly inside upper cowl skin
     for side, sgn, x0, x1 in (("LH", 1.0, x_aft_lh, x_fwd_lh), ("RH", -1.0, x_aft_rh, x_fwd_rh)):
         unit = "left" if sgn > 0 else "right"
-        z_seal_top = min(H.cowl_upper_z(x0, sgn * y_side), H.cowl_upper_z(x1, sgn * y_side)) - 10.0
-        if z_seal_top > z_top + 4.0:
-            y0, y1 = (y_side - 0.5 * st, y_side + 0.5 * st) if sgn > 0 else (-(y_side + 0.5 * st), -(y_side - 0.5 * st))
-            seal_side = _box(x0, x1, y0, y1, z_top, z_seal_top)
-            parts.append(with_role(styled(seal_side, f"PA28_Silicone_Side_Seal_{side}", SEAL_BLACK), "baffles", unit))
+        y0, y1 = sorted((sgn * (y_side - 0.5 * st), sgn * (y_side + 0.5 * st)))
+        # the strip fills what is left between the sheet's trimmed top edge and the cowling
+        strip = _inside_cowl(_box(x0, x1, y0, y1, 30.0, 400.0), 1.0)
+        strip = single_solid(strip.cut(_inside_cowl(_box(x0 - 1.0, x1 + 1.0, y0 - 1.0, y1 + 1.0, 20.0, z_top))), f"side seal {side}")
+        parts.append(with_role(styled(strip, f"PA28_Silicone_Side_Seal_{side}", SEAL_BLACK), "baffles", unit))
         # Rear baffle top seal strip bounded by outer-edge upper cowl shoulder Z
         z_rear_seal = H.cowl_upper_z(x0, sgn * (y_side - 10.0)) - 10.0
         if z_rear_seal > z_top + 4.0:

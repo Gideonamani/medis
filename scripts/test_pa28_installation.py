@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import math
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -15,7 +16,6 @@ from powerplants.pa28_181_28_8190001_lycoming_o360_a4m.spec import (
     PA28_AIRFRAME_DATUMS,
     PA28_BAFFLES,
     PA28_BLADE_STATIONS,
-    PA28_COWL_STATIONS,
     PA28_COWLING,
     PA28_ENGINE_MOUNT,
     PA28_EXHAUST,
@@ -73,7 +73,7 @@ class PA28SpecAndDatumsTests(unittest.TestCase):
         self.assertAlmostEqual(PA28_OIL_COOLER["hose_od"].value, 19.0, places=2)
 
     def test_cowl_stations_monotonic_and_envelope_clear(self) -> None:
-        xs = [row[0] for row in PA28_COWL_STATIONS]
+        xs = [st.x for st in H.COWL_STATIONS]
         self.assertEqual(xs, sorted(xs))
         self.assertAlmostEqual(xs[0], PA28_COWLING["firewall_x"].value, places=3)
         self.assertAlmostEqual(xs[-1], PA28_COWLING["nose_x"].value, places=3)
@@ -83,15 +83,60 @@ class PA28SpecAndDatumsTests(unittest.TestCase):
         for grp in (PA28_BAFFLES, PA28_EXHAUST, PA28_INDUCTION, PA28_PLUMBING):
             self.assertGreater(len(grp), 0)
 
+    def test_cowling_follows_pipers_archer_ii_outline(self) -> None:
+        """Curves pass through what Piper prints: BL 16.60 behind the cheeks, the crown and half-width at the firewall."""
+        self.assertAlmostEqual(H.interpolate_station(H.NOSE_X - 150.0).half_width, 16.60 * 25.4, delta=20.0)
+        aft = H.interpolate_station(H.FIREWALL_X)
+        self.assertAlmostEqual(aft.top_z, H.wl_to_engine_z(52.79), places=1)
+        self.assertAlmostEqual(aft.half_width, PA28_COWLING["firewall_half_width"].value, places=3)
+        nose = H.COWL_STATIONS[-1]
+        # the jaw is raked back: under the spinner's edge at the lip, at full depth only behind the tailpipes
+        self.assertGreater(nose.bottom_z, -0.5 * PA28_PROPELLER["spinner_base_dia"].value)
+        depths = [st.bottom_z for st in H.COWL_STATIONS]
+        self.assertEqual(depths, sorted(depths))
+        self.assertGreater(H.cowl_half_width_at(-60.0, 0.0), PA28_COWLING["inlet_end_y"].value + PA28_COWLING["inlet_end_r"].value)
+
+    def test_mufflers_stay_inside_the_chin(self) -> None:
+        r = 0.5 * PA28_EXHAUST["muffler_od"].value + PA28_EXHAUST["shroud_gap"].value
+        for m in ("fwd", "aft"):
+            x, z = PA28_EXHAUST[f"muffler_{m}_x"].value, PA28_EXHAUST[f"muffler_{m}_z"].value
+            for deg in range(180, 361, 5):
+                px, pz = x + r * math.cos(math.radians(deg)), z + r * math.sin(math.radians(deg))
+                for y in (0.0, 120.0):
+                    self.assertGreater(pz, H.cowl_lower_z(px, y) + 2.0, (m, deg, y))
+
 
 @unittest.skipUnless(HAS_BUILD123D, "requires build123d")
 class PA28AirframeGeometryTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        from powerplants.pa28_181_28_8190001_lycoming_o360_a4m import pa28_installation as INST
+
+        cls.airframe = INST.pa28_airframe_parts(include_cowling=True)
+
+    def test_propeller_bolts_meet_the_flange_bushings(self) -> None:
+        """The propeller turns with the crank: each bolt stands on a bushing at the angle the engine is built at."""
+        import math
+
+        from engines.lycoming_o360_a4m import interfaces as A4M_I
+        from powerplants.pa28_181_28_8190001_lycoming_o360_a4m import pa28_installation as INST
+
+        turn = math.radians(A4M_I.CRANK_ROTATION_SIGN * INST.REST_CRANK_DEG)
+        r = 0.5 * PA28_PROPELLER["bolt_circle"].value
+        bolts = [lp.solid.center() for lp in self.airframe if "Prop_Bolt" in lp.solid.label]
+        self.assertEqual(len(bolts), len(A4M_I.PROP_FLANGE_BUSHINGS))
+        for bushing in A4M_I.PROP_FLANGE_BUSHINGS:
+            clock = math.radians(bushing.clock_cw_from_pin1_deg)
+            y0, z0 = -r * math.cos(clock), r * math.sin(clock)
+            y, z = y0 * math.cos(turn) - z0 * math.sin(turn), y0 * math.sin(turn) + z0 * math.cos(turn)
+            self.assertLess(min(math.hypot(b.Y - y, b.Z - z) for b in bolts), 0.05, bushing.loc)
+
     def test_all_pa28_airframe_subsystems_valid_roles_and_motion(self) -> None:
         from core.part_motion import stated_motion
         from core.part_roles import stated_role
         from powerplants.pa28_181_28_8190001_lycoming_o360_a4m import pa28_installation as INST
 
-        parts = INST.pa28_airframe_parts(include_cowling=True)
+        parts = self.airframe
         self.assertGreater(len(parts), 120)
 
         valid_layers = set(INST.LAYERS) | {INST.ROTATING}
@@ -146,6 +191,41 @@ class PA28AirframeGeometryTests(unittest.TestCase):
         for part in (elbow, hose):
             shared = part.intersect(body)
             self.assertLess(sum(s.volume for s in shared.solids()) if shared else 0.0, 1.0, part.label)
+
+    def test_the_cowling_is_an_archer_ii_face_with_its_fittings_on_the_skin(self) -> None:
+        import build123d as bd
+
+        from core.explode_paths import static_overlaps
+        from powerplants.pa28_181_28_8190001_lycoming_o360_a4m import pa28_exhaust as EX
+
+        parts = {p.solid.label.removeprefix("Cowl__"): p.solid for p in self.airframe if p.solid.label.startswith("Cowl__")}
+        halves = [parts["62922_02_Upper_Cowling"], parts["62988_05_Lower_Cowling"]]
+        shared = lambda a, b: sum(s.volume for s in c.solids()) if (c := a.intersect(b)) else 0.0  # noqa: E731
+
+        # spinner opening and inlets are one mouth: straight in at each inlet, and between it and the spinner, meets no skin
+        for y, z in ((0.0, 0.0), (190.0, 20.0), (300.0, 16.0), (-190.0, 20.0), (-300.0, 16.0)):
+            probe = bd.Solid.make_cylinder(4.0, 120.0, bd.Plane((H.NOSE_X - 100.0, y, z), z_dir=(1.0, 0.0, 0.0)))  # xyz-ok: straight in
+            for half in halves:
+                self.assertEqual(shared(half, probe), 0.0, (half.label, y, z))
+        # nothing is sunk into the skin, and what is fastened to it touches it: moved 1 mm inward it would cut in
+        self.assertEqual(static_overlaps(list(parts.items()), 60.0), [])
+        fittings = {k: v for k, v in parts.items() if k.startswith(("65202", "65151", "MS35207"))}
+        pressed = []
+        for label, part in fittings.items():
+            c = part.center()
+            inward = bd.Vector(0.0, -0.8 if c.Y > 0 else 0.8, 0.6 if c.Z < -200.0 else 0.0)  # xyz-ok: towards the engine
+            pressed.append((label, part.moved(bd.Location(inward))))
+        cut = static_overlaps([(h.label.removeprefix("Cowl__"), h) for h in halves] + pressed, 1.0, confirm=False)
+        self.assertEqual({b for a, b, _ in cut if a.startswith("629")}, set(fittings), "a fitting floats off the skin")
+        # both tailpipes leave through the port side of the chin, just behind the nose, with 4 mm of air round them
+        axes = EX.tailpipe_axes()
+        self.assertEqual(len([s for s in EX.pa28_exhaust_components() if "Tailpipe" in s.label]), len(axes))
+        for top, bottom in axes:
+            self.assertGreater(bottom.Y, 90.0)
+            self.assertGreater(bottom.X, H.NOSE_X - 0.35 * (H.NOSE_X - H.FIREWALL_X))
+            self.assertLess(bottom.Z, PA28_COWLING["tailpipe_fairing_z"].value - 15.0)
+            air = bd.Solid.make_cylinder(0.5 * PA28_EXHAUST["tailpipe_od"].value + 4.0, (top - bottom).length, bd.Plane(bottom, z_dir=top - bottom))
+            self.assertEqual(shared(halves[1], air), 0.0)
 
     def test_exhaust_does_not_pierce_firewall(self) -> None:
         from powerplants.pa28_181_28_8190001_lycoming_o360_a4m import pa28_exhaust as EX, pa28_firewall as FW

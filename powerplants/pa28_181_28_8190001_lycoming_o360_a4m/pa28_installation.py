@@ -4,12 +4,12 @@ Composes the complete PA-28-181 Archer II powerplant around the repository's Lyc
 engine (`standalone_groups(engine_id="lycoming_o360_a4m")`):
   - Sensenich `76EM8S5-0-62` 76 in fixed-pitch propeller + `SPM8S5` 1.25 in spacer + Piper
     `65805-00` spinner & `65803-03`/`65804-00` bulkheads (`pa28_propeller.py`)
-  - Piper `62922-02` upper & `62988-05` lower fiberglass split cowling with twin cheek cooling
-    inlets, center PAR-36 nose landing light, oil filler door, draw latches & louvers (`pa28_cowling.py`)
+  - Piper `62922-02` upper & `62988-05` lower fiberglass split cowling with the Archer II's
+    hooded nose and open inlets, PAR-36 nose landing light, air scoop, oil door, latches & louvers (`pa28_cowling.py`)
   - Piper `62986` 6061-T6 cooling baffles & silicone cowl seals + remote starboard-aft `18622-00`
     7-row oil radiator with `62985-00` plenum adapter & `63633-88` 4 in SCAT duct (`pa28_baffles_cooler.py`)
   - Piper `65540-02` dual-muffler crossover exhaust (`2 x 66894-03` mufflers, carb/cabin heat
-    shrouds, 4 risers, twin downward tailpipes) (`pa28_exhaust.py`)
+    shrouds, 4 risers, two tailpipes down through the port side of the chin) (`pa28_exhaust.py`)
   - Piper `62989-00` updraft carburetor airbox & `89308-00` filter + routed carb-heat, cabin-heat,
     fresh-air SCAT ducts, `-8 AN` oil cooler hoses, `-6 AN` fuel line & breather (`pa28_induction_plumbing.py`)
   - Piper `66662-14` welded 4130 5-point firewall / 4-point Type 1 dynafocal engine mount with
@@ -32,6 +32,7 @@ from cad import model
 from core.boolean_guard import guarded
 from core.part_roles import carry_role
 from engines.lycoming_o320_d2j.assemblies.standalone_engine import standalone_groups
+from engines.lycoming_o360_a4m import interfaces as A4M_I
 from powerplants.geometry import styled
 from powerplants.pa28_181_28_8190001_lycoming_o360_a4m import (
     pa28_baffles_cooler as BC,
@@ -129,10 +130,16 @@ def layer_of(name: str) -> str:
     return _engine_layer(name)
 
 
-def pa28_airframe_parts(*, include_cowling: bool = True) -> list[LayerPart]:
+def _propeller_at(crank_deg: float) -> list[bd.Solid]:
+    """The propeller, spinner and bolts turned with the crankshaft, so the bolts meet its flange bushings."""
+    turn = A4M_I.CRANK_ROTATION_SIGN * crank_deg
+    return [carry_role(p, styled(p.rotate(bd.Axis.X, turn), p.label, p.color)) for p in PROP.pa28_propeller_components()]
+
+
+def pa28_airframe_parts(*, crank_deg: float = REST_CRANK_DEG, include_cowling: bool = True) -> list[LayerPart]:
     """Build only the PA-28-181 firewall-forward airframe hardware (without engine core)."""
     tagged: list[bd.Solid] = [
-        *_relabel(PROP.pa28_propeller_components(), PREFIX_PROP),
+        *_relabel(_propeller_at(crank_deg), PREFIX_PROP),
         *_relabel(BC.pa28_baffles_components(), PREFIX_BAFFLE),
         *_relabel(BC.pa28_oil_cooler_components(), PREFIX_COOLER),
         *_relabel(EX.pa28_exhaust_components(), PREFIX_EXHAUST),
@@ -155,7 +162,7 @@ def pa28_installation_parts(
     engine_parts: list[bd.Solid] | None = None,
 ) -> list[LayerPart]:
     """Build every installed solid of the PA-28-181 Archer II + O-360-A4M installation."""
-    parts = pa28_airframe_parts(include_cowling=include_cowling)
+    parts = pa28_airframe_parts(crank_deg=crank_deg, include_cowling=include_cowling)
     if include_engine:
         if engine_parts is None:
             raw_eng: list[bd.Solid] = []

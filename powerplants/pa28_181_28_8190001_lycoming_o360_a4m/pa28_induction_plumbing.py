@@ -5,7 +5,7 @@ Models:
      - `62921-00` updraft carburetor airbox bolted directly beneath the O-360-A4M MA-4-5 carb
        inlet (`X = -405.0 mm, Z = -386.2 mm`) with carb-heat inlet collar and flapper shaft
      - `63246-04` / `65403-00` forward oval air-filter housing + pleated `89308-00` air filter
-     - `65455-00` lower-cowl chin ram-air transition channel feeding ram air to the filter face
+     - the filter sits to starboard, behind the cowling's air scoop
   2. Firewall-Forward SCAT Ducts & Fluid Lines (IPC Fig. 40 & Fig. 54):
      - `99944-02` 2.00 in carb-heat SCAT hose (forward muffler shroud -> `62921-00` airbox)
      - `63633-38` 3.00 in cabin-heat SCAT hose (aft muffler shroud -> `65545-00` firewall valve box)
@@ -63,6 +63,12 @@ def _box(x0: float, x1: float, y0: float, y1: float, z0: float, z1: float) -> bd
     return bd.Solid.make_box(x1 - x0, y1 - y0, z1 - z0).moved(bd.Location((x0, y0, z0)))
 
 
+def _oval_x(x0: float, x1: float, y: float, z: float, w: float, h: float) -> bd.Solid:
+    """Round-ended bar along X: the outline of the oval air filter."""
+    plane = bd.Plane((x0, y, z), x_dir=(0.0, 1.0, 0.0), z_dir=(1.0, 0.0, 0.0))  # xyz-ok: outline across the airflow
+    return bd.extrude(plane * bd.SlotOverall(w, h), x1 - x0).solid()
+
+
 def fuel_pump_inlet_port() -> tuple[bd.Vector, bd.Vector]:
     """Face centre and outward direction of the installed LW-15472's inlet boss (`accessories/lycoming_lw15472`)."""
     def at(y: float) -> bd.Vector:
@@ -92,7 +98,7 @@ def fuel_inlet_elbow() -> tuple[bd.Solid, bd.Vector]:
 
 @memo
 def pa28_airbox_components() -> list[bd.Solid]:
-    """Build Piper 62989-00 updraft carb airbox, 89308-00 filter housing, and chin ram-air channel."""
+    """Build Piper 62989-00 updraft carb airbox, and 89308-00 filter housing."""
     parts: list[bd.Solid] = []
     cx = IND["carb_inlet_x"].value
     cz = IND["carb_inlet_z"].value
@@ -115,20 +121,22 @@ def pa28_airbox_components() -> list[bd.Solid]:
         bd.Vector(cx, -0.5 * wy + 2.0, cz - 0.5 * hz),
         10.0,
     )
-    airbox = single_solid(flange.fuse(body).fuse(ch_collar).fuse(shaft), "62921-00 airbox")
+    # throat across the front wall to the filter, which sits to starboard behind the cowling's scoop
+    fy, fw = IND["filter_y"].value, IND["filter_w"].value
+    f_zc = cz - hz + 0.5 * IND["filter_h"].value + 11.0
+    throat = _oval_x(cx + 0.5 * wx - 36.0, cx + 0.5 * wx, 0.5 * (fy - 0.5 * fw), f_zc - 4.0, 0.5 * fw - fy, IND["filter_h"].value - 10.0)
+    airbox = single_solid(flange.fuse(body).fuse(throat).fuse(ch_collar).fuse(shaft), "62921-00 airbox")
     parts.append(with_role(styled(airbox, "62921_00_Carburetor_Airbox", AIRBOX_ALUM), "airbox"))
 
     # 2. 63246-04 / 65403-00 Forward oval air-filter housing & 89308-00 pleated filter element
     fx = IND["filter_x"].value
-    fw = IND["filter_w"].value
     fh = IND["filter_h"].value
     ft = IND["filter_t"].value
-    f_zc = cz - hz + 0.5 * fh + 7.0  # housing floor 3 mm above the airbox floor: between the lower cowling and the float chamber
     # Short sheet-metal collar flush with airbox front (cx + 0.5*wx = -349) to filter back (fx - 0.5*ft = -344)
-    housing = _box(cx + 0.5 * wx + 0.2, fx + 0.5 * ft + 4.0, -0.5 * fw - 4.0, 0.5 * fw + 4.0, f_zc - 0.5 * fh - 4.0, f_zc + 0.5 * fh + 4.0)
-    cavity = _box(fx - 0.5 * ft, fx + 0.5 * ft + 8.0, -0.5 * fw + 4.0, 0.5 * fw - 4.0, f_zc - 0.5 * fh + 4.0, f_zc + 0.5 * fh - 4.0)
+    housing = _oval_x(cx + 0.5 * wx + 0.2, fx + 0.5 * ft + 4.0, fy, f_zc, fw + 8.0, fh + 8.0)
+    cavity = _oval_x(fx - 0.5 * ft, fx + 0.5 * ft + 8.0, fy, f_zc, fw - 8.0, fh - 8.0)
     f_housing = single_solid(housing.cut(cavity), "63246-04 filter housing")
-    f_elem = _box(fx - 0.5 * ft + 2.0, fx + 0.5 * ft - 2.0, -0.5 * fw + 5.0, 0.5 * fw - 5.0, f_zc - 0.5 * fh + 5.0, f_zc + 0.5 * fh - 5.0)
+    f_elem = _oval_x(fx - 0.5 * ft + 2.0, fx + 0.5 * ft - 2.0, fy, f_zc, fw - 10.0, fh - 10.0)
     parts.append(with_role(styled(f_housing, "63246_04_Air_Filter_Housing", AIRBOX_ALUM), "airbox"))
     parts.append(with_role(styled(f_elem, "89308_00_Carburetor_Air_Filter", FILTER_FOAM), "airbox"))
 
@@ -141,15 +149,16 @@ def pa28_plumbing_components() -> list[bd.Solid]:
     parts: list[bd.Solid] = []
 
     # 1. 99944-02 2.00 in carb-heat SCAT hose: forward muffler carb-heat shroud -> outboard of aft muffler -> port airbox
-    ch_src = bd.Vector(*carb_heat_shroud_port())
+    port_x, port_y, port_z = carb_heat_shroud_port()
+    ch_src = bd.Vector(port_x - 4.0, port_y, port_z)  # cuff end clear of the muffler inside the shroud
     cx = IND["carb_inlet_x"].value
     cz = IND["carb_inlet_z"].value - 0.5 * IND["box_h_z"].value
     ch_dst = bd.Vector(cx, 0.5 * IND["box_w_y"].value + 20.0, cz)
-    ch_y_clear = 235.0
+    ch_y_clear = 212.0
     ch_wire = filleted_wire(
         [
             ch_src,
-            bd.Vector(ch_src.X - 25.0, ch_y_clear, ch_src.Z - 35.0),
+            bd.Vector(ch_src.X - 3.0, ch_y_clear, ch_src.Z),
             bd.Vector(cx, ch_y_clear, cz),
             ch_dst,
         ],
@@ -180,9 +189,9 @@ def pa28_plumbing_components() -> list[bd.Solid]:
         [
             bf_in,
             bd.Vector(bf_in.X - 95.0, fresh_y_out, bf_in.Z - 20.0),
-            bd.Vector(bf_in.X - 95.0, fresh_y_out, fi.Z + 120.0),
-            bd.Vector(fi.X, fresh_y_out, fi.Z + 120.0),
-            bd.Vector(fi.X, fi.Y, fi.Z + 115.0),
+            bd.Vector(bf_in.X - 95.0, fresh_y_out, fi.Z + 106.0),
+            bd.Vector(fi.X, fresh_y_out, fi.Z + 106.0),
+            bd.Vector(fi.X, fi.Y, fi.Z + 102.0),
             fi,
         ],
         bend_r=48.0,
