@@ -88,6 +88,7 @@ The clear diameter was measured (27.5 px at 5.0 mm/px), so it was kept when the 
 |---|---|
 | Overlaps at rest, cowling against everything | 1,460 nearby pairs, none unintended (over 1 mm³) |
 | Overlaps at rest, airframe parts against each other and the engine | 782 nearby pairs, none unintended |
-| Archer II against #624 | All 143 airframe solids identical |
+| Takedown sweep (`check_explode_paths.py`) | 4,362 pairs: no path, end or rest overlaps; 91 flexible lines pulled past, 8 accepted contacts |
+| Archer II against `main` | All 143 airframe solids identical |
 | Room under the skin | Outer skin to exhaust 12.2 mm at stack 1, to the nearest ignition lead 6.5 mm. The skin itself takes part of that, so the lead is tight |
-| Drive renders | Folder `1N0UDV77hvj0x38q-TU7gK7U2zqVn-9Ln`: bare cowling, aircraft and reopened GLB |
+| Drive renders | Folder `1N0UDV77hvj0x38q-TU7gK7U2zqVn-9Ln`, the `_v2` files: bare cowling, aircraft and reopened GLB |
