@@ -104,9 +104,42 @@ def _side_cylinders(I, side: int) -> list:
     return sorted((c for c in I.CYLINDERS.values() if c.bank_sign == side), key=lambda c: -c.x)
 
 
-def _over_belly(I) -> list:
-    """The cylinders ahead of the sump, whose rods swing over the closed belly."""
-    return [c for c in I.CYLINDERS.values() if c.x > I.SUMP_FLANGE_X_MAX]
+# The closed belly ahead of the sump, on the parting face (`reconstructed`: PC-306-A4M Fig. 8, dossier `case_outline.md`).
+BELLY_FLOOR = ((-26.0, -64.0), (-62.0, -78.0), (-98.0, -91.0), (-137.0, -102.0), (-182.0, -110.5), (-233.0, -116.0),
+               (-280.0, -119.0), (-318.0, -121.0))   # inside of the case
+BELLY_RAIL = ((-2.0, -63.5), (-18.0, -75.5), (-59.0, -96.0), (-85.0, -107.0), (-110.0, -115.2), (-147.0, -123.2), (-185.0, -129.5),
+              (-225.0, -133.5), (-270.0, -137.0), (-312.0, -141.0))   # edge of the flange its bolts go through
+SPLIT_LUG_Z = 63.5       # top and bottom of the square lugs at the end of the nose
+BELLY_WALL = 6.0
+BELLY_RAIL_THICK = 13.5
+BELLY_BOSS = (-3.0, 22.0, 18.5, 15.0)   # where it starts and ends from the split, and its diameter at each
+SPINE_BOLT_Z = 156.0
+
+
+def belly_floor(x: float) -> float:
+    """How low the inside of the closed belly is at a station."""
+    for (x0, z0), (x1, z1) in zip(BELLY_FLOOR, BELLY_FLOOR[1:]):
+        if x >= x1:
+            return z0 + (z1 - z0) * (min(x, x0) - x0) / (x1 - x0)
+    return BELLY_FLOOR[-1][1]
+
+
+def belly_boss_radius(y: float) -> float:
+    start, end, wide, narrow = BELLY_BOSS
+    return (wide + (narrow - wide) * (y - start) / (end - start)) / 2
+
+
+def belly_bolts(I) -> list[tuple[float, float, int]]:
+    """(x, z, side) of the belly's bolts, front to rear: side is the half a tapped bolt's head stands on, 0 for a bolt with
+    a nut. The starter's pad is in the way of the first two on the left (PC-O-320-D2J Fig. 6)."""
+    return [(x, z, head) for (x, z), head in zip(I.CLOSED_BELLY_BOLT_XZS, (-1, -1, 1, 0, 0), strict=True)]
+
+
+SIDE_EARS = {1: (10.0, 58.0), -1: (-22.0, 55.0)}  # z and distance from the split of the ear beside the snout
+
+
+def nose_face(I) -> float:
+    return getattr(I, "X_CRANKCASE_NOSE", 0.0)
 
 
 def _to_world_yz(side: int, pts_uz: list[tuple[float, float]]) -> list[tuple[float, float]]:
@@ -148,18 +181,20 @@ def _make_spline_half_face_yz(
     outer_pts_uz: list[tuple[float, float]],
     x: float,
 ) -> bd.Face:
-    """Create an organic C2 smooth half-section face in YZ plane at `x`.
+    """A smooth half-section face in the YZ plane at `x`: one spline below the crankshaft's level, one above, and a closing line.
 
-    Bounded by EXACTLY 2 edges (one smooth `Spline` + one closing `Line` along `u_min`),
-    producing seamless single-surface NURBS lofts with zero polygonal facets and 100%
-    matched topology across stations.
+    The two meet at the point on z = 0, where the side stands upright. So a change below leaves the upper curve exactly as
+    it was, and two bodies that share it meet without a step.
     """
-    pts = [(side * u, z) for u, z in outer_pts_uz]
-    if side < 0:
-        pts = list(reversed(pts))
-    e_curve = bd.Edge.make_spline([bd.Vector(y, z, 0.0) for y, z in pts])
-    e_close = bd.Edge.make_line(bd.Vector(pts[-1][0], pts[-1][1], 0.0), bd.Vector(pts[0][0], pts[0][1], 0.0))
-    wire = bd.Wire([e_curve, e_close])
+    k, = [i for i, (_, z) in enumerate(outer_pts_uz) if z == 0.0]
+    at = lambda pts: [bd.Vector(side * u, z, 0.0) for u, z in pts]
+    low, high = at(outer_pts_uz[: k + 1]), at(outer_pts_uz[k:])
+    up = bd.Vector(0.0, 1.0, 0.0)
+    wire = bd.Wire([
+        bd.Edge.make_spline(low, tangents=[bd.Vector(float(side), 0.0, 0.0), up]),
+        bd.Edge.make_spline(high, tangents=[up, (high[-1] - high[-2]).normalized()]),
+        bd.Edge.make_line(high[-1], low[0]),
+    ])
     face = bd.Face(wire)
     if face.normal_at().Z < 0:
         face = -face
@@ -401,11 +436,7 @@ def _build_main_barrel_and_nose(v: Variant, side: int) -> bd.Solid:
     # --- 1. Main Barrel Cross-Section (X = -106 .. 22 mm ahead of the rear face) ---
     # Heavy u=99 flank -> crisp shoulder above cylinder decks -> stepped-in narrow cam gallery
     # (u=58 -> 42 -> 22) UNCOVERING all 8 bold horizontal tappet tunnels -> slender dorsal fin!
-    barrel_pts = [
-        (u_min, -100.0),   # Raised closed belly (cleanly clears starter pad sealing land at Z=-108!)
-        (44.0, -98.0),
-        (80.0, -88.0),
-        (99.0, -68.0),
+    upper_pts = [
         (99.0, 0.0),
         (99.0, +74.0),
         (86.0, +90.0),     # Crisp cast oil-gallery shoulder right above cylinder decks
@@ -415,73 +446,82 @@ def _build_main_barrel_and_nose(v: Variant, side: int) -> bd.Solid:
         (9.5, +154.5),
         (u_min, +157.0),
     ]
-    barrel_face = _make_spline_half_face_yz(side, barrel_pts, x_rear + 22.0)
-    barrel_main = bd.extrude(barrel_face, amount=-106.0 - (x_rear + 22.0), dir=(1, 0, 0))
+
+    def barrel_section(x: float) -> list[tuple[float, float]]:
+        """The outside of the case at a station: the belly falls toward the sump, the rest keeps one shape."""
+        low = belly_floor(x)
+        return [(u_min, low - BELLY_WALL), (44.0, low - 0.5 * BELLY_WALL), (78.0, low + 13.0), (99.0, -66.0), *upper_pts]
+
+    x_step = x_sump + 6.5  # inside the sump's front wall, between two cylinders' tappet supports
+    behind = [(u_min, -100.0), (44.0, -98.0), (80.0, -88.0), (99.0, -68.0), *upper_pts]
+    barrel_main = bd.extrude(_make_spline_half_face_yz(side, behind, x_rear + 22.0), amount=x_step - (x_rear + 22.0), dir=(1, 0, 0))
+    stations = (x_step, *sorted(x for x, _ in BELLY_FLOOR if x_step < x < -106.0), -106.0)
+    barrel_belly = bd.loft([_make_spline_half_face_yz(side, barrel_section(x), x) for x in stations], ruled=False)
 
     # --- 2. Shouldered Front Bulkhead -> Stepped Sand-Cast Nose Cone (X = -26 .. -106 mm) ---
     # Holds crisp structural shoulder ahead of Cyl #1 (-84), then steps cleanly down into Ø102 snout!
     nose_stations = [
         (
             -106.0,
-            barrel_pts,
+            barrel_section(-106.0),
         ),
         (
             -84.0,
             [
-                (u_min, -96.0),
-                (40.0, -93.0),
-                (76.0, -80.0),
+                (u_min, -92.0),
+                (40.0, -89.0),
+                (76.0, -77.0),
                 (92.0, -54.0),
                 (92.5, 0.0),
                 (89.0, +58.0),
                 (76.0, +84.0),
                 (52.0, +106.0),
                 (38.0, +124.0),
-                (20.0, +138.0),
-                (9.0, +145.0),
-                (u_min, +148.0),
+                (20.0, +134.0),
+                (9.0, +137.5),
+                (u_min, +138.5),
             ],
         ),
         (
             -60.0,
             [
-                (u_min, -76.0),
-                (30.0, -74.0),
-                (56.0, -58.0),
+                (u_min, -81.0),
+                (30.0, -78.0),
+                (56.0, -61.0),
                 (70.0, -28.0),
                 (72.0, 0.0),
                 (70.0, +30.0),
-                (58.0, +58.0),
-                (42.0, +80.0),
-                (28.0, +96.0),
-                (16.0, +106.0),
-                (8.0, +111.0),
-                (u_min, +114.0),
+                (58.0, +54.0),
+                (42.0, +71.0),
+                (28.0, +82.0),
+                (16.0, +88.0),
+                (8.0, +91.0),
+                (u_min, +92.0),
             ],
         ),
         (
             -40.0,
             [
-                (u_min, -55.0),
-                (22.0, -53.0),
-                (43.0, -40.0),
+                (u_min, -66.0),
+                (22.0, -62.0),
+                (43.0, -45.0),
                 (55.0, -19.0),
                 (57.0, 0.0),
                 (55.0, +21.0),
-                (45.0, +42.0),
-                (34.0, +56.0),
-                (23.0, +65.0),
-                (14.0, +70.0),
-                (7.5, +73.0),
-                (u_min, +74.0),
+                (45.0, +40.0),
+                (34.0, +51.0),
+                (23.0, +59.0),
+                (14.0, +63.0),
+                (7.5, +65.0),
+                (u_min, +66.0),
             ],
         ),
         (
             -26.0,
             [
-                (u_min, -50.5),
-                (19.0, -48.5),
-                (37.0, -36.5),
+                (u_min, -57.0),
+                (19.0, -54.0),
+                (37.0, -39.0),
                 (47.5, -17.5),
                 (50.5, 0.0),
                 (47.5, +17.5),
@@ -497,80 +537,59 @@ def _build_main_barrel_and_nose(v: Variant, side: int) -> bd.Solid:
     nose_faces = [_make_spline_half_face_yz(side, pts, x) for x, pts in nose_stations]
     nose_loft = bd.loft(nose_faces, ruled=False)
 
-    # --- 3. Crisp Front Oil-Seal Snout Collar (X = +2 .. -38 mm; Ø104 / Ø107 mm per research/crankcase.md) ---
-    nose_cyl = C.cyl_x(-38.0, +2.0, 104.0)
-    nose_rim = C.cyl_x(-12.0, +2.0, 107.0)
-
-    # Tall split twin-half 12:00 & 6:00 front clamping flanges (ap_front & ap_iso_front_right/left!)
+    # --- 3. The snout round the oil seal, square lugs at the split, and one ear on each side ---
+    x_nose = nose_face(I)
+    nose_cyl = C.cyl_x(-38.0, x_nose + 2.0, 104.0)
+    nose_rim = C.cyl_x(x_nose - 12.0, x_nose + 2.0, 107.0)
     ears: list[bd.Solid] = []
     for z_sign in (+1.0, -1.0):
-        z0 = z_sign * 44.0
-        z1 = z_sign * 72.0
-        lo_z, hi_z = min(z0, z1), max(z0, z1)
-        ears.append(_extrude_uz_x(
-            side,
-            [(u_min, lo_z), (14.5, lo_z), (14.5, hi_z), (u_min, hi_z)],
-            -20.0, +2.0, corner_r=3.0, skip_u0=True,
-        ))
-        ears.append(_extrude_xz_u(
-            side,
-            [(-18.0, z_sign * 48.0), (-36.0, z_sign * 46.0), (-36.0, z_sign * 64.0), (-18.0, z_sign * 70.0)],
-            u_min, 12.0, corner_r=2.5,
-        ))
+        z0, z1 = sorted((z_sign * 44.0, z_sign * SPLIT_LUG_Z))
+        ears.append(_extrude_uz_x(side, [(u_min, z0), (14.5, z0), (14.5, z1), (u_min, z1)], x_nose - 22.0, x_nose + 2.0, corner_r=3.0, skip_u0=True))
 
-    # Asymmetric side front retainer ears (Left +Y @ Z=+10, Right -Y @ Z=-22 per ap_front)
-    z_side_ear = +10.0 if side > 0 else -22.0
-    u_side_ear = 58.0 if side > 0 else 55.0
-    ears.append(C.cyl_x(-14.0, +2.0, 17.5, y=side * u_side_ear, z=z_side_ear))
+    # Side front ears (Left +Y @ Z=+10, Right -Y @ Z=-22 per ap_front)
+    z_side_ear, u_side_ear = SIDE_EARS[side]
+    ears.append(C.cyl_x(x_nose - 14.0, x_nose + 2.0, 17.5, y=side * u_side_ear, z=z_side_ear))
     ears.append(_extrude_uz_x(
         side,
         [(38.0, z_side_ear - 8.0), (u_side_ear, z_side_ear - 7.0),
          (u_side_ear, z_side_ear + 7.0), (38.0, z_side_ear + 8.0)],
-        -14.0, +2.0, corner_r=2.0, skip_u0=False,
+        x_nose - 14.0, x_nose + 2.0, corner_r=2.0, skip_u0=False,
     ))
 
     # --- 4. Slender Peaked Vertical Dorsal Parting Fin + Rounded Convex Front Shoulder ---
     dorsal_pts_xz = [
-        (-22.0, +68.0),
-        (-48.0, +104.0),
-        (-74.0, +138.0),
-        (-96.0, z_top),
+        (-14.0, +60.0),
+        (-35.0, +64.0),
+        (-53.0, +86.0),
+        (-76.0, +119.0),
+        (-79.0, +136.0),
+        (-91.0, +151.0),
+        (-135.0, z_top),
         (x_rear + 34.0, z_top),
         (x_rear, S.crankcase_rear_peak_z),
         (x_rear, +126.0),
-        (-22.0, +42.0),
+        (-14.0, +42.0),
     ]
-    dorsal_flange = _extrude_xz_u(side, dorsal_pts_xz, u_min, 7.5, corner_r=14.0)
+    dorsal_flange = _extrude_xz_u(side, dorsal_pts_xz, u_min, 7.5, corner_r=5.0)
 
     # Compact circular top clamp-bolt ears along the slender dorsal parting fin
     bolt_ears: list[bd.Solid] = []
     for bx in I.TOP_SPINE_BOLT_XS:
-        bolt_ears.append(_cone_y(bx, z_top - 4.0, side * u_min, side * 14.5, 16.5, 13.5))
+        bolt_ears.append(_cone_y(bx, SPINE_BOLT_Z, side * u_min, side * 14.5, 16.5, 13.5))
     for bx, bz in I.NOSE_SLOPE_BOLT_XZS:
         bolt_ears.append(_cone_y(bx, bz, side * u_min, side * 15.0, 16.5, 13.5))
     # Authentic outboard longitudinal oil-gallery front plug bosses nestled flush into shoulder (ap_front.png!)
     bolt_ears.append(C.cyl_x(-114.0, -94.0, 22.0, y=side * 89.0, z=+89.0))
-    # Closed front-bottom belly split-seam flange rail & bolt bosses — smooth C2 spline from nose snout to sump!
-    for bx, bz in I.CLOSED_BELLY_BOLT_XZS:
-        bolt_ears.append(_cone_y(bx, bz, side * u_min, side * 22.0, 18.5, 15.0))
-    belly_spline_pts = [
-        bd.Vector(-18.0, -68.0, 0.0),
-        bd.Vector(-52.0, -79.0, 0.0),
-        bd.Vector(-100.0, -93.0, 0.0),
-        bd.Vector(-155.0, -100.0, 0.0),
-        bd.Vector(x_sump + 90.0, -104.0, 0.0),
-        bd.Vector(x_sump + 26.0, -108.5, 0.0),
-        bd.Vector(x_sump - 2.0, -116.0, 0.0),
-    ]
-    e_belly_bot = bd.Edge.make_spline(belly_spline_pts)
-    e_belly_aft = bd.Edge.make_line(belly_spline_pts[-1], bd.Vector(x_sump - 2.0, -82.0, 0.0))
-    e_belly_top = bd.Edge.make_line(bd.Vector(x_sump - 2.0, -82.0, 0.0), bd.Vector(-18.0, -44.0, 0.0))
-    e_belly_fwd = bd.Edge.make_line(bd.Vector(-18.0, -44.0, 0.0), belly_spline_pts[0])
-    f_belly = bd.Face(bd.Wire([e_belly_bot, e_belly_aft, e_belly_top, e_belly_fwd]))
+    for bx, bz, _ in belly_bolts(I):
+        bolt_ears.append(_cone_y(bx, bz, side * BELLY_BOSS[0], side * BELLY_BOSS[1], *BELLY_BOSS[2:]))
+    # The flange the belly bolts go through: one smooth curve from the nose to the sump.
+    edge = [bd.Vector(x, z, 0.0) for x, z in BELLY_RAIL]
+    a, b = bd.Vector(BELLY_RAIL[-1][0], -82.0, 0.0), bd.Vector(BELLY_RAIL[0][0], -44.0, 0.0)
+    f_belly = bd.Face(bd.Wire([bd.Edge.make_spline(edge), bd.Edge.make_line(edge[-1], a), bd.Edge.make_line(a, b), bd.Edge.make_line(b, edge[0])]))
     if f_belly.normal_at().Z < 0:
         f_belly = -f_belly
     pl_belly = bd.Plane(origin=(0.0, side * u_min, 0.0), x_dir=(1.0, 0.0, 0.0), z_dir=(0.0, -1.0, 0.0))
-    bolt_ears.append(bd.extrude(pl_belly * f_belly, amount=13.5 - u_min, dir=(0.0, float(side), 0.0)))
+    bolt_ears.append(bd.extrude(pl_belly * f_belly, amount=BELLY_RAIL_THICK - u_min, dir=(0.0, float(side), 0.0)))
 
     # --- 5. Two 3/8-24 Front Main Clamp-Bolt Bosses + Horizontal Nose Stiffening Ribs ---
     front_bosses: list[bd.Solid] = []
@@ -587,7 +606,7 @@ def _build_main_barrel_and_nose(v: Variant, side: int) -> bd.Solid:
         38.0, 68.0, corner_r=3.0,
     ))
 
-    core_hull = C.fuse_all([barrel_main, nose_loft, nose_cyl, nose_rim, dorsal_flange])
+    core_hull = C.fuse_all([barrel_main, barrel_belly, nose_loft, nose_cyl, nose_rim, dorsal_flange])
     core_hull = C.fuse_all([core_hull, *ears, *front_bosses])
     return C.fuse_all([core_hull, *bolt_ears])
 
@@ -912,34 +931,29 @@ def _build_decks_tappets_and_side_bosses(v: Variant, side: int, *, legacy_filler
         for bz in (+I.THRU_STUD_Z, -I.THRU_STUD_Z):
             pieces.append(_cone_y(rx, bz, side * 80.0, side * deck_u, 36.0, 28.0))
 
-        # b) Calibrated Stepped Right-Front Alternator Mounting Pedestals (Z=-116 fwd, Z=-112 aft!)
-        af0, af1 = I.ALT_FWD_PAD_X_RANGE  # -76.0, -119.0
-        aa0, aa1 = I.ALT_AFT_PAD_X_RANGE  # -167.0, -225.0
+        # b) Calibrated Stepped Right-Front Alternator Mounting Pedestals 
+        af0, af1 = I.ALT_FWD_PAD_X_RANGE
+        aa0, aa1 = I.ALT_AFT_PAD_X_RANGE
         u_alt = abs(I.ALT_PAD_Y_OUTER)    # 34.0 mm
-        z_af = I.ALT_FWD_PAD_Z            # -116.0 mm (calibrated from ap_right & PC-O-320-B1A Fig 1!)
-        f_keel_bot = _make_xy_face_z(
-            side,
-            [(af1, u_alt_min), (af0, u_alt_min), (af0 - 4.0, u_alt), (af1 + 4.0, u_alt)],
-            z_af, corner_r=4.0, skip_u0=True,
-        )
-        f_keel_top = _make_xy_face_z(
-            side,
-            [(af1 - 12.0, u_alt_min), (af0 + 14.0, u_alt_min), (af0 + 2.0, u_alt + 18.0), (af1 - 4.0, u_alt + 18.0)],
-            -68.0, corner_r=6.0, skip_u0=True,
-        )
-        pieces.append(bd.loft([f_keel_bot, f_keel_top], ruled=True))
+        z_af = I.ALT_FWD_PAD_Z
+        def alternator_pad(ends, z, z_top, spread, flare, draft, r) -> bd.Solid:
+            """A tapered block under the belly. `draft` is how far each end steps in from the split to the pad's outer edge.
+            The slope is the same above and below, so every side is a true plane: a lofted one meets the split face badly."""
+            x0, x1 = ends
 
-        f_aft_bot = _make_xy_face_z(
-            side,
-            [(aa1, u_alt_min), (aa0, u_alt_min), (aa0 - 5.0, u_alt), (aa1 + 5.0, u_alt)],
-            I.ALT_AFT_PAD_Z, corner_r=4.5, skip_u0=True,
-        )
-        f_aft_top = _make_xy_face_z(
-            side,
-            [(aa1 - 6.0, u_alt_min), (aa0 + 6.0, u_alt_min), (aa0 - 2.0, u_alt + 8.0), (aa1 + 2.0, u_alt + 8.0)],
-            -80.0, corner_r=5.5, skip_u0=True,
-        )
-        pieces.append(bd.loft([f_aft_bot, f_aft_top], ruled=True))
+            def corners(z, spread, u_out):
+                step = draft * (u_out - u_alt_min) / (u_alt - u_alt_min)
+                return [(x, side * u, z) for x, u in ((x1 - spread[0], u_alt_min), (x0 + spread[1], u_alt_min), (x0 + spread[1] - step, u_out), (x1 - spread[0] + step, u_out))]
+
+            low, high = corners(z, (0.0, 0.0), u_alt), corners(z_top, spread, u_alt + flare)
+            sides = [(low[k], low[(k + 1) % 4], high[(k + 1) % 4], high[k]) for k in range(4)]
+            block = bd.Solid(bd.Shell([bd.Face(bd.Wire.make_polygon(f, close=True)) for f in (low, high, *sides)]))
+            block = block if block.volume > 0 else bd.Solid(block.wrapped.Reversed())
+            outer = [e for e in block.edges() if min(side * (e @ 0).Y, side * (e @ 1).Y) > u_alt - 1.0 and abs((e @ 0).Z - (e @ 1).Z) > 1.0]
+            return bd.fillet(outer, r).solid()
+
+        pieces.append(alternator_pad((af0, af1), z_af, -68.0, (12.0, 0.0), 18.0, 4.0, 4.0))
+        pieces.append(alternator_pad((aa0, aa1), I.ALT_AFT_PAD_Z, -80.0, (6.0, 6.0), 8.0, 5.0, 4.5))
 
         # c) Front-Right Alternator Adjusting-Link Boss — cleanly proud of nose dome (u=96 mm!)
         pieces.append(_cone_y(-75.0, -36.0, side * 48.0, side * 96.0, 26.0, 20.0))
@@ -975,14 +989,6 @@ def _build_decks_tappets_and_side_bosses(v: Variant, side: int, *, legacy_filler
 # Internal Cavity & Machine-Shop Cut Builders (100% Watertight + Crankshaft Clear!)
 # ---------------------------------------------------------------------------
 
-# Rod big-end sweep under the closed forward belly (research/05): the throws ahead of the sump swing their rod caps to
-# ~Z -97.6 (nut corners) at crank 90 / 270 deg, below the -88 forward bay floor. A round relief follows the arc the bolt
-# ends sweep, 1.1 mm outside it, one crankpin wide under each forward throw. A 4 mm cast blister backs it (bottom -105).
-# It used to be a square trough 36 mm to each side, whose edge the nuts of cylinders 1 and 2 ran into 20 to 40 degrees
-# either side of the bottom.
-_ROD_REACH = 51.7             # from the crankpin's centre to the relief; the rod's bolt ends reach 50.6
-_ROD_SWEEP_HALF_Y = 36.0
-_ROD_BLISTER_Z = -105.0
 _BASE_CLEARANCE = 1.5         # around a cylinder's base flange, where the case rises past its deck (`reconstructed`)
 _BASE_NUT_ROOM = 30.0         # the base studs stand 27.5 mm proud of the deck
 _CRANK_SWING = 86.6           # the O-320's cheeks reach 85.0 from the axis, plus 1.6 of air
@@ -991,42 +997,20 @@ _O320_CRANK_RADIUS = 49.2125  # the throw those depths and the crank bays were d
 
 def _longer_throw(v: Variant) -> float:
     """How much further this engine's crankpins stand from the axis than the O-320's: the rods and cheeks swing that
-    much wider, and the inside of the case follows. The outside stays, but for the two blisters."""
+    much wider, and the inside of the case follows. The outside stays."""
     return max(0.0, round(v.spec.crank_radius - _O320_CRANK_RADIUS, 6))
 
 
-def _rod_sweep_blisters(v: Variant, side: int) -> list[bd.Solid]:
-    I, deeper = v.interfaces, _longer_throw(v)
-    out: list[bd.Solid] = []
-    for cylinder in _over_belly(I):
-        x = cylinder.x
-        box = bd.Box(v.spec.crankpin_width + 8.0, _ROD_SWEEP_HALF_Y + deeper + 5.0, 9.0,
-                     align=(bd.Align.CENTER, bd.Align.MIN if side > 0 else bd.Align.MAX, bd.Align.MIN))
-        out.append(box.moved(bd.Location((x, -side * 0.5, _ROD_BLISTER_Z - deeper))))
-    return out
-
-
-def rod_relief_uz(v: Variant) -> list[tuple[float, float]]:
-    """The section of the relief a rod's big end sweeps under the closed belly."""
-    reach = v.spec.crank_radius + _ROD_REACH
-    arc = [(reach * math.cos(math.radians(a)), reach * math.sin(math.radians(a))) for a in range(-32, -91, -2)]
-    return [(-8.0, -70.0), (60.0, -40.0), *arc, (-8.0, -reach)]
-
-
 def _rod_reliefs(v: Variant, side: int) -> list[bd.Solid]:
-    """Room for the rods, one crankpin wide at each throw: the round relief under the closed belly and, for a throw longer
-    than the O-320's, the wall beside every throw on the side its cap faces. There the bolt ends and the cap's back need
-    93.2 mm, which fits between the blind deck studs (they start at u 93.5, 49.5 mm above the axis).
+    """Room for the rods of a throw longer than the O-320's, in the wall beside every throw on the side its cap faces. There
+    the bolt ends and the cap's back need 93.2 mm, which fits between the blind deck studs (they start at u 93.5, 49.5 mm
+    above the axis). Under the throws the belly itself is low enough.
     """
-    I, width = v.interfaces, v.spec.crankpin_width
-    out: list[bd.Solid] = []
-    for st in I.CYLINDERS.values():
-        x0, x1 = st.x - 0.5 * width, st.x + 0.5 * width
-        if st in _over_belly(I):
-            out.append(_extrude_uz_x(side, rod_relief_uz(v), x0, x1, corner_r=0.0, skip_u0=True))
-        if _longer_throw(v) and st.bank_sign != side:
-            out.append(_extrude_uz_x(side, [(60.0, -46.0), (93.2, -46.0), (93.2, 46.0), (60.0, 46.0)], x0, x1, corner_r=3.0, skip_u0=True))
-    return out
+    half = 0.5 * v.spec.crankpin_width
+    if not _longer_throw(v):
+        return []
+    return [_extrude_uz_x(side, [(60.0, -46.0), (93.2, -46.0), (93.2, 46.0), (60.0, 46.0)], st.x - half, st.x + half, corner_r=3.0, skip_u0=True)
+            for st in v.interfaces.CYLINDERS.values() if st.bank_sign != side]
 
 
 def _bay_wall_u(v: Variant) -> float:
@@ -1035,14 +1019,14 @@ def _bay_wall_u(v: Variant) -> float:
     return min(88.0 + _longer_throw(v), 90.5)
 
 
-def belly_bay_uz(v: Variant) -> list[tuple[float, float]]:
-    """The section of a crank and cam bay over the closed belly, before its 9 mm corners."""
-    u_cav, u_wall = -8.0, _bay_wall_u(v)
+def belly_bay_uz(v: Variant, x: float) -> list[tuple[float, float]]:
+    """The section of a crank and cam bay over the closed belly at a station, before its 9 mm corners."""
+    u_cav, u_wall, low = -8.0, _bay_wall_u(v), belly_floor(x)
     return [
-        (u_cav, -88.0),    # Solid 12 mm cast belly wall above Z=-100 outer belly (+3.3 mm below crank!)
-        (46.0, -86.0),
-        (76.0, -74.0),
-        (u_wall, -58.0),   # 88.0 (was 86.5): rod cap at crank 180 deg reaches |Y| 86.6 (research/05)
+        (u_cav, low),
+        (46.0, low + 4.0),
+        (74.0, low + 20.0),
+        (u_wall, -60.0),
         (u_wall, +58.0),
         (76.0, +74.0),
         (44.0, +104.0),    # Narrowed cam gallery cavity leaving 14+ mm solid wall under tappet tunnels!
@@ -1068,7 +1052,9 @@ def _build_internal_cavities(v: Variant, side: int, joint_land: bd.Solid | None 
     longer, u_wall = _longer_throw(v), _bay_wall_u(v)
 
     # --- 1. Crank & Cam Bay Over the Closed Belly (Clears crank cheeks to u=86.5 AND front thrust fillet -141.5!) ---
-    bay_fwd_uz = belly_bay_uz(v)
+    def over_belly(x0: float, x1: float) -> bd.Solid:
+        stations = (x0, *sorted(x for x, _ in BELLY_FLOOR if x0 + 5.0 < x < x1 - 5.0), x1)
+        return bd.loft([_make_filleted_face_yz(side, belly_bay_uz(v, x), x, corner_r=9.0) for x in stations], ruled=True)
 
     # --- 2. Crank & Cam Bay Over the Sump (Clears crank cheeks to u=86.5 + 1.5 mm axial cheek reliefs!) ---
     bay_aft_uz = [
@@ -1083,7 +1069,7 @@ def _build_internal_cavities(v: Variant, side: int, joint_land: bd.Solid | None 
     ]
     bays = crank_bays(I)
     for x0, x1, over_sump in bays:
-        cavities.append(_extrude_uz_x(side, bay_aft_uz if over_sump else bay_fwd_uz, x0, x1, corner_r=9.0, skip_u0=True))
+        cavities.append(_extrude_uz_x(side, bay_aft_uz, x0, x1, corner_r=9.0, skip_u0=True) if over_sump else over_belly(x0, x1))
     if longer:
         across = bd.Solid.make_box(-106.0 - x_rear, 200.0, 240.0, bd.Plane((x_rear + 6.0, -8.0 if side > 0 else -192.0, -120.0)))
         for x0, x1, _ in bays:
@@ -1163,15 +1149,19 @@ def _build_internal_cavities(v: Variant, side: int, joint_land: bd.Solid | None 
     nose_hi_xz = [
         (-52.0, +42.0),
         (-102.0, +42.0),
-        (-102.0, +122.0),
-        (-86.0, +122.0),
+        (-102.0, +126.0),
+        (-92.0, +126.0),
+        (-86.0, +102.0),   # round the slope bolt's boss
+        (-84.0, +86.0),
     ]
     cavities.append(_extrude_xz_u(side, nose_hi_xz, u_cav, 28.0, corner_r=5.0))
     nose_lo_xz = [
-        (-56.0, -42.0),
-        (-102.0, -42.0),
-        (-102.0, -76.0),
-        (-74.0, -64.0),
+        (-54.0, -50.0),
+        (-102.0, -50.0),
+        (-102.0, -88.0),
+        (-98.0, -87.0),
+        (-62.0, -73.0),
+        (-52.0, -68.0),
     ]
     cavities.append(_extrude_xz_u(side, nose_lo_xz, u_cav, 26.0, corner_r=5.0))
 
@@ -1250,12 +1240,13 @@ def _build_internal_cavities(v: Variant, side: int, joint_land: bd.Solid | None 
     for bx, bz in I.FRONT_MAIN_CLAMP_BOLT_XZS:
         cavities.append(_cyl_y(bx, bz, side * 42.5, side * 62.0, 20.0))
     for bx in I.TOP_SPINE_BOLT_XS:
-        cavities.append(_cyl_y(bx, 156.0, side * 14.5, side * 38.0, 15.5))
+        cavities.append(_cyl_y(bx, SPINE_BOLT_Z, side * 14.5, side * 38.0, 15.5))
     for bx, bz in I.NOSE_SLOPE_BOLT_XZS:
         # Strictly outside u=15.0 on the sloped dorsal flange (ZERO intrusion into nose dome or front pocket!)
         cavities.append(_cyl_y(bx, bz, side * 15.0, side * 34.0, 14.5))
-    for bx, bz in I.CLOSED_BELLY_BOLT_XZS:
-        cavities.append(_cyl_y(bx, bz, side * 22.0, side * 50.0, 15.5))
+    for bx, bz, head in belly_bolts(I):
+        if head in (0, side):
+            cavities.append(_cyl_y(bx, bz, side * 22.0, side * 50.0, 13.0))
 
     # --- 7. Asymmetric Pad Pockets: Scalloped Starter Pocket (+Y) & Sculpted Alternator Web Pocket (-Y) ---
     if side > 0:
@@ -1283,13 +1274,13 @@ def _build_internal_cavities(v: Variant, side: int, joint_land: bd.Solid | None 
                 corner_prots.append(C.cyl_along(p_c, p_c - n_pad * 44.0, 20.0))
         cavities.append(C.cut_all(pk_solid, corner_prots))
     else:
-        # Compact sculpted cast lightening pocket inside the raised Z=-116 forward alternator pedestal
+        # Compact sculpted cast lightening pocket in the forward alternator pedestal
         keel_pk_xz = [
-            (-82.0, -106.0),
-            (-112.0, -106.0),
-            (-97.0, -80.0),
+            (I.ALT_FWD_PAD_X_RANGE[0] - 7.0, I.ALT_FWD_PAD_Z + 11.0),
+            (I.ALT_FWD_PAD_X_RANGE[1] + 7.0, I.ALT_FWD_PAD_Z + 11.0),
+            (0.5 * sum(I.ALT_FWD_PAD_X_RANGE), I.ALT_FWD_PAD_Z + 37.0),
         ]
-        cavities.append(_extrude_xz_u(side, keel_pk_xz, 20.0, 56.0, corner_r=3.5))
+        cavities.append(_extrude_xz_u(side, keel_pk_xz, 25.0, 60.0, corner_r=3.5))
 
     return cavities
 
@@ -1308,23 +1299,19 @@ def _build_precision_bores(
 
     # --- 1. Crankshaft Line-Bored Tunnel (with TWO separated internal grooves + intermediate retaining rib!) ---
     # Calibrated directly from zoom_left_int_nose.png & zoom_front_bore.png:
-    #   X =  0.0..-1.6 : Ø78.5 front retaining lip + 45-deg entry bevel (captures LW-13792 forward!)
-    #   X = -1.6..-8.2 : Ø84.074 captive LW-13792 front oil-seal housing groove
-    #   X = -8.2..-9.8 : Ø76.0 intermediate rear retaining rib (captures LW-13792 aft; +6 mm clear of Ø64 neck!)
-    #   X = -9.8..-20.5: Ø92.5 deep circular internal oil-slinger trench (clears Ø85.0 crank twin-lip slinger!)
-    #   X = -20.5..-142: Ø65.19 long front main bearing saddle (18A26093)
+    #   Front lip Ø78.5 with a bevelled mouth, the seal's seat Ø84.074, a rib Ø76.0 behind it, the slinger's trench Ø92.5
+    #   (clears the crankshaft's Ø85.0 slinger), then the long front main bearing's saddle Ø65.19 (18A26093).
+    x_nose, x_main = nose_face(I), I.X_FRONT_MAIN_START
     front_mouth_bevel = C.revolve_x([
-        (-1.0, 0.0), (+1.5, 0.0), (+1.5, 42.0), (-1.0, 39.25),
+        (x_nose - 1.0, 0.0), (x_nose + 1.5, 0.0), (x_nose + 1.5, 42.0), (x_nose - 1.0, 39.25),
     ])
-    # The nose is drawn here and carried forward to the engine's own stations once the half is whole (`carried_nose`).
-    nose_bearing = DRAWN_SLINGER_AFT
     crank_tunnel = C.fuse_all([
         front_mouth_bevel,
-        C.cyl_x(-2.0, +4.0, 78.5),
-        C.cyl_x(-8.2, -1.6, S.front_oil_seal_bore),
-        C.cyl_x(-10.2, -7.8, 76.0),
-        C.cyl_x(nose_bearing, -9.8, 92.5),
-        C.cyl_x(I.X_FRONT_MAIN_END + 2.0, nose_bearing + 0.5, S.front_main_case_bore),
+        C.cyl_x(x_nose - 2.0, x_nose + 4.0, 78.5),
+        C.cyl_x(x_main + 12.3, x_nose - 1.6, S.front_oil_seal_bore),
+        C.cyl_x(x_main + 10.3, x_main + 12.7, 76.0),
+        C.cyl_x(x_main, x_main + 10.7, 92.5),
+        C.cyl_x(I.X_FRONT_MAIN_END + 2.0, x_main + 0.5, S.front_main_case_bore),
     ])
     primary.append(crank_tunnel)
     for start, end in center_mains(I):
@@ -1382,24 +1369,20 @@ def _build_precision_bores(
     for bx, bz in I.FRONT_MAIN_CLAMP_BOLT_XZS:
         holes.append(_cyl_y(bx, bz, -side * 3.0, side * 56.0, 9.8))
     for bx in I.TOP_SPINE_BOLT_XS:
-        holes.append(_cyl_y(bx, 160.0 - 4.0, -side * 3.0, side * 26.0, 6.8))
+        holes.append(_cyl_y(bx, SPINE_BOLT_Z, -side * 3.0, side * 26.0, 6.8))
     for bx, bz in I.NOSE_SLOPE_BOLT_XZS:
         holes.append(_cyl_y(bx, bz, -side * 3.0, side * 24.0, 6.8))
     # Solid blind-tapped forward (+X) oil-gallery plug port on outer shoulder (u=89, Z=+89, X=-106..-94 -> ZERO breach!)
     holes.append(C.cyl_x(-106.0, -90.0, 10.5, y=side * 89.0, z=+89.0))
-    for bx, bz in I.CLOSED_BELLY_BOLT_XZS:
-        holes.append(_cyl_y(bx, bz, -side * 3.0, side * 32.0, 6.8))
+    for bx, bz, head in belly_bolts(I):
+        holes.append(_cyl_y(bx, bz, -side * 3.0, side * (32.0 if head in (0, side) else 20.0), 6.8))
     for bx in I.SUMP_BAY_SPLIT_BOLT_XS:
         if bx > x_wall + 36.0:
             holes.append(_cyl_y(bx, -130.0, -side * 3.0, side * 24.0, 6.8))
     holes.append(_cyl_y(x_wall + 10.5, +141.0, -side * 3.0, side * 24.0, 9.8))
 
-    # Front oil-seal retainer bolt holes (12:00/6:00 split clamping tabs + side ear)
-    for z_ear in (+62.0, -62.0):
-        holes.append(C.cyl_x(-16.0, +4.0, 6.5, y=side * 9.5, z=z_ear))
-    z_side_ear = +10.0 if side > 0 else -22.0
-    u_side_ear = 58.0 if side > 0 else 55.0
-    holes.append(C.cyl_x(-14.0, +4.0, 6.5, y=side * u_side_ear, z=z_side_ear))
+    z_side_ear, u_side_ear = SIDE_EARS[side]
+    holes.append(C.cyl_x(nose_face(I) - 14.0, nose_face(I) + 4.0, 6.5, y=side * u_side_ear, z=z_side_ear))
 
     # --- 7. Rear Flush-Integrated 18-deg No. 2 Dynafocal Through-Bores (100% OPEN past X=-506!) ---
     for is_upper in (True, False) if legacy_mounts else ():
@@ -1458,7 +1441,7 @@ def _build_precision_bores(
                 holes.append(C.cyl_along(p + n_pad * 4.0, p - n_pad * 24.0, 8.0))
         holes.append(_cyl_y(I.THRU_STUD_BULKHEAD_XS[0] - 18.0, -66.0, +86.0, +110.0, 7.5))
     else:
-        pad_bolts = getattr(I, "ALT_PAD_BOLT_XS", ((-88.0, -108.0), (-182.0, -210.0)))
+        pad_bolts = getattr(I, "ALT_PAD_BOLT_XS", ((-73.0, -93.0), (-170.0, -198.0)))
         pad_y = getattr(I, "ALT_PAD_BOLT_Y", -18.0)
         for bolt_xs, pad_z in zip(pad_bolts, (I.ALT_FWD_PAD_Z, I.ALT_AFT_PAD_Z), strict=True):
             for ax in bolt_xs:
@@ -1537,7 +1520,7 @@ def _classify_machined_faces(v: Variant, part: bd.Shape, side: int) -> list[bd.F
     g_dir = bd.Vector(0.0, -math.cos(math.radians(28.0)), math.sin(math.radians(28.0))).normalized()
     p_gov_tip = bd.Vector(-78.0, -48.0, +16.0) + g_dir * 62.0
 
-    nose, groove = getattr(I, "X_CRANKCASE_NOSE", 0.0), slinger_shift(I)
+    nose = nose_face(I)
 
     machined: list[bd.Face] = []
     for f in part.faces():
@@ -1584,8 +1567,8 @@ def _classify_machined_faces(v: Variant, part: bd.Shape, side: int) -> list[bd.F
             if abs(abs(n.X) - 1.0) < 0.02 and (
                 abs(c.X - (I.X_FRONT_MAIN_END + 2.5)) < 0.35
                 or abs(c.X - nose - (-1.6)) < 0.35
-                or abs(c.X - groove - (-8.2)) < 0.35
-                or abs(c.X - groove - (-9.8)) < 0.35
+                or abs(c.X - I.X_FRONT_MAIN_START - 12.3) < 0.35
+                or abs(c.X - I.X_FRONT_MAIN_START - 10.7) < 0.35
                 or abs(c.X - I.X_FRONT_MAIN_START) < 0.35
             ) and math.hypot(c.Y, c.Z) < 62.0:
                 machined.append(f)
@@ -1621,43 +1604,6 @@ def _classify_machined_faces(v: Variant, part: bd.Shape, side: int) -> list[bd.F
 # Master Bare Crankcase Half Builder (Two-Stage Foundry -> Machine Shop)
 # ---------------------------------------------------------------------------
 
-# The nose is drawn with its face at X 0 and its slinger groove ending here, and carried forward on straight stretches.
-DRAWN_SLINGER_AFT = -20.5
-NECK_X = -21.5  # just behind the slinger's groove, where the nose keeps one section
-SEAT_X = -5.0   # inside the oil seal's seat
-
-
-def slinger_shift(I) -> float:
-    """How far ahead of where it is drawn an engine's slinger groove stands."""
-    return I.X_FRONT_MAIN_START - DRAWN_SLINGER_AFT
-
-
-def longer_nose(half: bd.Solid, by: float, at: float = NECK_X) -> bd.Solid:
-    """The half with everything ahead of the plane X = `at` carried forward `by` mm on a straight stretch.
-
-    The three pieces meet in one plane face to face, so they are sewn: a fuse breaks where the skin there is a free-form surface.
-    Do this last of all: a later cut or fuse cleans up faces that lie in one surface, and breaks this skin.
-    """
-    box = lambda x0, x1: bd.Pos(0.5 * (x0 + x1), 0, 0) * bd.Box(x1 - x0, 800.0, 1000.0)
-    behind, ahead = (single_solid(half.cut(box(*x)), "case half beside its neck") for x in ((at, 200.0), (-2000.0, at)))
-    ends = lambda f, *xs: any(abs(f.center().X - x) < 1e-4 for x in xs) and abs(abs(f.normal_at().X) - 1.0) < 1e-6
-    mouth, = [f for f in ahead.faces() if ends(f, at)]
-    neck, moved = bd.Solid.extrude(mouth, (by, 0, 0)), ahead.moved(bd.Location((by, 0, 0)))
-    skin = [f for f in behind.faces() if not ends(f, at)] + [f for f in neck.faces() if not ends(f, at, at + by)]
-    skin += [f for f in moved.faces() if not ends(f, at + by)]
-    return bd.Solid(bd.Shell(bd.Face.sew_faces(skin)[0]))
-
-
-def carried_nose(half: bd.Solid, I) -> bd.Solid:
-    """The half with its slinger groove and its nose face at the engine's own stations: the neck takes the groove's
-    shift and the oil seal's seat the rest."""
-    neck = slinger_shift(I)
-    seat = getattr(I, "X_CRANKCASE_NOSE", 0.0) - neck
-    if seat > 1e-6:
-        half = longer_nose(half, seat, SEAT_X)
-    return longer_nose(half, neck) if neck > 1e-6 else half
-
-
 def build_crankcase_half(
     v: Variant, side: int, *, rear_mount: RearMountGeometry | None = None, legacy_filler: bool = True,
 ) -> bd.Solid:
@@ -1680,7 +1626,7 @@ def build_crankcase_half(
             rear_flange = C.fuse_all([rear_flange, joint_land])
         decks_and_bosses = _build_decks_tappets_and_side_bosses(v, side, legacy_filler=legacy_filler)
 
-        blank = C.fuse_all([barrel_and_nose, sump_skirt, rear_flange, *_rod_sweep_blisters(v, side)])
+        blank = C.fuse_all([barrel_and_nose, sump_skirt, rear_flange])
         mid = len(decks_and_bosses) // 2
         blank = C.fuse_all([blank, *decks_and_bosses[:mid]])
         blank = C.fuse_all([blank, *decks_and_bosses[mid:]])
@@ -1695,8 +1641,8 @@ def build_crankcase_half(
         # 1. Vertical split plane Y = 0
         pl_split = C.frame((0.0, 0.0, 0.0), z_dir=(0.0, -float(side), 0.0), x_dir=(1.0, 0.0, 0.0))
         part = C.machined_face(cast_shell, pl_split)
-        # 2. Front nose oil-seal face X = 0.0
-        part = C.machined_face(part, C.frame((0.0, 0.0, 0.0), z_dir=(1.0, 0.0, 0.0)))
+        # 2. Front nose oil-seal face
+        part = C.machined_face(part, C.frame((nose_face(I), 0.0, 0.0), z_dir=(1.0, 0.0, 0.0)))
         # 3. Bottom rear oil-sump gasket face Z = -152.0
         part = C.machined_face(part, C.frame((0.0, 0.0, I.SUMP_FLANGE_Z), z_dir=(0.0, 0.0, -1.0)))
         # 3b. Left starter pad dead-flat local CNC face mill (ensures 100% unobstructed 4-sided sealing rim!)
@@ -1727,7 +1673,6 @@ def build_crankcase_half(
         part = C.cut_all(part, primary_bores)
         part = C.cut_all(part, fastener_holes)
         part = rear_mount.machine(part, side) if rear_mount else mount_flange.mill_seats(part, _legacy_seats(v, side))
-        part = carried_nose(part, I)
     finally:
         C.BOP_CHECK = prev_bop
 
@@ -1832,6 +1777,13 @@ def _make_clamp_bolt_y(
     bolt_local = C.fuse_all([shank, w_pos, w_neg, hex_nut, hex_head])
     bolt = _orient_x_solid(bolt_local, bd.Vector(x, 0.0, z), bd.Vector(0.0, 1.0, 0.0))
     return style(bolt, label, finish)
+
+
+def _make_tapped_bolt_y(x, z, side, *, y_seat, shank_d, washer_od, washer_t, af, head_h, label) -> bd.Solid:
+    """A bolt with its head and washer on one half (`side`) and its thread in the other."""
+    head = bd.Plane(origin=(y_seat + washer_t, 0.0, 0.0), x_dir=(0.0, 1.0, 0.0), z_dir=(1.0, 0.0, 0.0)) * _make_hex_prism(af, head_h)
+    bolt = C.fuse_all([C.cyl_x(-18.0, y_seat + washer_t + 1.0, shank_d), C.cyl_x(y_seat, y_seat + washer_t + 0.1, washer_od), head])
+    return style(_orient_x_solid(bolt, bd.Vector(x, 0.0, z), bd.Vector(0.0, float(side), 0.0)), label, "fastener_cadmium")
 
 
 def _make_lifting_strap_60803(v: Variant, x: float | None = None) -> bd.Solid:
@@ -2121,12 +2073,10 @@ def build_crankcase_hardware(v: Variant) -> list[bd.Solid]:
                 af=10.6, head_h=4.6, nut_h=5.4, label=f"Clamp_Bolt_NoseSlope_{i + 1}",
             ))
 
-        # 3x Closed Front-Belly 1/4-20 Clamp Bolts
-        for i, (bx, bz) in enumerate(I.CLOSED_BELLY_BOLT_XZS):
-            hw.append(_make_clamp_bolt_y(
-                bx, bz, y_seat=22.30, shank_d=6.30, washer_od=12.2, washer_t=1.2,
-                af=10.6, head_h=4.6, nut_h=5.4, label=f"Clamp_Bolt_Belly_{i + 1}",
-            ))
+        # 5x closed belly: three tapped, two with nuts
+        for i, (bx, bz, head) in enumerate(belly_bolts(I)):
+            sizes = dict(y_seat=22.30, shank_d=6.30, washer_od=12.2, washer_t=1.2, af=10.6, head_h=4.6, label=f"Clamp_Bolt_Belly_{i + 1}")
+            hw.append(_make_tapped_bolt_y(bx, bz, head, **sizes) if head else _make_clamp_bolt_y(bx, bz, nut_h=5.4, **sizes))
 
         # 2x Open Sump-Bay Split-Seam Bolts (LW-25S1.50 @ -368 & -428, 22 mm above Z=-152 sump gasket face!)
         for i, bx in enumerate(b for b in I.SUMP_BAY_SPLIT_BOLT_XS if b > x_wall + 36.0):
@@ -2228,7 +2178,7 @@ def build_crankcase_hardware(v: Variant) -> list[bd.Solid]:
 
         # --- 7. 1x Captive Front Crankshaft Oil Seal (LW-13792) ---
         seal = _make_front_oil_seal_lw13792()
-        hw.append(style(seal.moved(bd.Location((slinger_shift(I), 0, 0))), seal.label, "rubber_seal"))
+        hw.append(style(seal.moved(bd.Location((I.X_FRONT_MAIN_START + 20.5, 0, 0))), seal.label, "rubber_seal"))
     finally:
         C.BOP_CHECK = prev_bop
 

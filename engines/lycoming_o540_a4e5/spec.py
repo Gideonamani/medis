@@ -27,6 +27,9 @@ SPEC.update({
     "crankpin_dia": in_claim(
         "crankpin_dia", 2.125, REC, "The O-360-A4M's, as both take rod bearing 18M26105 (PC-515-A4E5, PC-306-A4M)",
     ),
+    "web_past_pin": mm_claim(
+        "web_past_pin", 5.5, REC, "The O-360-A4M's: the same piston, throw, crankpin and rod, which must clear in the same way",
+    ),
     "cylinder_head_lift": mm_claim(
         "cylinder_head_lift", 14.4, DRV,
         "The O-360-A4M's: the same cylinder LW-12427 (PC-515-A4E5) and the same published width, 33.37 in (60297-43, 60297-12)",

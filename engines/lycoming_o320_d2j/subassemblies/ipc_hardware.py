@@ -29,7 +29,7 @@ from engines.lycoming_o320_d2j import drain_routes, hardware_list as d2j_list, p
 from engines.lycoming_o320_e2d import hardware_list as e2d_list
 from families.lycoming_parallel_valve import cylinder_assembly as CA, placement
 from families.lycoming_parallel_valve.accessory_housing import PUMP_MOUNT_YZ, oil_pump_drive_yz, oil_pump_face_x
-from families.lycoming_parallel_valve.crankcase import build_crankcase_hardware
+from families.lycoming_parallel_valve.crankcase import belly_bolts, build_crankcase_hardware
 from families.lycoming_parallel_valve.hardware import (
     ALUMINUM, BLACK_STEEL, BRONZE, CAD_STEEL, GASKET_TAN, INCH, RUBBER, SIZE, STUD_STEEL, WASHER_T, Kit as BaseKit, cyl,
     hex_solid, one_solid, place, relieve_parts, ring_solid,
@@ -43,7 +43,7 @@ from families.lycoming_parallel_valve.variants import variant
 LISTS: dict[str, HardwareList] = {h.engine_id: h for h in (d2j_list.HARDWARE, e2d_list.HARDWARE)}
 
 # --- faces measured on the modelled castings (mm) -----------------------------------------------------------------
-SPOT_Y = 14.5             # spot faces for the 1/4 through bolts on the lower split flange
+BELLY_SEAT_Y = 22.3       # spot faces of the belly bolts' bosses
 FRONT_MAIN_SEAT_Y = 42.5  # faces of the two front-main clamp bosses
 FRONT_STUD_SEAT_Y = 28.0  # spot face for the 38-22 stud's nut on the second front-main position (D2J)
 TOP_PLUG = (-485.0, -75.0, 161.3)  # top of the right half, over the rear wall
@@ -52,9 +52,6 @@ HELICOIL_YZ = REAR_JOINT_BOLTS_YZ[2:4]
 SUMP_HEAD_Z = -163.15     # under face of the LW-10828 flange
 SUMP_THROUGH_HEAD_Z = -160.15   # the same, spot faced 3 mm for the through bolts
 CASE_NUT_Z = -144.5             # crankcase flange, spot faced 3 mm for the through-bolt nuts
-# The alternator's aft pad bolts take the right side near X -175..-215, so the two bolts there go in from the left.
-LEFT_HEADED_XZ = ((-175.0, -97.0), (-205.0, -99.0))
-SPARE_THROUGH_XZ = (-235.0, -100.5)
 FRONT_PLUG_SPOTS = ((-79.6, 70.0, 89.0), (-79.6, -70.0, 89.0), (-92.1, 60.0, 110.0), (-92.1, -60.0, 110.0),
                     (-88.6, 45.0, 125.0))
 RELIEF_FACE_Y = -94.0     # outer face of the oil relief boss on the right half
@@ -137,17 +134,17 @@ def _crankcase_attaching_parts(k: Kit) -> None:
     k.stack((-495.5, 12.0, 141.0), (0, 1, 0),
             [("thin_washer", "case.rear_cam_thin_washer"), *plain, ("slotted_nut", "case.rear_cam_nut")], (CASE_L,))
 
-    # 1/4 through bolts (Fig. 6): the six top-spine positions (the fourth carries the lifting strap), the upper bolt on
+    # 1/4 through bolts (Fig. 6): the six top-spine positions (the third carries the lifting strap), the upper bolt on
     # the nose slope and the two rearmost on the belly.
     for i, x in enumerate(k.I.TOP_SPINE_BOLT_XS):
         lift = abs(x - k.I.LIFTING_STRAP_BOLT_X) < 1.0
         _split_bolt(k, x, 156.0, 19.15 if lift else 14.8, bolt="case.strap_bolt" if lift else "case.through_bolt", head_washer=not lift and i != 5)
-    first, _, last = k.I.CLOSED_BELLY_BOLT_XZS
+    belly = belly_bolts(k.I)
     *nose_tapped, nose_through = k.I.NOSE_SLOPE_BOLT_XZS
-    for (x, z), seat in ((nose_through, 15.3), (SPARE_THROUGH_XZ, SPOT_Y), (last, SPOT_Y)):
+    for x, z, seat in ((*nose_through, 15.3), *[(x, z, BELLY_SEAT_Y) for x, z, head in belly if not head]):
         _split_bolt(k, x, z, seat, bolt="case.through_bolt", head_washer=True)
     # Tapped positions: the lower nose bolt, where the engine has one, and the three foremost on the belly.
-    tapped = [*[(x, z, 15.3, -1) for x, z in nose_tapped], (*first, 22.3, -1), *[(x, z, 22.3, 1) for x, z in LEFT_HEADED_XZ]]
+    tapped = [*[(x, z, 15.3, -1) for x, z in nose_tapped], *[(x, z, BELLY_SEAT_Y, head) for x, z, head in belly if head]]
     for x, z, seat, side in tapped:
         half = CASE_L if side > 0 else CASE_R
         h = k.stack((x, side * seat, z), (0, side, 0),
@@ -185,7 +182,7 @@ def _crankcase_attaching_parts(k: Kit) -> None:
     for z in (k.I.THRU_STUD_Z, -k.I.THRU_STUD_Z):
         k.ring("case.stud_seal", "oil_seal_ring", (k.I.THRU_STUD_BULKHEAD_XS[1], -1.2, z), (0, 1, 0),
                16.7, 12.5, 2.4, RUBBER, CASES)
-    for x, z in k.I.CLOSED_BELLY_BOLT_XZS[1:]:
+    for x, z, _ in [b for b in belly if not b[2]]:
         k.ring("case.bolt_seal", "oil_seal_ring", (x, -1.4, z), (0, 1, 0), 11.9, 6.6, 2.8, RUBBER, CASES)
 
     # 1/16-27 NPT gallery plugs on the front face.

@@ -49,9 +49,7 @@ MESH_MM = 0.1
 LEAST_WALL = 4.0  # mm of metal between the gear chamber and the outside
 LOOK_MM = 6.0
 LIMITS = {"crank-case": 1.0, "rod-case": 0.9, "cam-case": 1.1, "rod-cam": 0.9, "rod-rod": 2.0,
-          "weight-case": 1.0, "weight-rod": 0.6, "weight-piston": 2.0, "weight-cam": 1.0}  # mm; the crankshaft's is its end play
-# The skirt touches a web at bottom dead centre, as on the O-360-A4M, which has the same piston, throw and rod (#575).
-KNOWN_PISTON_CRANK_MM3 = 13.0
+          "piston-crank": 2.0, "weight-case": 1.0, "weight-rod": 0.6, "weight-piston": 2.0, "weight-cam": 1.0}  # mm; the crankshaft's is its end play
 CAM = (0.0, 0.0, S.camshaft_z)
 
 
@@ -187,7 +185,6 @@ def main() -> int:
     faults += wrong
 
     nearest: dict[str, tuple[float, str]] = {}
-    overlap: dict[str, tuple[float, str]] = {}
 
     def look(kind: str, a, b, where: str) -> None:
         gap = 0.0 if (a ^ b).volume() > 1e-3 else a.min_gap(b, LOOK_MM)
@@ -203,8 +200,7 @@ def main() -> int:
             pin = y + station.bank_sign * math.sqrt(S.conrod_length**2 - z**2)
             rods[n] = turned(part["rod",], math.degrees(math.atan2(-z, pin - y)), to=(station.x, y, z))
             crown = turned(part["piston",], 180.0 if station.bank_sign < 0 else 0.0, to=(station.x, pin, 0.0))
-            touching = round((crown ^ webs).volume(), 2)
-            overlap["piston-crank"] = max(overlap.get("piston-crank", (0.0, "")), (touching, f"cylinder {n}, {at}"))
+            look("piston-crank", crown, webs, f"cylinder {n}, {at}")  # least at bottom dead centre (#575)
             look("weight-rod", swung, rods[n], f"cylinder {n}, {at}")
             look("weight-piston", swung, crown, f"cylinder {n}, {at}")
             for case in halves:
@@ -222,10 +218,7 @@ def main() -> int:
                 look("cam-case", c, case, at)
 
     faults += [f"{kind}: {gap} mm at {where}, under {LIMITS[kind]}" for kind, (gap, where) in nearest.items() if gap < LIMITS[kind]]
-    volume, where = overlap["piston-crank"]
-    if volume > KNOWN_PISTON_CRANK_MM3:
-        faults.append(f"piston-crank: {volume} mm3 at {where}, more than the known {KNOWN_PISTON_CRANK_MM3} (#575)")
-    result = {"engine": "lycoming_o540_a4e5", "step_deg": args.step, "nearest_mm": nearest, "overlap_mm3": overlap,
+    result = {"engine": "lycoming_o540_a4e5", "step_deg": args.step, "nearest_mm": nearest,
               "counterweight": counterweight, "faults": faults}
     print(json.dumps(result, indent=1))
     if args.json:

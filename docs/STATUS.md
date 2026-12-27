@@ -112,27 +112,27 @@ Unresolved: `tappet_guide_elevation`
 
 Unresolved: `cam_lobe_lift`
 
-### `lycoming_o360_a4m` (104 claims, 71% documented, derived or measured)
+### `lycoming_o360_a4m` (105 claims, 70% documented, derived or measured)
 
 | Category | Claims | Share |
 |---|---|---|
-| documented | 54 | 52% |
+| documented | 54 | 51% |
 | derived | 9 | 9% |
-| measured | 11 | 11% |
-| reconstructed | 22 | 21% |
+| measured | 11 | 10% |
+| reconstructed | 23 | 22% |
 | illustrative | 7 | 7% |
 | unresolved | 1 | 1% |
 
 Unresolved: `tappet_guide_elevation`
 
-### `lycoming_o540_a4e5` (96 claims, 74% documented, derived or measured)
+### `lycoming_o540_a4e5` (97 claims, 73% documented, derived or measured)
 
 | Category | Claims | Share |
 |---|---|---|
 | documented | 52 | 54% |
 | derived | 9 | 9% |
 | measured | 10 | 10% |
-| reconstructed | 17 | 18% |
+| reconstructed | 18 | 19% |
 | illustrative | 7 | 7% |
 | unresolved | 1 | 1% |
 

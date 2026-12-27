@@ -37,7 +37,7 @@ In the code, `X_REAR_WALL` is where a four's rear face would be. The bosses, rib
 | Bolts along the top seam | X −178, −239, −299, −360, −420, −481, −541, −611; lifting straps on the first and last | `reconstructed`, Fig. 7 and the side view |
 | Split bolts in the sump bay | X −361, −420, −480, −541, −600, −658 | `reconstructed`, Fig. 7 |
 | Sump flange and its bolts | Half width 184 mm; the two sides differ | `reconstructed`, [dossier 05](05_oil_sump.md) |
-| Bolts under the closed belly | The four's | Fig. 7 reads (X, Z) −57, −84; −88, −97; −118, −107; −178, −122; −240, −132; −300, −133. Our belly has another slope, so the four's bolts stay until it is redrawn |
+| Bolts under the closed belly | The four's | Fig. 7 reads (X, Z) −57, −84; −88, −97; −118, −107; −178, −122; −240, −132; −300, −133. Our belly has another slope, so the four's bolts stay until it is redrawn Since 27 December 2026 the family's belly has this slope ([outline](../../../families/lycoming_parallel_valve/research/case_outline.md)). |
 | Idler centres | The four's | Open: this engine has other idlers |
 
 ## Propeller flange
@@ -69,7 +69,7 @@ What the check found, and what was done:
 1. **The oil filler's boss reached 0.7 mm³ into the crankshaft's swing**, at 125 to 130° of crank. Dossier 03 had said nothing did. The boss now ends 2 mm outside the swing.
 2. **The deeper chamber left a slit through both side walls**, seen in a render, not by a check. A six now has a wall of its own there, and the check looks for it.
 3. **The four's two corner pockets** in the rear flange lie where a six has its mount studs. They are left out on a case without mount ears.
-4. **The pistons touch the crankshaft at bottom dead centre**, by 0.8 mm. The O-360-A4M has the same fault, because it has the same piston, throw and rod. Not changed here: [#575](https://github.com/Gideonamani/medis/issues/575).
+4. **The pistons touch the crankshaft at bottom dead centre**, by 0.8 mm. The O-360-A4M has the same fault, because it has the same piston, throw and rod. Corrected later: the webs reached too far past their pins, and the piston now clears them by 2.5 mm ([#575](https://github.com/Gideonamani/medis/issues/575)).
 
 ## Open
 
