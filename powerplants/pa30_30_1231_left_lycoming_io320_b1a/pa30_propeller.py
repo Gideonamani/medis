@@ -3,9 +3,9 @@ two-piece Tiger Shark spinner (23815-00 / 23818-00 / 23819-03).
 
 Stack, aft to forward, from Hartzell Manual 115N (pp. 2-16, 3-12, 3-18, 3-36, 3-63) and
 Piper 753-646 Figs. 35/35A & 753-645 Fig. 8-2 (research/01):
-  IO-320-B1A crank flange (+34.0 mm) -> 74414 starter ring-gear support (+56.08 mm)
+  IO-320-B1A crank flange (+56.0 mm) -> 74414 starter ring-gear support (+63.08 mm)
   -> C-3317-228 O-ring -> D-2483 extended hub rear half (L-flange + 5 in integral extension,
-     9.187 in to parting line at +289.43 mm) -> 2x A-2247-1 flange studs (short bushings B, E)
+     9.187 in to parting line at +296.43 mm) -> 2x A-2247-1 flange studs (short bushings B, E)
      + 4x B-6489-25 flange bolts (long bushings A, C, D, F)
   -> 4x A-2246-4 spacers + 23815-00 aft spinner bulkhead (mounted on 4x A-2433 hub bolts)
   -> 2x 7663-4 rotatable aluminum constant-speed blades (72 in dia, 12-78 deg @ 30 in)
@@ -54,21 +54,21 @@ BRASS_VALVE = "#c5a147"            # A-625 Schrader air-charge valve
 # ---------------------------------------------------------------------------
 # Derived axial stations (mm, IO-320-B1A engine frame), aft to forward
 # ---------------------------------------------------------------------------
-X_FLANGE_FRONT = I.X_PROP_FLANGE_FRONT                                              # +34.000
-X_STACK_BASE = X_FLANGE_FRONT + P["ring_support_land_t"].value                      # +56.080
-X_FLANGE_FWD = X_STACK_BASE + P["hub_flange_t"].value                               # +78.080
-X_HUB_PARTING_LINE = X_STACK_BASE + P["hub_flange_to_parting_line"].value           # +289.430 (9.187 in)
-X_HUB_BODY_AFT = X_HUB_PARTING_LINE - P["hub_half_depth"].value                     # +224.930
-X_HUB_FWD = X_HUB_PARTING_LINE + P["hub_half_depth"].value                          # +353.930
-X_AFT_BULKHEAD = X_HUB_PARTING_LINE - P["aft_bulkhead_offset_aft_of_parting"].value # +220.000
-X_AFT_BULKHEAD_FWD = X_AFT_BULKHEAD + P["aft_bulkhead_t"].value                     # +222.400
-X_DOME_BASE = X_AFT_BULKHEAD - P["dome_skirt_overlap_aft"].value                    # +216.000
-X_DOME_FWD = X_DOME_BASE + P["spinner_dome_len"].value                              # +548.740 (13.10 in)
-X_CAP_BASE = X_DOME_FWD + 0.25                                                      # +548.990 hairline seam
-X_CAP_TIP = X_DOME_FWD + P["spinner_cap_len"].value                                 # +660.740 (total 17.51 in)
-X_CYL_FWD = X_HUB_FWD + P["cylinder_len"].value                                     # +524.930
+X_FLANGE_FRONT = I.X_PROP_FLANGE_FRONT                                              # +56.000
+X_STACK_BASE = X_FLANGE_FRONT + P["ring_support_land_t"].value                      # +63.080
+X_FLANGE_FWD = X_STACK_BASE + P["hub_flange_t"].value                               # +85.080
+X_HUB_PARTING_LINE = X_STACK_BASE + P["hub_flange_to_parting_line"].value           # +296.430 (9.187 in)
+X_HUB_BODY_AFT = X_HUB_PARTING_LINE - P["hub_half_depth"].value                     # +231.930
+X_HUB_FWD = X_HUB_PARTING_LINE + P["hub_half_depth"].value                          # +360.930
+X_AFT_BULKHEAD = X_HUB_PARTING_LINE - P["aft_bulkhead_offset_aft_of_parting"].value # +227.000
+X_AFT_BULKHEAD_FWD = X_AFT_BULKHEAD + P["aft_bulkhead_t"].value                     # +229.400
+X_DOME_BASE = X_AFT_BULKHEAD - P["dome_skirt_overlap_aft"].value                    # +223.000
+X_DOME_FWD = X_DOME_BASE + P["spinner_dome_len"].value                              # +555.740 (13.10 in)
+X_CAP_BASE = X_DOME_FWD + 0.25                                                      # +555.990 hairline seam
+X_CAP_TIP = X_DOME_FWD + P["spinner_cap_len"].value                                 # +667.740 (total 17.51 in)
+X_CYL_FWD = X_HUB_FWD + P["cylinder_len"].value                                     # +531.930
 SPACER_GAP = 0.1  # modelling gap at each end of an A-2246-4 spacer
-X_EAR_AFT = X_AFT_BULKHEAD_FWD + SPACER_GAP + P["bulkhead_spacer_len"].value + SPACER_GAP  # +238.600
+X_EAR_AFT = X_AFT_BULKHEAD_FWD + SPACER_GAP + P["bulkhead_spacer_len"].value + SPACER_GAP  # +245.600
 
 PROP_RADIUS = P["prop_diameter"].value / 2.0
 BOLT_RADIUS = P["bolt_circle"].value / 2.0
@@ -198,7 +198,8 @@ def _rear_screw_holes() -> list[bd.Solid]:
         holes.append(
             C.cyl_along(
                 bd.Vector(x, dy * (DOME_RADIUS - 12.0), dz * (DOME_RADIUS - 12.0)),
-                bd.Vector(x, dy * (DOME_RADIUS + 8.0), dz * (DOME_RADIUS + 8.0)),
+                # Well past the skirt: with 8 mm the kernel left one hole out, without an error (check_pa30_propeller counts them).
+                bd.Vector(x, dy * (DOME_RADIUS + 15.0), dz * (DOME_RADIUS + 15.0)),
                 P["spinner_screw_hole_dia"].value,
             )
         )
@@ -297,6 +298,10 @@ def _hub_rear_half() -> bd.Solid:
     ]
     for _, _, y, z, _, _ in bushing_records():
         cuts.append(C.cyl_x(X_STACK_BASE - 1.0, X_FLANGE_FWD + 2.0, P["bolt_hole_dia"].value, y, z))
+    # The long drive bushings come through the ring support's web and seat in counterbores.
+    for b, (_, _, y, z, tip, _) in zip(I.PROP_FLANGE_BUSHINGS, bushing_records()):
+        if tip > X_STACK_BASE:
+            cuts.append(C.cyl_x(X_STACK_BASE - 1.0, tip + 0.5, b.od + 0.2, y, z))
     # Blade root sockets (hub_socket_bore_dia clears the blade_shank_dia Y-shank by 2.0 mm per side).
     cuts.append(
         C.cyl_along(
