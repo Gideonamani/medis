@@ -29,7 +29,7 @@ ARCHER3_COWLING: dict[str, Claim] = {
     "split_nose_z": mm_claim("split_nose_z", 0.0, M, f"{_FIT}: the seam runs through the middle of both inlets"),
     "split_aft_z": mm_claim("split_aft_z", -75.0, M, f"{_FIT}: -63 at the firewall, drawn at the Archer II's seam height on the shared firewall"),
     "nose_opening_dia": mm_claim("nose_opening_dia", 330.0, DRV, "Opening behind the spinner: 5 mm round the 319 mm starter ring gear, hidden behind the spinner's skirt"),
-    "inlet_x": mm_claim("inlet_x", 17.0, M, f"{_FIT}: centre of the inlet's lip at X 8, drawn 9 mm further forward to stand just proud of the nose"),
+    "inlet_x": mm_claim("inlet_x", 24.0, M, f"{_FIT}: centre of the lip at X 8, 15 with the nose moved 7 mm forward (#602); drawn 9 mm further forward to stand just proud of the nose"),
     "inlet_y": mm_claim("inlet_y", 316.0, M, f"{_FIT}: 317"),
     "inlet_z": mm_claim("inlet_z", 8.0, M, f"{_FIT}: 11"),
     "inlet_throat_r": mm_claim("inlet_throat_r", 69.0, M, "1000292199: 27.5 px opening at 5.0 mm/px"),
@@ -77,15 +77,15 @@ ARCHER3_COWLING: dict[str, Claim] = {
 # the outline in all three photographs, which puts the firewall's crown 50 mm below that figure's and its belly 84 mm below (research/03).
 ARCHER3_COWL_CURVES: dict[str, tuple[tuple[float, float], ...]] = {
     "half_width": ((0.0, 178.0), (20.0, 194.0), (40.0, 246.0), (60.0, 328.0), (80.0, 382.0), (105.0, 414.0), (150.0, 440.0), (230.0, 466.0), (350.0, 494.0),
-                   (600.0, 520.0), (984.0, 535.0)),
+                   (600.0, 520.0), (991.0, 535.0)),
     "crown_z": ((0.0, 178.0), (25.0, 184.0), (60.0, 191.0), (100.0, 196.0), (150.0, 201.0), (230.0, 208.0), (350.0, 220.0),
-                (600.0, 243.0), (984.0, 275.0)),
+                (600.0, 243.0), (991.0, 275.0)),
     "chin_z": ((0.0, -178.0), (25.0, -215.0), (60.0, -262.0), (100.0, -307.0), (150.0, -377.0), (230.0, -422.0), (350.0, -472.0),
-               (600.0, -557.0), (984.0, -598.0)),
-    "n_upper": ((0.0, 2.0), (100.0, 2.35), (300.0, 2.75), (984.0, 3.05)),
-    "n_lower": ((0.0, 2.0), (100.0, 2.95), (300.0, 3.0), (984.0, 3.55)),
-    "hood_h": ((0.0, 0.0), (984.0, 0.0)),
-    "hood_half_y": ((0.0, 90.0), (200.0, 150.0), (984.0, 150.0)),
+               (600.0, -557.0), (991.0, -598.0)),
+    "n_upper": ((0.0, 2.0), (100.0, 2.35), (300.0, 2.75), (991.0, 3.05)),
+    "n_lower": ((0.0, 2.0), (100.0, 2.95), (300.0, 3.0), (991.0, 3.55)),
+    "hood_h": ((0.0, 0.0), (991.0, 0.0)),
+    "hood_half_y": ((0.0, 90.0), (200.0, 150.0), (991.0, 150.0)),
 }
 # Hollows between the centre ridge and the bulge behind each inlet: (distance aft of the lip, |Y| of the floor, depth, half width).
 # Paths measured on the bare cowling (1000292231 to -233, each photograph's camera solved from the inlets, seam and flank inlet;
@@ -94,14 +94,14 @@ ARCHER3_COWL_CURVES: dict[str, tuple[tuple[float, float], ...]] = {
 # Where the photographs leave room, the hollows are held clear of the ignition leads above and the exhaust below.
 ARCHER3_VALLEYS_UPPER: tuple[tuple[float, float, float, float], ...] = (
     (0.0, 232.0, 0.0, 70.0), (50.0, 234.0, 12.0, 72.0), (110.0, 234.0, 34.0, 72.0), (200.0, 232.0, 38.0, 74.0), (400.0, 245.0, 32.0, 82.0),
-    (650.0, 270.0, 18.0, 110.0), (850.0, 288.0, 5.0, 125.0), (984.0, 292.0, 0.0, 130.0),
+    (650.0, 270.0, 18.0, 110.0), (850.0, 288.0, 5.0, 125.0), (991.0, 292.0, 0.0, 130.0),
 )
 ARCHER3_VALLEYS_LOWER: tuple[tuple[float, float, float, float], ...] = (
     (0.0, 236.0, 0.0, 70.0), (50.0, 242.0, 10.0, 76.0), (110.0, 262.0, 26.0, 82.0), (180.0, 290.0, 17.0, 85.0), (260.0, 300.0, 20.0, 88.0),
-    (400.0, 262.0, 32.0, 100.0), (650.0, 195.0, 32.0, 105.0), (800.0, 152.0, 28.0, 90.0), (984.0, 135.0, 26.0, 85.0),
+    (400.0, 262.0, 32.0, 100.0), (650.0, 195.0, 32.0, 105.0), (800.0, 152.0, 28.0, 90.0), (991.0, 135.0, 26.0, 85.0),
 )
 ARCHER3_COWL_LOFT_D: tuple[float, ...] = (0.0, 10.0, 20.0, 30.0, 40.0, 50.0, 60.0, 78.0, 100.0, 125.0, 150.0, 185.0, 230.0, 285.0, 350.0, 430.0, 520.0,
-                                          620.0, 740.0, 870.0, 984.0)
+                                          620.0, 740.0, 870.0, 991.0)
 # Quarter-turn fasteners along the seam and down the firewall edge: measured where the photographs show them, the rest spaced on.
 ARCHER3_SEAM_SCREWS_X: tuple[float, ...] = (-77.0, -225.0, -377.0, -530.0, -690.0, -850.0)
 ARCHER3_FIREWALL_SCREWS_Z: tuple[float, ...] = (-95.0, -170.0, -250.0, -330.0, -405.0)
@@ -111,7 +111,7 @@ ARCHER3_STRIPES: dict[str, tuple[float, float, float]] = {"Maroon": (-174.0, 12.
 
 ARCHER3_PROPELLER: dict[str, Claim] = {
     "spinner_base_dia": mm_claim("spinner_base_dia", 340.0, M, "1000292199: 68 px at 5.0 mm/px"),
-    "spinner_length": mm_claim("spinner_length", 400.0, M, f"{_FIT}: tip at X 471, base at X 71"),
+    "spinner_length": mm_claim("spinner_length", 400.0, M, f"{_FIT}: tip 400 mm ahead of the base"),
     "spinner_exponent": scalar_claim("spinner_exponent", 0.70, "", M, "Straighter flanks and sharper point than the Archer II's, 1000292200 and -201"),
 }
 

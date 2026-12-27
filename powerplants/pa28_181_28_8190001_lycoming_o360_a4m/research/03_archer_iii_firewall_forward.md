@@ -32,6 +32,7 @@ The three outside photographs were taken by one person walking round the nose. T
 - **Scale**: the 76 in propeller.
 - **Anchor**: the firewall section the Archer II has in Piper's Fig. 6-3 (`documented`).
 - **Assumed**: one eye height for all three, and the propeller axis free to tilt a little against the cowling.
+- **Propeller station**: solved with the flange at X 34. Issue #602 has since put it at 56, which moved the propeller and nose 7 mm forward. The Archer III's nose, inlets and forward sections moved with them, within the accuracy below.
 - **Agreement**: points within 7 px at worst and 2 to 3 px typically. One pixel is 4 to 5 mm, so read positions as good to about 10 to 15 mm.
 - **Crown and belly**: refitted with the cameras held fixed, to the outline in all three photographs. The first fit kept the Archer II's section at the firewall and was wrong by up to 11 px at the crown and 21 px at the belly; the refit is within 6 and 7 px at worst.
 - **Bare cowling**: each of its three photographs was solved alone, from the inlets, spinner opening, seam and flank inlet of the shape above. Residuals are mostly 1 to 14 px and up to 17 px in `1000292233`; read positions from them as good to about 30 to 40 mm. It is taken to be the same moulding as on the photographed aircraft, and its shape agrees, but its part number was not seen.

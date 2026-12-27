@@ -278,12 +278,11 @@ def pa28_archer3_cowling_components() -> list[bd.Solid]:
         plane = _skin_plane(_v(f"plug_{k}_x"), _v(f"plug_{k}_z"), 1.0)
         disc = _prism(plane, bd.Circle(0.5 * _v(f"plug_{k}_dia")), -14.0, 14.0)
         lower = lower.cut(disc)
-        if k == "aft":  # its hose stub, inside
+        screen = _band(disc, -SKIN, 0.4)
+        if k == "aft":  # its hose stub, inside, clear of the screen
             r_in = 0.5 * _v("plug_aft_dia")
             stub = _prism(plane, bd.Circle(r_in + 6.0), -SKIN - 5.0, -SKIN + 0.4).fuse(_prism(plane, bd.Circle(r_in), -_v("stub_len"), -SKIN))
-            lower = lower.fuse(stub.cut(_prism(plane, bd.Circle(r_in - 2.5), -80.0, 14.0)))
-        screen = _band(disc, -SKIN, 0.4)
-        lower = lower.cut(screen)
+            lower = lower.fuse(stub.cut(_prism(plane, bd.Circle(r_in - 2.5), -80.0, 14.0)).cut(screen))
         plugs.append(with_role(styled(screen, f"Port_Flank_Screened_Inlet_{k.title()}", SCREEN_BROWN), "cowl_lower"))
 
     parts = [
