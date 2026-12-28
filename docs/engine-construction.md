@@ -21,7 +21,7 @@ If in doubt, choose the harder row. A shared casting assumed to be the same is t
 
 ### 1. Fix the exact engine
 
-- One type designation, one parts catalogue with its revision, one configuration, and for an installation one airframe serial number.
+- One type designation, one parts catalogue with its revision, one configuration, and for an installation one airframe serial number, or one serial block that crosses no break in the parts catalogue ([groundwork checklist](installation-groundwork.md)).
 - Archive the catalogue, overhaul manual, operator's manual and type certificate data sheet in Drive, and register them in [`references/`](../references/README.md).
 - **Go on when** each source has a job: the parts catalogue for what is fitted, the overhaul manual for order and shape, the limits table for fits, photographs for cast surfaces.
 

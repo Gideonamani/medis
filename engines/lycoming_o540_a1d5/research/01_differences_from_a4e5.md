@@ -33,7 +33,7 @@ In [our terms](../../../docs/engine-construction.md) this is **kind C**: the sha
 | Magneto gears | Two alike, `LW-19096` | `LW-19096` and `LW-19100` | One gear type |
 | Oil filler and gage | Screws into a boss on top of the case; extension 2-11/16, 4-1/2 or 6-5/16 in (Fig. 2) | On the side, tube `75735` on adapter `LW-18482` (Fig. 13) | The top boss and its tube; no side adapter |
 | Starter | Prestolite MZ-4222 12 V or MHB-4016 24 V, or Lycoming lightweight (Figs. 23, 24) | Hartzell ERB-8011, 24 V | Chosen with the aircraft; ours is an MZ-6222 |
-| Alternator bracket | `77756` with link `LW-10091`, "special installation for Piper" (Fig. 27) | `07A19474` with link `75380` (Fig. 1) | New bracket |
+| Alternator bracket | `77756` with link `LW-10091`, "special installation for Piper" (Fig. 27) | `07A19474` with link `75380` (Fig. 1) | Not on the PA-24-250, which is approved with generators only (`faa-tcds-1a15`, items 301 and 305). A generator and its bracket instead |
 | Spark plugs | Champion REM-40E named; SI 1042 lists others | REM38E in our model | Same shell; confirm in SI 1042 |
 
 ## What stays the same, by part number
@@ -44,7 +44,7 @@ Oil sump `LW-13901`, carburetor MA-4-5 (10-4404-1), intake pipes `70485` with th
 
 1. **Standard-flange case**, as catalogued. Comanches with a wide-flange case also exist: McCauley sells its propeller kit for the A1D5 in a narrow-deck and a wide-deck form, each with its own governor. That is a second configuration, not this one.
 2. **Slick magnetos, one plain and one retard.** They reuse the 6351's body. The owner's 540 reference names 6350 and 6393, a later pair; SI 1443 decides which.
-3. **Spin-on filter, engine-driven fuel pump, Piper alternator bracket.** All are in the A1D5's column.
+3. **Spin-on filter and engine-driven fuel pump.** Both are in the A1D5's column. The Piper alternator bracket is there too, but the PA-24-250's type certificate sheet approves only generators: Delco-Remy `1101900`, 35 A, or `1101915`, 50 A (item 301). *Corrected 28 December 2026.*
 
 ## The propeller and governor that follow
 
@@ -52,17 +52,17 @@ Oil sump `LW-13901`, carburetor MA-4-5 (10-4404-1), intake pipes `70485` with th
 - **The B-4-2 is approved.** The Comanche's type certificate sheet (`faa-tcds-1a15`, rev. 34, item 3) lists Hartzell's `B-4-2`, or Woodward's `210185` or `210250`, for the PA-24-250 with a Hartzell propeller. Our B-4-2 dossier (`medis-b-4-2-dossier`) agrees on the 0.895 drive. Its outside sizes are open.
 - **The propeller is the counterweighted Hartzell:** hub `HC82XK-1D` or `HC-A2XK-1` with `8433-7` blades, or `HC-A2VK-1` with `V8433N-7` blades. Diameter 76 to 77 7/16 in, low pitch 14.5 degrees and high 31 to 33 at the 30 in station. The sheet's other choice is McCauley's `2D36C28` with `80MM-6` blades and Woodward `A210185` or `A210305` (item 5).
 - **No aluminum-hub propeller is listed for the PA-24-250** in this sheet; `HC-C2YK` appears only for the PA-24-260. Lycoming's note "Comanche (250) - (Aluminum Hub Prop)" must rest on another approval.
-- Also from the sheet: the spinner is Hartzell's `C-888` with adapter `C-885`, or Piper's own (item 4); the starter is Delco-Remy `1109695`, `1109504` or `1109511`, 12 volt (item 108); the fuel pump is AC `5623467`, Lycoming `74060`, or `5656880`, Lycoming `74082` (item 107).
+- Also from the sheet: the spinner is Hartzell's `C-888` with adapter `C-885`, or Piper's own (item 4). Piper's catalogue lists its own, `16443-00` with adapter `16444-00`, from 24-1029 up; the starter is Delco-Remy `1109695` or `1109504`, 12 volt (item 108(a); the sheet's third, `1109511`, is for the PA-24-260 only, *corrected 28 December 2026*); the fuel pump is AC `5623467`, Lycoming `74060`, or `5656880`, Lycoming `74082` (item 107).
 - The PCU5000 recommended for the A4E5 in [its dossier 11](../../lycoming_o540_a4e5/research/11_aircraft_and_governor.md) is for 0.947 to 1 and does not carry over.
 
 ## Open, in the order that helps most
 
-1. **The standard flange itself:** the cylinder's base outline, stud circle and hold-down plate `69531`. A square-on photograph of one narrow-deck cylinder base with a ruler would settle most of it.
-2. ~~Type certificate data sheet 1A15 revision 34~~ Read 27 December 2026. It lists the O-540-A1D5 by name as an optional engine (item 109(d)) with flight manual 1179 (item 401(s)), for **serial numbers 24-2563 and 24-2844 to 24-3687**. The airplane to model is one of those. Still open: which of the two makers' propellers, and the governor's outside sizes.
+1. **The standard flange itself:** the cylinder's base outline, stud circle and hold-down plate `69531`. A square-on photograph of one narrow-deck cylinder base with a ruler would settle most of it. Since 28 December 2026 `o540-a-narrow-deck-photos` has the plates beside a ruler and a case with its pads in view, both at an angle.
+2. ~~Type certificate data sheet 1A15 revision 34~~ Read 27 December 2026. It lists the O-540-A1D5 by name as an optional engine (item 109(d)) with one of three flight manuals (items 401(f), (n) and (s)), each for its own serial range. *Corrected 28 December 2026:* 24-2563 and 24-2844 to 24-3687 is the range of manual 1179, item 401(s), not a limit on the engine. The serial block proposed for the model is in [the installation groundwork](02_comanche_installation_groundwork.md). The propeller is settled for that block: Piper's catalogue (`piper-752-464-powerplant`, Fig. 24A) fits the Hartzell `HC-A2VK-1` and a Hartzell governor there, and lists the McCauley only to 24-1796. Still open: the governor's outside sizes.
 3. The governor gears' tooth counts at 0.895 to 1.
 4. How crankshaft `13E17648` and housing `76152` differ in shape from the A4E5's.
 5. Whether the standard-flange case is a different length or height. Part numbers cannot say.
-6. Piper's service manual 753-516 and parts catalogue, and photographs of one Comanche 250, for the installation.
+6. ~~Piper's service manual 753-516 and parts catalogue~~ In Drive and registered, 28 December 2026 (`piper-753-516`, `piper-752-464`), with first photographs. What the installation still needs is in [its groundwork checklist](02_comanche_installation_groundwork.md).
 
 ## Design reflection
 

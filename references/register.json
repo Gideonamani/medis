@@ -732,7 +732,8 @@
       "integrity_check": "2026-12-27: uploaded from the supplied file; Drive byte count matches. SHA-256 is the supplied file's.",
       "cited_by": [
         "engines/lycoming_o540_a1d5/research/01_differences_from_a4e5.md",
-        "engines/lycoming_o540_a4e5/research/11_aircraft_and_governor.md"
+        "engines/lycoming_o540_a4e5/research/11_aircraft_and_governor.md",
+        "engines/lycoming_o540_a1d5/research/02_comanche_installation_groundwork.md"
       ]
     },
     {
@@ -2406,7 +2407,8 @@
       },
       "integrity_check": "2026-12-27: Hash computed from the copy read; the Drive copy reports the same byte count and was not hashed separately.",
       "cited_by": [
-        "engines/lycoming_o540_a1d5/research/01_differences_from_a4e5.md"
+        "engines/lycoming_o540_a1d5/research/01_differences_from_a4e5.md",
+        "engines/lycoming_o540_a1d5/research/02_comanche_installation_groundwork.md"
       ]
     },
     {
@@ -2549,7 +2551,8 @@
       "integrity_check": "2026-12-26: Hash computed from a copy downloaded from lycoming.com; the owner's Drive copy has the same byte count.",
       "cited_by": [
         "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md",
-        "engines/lycoming_o540_a1d5/research/01_differences_from_a4e5.md"
+        "engines/lycoming_o540_a1d5/research/01_differences_from_a4e5.md",
+        "engines/lycoming_o540_a1d5/research/02_comanche_installation_groundwork.md"
       ]
     },
     {
@@ -3584,6 +3587,212 @@
       "integrity_check": "2026-12-28: Source downloaded and hashed; the Drive copy has the same size. Station figures rendered at 900 dpi and measured.",
       "cited_by": [
         "powerplants/pa28_181_28_8190001_lycoming_o360_a4m/research/01_pa28_181_powerplant_dossier.md"
+      ]
+    },
+    {
+      "id": "piper-752-464",
+      "doc_no": "752-464",
+      "title": "Piper PA-24-180, -250, -260 and -400 Comanche Parts Catalog",
+      "publisher": "Piper Aircraft Corporation",
+      "kind": "airframe-parts-catalog",
+      "edition": "Interim revision August 1998",
+      "applicability": "exact-family (PA-24-180, -250, -260, -400), with serial ranges on each row",
+      "purpose": "The whole catalogue, for the figures not in the power plant extract: firewall, cabin heat, nose gear, fuel and electrical systems.",
+      "supports": [
+        "lycoming_o540_a1d5"
+      ],
+      "source": {
+        "landing_url": null,
+        "retrieved": "2026-12-28",
+        "provenance": "Owner's Google Drive manuals library, there since 7 September 2026; publisher URL not recorded. Independent copy in MEDIS/Reference/Airframe/Piper PA-24/"
+      },
+      "file": {
+        "name": "Piper_752-464_PA24_Parts_Catalog_Aug1998.pdf",
+        "bytes": 26942795,
+        "pages": 638,
+        "sha256": "b1e979fb7bae5f74d38acc2e5f14782e2e58a9d0277910c5b418601479655c5c"
+      },
+      "drive": {
+        "id": "1PUhB8EOmiztexXyiPQMwCfqRkTQOVQMz",
+        "path": "MEDIS/Reference/Airframe/Piper PA-24/Piper_752-464_PA24_Parts_Catalog_Aug1998.pdf"
+      },
+      "also_at": [
+        {
+          "drive_id": "1ZP7OmAsz9nHRjynAYJX-_iHLswODEhU7",
+          "note": "Owner's manuals library"
+        }
+      ],
+      "integrity_check": "2026-12-28: Drive copy has the same byte count as the library copy. Page count and SHA-256 are Codex's, computed from the library copy; not recomputed here, because the file is over the connector's 10 MB limit.",
+      "cited_by": [
+        "engines/lycoming_o540_a1d5/research/02_comanche_installation_groundwork.md"
+      ]
+    },
+    {
+      "id": "piper-753-516",
+      "doc_no": "753-516",
+      "title": "Piper PA-24 Comanche Service Manual",
+      "publisher": "Piper Aircraft Corporation",
+      "kind": "airframe-maintenance-manual",
+      "edition": "15 August 1998",
+      "applicability": "exact-family (PA-24-180, -250, -260, -260T, -400)",
+      "purpose": "The whole service manual, for dimensions, servicing and systems beyond the power plant extract.",
+      "supports": [
+        "lycoming_o540_a1d5"
+      ],
+      "source": {
+        "landing_url": null,
+        "retrieved": "2026-12-28",
+        "provenance": "Owner's Google Drive manuals library, there since 7 September 2026; publisher URL not recorded. Independent copy in MEDIS/Reference/Airframe/Piper PA-24/"
+      },
+      "file": {
+        "name": "Piper_753-516_PA24_Service_Manual_Aug1998.pdf",
+        "bytes": 18670236,
+        "pages": 690,
+        "sha256": "b30c66bf7393b99121a84efdaf259e474f3a9a94b49a4b16acf37daec7aa0ec2"
+      },
+      "drive": {
+        "id": "1OM9P97ChzUm_8IOx11ArwBVdNewLXK4H",
+        "path": "MEDIS/Reference/Airframe/Piper PA-24/Piper_753-516_PA24_Service_Manual_Aug1998.pdf"
+      },
+      "also_at": [
+        {
+          "drive_id": "1ri0BqshiAXuacMb8SbuV46X1GILfCnEs",
+          "note": "Owner's manuals library"
+        }
+      ],
+      "integrity_check": "2026-12-28: Drive copy has the same byte count as the library copy. Page count and SHA-256 are Codex's, computed from the library copy; not recomputed here, because the file is over the connector's 10 MB limit.",
+      "cited_by": [
+        "engines/lycoming_o540_a1d5/research/02_comanche_installation_groundwork.md"
+      ]
+    },
+    {
+      "id": "piper-752-464-powerplant",
+      "doc_no": "752-464 Figs. 24A, 25, 26A, 27A, 28, 29",
+      "title": "Piper PA-24 Comanche Parts Catalog, power plant extract for the PA-24-250",
+      "publisher": "Piper Aircraft Corporation",
+      "kind": "airframe-parts-catalog",
+      "edition": "Interim revision August 1998",
+      "applicability": "PA-24-250; some figures also cover the -180 and -260, so read the code and serial columns",
+      "purpose": "Part numbers and exploded views for the engine mount, propeller, spinner, governor, cowling, baffles, exhaust, oil cooler and engine controls, by serial number.",
+      "supports": [
+        "lycoming_o540_a1d5"
+      ],
+      "source": {
+        "landing_url": null,
+        "retrieved": "2026-12-28",
+        "provenance": "Cut by Codex on 28 December 2026 from the owner's copy of 752-464 (publisher URL not recorded), pages 334-337, 365-369, 378-379, 388-390, 398-399 and 405-407."
+      },
+      "file": {
+        "name": "PA24_752-464_Powerplant.pdf",
+        "bytes": 595177,
+        "pages": 19,
+        "sha256": "13bc9b546a54d42db13bb9d7d21b94e964342bd39c5ff7b8ab650b331dc4c046"
+      },
+      "drive": {
+        "id": "1BRWe7f3UrEwhtCnF7exX3f-xstNVWbDe",
+        "path": "MEDIS/Reference/Airframe/Piper PA-24/PA24_752-464_Powerplant.pdf"
+      },
+      "integrity_check": "2026-12-28: downloaded from Drive and hashed; the parts tables of Figs. 24A, 25, 26A, 27A, 28 and 29 read on the page images.",
+      "cited_by": [
+        "engines/lycoming_o540_a1d5/research/02_comanche_installation_groundwork.md",
+        "engines/lycoming_o540_a1d5/research/01_differences_from_a4e5.md"
+      ]
+    },
+    {
+      "id": "piper-753-516-powerplant",
+      "doc_no": "753-516 Section VIIA extract",
+      "title": "Piper PA-24 Comanche Service Manual, power plant extract",
+      "publisher": "Piper Aircraft Corporation",
+      "kind": "airframe-maintenance-manual",
+      "edition": "15 August 1998",
+      "applicability": "PA-24-250 and -260 (carburetted engines)",
+      "purpose": "The order of engine removal and installation, the installation drawing Fig. 7A-7, and the propeller blade angles and torques. It gives no firewall to propeller flange length.",
+      "supports": [
+        "lycoming_o540_a1d5"
+      ],
+      "source": {
+        "landing_url": null,
+        "retrieved": "2026-12-28",
+        "provenance": "Cut by Codex on 28 December 2026 from the owner's copy of 753-516 (publisher URL not recorded), pages 336-399."
+      },
+      "file": {
+        "name": "PA24_753-516_Powerplant.pdf",
+        "bytes": 1494940,
+        "pages": 64,
+        "sha256": "be16ffddb9febeb93b599fb7dfe0d73cb7975af3d0e7d2233ec4eb71c1199069"
+      },
+      "drive": {
+        "id": "14f9FWsMU7EdN51pU3nsyAPqI7U827Ixn",
+        "path": "MEDIS/Reference/Airframe/Piper PA-24/PA24_753-516_Powerplant.pdf"
+      },
+      "integrity_check": "2026-12-28: downloaded from Drive and hashed; pages 9, 13, 17, 18 and 20 read as page images.",
+      "cited_by": [
+        "engines/lycoming_o540_a1d5/research/02_comanche_installation_groundwork.md"
+      ]
+    },
+    {
+      "id": "pa-24-250-installation-photos",
+      "doc_no": "PA-24-250 installation photos",
+      "title": "Piper PA-24-250 Comanche installation, fourteen labelled reference photographs",
+      "publisher": "Piper Owner Society, Altair Aircraft and aircraft.com",
+      "kind": "photo-set",
+      "edition": "Collected 28 December 2026",
+      "applicability": "N6494P, a 1959 PA-24-250 (earlier mount and exhaust; later dual exhaust in two photographs); parts from a 1961 PA-24-250; N8060P, serial 24-3307, exterior only",
+      "purpose": "Engine mount tube layout, firewall, nose gear, baffles, oil cooler and its brackets, and how the engine hangs on the mount. Shape only; the serial-correct numbers come from 752-464.",
+      "supports": [
+        "lycoming_o540_a1d5"
+      ],
+      "source": {
+        "landing_url": "https://piperowner.org/rebuilding-a-piper-engine-in-a-comanche/",
+        "retrieved": "2026-12-28",
+        "provenance": "Screen copies taken 28 December 2026 by an agent. Third-party photographs, kept for private reference only; each page of the file gives its own source address."
+      },
+      "file": {
+        "name": "PA-24-250_Installation_Reference_Photos_2026-12-28.pdf",
+        "bytes": 2284188,
+        "pages": 15,
+        "sha256": "bb388e8ef750213acab1e08b409ec160a405a43d2aa8e4efea78fda53123ec56"
+      },
+      "drive": {
+        "id": "1dL2nbDGTYUNqoZvk5734kCzLeQPWTS-q",
+        "path": "MEDIS/Reference/Airframe/Piper PA-24/PA-24-250_Installation_Reference_Photos_2026-12-28.pdf"
+      },
+      "integrity_check": "2026-12-28: hash computed from the file uploaded; Drive reports the same byte count.",
+      "cited_by": [
+        "engines/lycoming_o540_a1d5/research/02_comanche_installation_groundwork.md"
+      ]
+    },
+    {
+      "id": "o540-a-narrow-deck-photos",
+      "doc_no": "O-540-A narrow-deck photos",
+      "title": "O-540-A narrow-deck engine, eleven labelled reference photographs",
+      "publisher": "Piper Owner Society and Altair Aircraft",
+      "kind": "photo-set",
+      "edition": "Collected 28 December 2026",
+      "applicability": "The 1959 engine of N6494P (suffix and deck type not stated; standard flange is our reading, and its cylinders are Superior's), and parts from an engine sold as an O-540-A1D5 of 1961",
+      "purpose": "The case's cylinder pads, hold-down plates 69531, ring gear support, magneto adapter and intake flanges beside a ruler, and the engine from above, below and behind.",
+      "supports": [
+        "lycoming_o540_a1d5"
+      ],
+      "source": {
+        "landing_url": "https://piperowner.org/rebuilding-a-piper-engine-in-a-comanche/",
+        "retrieved": "2026-12-28",
+        "provenance": "Screen copies taken 28 December 2026 by an agent. Third-party photographs, kept for private reference only; each page of the file gives its own source address."
+      },
+      "file": {
+        "name": "O-540-A_Narrow_Deck_Reference_Photos_2026-12-28.pdf",
+        "bytes": 2240060,
+        "pages": 12,
+        "sha256": "a630e39fa4aee2feb12a9680d287319b82a8837dc277b5283cb19426e573a7d1"
+      },
+      "drive": {
+        "id": "1kwvI3no5HWo1f7B2GhZ2LhemUgWWZNZH",
+        "path": "MEDIS/Reference/Lycoming/O-540-A_Narrow_Deck_Reference_Photos_2026-12-28.pdf"
+      },
+      "integrity_check": "2026-12-28: hash computed from the file uploaded; Drive reports the same byte count.",
+      "cited_by": [
+        "engines/lycoming_o540_a1d5/research/02_comanche_installation_groundwork.md",
+        "engines/lycoming_o540_a1d5/research/01_differences_from_a4e5.md"
       ]
     }
   ]
