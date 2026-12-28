@@ -1,0 +1,27 @@
+{
+  "schema": "medis.applications/v1",
+  "engines": [
+    { "name": "Lycoming O-320-D2J", "note": "160 HP carbureted", "model": "lycoming-o320-d2j" },
+    { "name": "Lycoming O-320-E2D", "note": "150 HP carbureted", "model": "lycoming-o320-e2d" },
+    { "name": "Lycoming O-320-H2AD", "note": "160 HP carbureted", "model": "lycoming-o320-h2ad" },
+    { "name": "Lycoming IO-320-B1A", "note": "160 HP fuel injected", "model": "lycoming-io320-b1a" },
+    { "name": "Lycoming IO-320-C1A", "note": "160 HP, turbocharged" },
+    { "name": "Lycoming O-360-A4M", "note": "180 HP carbureted", "model": "lycoming-o360-a4m" },
+    { "name": "Lycoming O-360-A4A", "note": "180 HP carbureted" },
+    { "name": "Lycoming IO-360-B4A", "note": "180 HP fuel injected" }
+  ],
+  "aircraft": [
+    { "maker": "Cessna", "name": "172P", "engine": "Lycoming O-320-D2J", "model": "c172p-o320-d2j-installation", "source": "Lycoming SSP-110-3 (July 2025)" },
+    { "maker": "Cessna", "name": "172I", "engine": "Lycoming O-320-E2D", "source": "Lycoming SSP-110-3 (July 2025)" },
+    { "maker": "Cessna", "name": "177 Cardinal", "engine": "Lycoming O-320-E2D", "source": "Lycoming SSP-110-3 (July 2025)" },
+    { "maker": "Cessna", "name": "172 Skyhawk", "engine": "Lycoming O-320-H2AD", "source": "Lycoming SSP-110-3 (July 2025)" },
+    { "maker": "Partenavia", "name": "P-66C", "engine": "Lycoming O-320-H2AD", "source": "Lycoming SSP-110-3 (July 2025)" },
+    { "maker": "Piper", "name": "PA-30 Twin Comanche", "engine": "Lycoming IO-320-B1A", "otherEngines": ["Lycoming IO-320-C1A"], "model": "pa30-io320-b1a-left", "source": "FAA TCDS A1EA, Revision 18" },
+    { "maker": "Piper", "name": "PA-39 Twin Comanche", "engine": "Lycoming IO-320-B1A", "otherEngines": ["Lycoming IO-320-C1A"], "source": "FAA TCDS A1EA, Revision 18" },
+    { "maker": "Margański & Mysłowski", "name": "EM-11C Orka", "engine": "Lycoming IO-320-B1A", "source": "Lycoming SSP-110-3 (July 2025)" },
+    { "maker": "Piper", "name": "PA-28-181 Archer II", "engine": "Lycoming O-360-A4M", "otherEngines": ["Lycoming O-360-A4A"], "model": "pa28-181-o360-a4m-installation", "planned": true, "source": "FAA TCDS 2A13, Revision 64" },
+    { "maker": "Piper", "name": "PA-28-181 Archer III", "engine": "Lycoming O-360-A4M", "otherEngines": ["Lycoming IO-360-B4A"], "model": "pa28-181-archer3-o360-a4m-installation", "planned": true, "source": "FAA TCDS 2A13, Revision 64" },
+    { "maker": "Diamond", "name": "DA 40 F Diamond Star", "engine": "Lycoming O-360-A4M", "source": "Lycoming SSP-110-3 (July 2025)" },
+    { "maker": "Valmet", "name": "PIK-23", "engine": "Lycoming O-360-A4M", "source": "Lycoming SSP-110-3 (July 2025)" }
+  ]
+}

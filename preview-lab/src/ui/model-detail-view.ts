@@ -1,7 +1,9 @@
 import type { ModelRegistry, PreviewModelEntry } from '../types/registry.ts';
 import { activityOfModel } from '../arcade/teardown-order.ts';
+import applicationsData from '../../registry/applications.json';
 import { hasIpcForEngine } from '../ipc/ipc-catalog.ts';
 import { shareLink } from '../share-link.ts';
+import { applicationGroups, type Applications, type PageGroup } from './applications.ts';
 import { escapeHtml, formatMb } from './html.ts';
 import { icons } from './icons.ts';
 import { pageHeaderActions, wirePageHeaderActions } from './app-shell.ts';
@@ -17,6 +19,23 @@ const MOTIONS = [
 
 function record(label: string, value: string): string {
   return `<div class="record-row"><dt>${label}</dt><dd>${value}</dd></div>`;
+}
+
+function applicationSection(group: PageGroup): string {
+  const links = group.items.filter((item) => item.model);
+  const rest = group.items.filter((item) => !item.model);
+  return `
+      <section class="detail-section">
+        <h2>${escapeHtml(group.title)}</h2>
+        ${group.intro ? `<p>${escapeHtml(group.intro)}</p>` : ''}
+        ${links
+          .map(
+            (item) =>
+              `<a class="menu-row" href="#/model/${encodeURIComponent(item.model!)}"><span class="menu-row-text">${escapeHtml(item.title)}<small>${escapeHtml(item.note)}</small></span>${icons.chevron(18)}</a>`
+          )
+          .join('')}
+        ${rest.length ? `<dl class="record">${rest.map((item) => record(escapeHtml(item.title), escapeHtml(item.note))).join('')}</dl>` : ''}
+      </section>`;
 }
 
 async function share(model: PreviewModelEntry): Promise<void> {
@@ -45,6 +64,7 @@ export function renderModelDetailView(
   const repo = `https://github.com/${registry.repository}`;
   const id = encodeURIComponent(model.id);
   const activity = activityOfModel(model.id);
+  const uses = applicationGroups(applicationsData as Applications, model.id, new Set(registry.models.map((m) => m.id)));
   const downloads = (model.archives ?? [])
     .map(
       (a) => `
@@ -86,6 +106,8 @@ export function renderModelDetailView(
               .join('')}</ul>`
           : '<p class="fine-print">This model has no motion yet.</p>'
       }
+      ${uses.groups.map(applicationSection).join('')}
+      ${uses.sources.length ? `<p class="fine-print">Source: ${escapeHtml(uses.sources.join('; '))}</p>` : ''}
       <p class="fine-print">${escapeHtml(model.disclaimer)}</p>
 
       <section class="detail-section">

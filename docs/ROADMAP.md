@@ -120,6 +120,28 @@ These levels say how much detail a model has. They do not replace [Principle 6](
 
 MEDIS supplies the models and the side-by-side viewer, so the [compare switcher (#141)](https://github.com/Gideonamani/medis/issues/141) moves up. The lessons and practicals themselves belong to teaching sites such as 4212PistonEngine.
 
+## After the Archers: automate the design process
+
+**When:** as soon as the Archer II and Archer III are listed in the Preview Lab. The owner asked on 28 December 2026 to be reminded then. **Status:** a draft to discuss, nothing decided.
+
+**Aim:** from an engine or aircraft designation to an accurate, good-looking 3D model, with the owner deciding only what evidence cannot.
+
+The owner's first questions: what is needed, where is it found, how is it organised, and in which ways do the parts fit together?
+
+| Stage | What we feed it | Already here | Missing |
+|---|---|---|---|
+| 1. Collect | Family and accessory dossiers; engine and aircraft manuals, parts catalogues, bulletins, type certificates, accident reports; photographs of the exterior, cowling off, bare cowlings, firewall, spinner, single parts | [Research skill](../skills/engine-component-research/SKILL.md), [dossier template](component-research-dossier-template.md), [reference register](../references/README.md) | A checklist per variant that says which documents and views are still absent **before** modelling starts |
+| 2. Break down | Parts catalogue figures and tables | Part roles, part names with numbers | The parts list read from the catalogue and compared with the model's parts |
+| 3. Fit together | Mating faces, bolts, axes, hoses | `interfaces.py`, intended contacts, explode order | One list of which part joins which, and how, so a moved face shows everything that must follow |
+| 4. Shape | Dimensions and photographs | [Photo to CAD](../skills/photo-to-cad/SKILL.md), [measured casting](../skills/measured-casting/SKILL.md), evidence tag on every number | A kept tool that solves several photographs together and lays the model over them |
+| 5. Check and publish | The finished model | Overlap, takedown and motion checks, visual review, release records | One command that runs the stages, stops at set points and says what it needs |
+
+**What the Archers taught.** The Archer III's exhaust was modelled wrongly because its parts catalogue arrived after the model did (stage 1). Its shape came right only when three photographs were solved together (stage 4), and that code was never kept. A leaning firewall touches the mount, both cowlings and every firewall part (stage 3).
+
+**Suggested order:** the checklist, the photograph tool, the catalogue comparison, the joints list, then the single command. One agent working through the stages comes before several specialised agents. Try it first on the Comanche 250 with the O-540-A1D5: close enough to reuse parts, different enough to show the gaps.
+
+**Measure from the first run:** rounds of visual correction, times the owner had to step in, share of dimensions that are documented, and CI minutes for each release.
+
 ## Keeping this page true
 
 Change a row in the pull request that changes its state. Record a changed decision here with its date. Put each model's tasks in its own issue.
