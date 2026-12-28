@@ -8,6 +8,7 @@ import build123d as bd
 from cad import model
 from cad.build123d import memo
 
+from accessories.champion_rem38e import geometry as rem38e
 from core import castings as C
 from core.materials import Palette
 from core.part_roles import with_role
@@ -222,7 +223,7 @@ def _generator(fit):
 
 
 def _spark_plugs():
-    return placement.spark_plugs(I.CYLINDERS, S.spark_terminal_reach)
+    return placement.spark_plugs(I.CYLINDERS, rem38e.installed_parts())
 
 
 def _breather():

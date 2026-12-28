@@ -42,7 +42,7 @@ from engines.lycoming_io320_b1a.subassemblies import (
 )
 from engines.lycoming_io320_b1a.spec import S
 from powerplants import firewall_forward
-from core.shape_ops import sweep
+from core.shape_ops import filleted_wire, sweep
 from powerplants.layouts import PA30, pa30_airbox_pose
 
 STRAP = "#536773"
@@ -305,34 +305,6 @@ def _build_fuel_plumbing(parts, centerlines):
 # Ignition
 # ---------------------------------------------------------------------------
 
-def _elbow_terminal(number):
-    from engines.lycoming_io320_b1a.assemblies.pa30_routes import connector
-
-    target, approach = connector(I.CYLINDERS[number], cylinder_assembly.spark_connector(-1))
-    end = target + approach * .18
-    return (float(end.X), float(end.Y), float(end.Z))
-
-
-def _round_elbow(points, terminal, radius=4.0):
-    """Continue a lead centerline that ends at an elbow corner round a quarter bend into `terminal`."""
-    corner = bd.Vector(points[-1])
-    trimmed = [p for p in points if (bd.Vector(p) - corner).length > radius]
-    start = bd.Vector(trimmed[-1])
-    incoming = (corner - start).normalized()
-    outgoing = (bd.Vector(terminal) - corner).normalized()
-    a = corner - incoming * radius
-    centre = a + outgoing * radius
-    arc = []
-    for k in range(10):
-        t = math.radians(9 * (k + 1))
-        p = centre - outgoing * (radius * math.cos(t)) + incoming * (radius * math.sin(t))
-        arc.append((float(p.X), float(p.Y), float(p.Z)))
-    tail = corner + outgoing * radius
-    steps = max(1, math.ceil((bd.Vector(terminal) - tail).length / CENTERLINE_STEP_MM))
-    line = [tuple(float(c) for c in tail + (bd.Vector(terminal) - tail) * (i / steps)) for i in range(1, steps + 1)]
-    return [*trimmed, (float(a.X), float(a.Y), float(a.Z)), *arc, *line]
-
-
 def _build_clamped_ignition_harness(parts, centerlines):
     for clamp in firewall_forward.harness_clamps():
         name = clamp.label.replace("Support_", "Harness_clamp_", 1)
@@ -345,30 +317,16 @@ def _build_clamped_ignition_harness(parts, centerlines):
         _part(parts, name, f"Cylinder {number} {level} shielded ignition lead", "ignition", lead, LEAD,
               replace_existing=True)
         _record(centerlines, f"ignition_lead_{number}_{level}", path, 80)
-    for number, elbow in firewall_forward.harness_plug_elbows():
-        _part(parts, elbow.label.replace("Harness_elbow_", "Ignition_elbow_", 1),
-              f"Cylinder {number} lower plug terminal elbow", "ignition", elbow, LEAD)
-        # The pulse continues round the rigid elbow into the plug terminal.
-        key = f"ignition_lead_{number}_lower"
-        centerlines[key] = _round_elbow(centerlines[key], _elbow_terminal(number))
     # 5/8"-24 hex coupling B-nuts bridging every upper & lower harness boot onto the REM38E barrel (D2J parity).
-    from core import castings as C
-    from core.materials import Palette
     from engines.lycoming_io320_b1a.assemblies.pa30_routes import connector
+    from families.lycoming_parallel_valve.placement import lead_end
 
     for number, station in I.CYLINDERS.items():
         for side in (-1, 1):
             term, axis = connector(station, cylinder_assembly.spark_connector(side))
-            # 5/8"-24 B-nut hex across flats = 3/4 in (19.05 mm) -> circumradius 11.00 mm (L-1318H DOC).
-            bnut_cyl = C.cyl_along(term - axis * 12.0, term + axis * 4.0, 19.6)
-            bnut_hex = bd.extrude(
-                bd.Plane(origin=term - axis * 8.0, z_dir=axis) * bd.RegularPolygon(19.05 / math.sqrt(3), 6),
-                amount=9.0,
-            )
-            bore = C.cyl_along(term - axis * 13.0, term + axis * 5.0, 17.4)
-            collar = bnut_cyl.fuse(bnut_hex).cut(bore)
             level = "upper" if side > 0 else "lower"
             name = f"Harness_bnut_cyl_{number}_{level}"
+            collar = lead_end(term, axis, firewall_forward.HARNESS_LEAD_OD, name)
             _part(parts, name, f"Cylinder {number} {level} 5/8-24 ignition B-nut collar",
                   "ignition", collar, Palette.MACHINED_STEEL)
 
@@ -379,7 +337,7 @@ def _build_clamped_ignition_harness(parts, centerlines):
 
 def drain_elbow_outlet(number: int) -> tuple[bd.Vector, bd.Vector]:
     """Engine-mm outlet tip and outward axis of cylinder `number`'s MS20823-6D drain elbow."""
-    return _station_point(number, cylinder_assembly.drain_connector())
+    return _station_point(number, cylinder_assembly.drain_connector(cylinder_assembly.CLEARANCE_REVIEW_ROCKER_BOX))
 
 
 def drain_return_point(number: int) -> bd.Vector:
@@ -396,29 +354,29 @@ def drain_return_point(number: int) -> bd.Vector:
     return bd.Vector(x, side * (wall - S.drainback_return_engagement), z)
 
 
+# Waypoints of each drain tube between its elbow and the sump wall, engine mm; the first is straight out of the elbow.
+# `derived`: searched for among this engine's and the PA-30's parts, 4 mm or more clear of all of them.
+DRAINBACK_ROUTES = {
+    1: ((-246.1, -359.5, -61.1), (-275.5, -321.5, -116.8), (-291.3, -276.3, -126.2), (-382.0, -200.2, -164.1)),  # xyz-ok: derived, above
+    2: ((-171.9, 359.5, -61.1), (-107.7, 314.8, -91.3), (-351.0, 212.8, -148.7)),  # xyz-ok: derived, above
+    3: ((-427.2, -359.5, -61.1), (-441.4, -347.1, -75.6), (-459.4, -245.8, -124.9)),  # xyz-ok: derived, above
+    4: ((-353.1, 359.5, -61.1), (-332.7, 318.4, -130.8), (-391.0, 245.9, -147.4), (-482.0, 174.2, -176.5)),  # xyz-ok: derived, above
+}
+DRAINBACK_SUMP_LEG = 30.0  # straight run into the sump wall, mm (`illustrative`)
+DRAINBACK_CLAMP_IN = 14.0  # lower clamp's middle from the tube's end, mm (`illustrative`)
+DRAINBACK_BEND_R = 19.0  # centreline bend radius, mm (`illustrative`)
+
+
 def _build_oil_drainback_tubes(parts, centerlines):
     od, wall = S.drainback_tube_od, S.drainback_tube_wall
     for n, station in I.CYLINDERS.items():
-        side = station.bank_sign
-        tip, axis = drain_elbow_outlet(n)
+        tip, _ = drain_elbow_outlet(n)
         end = drain_return_point(n)
-        corridor_y = side * getattr(S, f"drainback_corridor_y_cyl{n}")
-        corridor_z = getattr(S, f"drainback_corridor_z_cyl{n}")
-        # Out of the elbow, down to the outboard corridor, aft along it, then inboard
-        # to the sump wall square to its surface.
-        run = end.X - tip.X
-        points = [
-            tip, tip + axis * 22,
-            bd.Vector(tip.X + 0.15 * run, corridor_y, corridor_z + 30),
-            bd.Vector(tip.X + 0.45 * run, corridor_y, corridor_z),
-            bd.Vector(end.X, corridor_y - side * 40, 0.5 * (corridor_z + end.Z)),
-            bd.Vector(end.X, end.Y + side * 40, end.Z),
-            end,
-        ]
-        path = _route(points, axis, bd.Vector(0, -side, 0))
+        path = filleted_wire([tip, *(bd.Vector(*p) for p in DRAINBACK_ROUTES[n]),
+                              end + bd.Vector(0, station.bank_sign * DRAINBACK_SUMP_LEG, 0), end], bend_r=DRAINBACK_BEND_R)
         _part(parts, f"Oil_drainback_tube_cyl_{n}", f"Cylinder {n} rocker-box oil drainback tube",
               "sump", sweep(f"Oil_drainback_tube_cyl_{n}", path, od, wall, OIL_HOSE), OIL_HOSE)
-        for tag, u in (("upper", 0.04), ("lower", 0.97)):
+        for tag, u in (("upper", 0.04), ("lower", 1.0 - DRAINBACK_CLAMP_IN / path.length)):
             band = _hose_clamp_band(path @ u, path % u, od)
             _part(parts, f"Oil_drainback_clamp_cyl_{n}_{tag}", f"Cylinder {n} oil drainback {tag} hose clamp",
                   "sump", band, STAINLESS)

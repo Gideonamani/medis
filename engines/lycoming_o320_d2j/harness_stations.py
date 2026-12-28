@@ -6,15 +6,15 @@ Issue #116, section 1. Each station is worked out from its parent part's publish
   magneto_socket_<tag>   the harness plate outlet a lead leaves, straight aft (Slick 4371, `socket_center`)
   rear_crossover_clamp   LW-16266-25-50 four-wire clip on the accessory housing's aft face, under the magnetos:
                          the four lower leads cross the engine through it, 1L, 3L, 2L, 4L from the top: each
-                         bank's pair side by side, as they leave it in their trunk to that bank's rail clamp
-  rail_clamp_R / _L      LW-14060 two-wire clips on the crankcase above the sump rail: 1L over 3L on the right,
-                         2L over 4L on the left, both running forward
+                         bank's pair side by side
+  runner_clip_R / _L     clips on the rear cylinders' intake pipes: 1L over 3L on the right, 2L on the left, running
+                         forward outside the pipes
   baffle_grommet_R / _L  the MS35489-18 grommet in each C172P rear vertical baffle: the bank's two upper leads, the
                          front cylinder's above, `LEAD_PITCH` apart (`harness_routes.PASSAGES`, measured from the
                          crankcase rear face)
-  rocker_clip_R_top / _L_top  the one-wire clip on cylinder 3's and 4's rocker cover screw (`harness_routes.rocker_clip`)
-  plug_terminal_<n>      the upper plug's terminal, the lead arriving down the plug axis
-  lower_elbow_<n>        the corner of the lower plug's 90 degree terminal elbow, the lead arriving along its axis
+  rocker_clip_R_top / _L_top  the one-wire clip on cylinder 3's and 4's rocker cover screw, holding the lead to the
+                         front cylinder (`harness_routes.rocker_clip`)
+  plug_terminal_<tag>    the end of a plug's barrel, the lead arriving down the plug's axis
 
 `lead_stations(number, upper)` lists a lead's stations in route order, each turned so its tangent is the direction
 that lead runs. The routes (`harness_routes.py`) run straight through each station and from one to the next.
@@ -67,12 +67,32 @@ def rear_crossover_clamp() -> HarnessStation:
         evidence="reconstructed", source="ports.HARNESS_CROSSOVER_CLAMP; bag 01P19762-1-43 (PC-O-320-D2J Fig. 21)")
 
 
-def rail_clamp(bank: str) -> HarnessStation:
-    leads = ("1L", "3L") if bank == "R" else ("2L", "4L")
+RUNNER_CLIP_AT = 0.7  # along the intake pipe's centreline from the sump: below the port's flange (`reconstructed`)
+RUNNER_CLIP_OFF = 12.0  # pipe's surface to the leads' middle, mm (`illustrative`)
+
+
+def runner_clip_foot(bank: str, head_lift: float = 0.0):
+    """(point on the rear cylinder's intake pipe, unit normal) where its bank's lower leads are clipped."""
+    from engines.lycoming_o320_d2j.spec import S
+    from engines.lycoming_o320_d2j.subassemblies.accessories_and_plumbing import induction_pipe_path
+
+    path = induction_pipe_path(3 if bank == "R" else 4, head_lift)
+    t = tuple((path % RUNNER_CLIP_AT).normalized())
+    side = (0.0, -1.0 if bank == "R" else 1.0, 0.0)
+    n = unit(sub(side, scale(t, sum(a * b for a, b in zip(side, t)))))
+    n = unit((0.0, n[1], n[2]))  # square to the leads, which run fore and aft
+    return add(tuple(path @ RUNNER_CLIP_AT), scale(n, S.sump_outlet_outer / 2)), n
+
+
+def runner_clip(bank: str, head_lift: float = 0.0) -> HarnessStation:
+    """The clip on the rear intake pipe: the lower leads run aft outside the pipes, as on N65107 (research/12)."""
+    leads = ("1L", "3L") if bank == "R" else ("2L",)  # 4L leaves its plug aft of the pipe
+    foot, n = runner_clip_foot(bank, head_lift)
+    up = unit((0.0, n[2] * (1 if n[1] < 0 else -1), abs(n[1])))
     return HarnessStation(
-        f"rail_clamp_{bank}", "clamp", "o320-d2j-crankcase", _clamp_centre(f"rail_{bank}"), _FWD, _UP,
-        bundle_slots(leads, HR.LEAD_PITCH), hardware="LW-14060 two-wire clip", evidence="reconstructed",
-        source="ports.HARNESS_RAIL_CLAMPS; bag 01P19762-1-43 (PC-O-320-D2J Fig. 21)")
+        f"runner_clip_{bank}", "clamp", f"74084 intake pipe {3 if bank == 'R' else 4}", add(foot, scale(n, RUNNER_CLIP_OFF)),
+        _FWD, up, bundle_slots(leads, HR.LEAD_PITCH), hardware="LW-14060 two-wire clip" if bank == "R" else "LW-16266-25-25 one-wire clip",
+        evidence="reconstructed", source="N65107 starboard photos (C172P research/12); bag 01P19762-1-43 (PC-O-320-D2J Fig. 21)")
 
 
 def baffle_grommet(bank: str, head_lift: float = 0.0) -> HarnessStation:
@@ -90,7 +110,7 @@ def baffle_grommet(bank: str, head_lift: float = 0.0) -> HarnessStation:
 def rocker_clip(clip: str, head_lift: float = 0.0) -> HarnessStation:
     import build123d as bd
 
-    cyl, _ = HR.ROCKER_CLIPS[clip]
+    cyl, *_ = HR.ROCKER_CLIPS[clip]
     bank = bank_of(cyl)
     entry, exit_ = HR.clip_points(clip, bd.Vector(*baffle_grommet(bank, head_lift).origin), head_lift)
     *_, up_dir, _, centre = HR.rocker_clip(clip, head_lift)
@@ -110,22 +130,13 @@ def _plug(number: int, upper: bool, head_lift: float):
     return target + approach * 0.18, approach
 
 
-def plug_terminal(number: int, head_lift: float = 0.0) -> HarnessStation:
-    tip, approach = _plug(number, True, head_lift)
+def plug_terminal(number: int, upper: bool = True, head_lift: float = 0.0) -> HarnessStation:
+    tip, approach = _plug(number, upper, head_lift)
     a = unit(tuple(approach))
+    level = "upper" if upper else "lower"
     return HarnessStation(
-        f"plug_terminal_{number}", "terminal", f"cylinder {number} upper spark plug", tuple(tip), scale(a, -1.0),
-        _square(a), hardware="REM38E terminal", evidence="derived", source="cylinder_assembly.spark_connector")
-
-
-def lower_elbow(number: int, head_lift: float = 0.0) -> HarnessStation:
-    tip, approach = _plug(number, False, head_lift)
-    corner = tip + approach * HR.ELBOW_DROP
-    axis = HR.elbow_axis(number)
-    return HarnessStation(
-        f"lower_elbow_{number}", "elbow", f"cylinder {number} lower spark plug", tuple(corner), scale(axis, -1.0),
-        _UP, hardware="90 degree terminal elbow", evidence="illustrative",
-        source="harness_routes.ELBOW_AXIS_DEG, ELBOW_DROP")
+        f"plug_terminal_{number}{'U' if upper else 'L'}", "terminal", f"cylinder {number} {level} spark plug", tuple(tip), scale(a, -1.0),
+        _square(a), hardware="5/8-24 nut on the REM38E's barrel", evidence="derived", source="cylinder_assembly.spark_connector")
 
 
 def _square(a):
@@ -138,13 +149,15 @@ def _square(a):
 def lead_stations(number: int, upper: bool, head_lift: float = 0.0) -> list[HarnessStation]:
     """A lead's stations in route order, magneto socket first, each turned to the direction this lead runs."""
     if upper:
-        clip = next((c for c, (cyl, _) in HR.ROCKER_CLIPS.items() if cyl == number), None)
+        clip = next((c for c, (*_, lead) in HR.ROCKER_CLIPS.items() if lead == number), None)
         mid = [baffle_grommet(bank_of(number), head_lift)] + ([rocker_clip(clip, head_lift)] if clip else [])
-        return [magneto_socket(number, True), *mid, plug_terminal(number, head_lift)]
+        return [magneto_socket(number, True), *mid, plug_terminal(number, True, head_lift)]
     cross = rear_crossover_clamp()
     if bank_of(number) == "L":  # 2L and 4L cross toward +Y
         cross = cross.reversed()
-    return [magneto_socket(number, False), cross, rail_clamp(bank_of(number)), lower_elbow(number, head_lift)]
+    clip = runner_clip(bank_of(number), head_lift)
+    held = [clip] if tag(number, False) in clip.slots else []
+    return [magneto_socket(number, False), cross, *held, plug_terminal(number, False, head_lift)]
 
 
 @lru_cache(maxsize=4)
@@ -158,5 +171,5 @@ def harness_stations(head_lift: float = 0.0) -> dict[str, HarnessStation]:
     return out
 
 
-__all__ = ["bank_of", "baffle_grommet", "harness_stations", "lead_stations", "lower_elbow", "magneto_socket",
-           "plug_terminal", "rail_clamp", "rear_crossover_clamp", "rocker_clip", "tag"]
+__all__ = ["bank_of", "baffle_grommet", "harness_stations", "lead_stations", "magneto_socket",
+           "plug_terminal", "rear_crossover_clamp", "rocker_clip", "runner_clip", "runner_clip_foot", "tag"]

@@ -3,16 +3,14 @@
   "name": "o320-d2j-crankcase",
   "title": "O-320-D2J crankcase, Type 1 dynafocal wide deck",
   "part_number": "LW-18402-2",
-  "version": "4.0.0",
+  "version": "5.0.0",
   "ata": "72-00",
   "effectivity": [
     "Lycoming O-320-D2J"
   ],
   "source": "engines.lycoming_o320_d2j.ports:crankcase",
-  "interface_hash": "sha256:76c2013a235ca852",
+  "interface_hash": "sha256:c17bfc88b49e692e",
   "interfaces": {
-    "anchor:harness_rail_clamp_L": "sha256:3e7574b0878efa84",
-    "anchor:harness_rail_clamp_R": "sha256:ddae4e35e8f4b544",
     "port:accessory_face": "sha256:9175f5338bcd8bcc",
     "port:sump_rail": "sha256:bacd49a4a4c9a16c"
   },
@@ -77,7 +75,15 @@
         "port:accessory_face": "sha256:9175f5338bcd8bcc",
         "port:sump_rail": "sha256:bacd49a4a4c9a16c"
       }
+    },
+    {
+      "version": "5.0.0",
+      "interface_hash": "sha256:c17bfc88b49e692e",
+      "interfaces": {
+        "port:accessory_face": "sha256:9175f5338bcd8bcc",
+        "port:sump_rail": "sha256:bacd49a4a4c9a16c"
+      }
     }
   ],
-  "notes": "Publishes the rear accessory face and the lower harness stay anchors (item 9 pilot)."
+  "notes": "Publishes the rear accessory face and the sump rail (item 9 pilot)."
 }

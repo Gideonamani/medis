@@ -148,29 +148,32 @@ def connector(station, local):
     return point, (_point(pose, origin + axis) - point).normalized()
 
 
-def spark_plugs(cylinders, terminal_reach: float):
-    """Two REM38E plug envelopes per cylinder in `cylinders` (number -> station)."""
+def spark_plugs(cylinders, plug):
+    """Two spark plugs per cylinder in `cylinders` (number -> station).
+
+    `plug` is one plug's [(name, solid, colour)] in the accessory's frame: origin on the seat, +X out to the lead."""
     from families.lycoming_parallel_valve import cylinder_assembly
 
     parts = []
     for number, station in cylinders.items():
         for side in (-1, 1):
-            terminal, axis = cylinder_assembly.spark_connector(side)
-            mouth = terminal - axis * terminal_reach
+            tip, axis = cylinder_assembly.spark_connector(side)
+            seat = bd.Plane(tip - axis * cylinder_assembly.S.spark_terminal_reach, x_dir=axis, z_dir=(1, 0, 0))
+            place = cylinder_assembly.head_mount_pose(station) * seat.location
             tag = f"REM38E_cyl_{number}_{'upper' if side > 0 else 'lower'}"
-            # Use the modeled insert bore for the thread envelope. The outer
-            # shield and terminal dimensions still represent package geometry.
-            shell = C.cyl_along(mouth - axis * 9, mouth + axis * 2, 15.0)
-            wrench = bd.extrude(bd.Plane(mouth + axis * .1, z_dir=axis) * bd.RegularPolygon(11, 6), amount=8)
-            shield = C.cyl_along(mouth + axis * 7.8, mouth + axis * 36, 17.0)
-            contact = C.cyl_along(mouth + axis * 36, terminal, 6.0)
-            for solid, suffix, color in (
-                (shell.fuse(wrench, shield), "shell", Palette.MACHINED_STEEL),
-                (contact, "terminal", Palette.BRASS_FITTING),
-            ):
-                solid = solid.moved(cylinder_assembly.head_mount_pose(station))
-                parts.append(with_role(part(solid, f"{tag}_{suffix}", color), "cylinder", str(number)))
+            parts += [with_role(part(solid.moved(place), f"{tag}_{name}", color), "cylinder", str(number)) for name, solid, color in plug]
     return parts
+
+
+def lead_end(tip, axis, lead_od: float, name: str):
+    """The end of an ignition lead at a plug's barrel: the 5/8-24 nut (3/4 in hexagon) over the barrel's thread, capped
+    round the lead's ferrule, which stands 19.8 mm out behind it (`illustrative`)."""
+    tip = bd.Vector(tip)
+    nut = C.cyl_along(tip - axis * 12.0, tip + axis * 4.0, 18.6).fuse(
+        bd.extrude(bd.Plane(tip - axis * 6.0, z_dir=axis) * bd.RegularPolygon(19.05 / 2 / cos(radians(30)), 6), amount=9.0),
+        C.cyl_along(tip + axis * 3.0, tip + axis * 19.8, 9.7))
+    nut = nut.cut(C.cyl_along(tip - axis * 13.0, tip + axis * 0.3, 16.0), C.cyl_along(tip, tip + axis * 23.0, lead_od + 0.4))
+    return part(nut, name, Palette.MACHINED_STEEL)
 
 
 # --- crank and accessory-housing parts -------------------------------------------------------------------------------

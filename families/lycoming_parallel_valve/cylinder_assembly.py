@@ -53,6 +53,9 @@ ROCKER_RIM_INSET = 7
 COVER_GASKET_THICKNESS = 1.3
 COVER_FLANGE_THICKNESS = 1.65
 COVER_SCREW_SHANK_LENGTH = 15.875
+PLUG_HOLE_DEPTH = 22.0  # from the plug's seat into the chamber, through the wall
+PLUG_INSERT_WALL = 1.0  # the thread insert in the head, whose bore takes the plug's 18 mm thread
+PLUG_SHELF_WIDTH = 38.0  # opens into the pushrod tubes' channels on either side, as in the LW12416 14DA0 photo
 
 
 @dataclass(frozen=True)
@@ -83,9 +86,10 @@ RAISED_ROCKER_BOX = RockerBoxLayout(
 )
 
 
-CLEARANCE_REVIEW_ROCKER_BOX = replace(RAISED_ROCKER_BOX, clearance_review=True)
-# The O-360-A4M's heads as photographed: see `ROCKER_DRAIN_ON_INTAKE` in its interfaces.
-INTAKE_DRAIN_ROCKER_BOX = replace(CLEARANCE_REVIEW_ROCKER_BOX, drain_on_intake=True)
+# Rocker boxes drain on the intake side of each head (`measured`: the owner's photograph 1000292206 of an Archer III's
+# O-360-A4M and the starboard photograph of the Cessna 172 N65107 both show the blue fitting aft of the intake port on
+# cylinders 1 and 3, with the lower plug on the port's other side; 2 and 4 are the same casting turned round).
+CLEARANCE_REVIEW_ROCKER_BOX = replace(RAISED_ROCKER_BOX, clearance_review=True, drain_on_intake=True)
 # Pushrod cup relief on the rockers (see _rocker_arm): cone half-angle (deg), radius at the
 # ball centre and depth (mm) below it.
 ROCKER_CUP_FLARE_DEG = 20.0
@@ -258,10 +262,29 @@ def _port_bolt_centers(x):
 
 
 def _plug_path(side):
-    # Port-side boss sits between and below the two mouths. The opposite plug is oblique.
-    inner = (0, side * 20, CHAMBER_ROOF - 7)
-    mouth = (0, side * (87 if side < 0 else 82), S.head_lower_plug_station if side < 0 else CHAMBER_ROOF + 10)
-    return inner, mouth
+    """(a point inside the chamber, the centre of the gasket's seat) of the upper (1) or lower (-1) plug's hole.
+
+    Both plugs lean the same way: out from the bore and toward the rocker cover."""
+    tilt = radians(S.head_plug_tilt_deg)
+    axis = bd.Vector(0, side * cos(tilt), sin(tilt))
+    mouth = bd.Vector(0, side * S.head_plug_offset, S.head_plug_station)
+    return tuple(mouth - axis * PLUG_HOLE_DEPTH), tuple(mouth)
+
+
+def _plug_seat(side):
+    """(boss, recess, hole) of one spark plug.
+
+    The casting is cut back to a slanted shelf square to the plug, open to the outside between the pushrod tubes above
+    and the ports below, and round behind the plug where the socket wrench goes."""
+    inner, mouth = (bd.Vector(p) for p in _plug_path(side))
+    axis = (mouth - inner).normalized()
+    outward = bd.Vector(0, side * axis.Z, -abs(axis.Y))  # along the shelf, away from the bore
+    r = S.head_plug_well_dia / 2
+    shelf = bd.Plane(mouth, x_dir=outward, z_dir=axis)
+    outline = bd.Circle(r) + bd.Pos(40, 0) * bd.Rectangle(80, PLUG_SHELF_WIDTH)
+    recess = bd.extrude(shelf * outline, amount=80)
+    hole = _between(S.head_plug_thread_dia / 2 + .02 + PLUG_INSERT_WALL, inner, mouth + axis)
+    return _between(r, mouth - axis * 24, mouth), recess, hole
 
 
 def _review_rod_case_ball(x, cylinder, crank_deg, head_lift=0.0):
@@ -395,12 +418,8 @@ def _head(layout=BASELINE_ROCKER_BOX, head_lift=0.0):
             head = head - _between(3.3, (bolt_x, last[1] + 9, bolt_z), (bolt_x, last[1] - 1, bolt_z))
 
     for side in (-1, 1):
-        inner, mouth = _plug_path(side)
-        axis = (bd.Vector(mouth) - bd.Vector(inner)).normalized()
-        head = head.fuse(_between(12, bd.Vector(mouth) - axis * 24, mouth))
-        head = head - _between(S.head_plug_thread_dia / 2, inner, bd.Vector(mouth) + axis * 8)
-        if side > 0:  # the rocker end of the casting stands above this plug: a well for its hexagon and a socket
-            head = head - _between(S.head_plug_well_dia / 2, mouth, bd.Vector(mouth) + axis * 40)
+        boss, recess, hole = _plug_seat(side)
+        head = head.fuse(boss) - recess - hole
 
     # The shaft runs through a post at each side and one wide block between the rockers (LW12416 PGA102500 photo).
     support_pocket_radius = S.head_rocker_support_pocket_dia / 2
@@ -759,9 +778,10 @@ def _review_drain_elbow(layout=CLEARANCE_REVIEW_ROCKER_BOX):
 
 def _head_dress(layout=BASELINE_ROCKER_BOX):
     for side in (-1, 1):
-        inner, mouth = _plug_path(side)
-        axis = (bd.Vector(mouth) - bd.Vector(inner)).normalized()
-        insert = _between(9, bd.Vector(mouth) - axis * 12, mouth, 7.8)
+        inner, mouth = (bd.Vector(p) for p in _plug_path(side))
+        axis = (mouth - inner).normalized()
+        bore = S.head_plug_thread_dia / 2 + .02
+        insert = _between(bore + PLUG_INSERT_WALL, mouth - axis * 12, mouth - axis * .3, bore)
         yield label_shape(insert, f"spark_plug_insert_{side}_66796", Palette.MACHINED_STEEL)
     for x in VALVE_X:
         _, mouth = _port_endpoints(x)

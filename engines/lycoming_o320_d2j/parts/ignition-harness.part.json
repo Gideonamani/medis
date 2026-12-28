@@ -2,24 +2,19 @@
   "schema": "medis.part/v1",
   "name": "o320-d2j-ignition-harness",
   "title": "Ignition harness leads and loop clamps",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "ata": "74-20",
   "effectivity": [
     "Lycoming O-320-D2J"
   ],
   "requires": {
-    "o320-d2j-accessory-housing": "^3",
-    "o320-d2j-crankcase": "^4"
+    "o320-d2j-accessory-housing": "^3"
   },
   "consumes": {
     "o320-d2j-accessory-housing": [
       "magneto_pad_left",
       "magneto_pad_right",
       "harness_crossover_clamp"
-    ],
-    "o320-d2j-crankcase": [
-      "harness_rail_clamp_L",
-      "harness_rail_clamp_R"
     ]
   }
 }

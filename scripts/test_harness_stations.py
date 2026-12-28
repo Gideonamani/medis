@@ -1,9 +1,10 @@
 """Fast unit tests for the harness stations (core/routing/stations.py, engines/lycoming_o320_d2j/harness_stations.py;
-issue #116 section 1). Plain Python: the stations that need the CAD kernel (rocker clips, plug terminals, elbows) are
+issue #116 section 1). Plain Python: the stations that need the CAD kernel (clips, plug terminals) are
 covered by the harness audit in the CAD checks."""
 
 from __future__ import annotations
 
+import importlib.util
 import math
 import unittest
 
@@ -34,25 +35,34 @@ class StationTest(unittest.TestCase):
         self.assertAlmostEqual(sum(a * b for a, b in zip(r.tangent, st.tangent)), -1.0)
 
 
-class D2JStationTest(unittest.TestCase):
+@unittest.skipUnless(importlib.util.find_spec("build123d"), "the clips stand on the intake pipes: needs the CAD kernel")
+class ClipStationTest(unittest.TestCase):
     def test_clamp_slots_leave_a_gap_between_leads(self):
-        for st in (HS.rear_crossover_clamp(), HS.rail_clamp("R"), HS.rail_clamp("L")):
+        for st in (HS.rear_crossover_clamp(), HS.runner_clip("R")):
             self.assertGreaterEqual(slot_gap(st, HR.LEAD_OD), 1.0, st.name)
 
     def test_lower_leads_pair_by_destination_bank(self):
-        self.assertEqual(set(HS.rail_clamp("R").slots), {"1L", "3L"})
-        self.assertEqual(set(HS.rail_clamp("L").slots), {"2L", "4L"})
+        self.assertEqual(set(HS.runner_clip("R").slots), {"1L", "3L"})
+        self.assertEqual(set(HS.runner_clip("L").slots), {"2L"})
         cross = HS.rear_crossover_clamp().slots
         # top to bottom: each bank's pair side by side, as the pair leaves the clamp together in its trunk
         self.assertEqual(sorted(cross, key=cross.get, reverse=True), ["1L", "3L", "2L", "4L"])
 
     def test_clamps_sit_on_their_parts(self):
-        for name, st in (("crossover", HS.rear_crossover_clamp()), ("rail_R", HS.rail_clamp("R")),
-                         ("rail_L", HS.rail_clamp("L"))):
-            a = P.harness_clamp_anchor(name)
-            centre = add(a.point, scale(unit(a.normal), P.clamp_standoff(name)))
-            self.assertLess(distance(centre, st.origin), 1e-9, name)
+        a = P.harness_clamp_anchor("crossover")
+        centre = add(a.point, scale(unit(a.normal), P.clamp_standoff("crossover")))
+        self.assertLess(distance(centre, HS.rear_crossover_clamp().origin), 1e-9)
+        for bank in ("R", "L"):
+            foot, normal = HS.runner_clip_foot(bank)
+            self.assertAlmostEqual(distance(foot, HS.runner_clip(bank).origin), HS.RUNNER_CLIP_OFF, places=9)
+            self.assertGreater(normal[1] * (1 if bank == "L" else -1), 0.5, "outboard of the pipe")
 
+    def test_clips_move_with_a_longer_cylinders_head(self):
+        near, far = HS.runner_clip("R"), HS.runner_clip("R", 12.0)
+        self.assertLess(far.origin[1], near.origin[1])
+
+
+class D2JStationTest(unittest.TestCase):
     def test_crossover_clamp_moves_with_the_housing(self):
         housing = P.accessory_housing()
         seat = P.crankcase().port("accessory_face")

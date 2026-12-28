@@ -150,8 +150,7 @@ class TestIgnitionFlowCenterlines(unittest.TestCase):
             key = f"ignition_lead_{n}_{'upper' if upper else 'lower'}"
             line = self.lines[key]
             self.assertLessEqual(max_turn_deg(line), 18.0, key)
-            # A lower lead's wire ends at its elbow corner, which the pulse rounds at ELBOW_R: compare up to the bend.
-            length = wire.length - (0 if upper else self.M.ELBOW_R)
+            length = wire.length
             worst = max(_distance_to_polyline(tuple(wire.position_at(length * i / 200, self.M.bd.PositionMode.LENGTH)),
                                               line) for i in range(201))
             self.assertLess(worst, 0.5, f"{key} pulse strays {worst:.2f} mm from its lead")
