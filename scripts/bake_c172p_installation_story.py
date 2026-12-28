@@ -252,7 +252,7 @@ def bake(source_glb: Path, layers: dict[str, str] | None, out_glb: Path, *,
     flows.build_starting_and_charging(flow_op, ring_deg=SIGN * REST_CRANK_DEG)
     prop_tracks = [t for t in flow_op if parts[t[0]].name.startswith("Prop__")]
     flows.build_cooling(c172p_cooling_routes(flow_bake), base_tracks=prop_tracks)
-    flows.build_routed_flow(c172p_oil_routes(flow_bake, oil_flow_centerlines()))
+    flows.build_routed_flow(c172p_oil_routes(flow_bake, oil_flow_centerlines(), flow_op))
     fuel_lines = fuel_flow_centerlines()
     fuel_anchors = fuel_flow_anchors()
     flows.build_routed_flow(c172p_fuel_routes(flow_bake, fuel_lines, fuel_anchors))
