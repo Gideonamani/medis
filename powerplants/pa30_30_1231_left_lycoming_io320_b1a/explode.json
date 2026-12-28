@@ -21,6 +21,34 @@
         "spinner_bulkhead_aft"
       ],
       "reason": "The blades pass through round holes in the spinner dome, so the spinner cannot slide off alone; propeller, hub and spinner leave as one unit."
+    },
+    {
+      "as": "intake_pipes:1",
+      "roles": [
+        "drain_tubes:1"
+      ],
+      "reason": "As on the O-320: the drain tube leaves the rocker box on the intake side and passes inside the pipe, so neither can leave sideways without the other."
+    },
+    {
+      "as": "intake_pipes:2",
+      "roles": [
+        "drain_tubes:2"
+      ],
+      "reason": "As cylinder 1."
+    },
+    {
+      "as": "intake_pipes:3",
+      "roles": [
+        "drain_tubes:3"
+      ],
+      "reason": "As cylinder 1."
+    },
+    {
+      "as": "intake_pipes:4",
+      "roles": [
+        "drain_tubes:4"
+      ],
+      "reason": "As cylinder 1."
     }
   ],
   "accepted": [
