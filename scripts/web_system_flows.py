@@ -883,9 +883,11 @@ class SystemFlowBuilder:
                 tracks.append((node, "scale", [t for t, _ in s_events],
                                [(s, s, s) for _, s in s_events], "LINEAR"))
 
-    def add_chamber_glow(self, tracks, name, style_name, clip_id, center, t_start, t_end, max_radius, kind="sphere"):
+    def add_chamber_glow(
+        self, tracks, name, style_name, clip_id, center, t_start, t_end, max_radius, kind="sphere", stage_indices=None
+    ):
         mesh_index = self._shared_mesh(kind, style_name)
-        node = self._helper_node(name, mesh_index, clip_id, translation=center)
+        node = self._helper_node(name, mesh_index, clip_id, translation=center, stage_indices=stage_indices)
         fade = min(0.18, (t_end - t_start) * 0.18)
         mid = 0.5 * (t_start + t_end)
         if t_end > DURATION + LOOP_EPS:
@@ -1992,21 +1994,35 @@ class SystemFlowBuilder:
             count = route.get("count") or (5 if length >= 0.5 else 4 if length >= 0.24 else 3 if length >= 0.10 else 2)
             self.add_stream(
                 tracks, route["label"], route["pulse"], clip, curve, count=count,
-                size=route.get("size", 0.0075), ribbon_style=route["ribbon"],
+                size=route.get("size", 0.0075), kind=route.get("kind", "chevron"),
+                ribbon_style=route["ribbon"],
                 ribbon_radius=route.get("radius", 0.0035), ribbon_gradient=route.get("gradient"),
                 ribbon_vertex_only=route.get("vertex_color_only", False),
                 flow_style=route.get("flow_style"),
                 stage_indices=route.get("stage_indices"),
                 presampled=True, t_start=route.get("t_start", 0.0), t_end=route.get("t_end", DURATION),
             )
-        for name, style, center, dims in flow.get("pools", ()):
-            self.add_box_helper(name, style, clip, center, dims)
+        for pool in flow.get("pools", ()):
+            name, style, center, dims = pool[:4]
+            stage_indices = pool[4] if len(pool) > 4 else None
+            self.add_box_helper(name, style, clip, center, dims, stage_indices=stage_indices)
+        for canopy in flow.get("canopies", ()):
+            self.add_canopy_helper(
+                canopy["label"], canopy["style"], clip, canopy["center"], canopy["dims"],
+                flow_style=canopy.get("flow_style"), stage_indices=canopy.get("stage_indices"),
+            )
         for glow in flow.get("glows", ()):
             name, style, center, t_start, t_end, radius = glow[:6]
             kind = glow[6] if len(glow) > 6 else "spark"
-            self.add_chamber_glow(tracks, name, style, clip, center, t_start, t_end, radius, kind=kind)
-        # Cycle-locked clips (degrees=720) carry the operating tracks so the parts move with the cues.
-        tracks = list(flow.get("base_tracks", ())) + tracks
+            stage_indices = glow[7] if len(glow) > 7 else None
+            self.add_chamber_glow(
+                tracks, name, style, clip, center, t_start, t_end, radius, kind=kind, stage_indices=stage_indices
+            )
+        # Cycle-locked clips (degrees=720) carry the operating tracks; hardware actuation tracks override any duplicate.
+        extra_tracks = list(flow.get("extra_tracks", ()))
+        overridden = {(t[0], t[1]) for t in extra_tracks}
+        base = [t for t in flow.get("base_tracks", ()) if (t[0], t[1]) not in overridden]
+        tracks = base + extra_tracks + tracks
         self._system_clip(clip, flow["label"], tracks, flow["associated"], flow["stages"], flow["colors"],
                           flow["description"], reveal=flow.get("reveal", ()), degrees=flow.get("degrees"))
 
@@ -2389,6 +2405,86 @@ def _quat_rotate(q, v):
     return _add(_add(v, _scale(t, w)), _cross(u, t))
 
 
+def _qmul(a, b):
+    ax, ay, az, aw = a
+    bx, by, bz, bw = b
+    return (
+        aw * bx + ax * bw + ay * bz - az * by,
+        aw * by - ax * bz + ay * bw + az * bx,
+        aw * bz + ax * by - ay * bx + az * bw,
+        aw * bw - ax * bx - ay * by - az * bz,
+    )
+
+
+def _axis_quat(axis, angle_deg):
+    ax, ay, az = _norm(axis)
+    h = math.radians(angle_deg) * 0.5
+    s, c = math.sin(h), math.cos(h)
+    return (ax * s, ay * s, az * s, c)
+
+
+def pivot_rotation_tracks(bake, node_name, pivot_gltf, axis, time_angles_deg):
+    """Exact glTF rotation + pivot-compensated translation tracks for a real CAD solid rotating around ``pivot_gltf``."""
+    if node_name not in bake.names:
+        return []
+    node = bake.names[node_name]
+    t0 = tuple(bake.transform(node, "translation", (0.0, 0.0, 0.0)))
+    r0 = tuple(bake.transform(node, "rotation", (0.0, 0.0, 0.0, 1.0)))
+    offset = _sub(t0, pivot_gltf)
+    times = [float(t) for t, _ in time_angles_deg]
+    rots = []
+    trans = []
+    for _, deg in time_angles_deg:
+        q = _axis_quat(axis, deg)
+        rots.append(_qmul(q, r0))
+        trans.append(_add(pivot_gltf, _quat_rotate(q, offset)))
+    rots = _align_quats(rots)
+    return [
+        (node, "rotation", times, rots, "LINEAR"),
+        (node, "translation", times, trans, "LINEAR"),
+    ]
+
+
+def pivot_swing_tracks(bake, node_name, pivot_gltf, axis, peak_deg, t_start, t_end, *, hold_frac=0.28, steps=14):
+    """Smooth cosine ease-in -> hold -> ease-out swing of a lever, butterfly, or flapper over ``[t_start, t_end]``."""
+    if node_name not in bake.names:
+        return []
+    span = t_end - t_start
+    if span <= 1e-4:
+        return []
+    ramp = span * (1.0 - hold_frac) * 0.5
+    t_peak0 = t_start + ramp
+    t_peak1 = t_end - ramp
+    keys = []
+    if t_start > 1e-4:
+        keys.append((0.0, 0.0))
+        keys.append((t_start, 0.0))
+    for i in range(steps + 1):
+        u = i / steps
+        t = t_start + ramp * u
+        ang = peak_deg * 0.5 * (1.0 - math.cos(math.pi * u))
+        if not keys or t > keys[-1][0] + 1e-6:
+            keys.append((t, ang))
+    if t_peak1 > t_peak0 + 1e-6:
+        keys.append((t_peak1, peak_deg))
+    for i in range(1, steps + 1):
+        u = i / steps
+        t = t_peak1 + ramp * u
+        ang = peak_deg * 0.5 * (1.0 + math.cos(math.pi * u))
+        keys.append((t, ang))
+    if t_end < DURATION - 1e-4:
+        keys.append((DURATION, 0.0))
+    return pivot_rotation_tracks(bake, node_name, pivot_gltf, axis, keys)
+
+
+def pivot_spin_tracks(bake, node_name, pivot_gltf, axis, turns=1.0, sign=1.0, steps=48):
+    """Continuous seamless loop rotation of a modeled shaft (e.g. tachometer or oil-pump drive) over ``DURATION``."""
+    if node_name not in bake.names:
+        return []
+    keys = [(DURATION * i / steps, sign * turns * 360.0 * i / steps) for i in range(steps + 1)]
+    return pivot_rotation_tracks(bake, node_name, pivot_gltf, axis, keys)
+
+
 def mesh_axis_ends(bake, name):
     """The two ends of a slender part's long axis (glTF metres), from its mesh vertices (principal direction).
 
@@ -2430,7 +2526,70 @@ def _one(names, predicate, label, system):
     return matches[0]
 
 
-def c172p_oil_routes(bake, centerlines_mm):
+def _c172p_throttle_tracks(bake, t_start, t_end, peak_deg=58.0):
+    """Actuate the real MA-4SPA throttle butterfly and throttle control lever together around the throttle shaft."""
+    names = bake.names
+    if "10-5217_throttle_butterfly" in names:
+        bc = bake.center("10-5217_throttle_butterfly")
+        pivot = (bc[0], bc[1], 0.0)
+    elif "10-5217_throttle_control_lever" in names:
+        lb = bake.bbox("10-5217_throttle_control_lever")
+        lc = bake.center("10-5217_throttle_control_lever")
+        pivot = (lb.hi[0] - 0.005, lc[1], 0.0)
+    else:
+        return []
+    tracks = []
+    for part in ("10-5217_throttle_butterfly", "10-5217_throttle_control_lever"):
+        tracks.extend(pivot_swing_tracks(bake, part, pivot, (0.0, 0.0, 1.0), peak_deg, t_start, t_end))
+    return tracks
+
+
+def _c172p_mixture_tracks(bake, t_start, t_end, peak_deg=42.0):
+    """Actuate the real MA-4SPA mixture control lever around its stem pivot."""
+    part = "10-5217_mixture_control_lever"
+    if part not in bake.names:
+        return []
+    bb = bake.bbox(part)
+    c = bake.center(part)
+    pivot = (bb.hi[0] - 0.005, c[1], c[2])
+    return pivot_swing_tracks(bake, part, pivot, (0.0, 0.0, 1.0), peak_deg, t_start, t_end)
+
+
+def _c172p_carb_heat_flapper_tracks(bake, t_start, t_end, swing_deg=70.0):
+    """Swing the modeled 0552169-6 airbox flapper, edge seal, and 0550180-16 arm from Cold to Hot (+70 deg glTF +Z)."""
+    names = bake.names
+    flapper_parts = (
+        "Induction__0552169-6_flapper_and_saddles",
+        "Induction__0552169-6_flapper_edge_seal",
+        "Induction__0550180-16_carb_heat_control_arm",
+    )
+    if not any(p in names for p in flapper_parts):
+        return []
+    if "Induction__0552169-6_selector_shaft" in names:
+        sc = bake.center("Induction__0552169-6_selector_shaft")
+        pivot = (sc[0], sc[1], 0.0)
+    else:
+        first = next(p for p in flapper_parts if p in names)
+        t0 = bake.transform(names[first], "translation", bake.center(first))
+        pivot = (t0[0], t0[1], 0.0)
+    tracks = []
+    for part in flapper_parts:
+        tracks.extend(pivot_swing_tracks(bake, part, pivot, (0.0, 0.0, 1.0), swing_deg, t_start, t_end))
+    return tracks
+
+
+def _c172p_cabin_heat_arm_tracks(bake, t_start, t_end, peak_deg=48.0):
+    """Rotate the 1253037-1 firewall cabin-heat valve arm open during cabin-heat stages."""
+    part = "Ducting__1253037-1_Cabin_Heat_Valve_Arm"
+    if part not in bake.names:
+        return []
+    bb = bake.bbox(part)
+    c = bake.center(part)
+    pivot = (c[0], bb.lo[1] + 0.006, c[2])
+    return pivot_swing_tracks(bake, part, pivot, (0.0, 0.0, 1.0), peak_deg, t_start, t_end)
+
+
+def c172p_oil_routes(bake, centerlines_mm, base_tracks=()):
     """C172P wet-sump oil circuit after Lycoming 60294-7 Fig. 2-3 (lubrication diagram, four-cylinder engines).
 
     Fig. 2-3 order: sump and suction screen, pump, oil cooler by-pass valve and cooler, pressure screen (the spin-on
@@ -2439,11 +2598,9 @@ def c172p_oil_routes(bake, centerlines_mm):
     tachometer drive; the tappets, hollow pushrods and rocker bushings; and the return by gravity through the pushrod
     shroud tubes and the rocker-box drain tubes. The propeller governor branch does not apply (fixed-pitch propeller).
 
-    `centerlines_mm` is `c172p_flow_centerlines.oil_flow_centerlines()`. The hoses, the 8406R fittings and the
-    drain tubes follow their sweep paths; the bearing centres and the relief valve boss come from the engine datums.
-    Every passage inside the castings is an illustrative position between the modelled parts (no drilled passage is
-    modelled), and the straight run between the cooler ports stands for the solid core. Missing hardware fails the
-    bake.
+    Wave B upgrades: attaches ``base_tracks`` (operating crank/pistons/cam/rockers) plus spins the 61174 oil pump
+    drive shaft, adds counter-rotating gear-pump perimeter arcs around 78528, color-codes hot pre-cooler supply vs.
+    cooled pressurized oil vs. splash mist & falling gravity droplets, and tags all 5 Fig. 2-3 stages for spotlighting.
     """
     names = bake.names
     gl = mm_to_gltf
@@ -2477,38 +2634,71 @@ def c172p_oil_routes(bake, centerlines_mm):
         raise ValueError(f"Oil flow requires three main bearing centres; found {len(mains)}")
     relief = tuple(centerlines_mm["oil_relief_valve"][0])
 
+    # Distinct thermal & pressure states for Wave B oil circulation.
+    grad_suction = ((0.86, 0.44, 0.04, 0.56), (0.96, 0.54, 0.06, 0.66))
+    grad_hot = ((0.98, 0.30, 0.04, 0.62), (0.98, 0.34, 0.05, 0.70))
+    grad_cooling = ((0.98, 0.28, 0.04, 0.72), (1.00, 0.58, 0.08, 0.70), (1.00, 0.76, 0.16, 0.68))
+    grad_cooled = ((1.00, 0.72, 0.14, 0.60), (0.98, 0.62, 0.08, 0.68))
+    grad_pressure = ((1.00, 0.68, 0.10, 0.62), (0.98, 0.56, 0.06, 0.70))
+    grad_splash = ((1.00, 0.80, 0.26, 0.56), (1.00, 0.88, 0.46, 0.18))
+    grad_gravity = ((0.96, 0.68, 0.18, 0.52), (0.86, 0.48, 0.06, 0.62))
+
+    style_suction = {"speed": 0.48, "density": 3.2, "pattern": "liquid", "fresnel": 0.48}
+    style_pressure = {"speed": 0.78, "density": 4.2, "pattern": "liquid", "fresnel": 0.50}
+    style_splash = {"speed": 1.25, "density": 6.0, "pattern": "gas", "fresnel": 0.42}
+    style_gravity = {"speed": 0.42, "density": 3.0, "pattern": "liquid", "fresnel": 0.44}
+
     def world(name):  # glTF centre back to engine world mm
         x, y, z = bake.center(name)
         return (x * 1000.0, -z * 1000.0, y * 1000.0)
 
     def illustrative(label, pts_mm, radius_mm=18.0, **kw):
         curve = [gl(p) for p in fillet_polyline(pts_mm, radius_mm)]
-        return {"label": label, "points": curve, "pulse": "oil_pulse", "ribbon": "oil_ribbon", **kw}
+        return {"label": label, "points": curve, "pulse": "oil_pulse", "ribbon": "oil_ribbon",
+                "vertex_color_only": True, **kw}
 
     def cad(label, key, **kw):
         return {"label": label, "points": [gl(p) for p in centerlines_mm[key]], "pulse": "oil_pulse",
-                "ribbon": "oil_ribbon", **kw}
+                "ribbon": "oil_ribbon", "vertex_color_only": True, **kw}
 
     def straight(label, a_mm, b_mm, steps=8, **kw):
         return {"label": label, "points": [gl(_lerp(a_mm, b_mm, i / steps)) for i in range(steps + 1)],
-                "pulse": "oil_pulse", "ribbon": "oil_ribbon", **kw}
+                "pulse": "oil_pulse", "ribbon": "oil_ribbon", "vertex_color_only": True, **kw}
 
-    def splash(label, a_mm, b_mm):  # a short spray, finer than the pressure lines
-        return straight(label, a_mm, b_mm, radius=0.0016, size=0.0045, count=2)
+    def splash(label, a_mm, b_mm):  # translucent mist droplets spraying from crankpins/header
+        return straight(
+            label, a_mm, b_mm, radius=0.0018, size=0.0046, count=3, kind="sphere",
+            gradient=grad_splash, flow_style=style_splash, stage_indices=[3],
+        )
 
     routes = []
     # 1. Pickup: suction screen (in the oil pool) up the pickup passage to the accessory-housing pump.
     s, p = world(screen), world(pump)
-    routes.append(illustrative("Oil pickup", [s, (s[0] - 6, s[1] * 0.5, s[2] + 70), (p[0], p[1], p[2] - 70), p], 30.0))
+    routes.append(illustrative(
+        "Oil pickup", [s, (s[0] - 6, s[1] * 0.5, s[2] + 70), (p[0], p[1], p[2] - 70), p], 30.0,
+        gradient=grad_suction, flow_style=style_suction, stage_indices=[0],
+    ))
     # 2. Pump to the oil cooler by-pass (thermostatic) valve, which sends warm oil out to the cooler land.
     v = world(valve)
     seat_s, seat_r = centerlines_mm["oil_cooler_supply"][0], centerlines_mm["oil_cooler_return"][-1]
-    routes.append(illustrative("Pump to cooler by-pass valve", [
-        p, (p[0] - 25, p[1], p[2]), (v[0] + 30, v[1], v[2]), v, (v[0] - 10, seat_s[1], seat_s[2]), seat_s], 12.0))
-    # 3. The 8406R loop: the hoses and fittings themselves.
-    routes.append(cad("Cooler supply hose", "oil_cooler_supply", radius=0.0040))
-    routes.append(cad("8406R cooler core", "oil_cooler_core", radius=0.0040))
-    routes.append(cad("Cooler return hose", "oil_cooler_return", radius=0.0040))
+    routes.append(illustrative(
+        "Pump to cooler by-pass valve",
+        [p, (p[0] - 25, p[1], p[2]), (v[0] + 30, v[1], v[2]), v, (v[0] - 10, seat_s[1], seat_s[2]), seat_s], 12.0,
+        pulse="cooling_warm_pulse", gradient=grad_hot, flow_style=style_pressure, stage_indices=[1],
+    ))
+    # 3. The 8406R loop: hot supply (amber-red) -> cooling core (amber-red to gold) -> cooled return (gold).
+    routes.append(cad(
+        "Cooler supply hose", "oil_cooler_supply", radius=0.0044, pulse="cooling_warm_pulse",
+        gradient=grad_hot, flow_style=style_pressure, stage_indices=[1],
+    ))
+    routes.append(cad(
+        "8406R cooler core", "oil_cooler_core", radius=0.0046,
+        gradient=grad_cooling, flow_style=style_pressure, stage_indices=[1],
+    ))
+    routes.append(cad(
+        "Cooler return hose", "oil_cooler_return", radius=0.0044,
+        gradient=grad_cooled, flow_style=style_pressure, stage_indices=[1],
+    ))
     # 4. Back from the cooler into the spin-on filter (the pressure screen's place in Fig. 2-3): in through the
     #    outer holes, along the element, out the centre stud.
     c = world(can)
@@ -2517,9 +2707,12 @@ def c172p_oil_routes(bake, centerlines_mm):
     fwd = c[0] + 40.0
     ring = 20.0
     stud = (fwd + 20, c[1], c[2])
-    routes.append(illustrative("Cooler return through the spin-on filter", [
-        seat_r, (seat_r[0] + 30, seat_r[1], seat_r[2]), (seat_r[0] + 30, c[1], c[2] + ring), (fwd, c[1], c[2] + ring),
-        (aft, c[1], c[2] + ring), (aft - 10, c[1], c[2]), stud], 12.0))
+    routes.append(illustrative(
+        "Cooler return through the spin-on filter",
+        [seat_r, (seat_r[0] + 30, seat_r[1], seat_r[2]), (seat_r[0] + 30, c[1], c[2] + ring), (fwd, c[1], c[2] + ring),
+         (aft, c[1], c[2] + ring), (aft - 10, c[1], c[2]), stud], 12.0,
+        gradient=grad_cooled, flow_style=style_pressure, stage_indices=[2],
+    ))
     # 5. Filtered oil into the right crankcase oil header (along the tappet bosses), and the relief valve off the
     #    header, which spills any excess back to the sump.
     cam = world(_one(names, lambda n: n.endswith("camshaft_LW18840"), "LW18840 camshaft", "Oil flow"))
@@ -2530,26 +2723,42 @@ def c172p_oil_routes(bake, centerlines_mm):
     gy = sum(abs(t[1]) for t in taps) / 8
     x_aft = min(t[0] for t in taps) - 60.0
     x_fwd = max(max(t[0] for t in taps) + 15.0, mains[0][0])  # on to the front main bearing
-    routes.append(illustrative("Filter to right oil header", [
-        stud, (stud[0] + 30, stud[1], stud[2]), (x_aft - 30, -gy, cam_z), (x_fwd, -gy, cam_z)], 15.0, radius=0.0036))
+    routes.append(illustrative(
+        "Filter to right oil header",
+        [stud, (stud[0] + 30, stud[1], stud[2]), (x_aft - 30, -gy, cam_z), (x_fwd, -gy, cam_z)], 15.0,
+        radius=0.0038, gradient=grad_pressure, flow_style=style_pressure, stage_indices=[2],
+    ))
     pool_top = world(sump)[2]
-    routes.append(illustrative("Relief valve excess to the sump", [
-        (relief[0], -gy, cam_z), (relief[0], relief[1], relief[2]), (relief[0], relief[1] - 15, relief[2] - 40),
-        (relief[0], relief[1] - 15, pool_top)], 15.0, radius=0.0024, size=0.0055))
+    routes.append(illustrative(
+        "Relief valve excess to the sump",
+        [(relief[0], -gy, cam_z), (relief[0], relief[1], relief[2]), (relief[0], relief[1] - 15, relief[2] - 40),
+         (relief[0], relief[1] - 15, pool_top)], 15.0,
+        radius=0.0024, size=0.0052, kind="sphere",
+        gradient=grad_gravity, flow_style=style_gravity, stage_indices=[2],
+    ))
     # 6. Cross-over at the rear to the left header.
     x_cross = x_aft + 22.0  # between the camshaft gear and the aft tappets
-    routes.append(illustrative("Cross-over and left oil header", [
-        (x_cross - 18, -gy, cam_z), (x_cross, -gy * 0.6, cam_z + 36), (x_cross, gy * 0.6, cam_z + 36),
-        (x_cross + 18, gy, cam_z), (x_fwd, gy, cam_z)], 15.0, radius=0.0036))
+    routes.append(illustrative(
+        "Cross-over and left oil header",
+        [(x_cross - 18, -gy, cam_z), (x_cross, -gy * 0.6, cam_z + 36), (x_cross, gy * 0.6, cam_z + 36),
+         (x_cross + 18, gy, cam_z), (x_fwd, gy, cam_z)], 15.0,
+        radius=0.0038, gradient=grad_pressure, flow_style=style_pressure, stage_indices=[2],
+    ))
     # 7. Drillings from the right header to each camshaft bearing and on down to the main bearing below it.
     for label, m in zip(("front", "centre", "rear"), mains):
-        routes.append(illustrative(f"Header to camshaft and {label} main bearing", [
-            (m[0], -gy, cam_z), (m[0], 0.0, cam_z), m], 15.0, radius=0.0026, size=0.0060))
+        routes.append(illustrative(
+            f"Header to camshaft and {label} main bearing",
+            [(m[0], -gy, cam_z), (m[0], 0.0, cam_z), m], 15.0,
+            radius=0.0028, size=0.0060, gradient=grad_pressure, flow_style=style_pressure, stage_indices=[3],
+        ))
     # 8. Main bearings through the crankshaft to the crankpins (front main: pin 1; centre: pins 2 and 3; rear: 4),
     #    and the splash from the crankpins to the pistons and pins.
     for cyl, m in ((1, mains[0]), (2, mains[1]), (3, mains[1]), (4, mains[2])):
         cp = world(pins[cyl])
-        routes.append(straight(f"Main bearing to crankpin {cyl}", m, cp, radius=0.0024, size=0.0055, count=2))
+        routes.append(straight(
+            f"Main bearing to crankpin {cyl}", m, cp, radius=0.0026, size=0.0055, count=2,
+            gradient=grad_pressure, flow_style=style_pressure, stage_indices=[3],
+        ))
         routes.append(splash(f"Splash to piston and pin cyl {cyl}", cp, world(wrist[cyl])))
     # 9. Splash to the crankshaft idler gears and the tachometer drive at the rear of the header.
     header_aft = (x_aft, -gy, cam_z)
@@ -2557,13 +2766,16 @@ def c172p_oil_routes(bake, centerlines_mm):
         routes.append(splash(f"Splash to {'upper' if '_UL_' in name else 'lower'} idler gear", header_aft, world(name)))
     routes.append(splash("Splash to tachometer drive", header_aft, world(tach)))
     # 10. Hydraulic tappets to the rockers through the hollow pushrods (mesh axis of each modelled pushrod), and the
-    #     rocker oil back down each pushrod shroud tube by gravity.
+    #     rocker oil back down each pushrod shroud tube by gravity droplets.
     for (cyl, k), name in sorted(pushrods.items()):
         a, b = mesh_axis_ends(bake, name)
         inner, outer = (a, b) if abs(a[2]) < abs(b[2]) else (b, a)
         line = [_lerp(inner, outer, i / 8) for i in range(9)]
-        routes.append({"label": f"Hollow pushrod cyl {cyl} {k}", "points": line, "pulse": "oil_pulse",
-                       "ribbon": "oil_ribbon", "radius": 0.0020, "size": 0.0050, "count": 2})
+        routes.append({
+            "label": f"Hollow pushrod cyl {cyl} {k}", "points": line, "pulse": "oil_pulse",
+            "ribbon": "oil_ribbon", "radius": 0.0022, "size": 0.0050, "count": 2,
+            "gradient": grad_pressure, "vertex_color_only": True, "flow_style": style_pressure, "stage_indices": [4],
+        })
         a, b = mesh_axis_ends(bake, shrouds[(cyl, k)])
         inner, outer = (a, b) if abs(a[2]) < abs(b[2]) else (b, a)
         # Along the bottom of the 68987 tube bore (14.2 mm), below the 8 mm pushrod: rocker box down to the case.
@@ -2571,15 +2783,44 @@ def c172p_oil_routes(bake, centerlines_mm):
         down = _sub((0.0, -1.0, 0.0), _scale(axis, -axis[1]))
         drop = _scale(_norm(down), 0.0053)
         line = [_add(_lerp(outer, inner, i / 8), drop) for i in range(9)]
-        routes.append({"label": f"Shroud tube return cyl {cyl} {k}", "points": line, "pulse": "oil_pulse",
-                       "ribbon": "oil_ribbon", "radius": 0.0014, "size": 0.0040, "count": 2})
-    # 11. Rocker-box drainback: each tube from its MS20823-6D elbow into the sump (last 20 mm: through the nipple).
+        routes.append({
+            "label": f"Shroud tube return cyl {cyl} {k}", "points": line, "pulse": "oil_pulse",
+            "ribbon": "oil_ribbon", "radius": 0.0016, "size": 0.0040, "count": 2, "kind": "sphere",
+            "gradient": grad_gravity, "vertex_color_only": True, "flow_style": style_gravity, "stage_indices": [4],
+        })
+    # 11. Rocker-box drainback: each tube from its MS20823-6D elbow into the sump (gravity droplets).
     for cyl in (1, 2, 3, 4):
         pts = list(centerlines_mm[f"oil_drainback_{cyl}"])
         end_dir = _norm(_sub(pts[-1], pts[-2]))
         pts.append(_add(pts[-1], _scale(end_dir, 20.0)))
-        routes.append({"label": f"Oil drainback cyl {cyl}", "points": [gl(q) for q in pts], "pulse": "oil_pulse",
-                       "ribbon": "oil_ribbon", "radius": 0.0030, "size": 0.0062})
+        routes.append({
+            "label": f"Oil drainback cyl {cyl}", "points": [gl(q) for q in pts], "pulse": "oil_pulse",
+            "ribbon": "oil_ribbon", "radius": 0.0032, "size": 0.0058, "kind": "sphere",
+            "gradient": grad_gravity, "vertex_color_only": True, "flow_style": style_gravity, "stage_indices": [4],
+        })
+
+    # 12. Counter-rotating positive-displacement gear-pump periphery arcs inside 78528_Oil_pump_body (Stage 0).
+    pump_c = bake.center(pump)
+    pump_b = bake.bbox(pump)
+    gear_r = max(0.012, min(0.018, (pump_b.hi[1] - pump_b.lo[1]) * 0.22))
+    routes.append({
+        "label": "Oil pump gear periphery (upper)",
+        "points": _circle_arc_points((pump_c[0], pump_c[1] + gear_r * 0.9, pump_c[2]), gear_r, "x", 210.0, -30.0, steps=20),
+        "pulse": "oil_pulse", "ribbon": "oil_ribbon", "radius": 0.0024, "size": 0.0058, "count": 2,
+        "gradient": grad_suction, "vertex_color_only": True, "flow_style": style_pressure, "stage_indices": [0],
+    })
+    routes.append({
+        "label": "Oil pump gear periphery (lower)",
+        "points": _circle_arc_points((pump_c[0], pump_c[1] - gear_r * 0.9, pump_c[2]), gear_r, "x", 150.0, 390.0, steps=20),
+        "pulse": "oil_pulse", "ribbon": "oil_ribbon", "radius": 0.0024, "size": 0.0058, "count": 2,
+        "gradient": grad_suction, "vertex_color_only": True, "flow_style": style_pressure, "stage_indices": [0],
+    })
+
+    # Spin the 61174 oil pump drive shaft at 1:2 crank speed (camshaft-driven) when modeled.
+    extra_tracks = []
+    pump_shaft = next((n for n in names if "61174_Oil_pump_drive_shaft" in n), None)
+    if pump_shaft:
+        extra_tracks.extend(pivot_spin_tracks(bake, pump_shaft, bake.center(pump_shaft), (1.0, 0.0, 0.0), turns=1.0))
 
     # Wet-sump pool around the suction screen (amber volume, illustrative level).
     sb = bake.bbox(sump)
@@ -2602,42 +2843,51 @@ def c172p_oil_routes(bake, centerlines_mm):
                    "_Oil_Cooler_Return_Hose", "8406R_Stewart_Warner_Oil_Cooler", "_oil_drain_tube_cyl_",
                    "STD-2180_drain_hose", "pushrod_shroud")
     reveal = [n for n in associated if any(tag in n for tag in reveal_tags) or n in pushrods.values()]
-    return {
+    out = {
         "clip": "oil-flow",
         "label": "Lubrication and oil circulation",
         "routes": routes,
-        "pools": [("Oil sump pool", "oil_pool", pool, pool_dims)],
+        "pools": [("Oil sump pool", "oil_pool", pool, pool_dims, [0, 2, 4])],
+        "base_tracks": list(base_tracks),
+        "extra_tracks": extra_tracks,
         "associated": associated,
         "reveal": reveal,
-        "colors": {"oil_flow": "#f59e0b", "sump_oil_pool": "#d97706"},
-        "description": ("Full-pressure wet sump after Lycoming 60294-7 Fig. 2-3: suction screen, pump, cooler by-pass "
-                        "valve and the 8406R cooler on its -8 hoses, spin-on filter, relief valve, right and left oil "
-                        "headers, main and camshaft bearings, crankpins and splash, tappets, hollow pushrods, and the "
-                        "return through the shroud tubes and the four rocker-box drain tubes. Hoses, fittings and drain "
-                        "tubes follow their CAD paths; passages inside the castings are illustrative positions, not "
-                        "drilled galleries, and the cooler core is a solid envelope."),
+        "colors": {
+            "hot_oil_to_cooler": "#f9440a",
+            "cooled_pressurized_oil": "#f59e0b",
+            "splash_&_gravity_return": "#fbbf24",
+            "sump_oil_pool": "#d97706",
+        },
+        "description": ("Full-pressure wet sump after Lycoming 60294-7 Fig. 2-3 running over the live operating "
+                        "mechanism: suction screen and spinning 78528 gear pump, hot pre-cooler supply (amber-red) "
+                        "cooling across the 8406R oil cooler to golden-amber, spin-on filter, relief valve, right and "
+                        "left crankcase oil headers, main/cam bearings, crankpin splash mist, hollow pushrods, and "
+                        "gravity droplet return through shroud tubes and rocker-box drain tubes. Hoses, fittings and "
+                        "drain tubes follow their CAD paths; internal passages and the cooler core are illustrative."),
         "stages": [
             {"progress": 0, "label": "Sump, pickup and pump",
-             "note": "Oil in the LW-10828 wet sump is drawn through the 70484 suction screen up to the pump in the accessory housing."},
+             "note": "Oil in the LW-10828 wet sump is drawn through the 70484 suction screen into the spinning 78528 gear pump in the accessory housing."},
             {"progress": 18, "label": "Cooler by-pass valve and 8406R cooler",
-             "note": "The thermostatic by-pass valve sends warm oil out the -8 supply hose to the 8406R cooler on the rear baffle and back on the return hose."},
+             "note": "The thermostatic by-pass valve sends hot oil (amber-red) out the -8 supply hose to the 8406R cooler, where it cools to golden-amber and returns."},
             {"progress": 38, "label": "Filter, relief valve and oil headers",
-             "note": "Oil passes through the spin-on filter and the relief valve, which spills any excess back to the sump, into the right and left crankcase oil headers."},
+             "note": "Cooled oil passes through the spin-on filter and pressure relief valve (excess droplets spill to sump) into the right and left crankcase oil headers."},
             {"progress": 58, "label": "Bearings, crankpins and splash",
-             "note": "Drillings feed the camshaft and main bearings; oil runs through the crankshaft to the crankpins and splashes onto the pistons, pins, cams, idler gears and tachometer drive."},
+             "note": "Drillings feed the rotating camshaft and main bearings; oil runs through the turning crankshaft to the crankpins and splashes mist onto pistons, pins, idlers and tach drive."},
             {"progress": 80, "label": "Pushrods, rockers and return",
-             "note": "The headers feed the hydraulic tappets; oil rises through the hollow pushrods to the rockers and returns by gravity down the shroud tubes and the rocker-box drain tubes."},
+             "note": "Headers feed the hydraulic tappets; oil rises through the hollow pushrods to the moving rockers and returns as gravity droplets down shroud tubes and drainback tubes."},
         ],
     }
+    if base_tracks:
+        out["degrees"] = 720
+    return out
 
 
 def c172p_fuel_routes(bake, centerlines_mm, anchors_mm):
     """C172P gravity-fed carburetted fuel and induction: CAD-sampled hoses and intake pipes, illustrative internals.
 
-    `centerlines_mm` is `c172p_flow_centerlines.fuel_flow_centerlines()` and `anchors_mm` is `fuel_flow_anchors()`.
-    The fuel hose, the cold ram-air hose and the four intake pipes follow their sweep paths. The strainer bowl, the
-    airbox, the carburetor passages (float bowl, main jet, venturi), the sump induction riser and the head ports are
-    illustrative positions between the modelled parts. Missing hardware fails the bake.
+    Wave B upgrades: distinguishes liquid 100LL droplets (emerald spheres, ``pattern: 'liquid'``) from cool ram air
+    and atomized turquoise-emerald fuel-air vapor (``pattern: 'gas'``), adds a venturi atomization mist cue, actuates
+    the real MA-4SPA throttle butterfly, throttle lever, and mixture lever during Stage 2, and tags all 5 stages.
     """
     names = bake.names
     gl = mm_to_gltf
@@ -2662,49 +2912,75 @@ def c172p_fuel_routes(bake, centerlines_mm, anchors_mm):
     if not need <= set(anchors_mm):
         raise ValueError(f"Fuel flow requires anchors {sorted(need - set(anchors_mm))}")
 
+    grad_liquid = ((0.06, 0.84, 0.38, 0.56), (0.10, 0.94, 0.44, 0.68))
+    grad_air = ((0.14, 0.76, 1.00, 0.44), (0.04, 0.60, 0.98, 0.62))
+    grad_vapor = ((0.12, 0.88, 0.82, 0.56), (0.10, 0.94, 0.52, 0.68))
+    style_liquid = {"speed": 0.55, "density": 3.4, "pattern": "liquid", "fresnel": 0.48}
+    style_air = {"speed": 1.15, "density": 5.2, "pattern": "gas", "fresnel": 0.50}
+    style_vapor = {"speed": 1.25, "density": 5.8, "pattern": "gas", "fresnel": 0.52}
+
     def world(p):  # glTF point back to engine world mm
         return (p[0] * 1000.0, -p[2] * 1000.0, p[1] * 1000.0)
 
-    def route(label, pts_mm, kind, radius_mm=12.0, **kw):
+    def route(label, pts_mm, medium, radius_mm=12.0, **kw):
         curve = [gl(p) for p in fillet_polyline(pts_mm, radius_mm)]
-        return {"label": label, "points": curve, "pulse": f"{kind}_pulse", "ribbon": f"{kind}_ribbon", **kw}
+        return {"label": label, "points": curve, "pulse": f"{medium}_pulse", "ribbon": f"{medium}_ribbon",
+                "vertex_color_only": True, **kw}
 
-    def cad(label, key, kind, **kw):
-        return {"label": label, "points": [gl(p) for p in centerlines_mm[key]], "pulse": f"{kind}_pulse",
-                "ribbon": f"{kind}_ribbon", **kw}
+    def cad(label, key, medium, **kw):
+        return {"label": label, "points": [gl(p) for p in centerlines_mm[key]], "pulse": f"{medium}_pulse",
+                "ribbon": f"{medium}_ribbon", "vertex_color_only": True, **kw}
 
     a = anchors_mm
     hose = centerlines_mm["fuel_hose"]
     cold = centerlines_mm["cold_air_hose"]
     venturi = (a["carb_bottom"][0], 0.0, a["carb_bottom"][2] + 32.0)  # narrowest section of the venturi loft
     routes = []
-    # 1. Fuel: through the firewall into the strainer top, down into the bowl, up the standpipe and out.
+    # 1. Liquid fuel (gravity-fed): firewall strainer -> bowl -> S2495-8-0184 hose (emerald droplets).
     si, sb, h0 = a["strainer_inlet"], a["strainer_bowl"], hose[0]
-    routes.append(route("Firewall fuel strainer", [
-        si, (si[0] + 26, si[1], si[2]), (sb[0] - 6, sb[1], sb[2]), (sb[0] + 6, sb[1], sb[2]),
-        (sb[0] + 12, sb[1], h0[2]), h0], "fuel", 8.0, radius=0.0030))
-    routes.append(cad("Fuel hose to the carburetor", "fuel_hose", "fuel", radius=0.0036))
-    # 2. Carburetor fuel side: inlet fitting, float chamber, main jet and the discharge nozzle in the venturi.
+    routes.append(route(
+        "Firewall fuel strainer",
+        [si, (si[0] + 26, si[1], si[2]), (sb[0] - 6, sb[1], sb[2]), (sb[0] + 6, sb[1], sb[2]),
+         (sb[0] + 12, sb[1], h0[2]), h0],
+        "fuel", 8.0, radius=0.0032, size=0.0056, kind="sphere",
+        gradient=grad_liquid, flow_style=style_liquid, stage_indices=[0],
+    ))
+    routes.append(cad(
+        "Fuel hose to the carburetor", "fuel_hose", "fuel", radius=0.0038, size=0.0062, kind="sphere",
+        gradient=grad_liquid, flow_style=style_liquid, stage_indices=[0],
+    ))
+    # 2. Carburetor liquid metering: inlet fitting -> float chamber -> main jet -> venturi discharge nozzle.
     fb = world(bake.center(bowl))
     h1, fi = hose[-1], a["carb_fuel_inlet"]
-    routes.append(route("Float chamber and main jet", [
-        h1, (fi[0] + 12, fi[1], fi[2]), (fb[0] - 8, fb[1], fb[2]), (fb[0], fb[1], fb[2] - 18),
-        (venturi[0], fb[1] * 0.5, fb[2] - 18), (venturi[0], -6.0, venturi[2]), venturi], "fuel", 8.0,
-        radius=0.0030, size=0.0062))
+    routes.append(route(
+        "Float chamber and main jet",
+        [h1, (fi[0] + 12, fi[1], fi[2]), (fb[0] - 8, fb[1], fb[2]), (fb[0], fb[1], fb[2] - 18),
+         (venturi[0], fb[1] * 0.5, fb[2] - 18), (venturi[0], -6.0, venturi[2]), venturi],
+        "fuel", 8.0, radius=0.0032, size=0.0056, kind="sphere",
+        gradient=grad_liquid, flow_style=style_liquid, stage_indices=[2],
+    ))
     # 3. Air: ram air through the nose filter, the S2282-2 hose, the airbox and up into the venturi.
     fm = world(bake.center(media))
-    routes.append(route("Ram air through the filter", [(fm[0] + 60, fm[1], fm[2]), fm, cold[0]], "air", 30.0,
-                        radius=0.0060, size=0.0095))
-    routes.append(cad("Cold air hose to the airbox", "cold_air_hose", "air", radius=0.0060, size=0.0095))
+    routes.append(route(
+        "Ram air through the filter", [(fm[0] + 60, fm[1], fm[2]), fm, cold[0]], "air", 30.0,
+        radius=0.0064, size=0.0095, gradient=grad_air, flow_style=style_air, stage_indices=[1],
+    ))
+    routes.append(cad(
+        "Cold air hose to the airbox", "cold_air_hose", "air", radius=0.0064, size=0.0095,
+        gradient=grad_air, flow_style=style_air, stage_indices=[1],
+    ))
     cb = a["carb_bottom"]
-    routes.append(route("Airbox to the venturi", [cold[-1], (cb[0], cb[1], cold[-1][2]), cb,
-                                                   (venturi[0], 0.0, venturi[2] - 4)], "air", 30.0,
-                        radius=0.0055, size=0.0090))
-    # 4. Mixture: up past the throttle valve into the sump riser, then out to each 78914 connection.
+    routes.append(route(
+        "Airbox to the venturi", [cold[-1], (cb[0], cb[1], cold[-1][2]), cb, (venturi[0], 0.0, venturi[2] - 4)],
+        "air", 30.0, radius=0.0058, size=0.0090, gradient=grad_air, flow_style=style_air, stage_indices=[1, 2],
+    ))
+    # 4. Atomized mixture: turquoise-emerald vapor rising past the rotating throttle butterfly into the sump riser.
     ct = a["carb_top"]
     split = (ct[0], 0.0, ct[2] + 42.0)
-    routes.append(route("Venturi, throttle valve and sump riser", [venturi, ct, split], "fuel",
-                        radius=0.0050, size=0.0085))
+    routes.append(route(
+        "Venturi, throttle valve and sump riser", [venturi, ct, split], "fuel",
+        radius=0.0056, size=0.0090, gradient=grad_vapor, flow_style=style_vapor, stage_indices=[2, 3],
+    ))
     for cyl in (1, 2, 3, 4):
         out = a[f"sump_outlet_{cyl}"]
         side = 1.0 if out[1] > 0 else -1.0
@@ -2717,13 +2993,24 @@ def c172p_fuel_routes(bake, centerlines_mm, anchors_mm):
         end = pipe[-1]
         port = fillet_polyline([end, _add(end, _scale(up, 25.0)), head], 12.0)
         pts = branch + [tuple(p) for p in pipe[1:]] + port[1:]
-        routes.append({"label": f"Mixture to cylinder {cyl}", "points": [gl(p) for p in pts], "pulse": "fuel_pulse",
-                       "ribbon": "fuel_ribbon", "radius": 0.0042, "size": 0.0075})
+        routes.append({
+            "label": f"Mixture to cylinder {cyl}", "points": [gl(p) for p in pts], "pulse": "fuel_pulse",
+            "ribbon": "fuel_ribbon", "radius": 0.0046, "size": 0.0078,
+            "gradient": grad_vapor, "vertex_color_only": True, "flow_style": style_vapor, "stage_indices": [3, 4],
+        })
 
-    # Fuel standing in the float chamber (lower half of the bowl, illustrative level).
+    # Fuel standing in the float chamber (lower half of the bowl) + venturi atomization mist pulse.
     bb = bake.bbox(bowl)
     dims = ((bb.hi[0] - bb.lo[0]) * 0.8, (bb.hi[1] - bb.lo[1]) * 0.45, (bb.hi[2] - bb.lo[2]) * 0.8)
     pool = ((bb.lo[0] + bb.hi[0]) / 2, bb.lo[1] + dims[1] / 2 + 0.002, (bb.lo[2] + bb.hi[2]) / 2)
+    glows = [
+        ("Venturi fuel atomization mist", "fuel_pulse", gl(venturi), 3.0, 5.2, 0.015, "sphere", [2]),
+    ]
+
+    # Real MA-4SPA butterfly, throttle lever, and mixture lever actuation during Stage 2 (40%..62% = 3.2..5.0 s).
+    extra_tracks = []
+    extra_tracks.extend(_c172p_throttle_tracks(bake, 3.1, 5.1, peak_deg=55.0))
+    extra_tracks.extend(_c172p_mixture_tracks(bake, 3.3, 4.9, peak_deg=34.0))
 
     def fuel_part(n):
         return ("10-5217" in n or "Fuel_Strainer" in n or "Strainer_" in n or "AN818-8_Fuel" in n
@@ -2743,26 +3030,33 @@ def c172p_fuel_routes(bake, centerlines_mm, anchors_mm):
         "clip": "fuel-flow",
         "label": "Fuel and induction (carburetor)",
         "routes": routes,
-        "pools": [("Float chamber fuel", "fuel_pool", pool, dims)],
+        "pools": [("Float chamber fuel", "fuel_pool", pool, dims, [2])],
+        "glows": glows,
+        "extra_tracks": extra_tracks,
         "associated": associated,
         "reveal": reveal,
-        "colors": {"fuel": "#22c55e", "air": "#38bdf8", "float_chamber_fuel": "#16a34a"},
-        "description": ("Gravity-fed fuel from the firewall strainer on its -8 hose to the MA-4SPA carburetor, ram "
-                        "air through the nose filter and cold air hose, and the fuel-air mixture through the sump "
-                        "induction riser and the four intake pipes to the intake valves. Hoses and pipes follow their "
-                        "CAD paths; the strainer, carburetor, airbox, riser and port passages are illustrative. The "
-                        "tanks, selector and shutoff valve are aft of the firewall and not modelled."),
+        "colors": {
+            "liquid_fuel": "#16a34a",
+            "ram_air": "#38bdf8",
+            "atomized_mixture": "#2dd4bf",
+            "float_chamber_fuel": "#22c55e",
+        },
+        "description": ("Gravity-fed liquid 100LL Avgas (emerald droplets) from the firewall strainer on its -8 hose "
+                        "to the MA-4SPA float chamber, ram air through the nose filter and cold air hose, venturi "
+                        "atomization past the actuating throttle butterfly and mixture lever into turquoise vapor, "
+                        "and distribution through the sump riser and four intake pipes to the intake valves. "
+                        "Hoses and pipes follow CAD paths; internal passages are illustrative."),
         "stages": [
             {"progress": 0, "label": "Firewall strainer",
-             "note": "Fuel from the wing tanks reaches the firewall by gravity and passes through the 0756005-8 strainer bowl to the S2495-8-0184 hose."},
+             "note": "High-wing gravity head feeds liquid fuel through the 0756005-8 firewall strainer bowl (no engine-driven pump) into the S2495-8-0184 hose."},
             {"progress": 20, "label": "Ram air and filter",
-             "note": "Ram air enters at the nose, passes the induction filter and runs down the S2282-2 hose to the carburetor airbox."},
+             "note": "Ram air enters at the nose, passes the C294510-0301 filter and runs down the S2282-2 hose to the carburetor airbox."},
             {"progress": 40, "label": "Float chamber and venturi",
-             "note": "Fuel fills the MA-4SPA float chamber. Air speeding through the venturi draws fuel from the main nozzle; the throttle valve sets how much mixture passes."},
+             "note": "Liquid fuel fills the MA-4SPA float chamber and atomizes at the venturi nozzle while the throttle butterfly and mixture lever meter airflow and fuel-air ratio."},
             {"progress": 62, "label": "Sump induction riser",
-             "note": "The mixture rises through the riser cast into the LW-10828 oil sump and divides four ways (the internal passage is illustrative)."},
+             "note": "Atomized fuel-air vapor rises past the throttle butterfly through the riser cast into the LW-10828 sump and divides four ways (internal passage illustrative)."},
             {"progress": 82, "label": "Intake pipes to the valves",
-             "note": "The 69603 hoses and 74084 pipes carry the mixture up to each head; it enters the cylinder when the intake valve opens."},
+             "note": "The 69603 hoses and 74084 pipes carry the vaporized charge up to each head; it enters the cylinder when the intake valve opens."},
         ],
     }
 
@@ -3438,6 +3732,10 @@ def c172p_environmental_routes(bake, centerlines_mm):
     conduit-proportional full-bore ribbons (`63.5 mm` and `76.2 mm` SCAT IDs), plus two illustrative annular
     heat-exchanger wrap streams through the air gap between the `1754001-25` muffler barrel and the `0554001-9`
     shroud wall (cool cyan -> heated coral gradient), sized to fit that gap so neither stream touches the barrel.
+
+    Wave B upgrades: actuates the real 1253037-1 firewall cabin-heat valve arm and the 0552169-6 carb-heat airbox
+    flapper + edge seal + 0550180-16 control arm (visible inside the ghosted 0552164-4 housing), adds per-stage
+    spotlighting tags, and tunes gas flow styles per duct stage.
     """
     names = bake.names
     system = "Environmental heat"
@@ -3456,6 +3754,11 @@ def c172p_environmental_routes(bake, centerlines_mm):
     hot_r, hot_sz = conduit_flow_radii(76.2, fill=0.62)      # S1053K24T27.00 (3.00 in ID)
     carb_r, carb_sz = conduit_flow_radii(63.5, fill=0.60)    # S1053K20T (2.50 in ID)
 
+    style_fresh = {"speed": 1.05, "density": 4.2, "pattern": "gas", "fresnel": 0.48}
+    style_wrap = {"speed": 1.25, "density": 5.5, "pattern": "gas", "fresnel": 0.54}
+    style_hot = {"speed": 1.15, "density": 4.4, "pattern": "gas", "fresnel": 0.52}
+    style_carb = {"speed": 1.10, "density": 4.2, "pattern": "gas", "fresnel": 0.50}
+
     routes = [
         # 1. Fresh cooling-plenum air from rear baffle collar into muffler shroud
         {
@@ -3464,6 +3767,7 @@ def c172p_environmental_routes(bake, centerlines_mm):
             "pulse": "air_pulse", "ribbon": "air_ribbon",
             "radius": fresh_r, "size": fresh_sz, "count": 4,
             "gradient": ((0.22, 0.84, 1.00, 0.28), (0.14, 0.72, 0.98, 0.42)), "vertex_color_only": True,
+            "flow_style": style_fresh, "stage_indices": [0],
         },
     ]
 
@@ -3479,6 +3783,7 @@ def c172p_environmental_routes(bake, centerlines_mm):
             "radius": MUFFLER_WRAP_RIBBON_R, "size": MUFFLER_WRAP_CHEVRON, "count": count,
             # a 5 mm cue next to the 60+ mm SCAT ribbons needs more opacity than they do to read at all
             "gradient": ((0.18, 0.80, 1.00, 0.62), (1.00, 0.36, 0.08, 0.80)), "vertex_color_only": True,
+            "flow_style": style_wrap, "stage_indices": [1],
         })
 
     # 3. Heated cabin air from muffler shroud outlet to 0753011-1 firewall valve box
@@ -3488,6 +3793,7 @@ def c172p_environmental_routes(bake, centerlines_mm):
         "pulse": "cooling_warm_pulse", "ribbon": "cooling_warm_ribbon",
         "radius": hot_r, "size": hot_sz, "count": 5,
         "gradient": ((1.00, 0.56, 0.14, 0.34), (0.98, 0.28, 0.06, 0.46)), "vertex_color_only": True,
+        "flow_style": style_hot, "stage_indices": [2],
     })
 
     # 4. Carburetor heat warm-air branch from No. 3 riser shroud to carb airbox hot collar
@@ -3497,7 +3803,14 @@ def c172p_environmental_routes(bake, centerlines_mm):
         "pulse": "exhaust_pulse", "ribbon": "exhaust_ribbon",
         "radius": carb_r, "size": carb_sz, "count": 4,
         "gradient": ((1.00, 0.72, 0.18, 0.32), (0.98, 0.46, 0.12, 0.44)), "vertex_color_only": True,
+        "flow_style": style_carb, "stage_indices": [3],
     })
+
+    # Real hardware actuation: cabin-heat valve arm opens during stages 0-2, carb-heat flapper swings to Hot in stage 3.
+    extra_tracks = [
+        *_c172p_cabin_heat_arm_tracks(bake, 0.20, 6.20, peak_deg=48.0),
+        *_c172p_carb_heat_flapper_tracks(bake, 6.20, 7.90, swing_deg=70.0),
+    ]
 
     associated = [
         n for n in names
@@ -3508,6 +3821,7 @@ def c172p_environmental_routes(bake, centerlines_mm):
             "0554006-1_", "1754001-25_Transverse_Muffler_Assembly",
             "Cabin_Fresh_Clamp", "Cabin_Hot_Clamp", "Cabin_Hot_Mid_Clamp", "Carb_Heat_Clamp",
             "0552164-4_formed_housing_and_collars",
+            "0552169-6_flapper", "0550180-16_carb_heat", "0552169-6_selector_shaft",
         ))
     ]
     reveal = [
@@ -3517,12 +3831,15 @@ def c172p_environmental_routes(bake, centerlines_mm):
             "0554001-9_Muffler_Cabin_Heat_Shroud", "0753011-1_Firewall_Cabin_Heat_Valve_Box",
             # the barrel fills the shroud and would hide the wrap streams that run in the gap between them
             "1754001-25_Transverse_Muffler_Assembly",
+            # ghost the carb airbox housing so the swinging 0552169-6 flapper door is visible inside
+            "0552164-4_formed_housing_and_collars",
         ))
     ]
     return {
         "clip": "environmental-heat",
         "label": "Cabin & carb heat",
         "routes": routes,
+        "extra_tracks": extra_tracks,
         "associated": associated,
         "reveal": reveal,
         "colors": {
@@ -3532,18 +3849,18 @@ def c172p_environmental_routes(bake, centerlines_mm):
         },
         "description": ("Cabin heat and carburetor heat pneumatic circuits (Fig. 74 / Fig. 68C): cool plenum air "
                         "enters the 2.50-in S1053K20T18.50 SCAT duct, absorbs heat around the 0554001-9 transverse "
-                        "muffler shroud (illustrative wrap through the gap around the barrel — never enters exhaust gas core), and routes "
-                        "through the 3.00-in S1053K24T27.00 SCAT duct to the 0753011-1 firewall valve box, alongside "
-                        "the 2.50-in S1053K20T carb-heat branch to the 0552164-4 airbox."),
+                        "muffler shroud (illustrative wrap through the gap around the barrel — never enters exhaust gas core), "
+                        "routes through the 3.00-in S1053K24T27.00 SCAT duct as the 1253037-1 firewall cabin-heat valve arm opens, "
+                        "and feeds warm riser-shroud air through S1053K20T as the 0552169-6 airbox flapper door swings to Hot."),
         "stages": [
             {"progress": 0, "label": "Fresh-air baffle pickup",
              "note": "Cool upper-plenum air exits the 0555309 rear-baffle collar into the 2.50-in S1053K20T18.50 SCAT duct."},
             {"progress": 30, "label": "Muffler shroud heat exchanger",
              "note": "Air sweeps around the exterior of the 1754001-25 muffler barrel inside the 0554001-9 shroud (cool-to-hot gradient)."},
             {"progress": 60, "label": "Hot-air SCAT to firewall valve box",
-             "note": "Heated cabin air travels through the 3.00-in S1053K24T27.00 SCAT duct to the 0753011-1 firewall valve box."},
+             "note": "Heated cabin air travels through the 3.00-in S1053K24T27.00 SCAT duct while the 1253037-1 valve arm swings open on the 0753011-1 firewall box."},
             {"progress": 82, "label": "Carburetor heat branch",
-             "note": "Warm air from the No. 3 riser shroud routes via S1053K20T to the 0552164-4 carb airbox hot collar."},
+             "note": "Warm air from the No. 3 riser shroud routes via S1053K20T as the 0552169-6 airbox flapper swings 70 degrees from Cold to Hot."},
         ],
     }
 
@@ -3555,6 +3872,12 @@ def c172p_controls_routes(bake, centerlines_mm, base_tracks=()):
     in outer-sheath actuation ribbons (`conduit_flow_radii(6.5, outer_sheath=True)`) color-coded by cockpit control,
     plus a rotational drive arc on `Valvetrain__tachometer_drive_shaft_76121` and the tachometer cable's own
     centreline to `Firewall__NAS557-4A_Tachometer_Grommet`.
+
+    Wave B upgrades: sequentially actuates the real MA-4SPA throttle butterfly + throttle lever (Stage 0),
+    mixture lever (Stage 1), and 0552169-6 carb-heat airbox flapper + seal + 0550180-16 arm (Stage 2), continuously
+    spins the 76121 tachometer drive shaft at 1:2 crank speed, renders a twisting helical shader pattern along
+    the flexible tach cable (Stage 3), ghosts the carb air body & airbox housing to reveal internal motion, and
+    tags every route with its stage index for spotlighting.
     """
     names = bake.names
     system = "Controls & indicating"
@@ -3579,14 +3902,19 @@ def c172p_controls_routes(bake, centerlines_mm, base_tracks=()):
     cab_r, cab_sz = sheath(6.5)     # Bowden conduit OD
     tach_r, tach_sz = sheath(10.0)  # tachometer cable OD
 
+    style_cable = {"speed": 0.90, "density": 3.8, "pattern": "gas", "fresnel": 0.48}
+    style_tach_arc = {"speed": 1.40, "density": 5.0, "pattern": "gas", "fresnel": 0.52}
+    style_tach_helix = {"speed": 1.65, "density": 7.5, "pattern": "helix", "fresnel": 0.58}
+
     routes = [
-        # 1. Throttle control actuation (cockpit firewall -> MA-4SPA throttle lever)
+        # 1. Throttle control actuation (cockpit firewall -> MA-4SPA throttle lever & butterfly)
         {
             "label": "Throttle Bowden cable actuation",
             "points": [gl(p) for p in centerlines_mm["throttle_cable"]],
             "pulse": "valve_intake", "ribbon": "air_ribbon",
             "radius": cab_r, "size": cab_sz, "count": 4,
             "gradient": ((0.18, 0.86, 0.76, 0.42), (0.12, 0.80, 0.72, 0.56)), "vertex_color_only": True,
+            "flow_style": style_cable, "stage_indices": [0],
         },
         # 2. Mixture control actuation (cockpit firewall -> MA-4SPA mixture lever, cockpit red)
         {
@@ -3595,6 +3923,7 @@ def c172p_controls_routes(bake, centerlines_mm, base_tracks=()):
             "pulse": "ctrl_mixture_pulse", "ribbon": "ctrl_mixture_ribbon",
             "radius": cab_r, "size": cab_sz, "count": 4,
             "gradient": ((0.98, 0.24, 0.24, 0.42), (0.86, 0.14, 0.14, 0.56)), "vertex_color_only": True,
+            "flow_style": style_cable, "stage_indices": [1],
         },
         # 3. Carburetor heat control actuation (cockpit firewall -> 0552164-4 airbox flapper arm, amber)
         {
@@ -3604,10 +3933,11 @@ def c172p_controls_routes(bake, centerlines_mm, base_tracks=()):
             "radius": cab_r, "size": cab_sz, "count": 4,
             # amber (#f59e0b), not yellow: the viewer's streak lightens the colour toward yellow at its peaks
             "gradient": ((0.98, 0.66, 0.08, 0.42), (0.96, 0.54, 0.06, 0.56)), "vertex_color_only": True,
+            "flow_style": style_cable, "stage_indices": [2],
         },
     ]
 
-    # 4. Cam-driven tachometer shaft rotation cue (half crank speed) + the flexible cable to the firewall grommet
+    # 4. Cam-driven tachometer shaft rotation cue (half crank speed) + twisting helical cable to the firewall grommet
     tb = bake.bbox(tach_shaft)
     tc = bake.center(tach_shaft)
     tach_aft = (tb.lo[0], tc[1], tc[2])
@@ -3616,6 +3946,7 @@ def c172p_controls_routes(bake, centerlines_mm, base_tracks=()):
         "points": _circle_arc_points((tach_aft[0] - 0.008, tc[1], tc[2]), 0.022, "x", 15.0, 330.0, steps=24),
         "pulse": "mech_belt_pulse", "ribbon": "mech_belt_ribbon",
         "radius": 0.0040, "size": 0.010, "count": 2,
+        "flow_style": style_tach_arc, "stage_indices": [3],
     })
     tach_pts = [tach_aft, *(gl(p) for p in centerlines_mm["tachometer_cable"])]
     routes.append({
@@ -3624,27 +3955,42 @@ def c172p_controls_routes(bake, centerlines_mm, base_tracks=()):
         "pulse": "mech_belt_pulse", "ribbon": "mech_belt_ribbon",
         "radius": tach_r, "size": tach_sz, "count": 3,
         "gradient": ((0.14, 0.78, 0.98, 0.36), (0.45, 0.88, 1.00, 0.52)), "vertex_color_only": True,
+        "flow_style": style_tach_helix, "stage_indices": [3],
     })
+
+    # Sequential real-hardware actuation synchronized with stages 0..2 + continuous 1:2 tach shaft rotation.
+    extra_tracks = [
+        *_c172p_throttle_tracks(bake, 0.15, 2.20, peak_deg=58.0),
+        *_c172p_mixture_tracks(bake, 2.25, 4.45, peak_deg=42.0),
+        *_c172p_carb_heat_flapper_tracks(bake, 4.50, 6.35, swing_deg=70.0),
+        *pivot_spin_tracks(bake, tach_shaft, tc, (1.0, 0.0, 0.0), turns=1.0),
+    ]
 
     associated = [
         n for n in names
         if any(tag in n for tag in (
             "C172P_Throttle_Control_Cable", "C172P_Mixture_Control_Cable", "C172P_Carb_Heat_Control_Cable",
-            "10-5217_throttle_control_lever", "10-5217_mixture_control_lever",
+            "10-5217_throttle_control_lever", "10-5217_throttle_butterfly", "10-5217_updraft_air_body",
+            "10-5217_mixture_control_lever",
             "1253037-1_Cabin_Heat_Valve_Arm", "0552164-4_formed_housing_and_collars",
+            "0552169-6_flapper", "0550180-16_carb_heat", "0552169-6_selector_shaft",
             "tachometer_drive_shaft_76121", "NAS557-4A_Tachometer_Grommet", "Tachometer_Drive_Cable",
             "camshaft_LW18840",
         ))
     ]
     reveal = [
         n for n in associated
-        if "0552164-4_formed_housing_and_collars" in n
+        if any(tag in n for tag in (
+            "0552164-4_formed_housing_and_collars",
+            "10-5217_updraft_air_body",
+        ))
     ]
     return {
         "clip": "controls-indicating",
         "label": "Controls & tach drive",
         "routes": routes,
         "base_tracks": list(base_tracks),
+        "extra_tracks": extra_tracks,
         "degrees": 720,
         "associated": associated,
         "reveal": reveal,
@@ -3656,18 +4002,19 @@ def c172p_controls_routes(bake, centerlines_mm, base_tracks=()):
         },
         "description": ("Cockpit-to-engine mechanical controls and tachometer indication (Fig. 68C): outer-sheath "
                         "actuation cues follow the modelled 6.5 mm Bowden conduits for throttle (teal), mixture (red), "
-                        "and carburetor heat (amber) from the firewall to the MA-4SPA carburetor and airbox levers, "
-                        "paired with the camshaft-driven 76121 tachometer drive shaft and the flexible "
-                        "cable to the NAS557-4A firewall grommet."),
+                        "and carburetor heat (amber) from the firewall while sequentially actuating the MA-4SPA "
+                        "throttle lever and internal butterfly valve, the mixture lever, and the 0552169-6 airbox "
+                        "flapper door, paired with the rotating 76121 tachometer drive shaft (1:2 crank speed) and "
+                        "its twisting flexible drive cable to the NAS557-4A firewall grommet."),
         "stages": [
             {"progress": 0, "label": "Throttle Bowden cable",
-             "note": "Cockpit throttle plunger routes through the firewall to the MA-4SPA butterfly throttle lever (teal)."},
+             "note": "Cockpit throttle plunger routes through the firewall and swings the MA-4SPA throttle lever and internal butterfly valve open (teal)."},
             {"progress": 28, "label": "Mixture Bowden cable",
-             "note": "Red mixture control cable routes to the MA-4SPA mixture control lever for fuel-air leaning and idle cutoff."},
+             "note": "Red mixture control cable swings the MA-4SPA mixture control lever for fuel-air leaning and idle cutoff."},
             {"progress": 56, "label": "Carburetor heat cable",
-             "note": "Amber Bowden cable actuates the 0552164-4 airbox flapper door to select warm filtered air."},
+             "note": "Amber Bowden cable rotates the 0550180-16 arm and swings the 0552169-6 airbox flapper 70 degrees to select warm filtered air."},
             {"progress": 80, "label": "Tachometer drive & indication",
-             "note": "Rear camshaft drives the 76121 tachometer shaft at 1:2 crank speed through the flexible cable and the NAS557-4A firewall grommet."},
+             "note": "Rear camshaft spins the 76121 tachometer shaft at 1:2 crank speed, twisting the flexible drive cable through the NAS557-4A firewall grommet."},
         ],
     }
 
