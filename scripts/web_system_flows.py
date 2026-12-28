@@ -59,10 +59,10 @@ COUNT_WORDS = {4: "four", 6: "six", 8: "eight"}
 FLUID_STYLES = {
     "air_ribbon": ([0.18, 0.78, 1.00, 0.30], True),
     "air_pulse": ([0.35, 0.92, 1.00, 0.95], True),
-    "charge_intake": ([0.20, 0.80, 1.00, 0.45], True),
-    "charge_compress": ([1.00, 0.78, 0.16, 0.50], True),
-    "charge_power": ([1.00, 0.34, 0.08, 0.65], True),
-    "charge_exhaust": ([1.00, 0.54, 0.12, 0.48], True),
+    "charge_intake": ([0.04, 0.74, 1.00, 0.78], True),
+    "charge_compress": ([1.00, 0.70, 0.04, 0.82], True),
+    "charge_power": ([1.00, 0.16, 0.02, 0.90], True),
+    "charge_exhaust": ([1.00, 0.38, 0.04, 0.78], True),
     "exhaust_ribbon": ([1.00, 0.46, 0.12, 0.32], True),
     "exhaust_pulse": ([1.00, 0.58, 0.16, 0.95], True),
     "fuel_ribbon": ([0.08, 0.92, 0.44, 0.34], True),
@@ -93,6 +93,11 @@ FLUID_STYLES = {
     "ctrl_mixture_pulse": ([0.98, 0.24, 0.24, 1.00], False),
     "fire_zone_plane": ([0.96, 0.22, 0.12, 0.26], True),
     "cabin_safe_plane": ([0.14, 0.82, 0.46, 0.22], True),
+    "mag_left_pulse": ([0.16, 0.88, 1.00, 0.98], True),
+    "mag_right_pulse": ([0.84, 0.36, 1.00, 0.98], True),
+    "mag_left_halo": ([0.16, 0.84, 1.00, 0.56], True),
+    "mag_right_halo": ([0.80, 0.32, 1.00, 0.56], True),
+    "exhaust_blowdown": ([1.00, 0.92, 0.54, 0.86], True),
 }
 
 # Default flow-shader hints (optional glTF extras.flow_style consumed by Preview Lab medis-flow-ribbon-v2).
@@ -111,6 +116,10 @@ STYLE_FLOW_DEFAULTS = {
     "ctrl_mixture_ribbon": {"speed": 0.85, "density": 4.5, "pattern": "gas", "fresnel": 0.45},
     "cooling_plenum_high": {"speed": 0.35, "density": 2.0, "pattern": "plenum", "fresnel": 0.78},
     "cooling_collector_low": {"speed": 0.40, "density": 2.2, "pattern": "plenum", "fresnel": 0.74},
+    "charge_intake": {"speed": 0.65, "density": 3.2, "pattern": "plenum", "fresnel": 0.66},
+    "charge_compress": {"speed": 0.85, "density": 4.0, "pattern": "plenum", "fresnel": 0.70},
+    "charge_power": {"speed": 1.45, "density": 5.5, "pattern": "plenum", "fresnel": 0.74},
+    "charge_exhaust": {"speed": 1.15, "density": 4.5, "pattern": "plenum", "fresnel": 0.66},
 }
 
 
@@ -550,6 +559,43 @@ def _canopy_mesh_data(center, dims, u_steps=16, v_steps=10, power=2.4):
     return tris, uvs, norms
 
 
+def _cylinder_volume_mesh_data(radial=18):
+    """Unit smooth cylinder along glTF Z (z in [-0.5, +0.5], radius 1.0) with outward normals and UVs.
+
+    Scaled non-uniformly by ``(r_vol, r_vol, h(t))`` and translated to ``(x_cyl, y_cyl, z_mid(t))`` so a
+    four-stroke charge volume tracks the real piston crown from TDC to BDC without morph targets.
+    """
+    tris, uvs, norms = [], [], []
+    ring = [(math.cos(math.tau * i / radial), math.sin(math.tau * i / radial)) for i in range(radial + 1)]
+    # Curved barrel wall (v runs 0 at -0.5 to 1 at +0.5)
+    for i in range(radial):
+        u0, u1 = i / radial, (i + 1) / radial
+        x0, y0 = ring[i]
+        x1, y1 = ring[i + 1]
+        p00, p01 = (x0, y0, -0.5), (x1, y1, -0.5)
+        p10, p11 = (x0, y0, 0.5), (x1, y1, 0.5)
+        n0, n1 = (x0, y0, 0.0), (x1, y1, 0.0)
+        tris.extend([p00, p01, p11, p00, p11, p10])
+        norms.extend([n0, n1, n1, n0, n1, n0])
+        uvs.extend([(u0, 0.0), (u1, 0.0), (u1, 1.0), (u0, 0.0), (u1, 1.0), (u0, 1.0)])
+    # Top (+0.5) and bottom (-0.5) circular caps
+    for z_cap, nz, v_uv, flip in ((0.5, 1.0, 1.0, False), (-0.5, -1.0, 0.0, True)):
+        c = (0.0, 0.0, z_cap)
+        nc = (0.0, 0.0, nz)
+        for i in range(radial):
+            u0, u1 = i / radial, (i + 1) / radial
+            pa = (ring[i][0], ring[i][1], z_cap)
+            pb = (ring[i + 1][0], ring[i + 1][1], z_cap)
+            if flip:
+                tris.extend([c, pb, pa])
+                uvs.extend([(0.5, v_uv), (u1, v_uv), (u0, v_uv)])
+            else:
+                tris.extend([c, pa, pb])
+                uvs.extend([(0.5, v_uv), (u0, v_uv), (u1, v_uv)])
+            norms.extend([nc, nc, nc])
+    return tris, uvs, norms
+
+
 class SystemFlowBuilder:
     """Appends centerline-faithful translucent ribbons, directional pulses, and system metadata."""
 
@@ -715,18 +761,50 @@ class SystemFlowBuilder:
         ribbon_vertex_only=False,
         flow_style=None,
         stage_indices=None,
+        spin=None,
         presampled=False,
         samples_per_seg=6,
     ):
-        """Add a guide ribbon plus ``count`` staggered directional flow pulses along a smooth curve."""
+        """Add a guide ribbon plus ``count`` staggered directional flow pulses along a smooth curve.
+
+        When ``spin`` is supplied (``{"pivot": (x,y,z), "axis": (ax,ay,az), "turns": 2.0, "sign": 1.0}``),
+        both the guide ribbon and every flying pulse rotate rigidly around ``pivot``/``axis`` over
+        ``DURATION`` (e.g. blade-locked propeller tip vortices).
+        """
         curve = self._prepare_curve(points, presampled=presampled, samples_per_seg=samples_per_seg)
         self._recorded_curves[f"{clip_id}:{prefix}"] = curve
+        ribbon_node = None
         if ribbon_style:
-            self.add_ribbon(
+            ribbon_node = self.add_ribbon(
                 f"{prefix} ribbon", ribbon_style, clip_id, curve,
                 radius=ribbon_radius, gradient=ribbon_gradient, vertex_only=ribbon_vertex_only,
                 flow_style=flow_style, stage_indices=stage_indices,
             )
+
+        spin_pivot = spin_axis = None
+        spin_turns = spin_sign = 0.0
+        if spin:
+            spin_pivot = tuple(spin["pivot"])
+            spin_axis = tuple(spin["axis"])
+            spin_turns = float(spin.get("turns", 1.0))
+            spin_sign = float(spin.get("sign", 1.0))
+            if ribbon_node is not None:
+                n_spin = max(48, int(round(36.0 * abs(spin_turns))))
+                s_times = [DURATION * i / n_spin for i in range(n_spin + 1)]
+                offset = _sub((0.0, 0.0, 0.0), spin_pivot)
+                s_rots, s_trans = [], []
+                for i in range(n_spin + 1):
+                    q = _axis_quat(spin_axis, spin_sign * spin_turns * 360.0 * i / n_spin)
+                    s_rots.append(q)
+                    s_trans.append(_add(spin_pivot, _quat_rotate(q, offset)))
+                tracks.append((ribbon_node, "rotation", s_times, _align_quats(s_rots), "LINEAR"))
+                tracks.append((ribbon_node, "translation", s_times, s_trans, "LINEAR"))
+
+        def apply_spin(t, pos, q):
+            if not spin:
+                return pos, q
+            q_s = _axis_quat(spin_axis, spin_sign * spin_turns * 360.0 * (t / DURATION))
+            return _add(spin_pivot, _quat_rotate(q_s, _sub(pos, spin_pivot))), _qmul(q_s, q)
 
         cum = [0.0]
         for a, b in itertools.pairwise(curve):
@@ -781,13 +859,15 @@ class SystemFlowBuilder:
             if full_loop:
                 phase = k / count
                 steps = max(24, min(len(curve), 44))
+                if spin:
+                    steps = max(steps, int(round(36.0 * abs(spin_turns))) + 1)
                 times, pos_vals, rot_vals, scale_vals = [], [], [], []
                 if closed_loop:
                     # Closed loop (e.g. V-belt): wraps smoothly around curve[0] == curve[-1] with no teleport.
                     for i in range(steps):
                         t = DURATION * i / (steps - 1)
                         u = ((t / DURATION) + phase) % 1.0
-                        pos, q = sample_at_u(u)
+                        pos, q = apply_spin(t, *sample_at_u(u))
                         times.append(t)
                         pos_vals.append(pos)
                         rot_vals.append(q)
@@ -797,7 +877,7 @@ class SystemFlowBuilder:
                     for i in range(steps):
                         u = i / (steps - 1)
                         t = DURATION * u
-                        pos, q = sample_at_u(u)
+                        pos, q = apply_spin(t, *sample_at_u(u))
                         s = edge_scale(u, False)
                         times.append(t)
                         pos_vals.append(pos)
@@ -816,7 +896,7 @@ class SystemFlowBuilder:
                         frac = i / (n_a - 1) if n_a > 1 else 1.0
                         t = frac * t_before
                         u = phase + (1.0 - phase) * frac
-                        pos, q = sample_at_u(u)
+                        pos, q = apply_spin(t, *sample_at_u(u))
                         s = 0.0 if i == n_a - 1 else edge_scale(u, False)
                         times.append(t)
                         pos_vals.append(pos)
@@ -826,7 +906,7 @@ class SystemFlowBuilder:
                         frac = i / (n_b - 1) if n_b > 1 else 1.0
                         t = t_after + frac * (DURATION - t_after)
                         u = phase * frac
-                        pos, q = sample_at_u(u)
+                        pos, q = apply_spin(t, *sample_at_u(u))
                         s = 0.0 if i == 0 else edge_scale(u, False)
                         times.append(t)
                         pos_vals.append(pos)
@@ -966,6 +1046,100 @@ class SystemFlowBuilder:
         return self._helper_node(
             name, mesh_index, clip_id, scale=None, flow_style=resolved_style, stage_indices=stage_indices
         )
+
+    def _cylinder_volume_mesh(self, style_name):
+        key = ("cylinder_volume", style_name)
+        if key in self._shared_meshes:
+            return self._shared_meshes[key]
+        verts, uvs, norms = _cylinder_volume_mesh_data(radial=18)
+        attrs = {
+            "POSITION": self.bake.accessor(itertools.chain.from_iterable(verts), 3),
+            "NORMAL": self.bake.accessor(itertools.chain.from_iterable(norms), 3),
+            "TEXCOORD_0": self.bake.accessor(itertools.chain.from_iterable(uvs), 2),
+        }
+        meshes = self.doc["meshes"]
+        mesh_index = len(meshes)
+        meshes.append({
+            "name": f"helper_volume_{style_name}",
+            "primitives": [{"attributes": attrs, "material": self._material(style_name)}],
+        })
+        self._shared_meshes[key] = mesh_index
+        return mesh_index
+
+    def add_piston_volume(
+        self,
+        tracks,
+        name,
+        style_name,
+        clip_id,
+        xy,
+        z_roof,
+        crown_z_fn,
+        radius,
+        t_start,
+        t_end,
+        *,
+        flow_style=None,
+        stage_indices=None,
+    ):
+        """Add a smooth cylindrical gas volume whose axial length and midpoint track the piston crown over [t_start, t_end]."""
+        mesh_index = self._cylinder_volume_mesh(style_name)
+        resolved_style = {**STYLE_FLOW_DEFAULTS.get(style_name, {}), **(flow_style or {})} or None
+        x_cyl, y_cyl = xy
+        z0 = crown_z_fn(max(0.0, min(DURATION, t_start)))
+        node = self._helper_node(
+            name, mesh_index, clip_id,
+            translation=(x_cyl, y_cyl, 0.5 * (z_roof + z0)),
+            scale=(0.0, 0.0, 0.0),
+            flow_style=resolved_style,
+            stage_indices=stage_indices,
+        )
+        span = t_end - t_start
+        if span <= 1e-4:
+            return node
+        steps = max(16, int(round(span * 14.0)))
+        fade = min(0.08, span * 0.12)
+        eps = 1e-4
+
+        def pose(t, env):
+            zc = crown_z_fn(t)
+            h = max(0.012, abs(z_roof - zc))
+            return (x_cyl, y_cyl, 0.5 * (z_roof + zc)), (radius * env, radius * env, h * env)
+
+        times, trans_vals, scale_vals = [], [], []
+        if t_start > eps:
+            p0, _ = pose(t_start, 0.0)
+            times.extend([0.0, max(0.0, t_start - eps)])
+            trans_vals.extend([p0, p0])
+            scale_vals.extend([(0.0, 0.0, 0.0), (0.0, 0.0, 0.0)])
+        for i in range(steps + 1):
+            t = t_start + span * i / steps
+            edge = min(t - t_start, t_end - t)
+            if edge <= 0.0:
+                env = 0.0 if (t_start > eps or t_end < DURATION - eps) else 1.0
+            elif edge < fade:
+                u = edge / fade
+                env = 0.5 * (1.0 - math.cos(math.pi * u))
+            else:
+                env = 1.0
+            p, s = pose(t, env)
+            if not times or t > times[-1] + 1e-6:
+                times.append(t)
+                trans_vals.append(p)
+                scale_vals.append(s)
+        if t_end < DURATION - eps:
+            pe, _ = pose(t_end, 0.0)
+            if t_end + eps < DURATION:
+                times.append(min(DURATION, t_end + eps))
+                trans_vals.append(pe)
+                scale_vals.append((0.0, 0.0, 0.0))
+            if times[-1] < DURATION - 1e-6:
+                times.append(DURATION)
+                trans_vals.append(pe)
+                scale_vals.append((0.0, 0.0, 0.0))
+        tracks.append((node, "translation", times, trans_vals, "LINEAR"))
+        tracks.append((node, "scale", times, scale_vals, "LINEAR"))
+        return node
 
     def _spin_gear_tracks(self, node_index, pivot, turns=2.0, sign=1.0, steps=48):
         """Return rotation + pivot-compensated translation tracks spinning a mesh around X."""
@@ -2000,6 +2174,7 @@ class SystemFlowBuilder:
                 ribbon_vertex_only=route.get("vertex_color_only", False),
                 flow_style=route.get("flow_style"),
                 stage_indices=route.get("stage_indices"),
+                spin=route.get("spin"),
                 presampled=True, t_start=route.get("t_start", 0.0), t_end=route.get("t_end", DURATION),
             )
         for pool in flow.get("pools", ()):
@@ -2011,12 +2186,27 @@ class SystemFlowBuilder:
                 canopy["label"], canopy["style"], clip, canopy["center"], canopy["dims"],
                 flow_style=canopy.get("flow_style"), stage_indices=canopy.get("stage_indices"),
             )
+        glow_stages = flow.get("glow_stages") or {}
         for glow in flow.get("glows", ()):
             name, style, center, t_start, t_end, radius = glow[:6]
             kind = glow[6] if len(glow) > 6 else "spark"
+            stage_indices = glow[7] if len(glow) > 7 else glow_stages.get(name)
+            self.add_chamber_glow(
+                tracks, name, style, clip, center, t_start, t_end, radius, kind=kind, stage_indices=stage_indices
+            )
+        for glow in flow.get("accent_glows", ()):
+            name, style, center, t_start, t_end, radius = glow[:6]
+            kind = glow[6] if len(glow) > 6 else "sphere"
             stage_indices = glow[7] if len(glow) > 7 else None
             self.add_chamber_glow(
                 tracks, name, style, clip, center, t_start, t_end, radius, kind=kind, stage_indices=stage_indices
+            )
+        for vol in flow.get("volumes", ()):
+            self.add_piston_volume(
+                tracks, vol["label"], vol["style"], clip,
+                vol["xy"], vol["z_roof"], vol["crown_z_fn"], vol["radius"],
+                vol["t_start"], vol["t_end"],
+                flow_style=vol.get("flow_style"), stage_indices=vol.get("stage_indices"),
             )
         # Cycle-locked clips (degrees=720) carry the operating tracks; hardware actuation tracks override any duplicate.
         extra_tracks = list(flow.get("extra_tracks", ()))
@@ -3117,18 +3307,37 @@ def c172p_ignition_routes(bake, centerlines_mm, spark_t, base_tracks=()):
     and `spark_t` is `c172p_spark_times(...)`. Each lead's pulse runs on from the terminal straight to the centre of
     the spark plug insert in the head, where the spark shows. A pulse or spark that crosses the loop start wraps
     round it, split in two, so a cylinder that fires near 0 s keeps its full pulse. Missing hardware fails the bake.
+
+    Wave C upgrades: distinguishes the two independent Slick 4371 magneto circuits by actual harness origin
+    (Left Magneto = electric cyan, Right Magneto = electric violet-magenta), drives high-frequency ``electric``
+    shader waves along each lead, adds magneto-tinted outer plasma halos around each white-gold spark core, and
+    tags all leads and sparks with their cylinder's firing-order stage index for spotlighting.
     """
     names = bake.names
     gl = mm_to_gltf
     system = "Ignition flow"
-    for side in ("left", "right"):
-        _one(names, lambda n, s=side: n == f"Slick_4371_{s}_distributor_housing", f"{side} magneto", system)
+    left_mag = _one(names, lambda n: n == "Slick_4371_left_distributor_housing", "left magneto", system)
+    right_mag = _one(names, lambda n: n == "Slick_4371_right_distributor_housing", "right magneto", system)
+    left_mag_c = bake.center(left_mag)
+    right_mag_c = bake.center(right_mag)
     need = {f"ignition_lead_{n}_{lv}" for n in (1, 2, 3, 4) for lv in ("upper", "lower")}
     if not need <= set(centerlines_mm):
         raise ValueError(f"Ignition flow requires CAD centerlines {sorted(need - set(centerlines_mm))}")
-    routes, glows = [], []
+
+    order = sorted(spark_t, key=spark_t.get)
+    cyl_stage = {cyl: idx for idx, cyl in enumerate(order)}
+    grad_left = ((0.04, 0.78, 1.00, 0.72), (0.24, 0.96, 1.00, 0.94))
+    grad_right = ((0.64, 0.18, 1.00, 0.72), (0.94, 0.42, 1.00, 0.94))
+    style_electric = {"speed": 2.20, "density": 9.5, "pattern": "electric", "fresnel": 0.68}
+    # Outer-sheath radius clearing the 7 mm black rubber harness lead even at 0.68 tapered ribbon ends.
+    lead_r = 0.0062
+
+    routes, glows, accent_glows = [], [], []
+    glow_stages = {}
+    cyl_mag_map = {}
     for cyl in (1, 2, 3, 4):
         t1 = spark_t[cyl]
+        st_idx = [cyl_stage[cyl]]
         for side, level in ((1, "upper"), (-1, "lower")):
             _one(names, lambda n, c=cyl, lv=level: n == f"Harness_lead_cyl_{c}_{lv}", f"cylinder {cyl} {level} lead",
                  system)
@@ -3138,43 +3347,68 @@ def c172p_ignition_routes(bake, centerlines_mm, spark_t, base_tracks=()):
                           f"cylinder {cyl} {level} spark plug insert", system)
             spark = bake.center(insert)
             lead = [gl(p) for p in centerlines_mm[f"ignition_lead_{cyl}_{level}"]]
+            is_left = math.dist(lead[0], left_mag_c) <= math.dist(lead[0], right_mag_c)
+            cyl_mag_map[(cyl, level)] = "Left" if is_left else "Right"
+            pulse_style = "mag_left_pulse" if is_left else "mag_right_pulse"
+            halo_style = "mag_left_halo" if is_left else "mag_right_halo"
+            lead_grad = grad_left if is_left else grad_right
+
             end = lead[-1]
             gap = math.dist(end, spark)
             steps = max(2, math.ceil(gap / 0.005))
             tail = [tuple(e + (s - e) * k / steps for e, s in zip(end, spark)) for k in range(1, steps + 1)]
             label = f"Voltage cyl {cyl} {level}"
             for k, (piece, w0, w1) in enumerate(_looped_pieces(lead + tail, t1 - IGNITION_PULSE_S, t1)):
-                routes.append({"label": label + (" (wrap)" if k else ""), "points": piece, "pulse": "voltage_pulse",
-                               "ribbon": "voltage_ribbon", "radius": 0.0028, "size": 0.0078, "count": 2,
-                               "t_start": w0, "t_end": w1})
+                routes.append({
+                    "label": label + (" (wrap)" if k else ""), "points": piece,
+                    "pulse": pulse_style, "ribbon": "voltage_ribbon",
+                    "radius": lead_r, "size": 0.0115, "count": 2,
+                    "t_start": w0, "t_end": w1,
+                    "gradient": lead_grad, "vertex_color_only": True,
+                    "flow_style": style_electric, "stage_indices": st_idx,
+                })
             for k, (w0, w1) in enumerate(_looped_windows(t1, t1 + IGNITION_SPARK_S)):
-                glows.append((f"Spark cyl {cyl} {level}" + (" (wrap)" if k else ""), "spark", spark, w0, w1, 0.017))
+                g_name = f"Spark cyl {cyl} {level}" + (" (wrap)" if k else "")
+                glows.append((g_name, "spark", spark, w0, w1, 0.024))
+                glow_stages[g_name] = st_idx
+                accent_glows.append((
+                    f"Plasma halo cyl {cyl} {level}" + (" (wrap)" if k else ""),
+                    halo_style, spark, w0, w1, 0.042, "sphere", st_idx,
+                ))
 
     def ignition_part(n):
         return (n.startswith(("Slick_4371_", "Harness_", "SparkPlug__REM38E")) or "spark_plug_insert" in n
                 or n.endswith("__piston_forged_14D23912") or n == "Crankshaft__crankshaft_forging_75008")
     associated = [n for n in names if ignition_part(n)]
-    order = sorted(spark_t, key=spark_t.get)
     nth = {1: "1st", 2: "2nd", 3: "3rd", 4: "4th"}
-    stages = [{"progress": round(100 * spark_t[n] / DURATION), "label": f"Cylinder {n} fires ({nth[i]})",
-               "note": (f"Both magnetos send a high-voltage pulse down the cylinder {n} upper and lower leads; both plugs "
-                        f"spark {SPARK_ADVANCE_DEG:.0f} degrees before top centre (illustrative timing).")}
-              for i, n in enumerate(order, 1)]
+    stages = [{
+        "progress": round(100 * spark_t[n] / DURATION),
+        "label": f"Cylinder {n} fires ({nth[i]})",
+        "note": (f"{cyl_mag_map[(n, 'upper')]} magneto fires the upper REM38E plug while the "
+                 f"{cyl_mag_map[(n, 'lower')]} magneto simultaneously fires the lower plug "
+                 f"at {SPARK_ADVANCE_DEG:.0f} degrees before top centre (cyan = Left Mag, violet = Right Mag)."),
+    } for i, n in enumerate(order, 1)]
     stages.sort(key=lambda s: s["progress"])
     return {
         "clip": "ignition-and-spark",
         "label": "Dual magneto ignition",
         "routes": routes,
         "glows": glows,
+        "glow_stages": glow_stages,
+        "accent_glows": accent_glows,
         "base_tracks": list(base_tracks),
         "degrees": 720,
         "associated": associated,
         "reveal": [],
-        "colors": {"voltage": "#60a5fa", "spark": "#fde047"},
-        "description": ("Two Slick 4371 magnetos each fire one plug in every cylinder, in the 1-3-2-4 firing order, "
-                        "while the crankshaft and pistons turn. Pulses follow the CAD path of each harness lead to its "
-                        "REM38E plug; the spark is shown at the plug insert. Timing is illustrative "
-                        f"({SPARK_ADVANCE_DEG:.0f} degrees before top centre)."),
+        "colors": {
+            "left_magneto_4371": "#22d3ee",
+            "right_magneto_4371": "#c084fc",
+            "spark_plasma": "#fde047",
+        },
+        "description": ("Two independent Slick 4371 magnetos (cyan = Left, violet = Right) each fire one REM38E "
+                        "spark plug per cylinder in the 1-3-2-4 firing order while the crankshaft and pistons turn. "
+                        "High-voltage pulses travel down each CAD harness lead into dual-core plasma sparks at the "
+                        f"plug inserts ({SPARK_ADVANCE_DEG:.0f} degrees BTDC, illustrative timing)."),
         "stages": stages,
     }
 
@@ -3207,6 +3441,10 @@ def c172p_exhaust_routes(bake, centerlines_mm, valve_t, base_tracks=()):
     the time its valve is open (wrapping round the loop start when it must) while its chamber glows; the muffler
     runs and the tailpipe flow all the time, since one of the four valves is nearly always open. Missing hardware
     fails the bake.
+
+    Wave C upgrades: multi-stop incandescent-to-crimson thermal-decay gradients along every riser, muffler run,
+    and overboard tailpipe plume, fast blowdown gas shader speed, initial exhaust-port blowdown flash bursts
+    when each exhaust valve cracks open, and per-cylinder stage spotlighting.
     """
     names = bake.names
     gl = mm_to_gltf
@@ -3217,8 +3455,28 @@ def c172p_exhaust_routes(bake, centerlines_mm, valve_t, base_tracks=()):
     need = {f"exhaust_{part}_{n}" for n in (1, 2, 3, 4) for part in ("riser", "muffler")} | {"exhaust_tailpipe"}
     if not need <= set(centerlines_mm):
         raise ValueError(f"Exhaust flow requires CAD centerlines {sorted(need - set(centerlines_mm))}")
-    routes, glows = [], []
+
+    order = sorted(valve_t, key=lambda c: valve_t[c][0])
+    cyl_stage = {cyl: idx for idx, cyl in enumerate(order)}
+    grad_riser = (
+        (1.00, 0.72, 0.06, 0.92),  # incandescent golden-amber port blowdown
+        (1.00, 0.24, 0.02, 0.84),  # mid-riser fiery orange-red flame
+        (0.84, 0.05, 0.01, 0.74),  # deep crimson entering muffler stub
+    )
+    grad_muffler = ((0.96, 0.20, 0.02, 0.66), (0.78, 0.05, 0.01, 0.74))
+    grad_tailpipe = (
+        (0.92, 0.16, 0.02, 0.80),
+        (0.80, 0.08, 0.02, 0.56),
+        (0.64, 0.16, 0.05, 0.12),  # dissipating overboard plume
+    )
+    style_blowdown = {"speed": 1.85, "density": 7.0, "pattern": "gas", "fresnel": 0.62}
+    style_muffler = {"speed": 1.45, "density": 5.5, "pattern": "gas", "fresnel": 0.52}
+    style_plume = {"speed": 1.65, "density": 6.2, "pattern": "gas", "fresnel": 0.54}
+
+    routes, glows, accent_glows = [], [], []
+    glow_stages = {}
     for cyl in (1, 2, 3, 4):
+        st_idx = [cyl_stage[cyl]]
         _one(names, lambda n, c=cyl: n == f"Exhaust__{riser_pn[c]}", f"cylinder {cyl} exhaust riser", system)
         _one(names, lambda n, c=cyl: n == f"Cylinder_{c}__exhaust_valve_17B23936", f"cylinder {cyl} exhaust valve",
              system)
@@ -3229,18 +3487,39 @@ def c172p_exhaust_routes(bake, centerlines_mm, valve_t, base_tracks=()):
         riser = [gl(p) for p in centerlines_mm[f"exhaust_riser_{cyl}"]]
         label = f"Exhaust gas cyl {cyl}"
         for k, (piece, w0, w1) in enumerate(_looped_pieces(riser, t_open, t_close)):
-            routes.append({"label": label + (" (wrap)" if k else ""), "points": piece, "pulse": "exhaust_pulse",
-                           "ribbon": "exhaust_ribbon", "radius": 0.0055, "size": 0.0105, "count": 3,
-                           "t_start": w0, "t_end": w1})
+            routes.append({
+                "label": label + (" (wrap)" if k else ""), "points": piece,
+                "pulse": "exhaust_pulse", "ribbon": "exhaust_ribbon",
+                "radius": 0.0135, "size": 0.0165, "count": 3,
+                "t_start": w0, "t_end": w1,
+                "gradient": grad_riser, "vertex_color_only": True,
+                "flow_style": style_blowdown, "stage_indices": st_idx,
+            })
         for k, (w0, w1) in enumerate(_looped_windows(t_open, t_close)):
-            glows.append((f"Exhaust chamber cyl {cyl}" + (" (wrap)" if k else ""), "charge_exhaust", chamber,
-                          w0, w1, 0.032))
-        routes.append({"label": f"Muffler from cyl {cyl}", "points": [gl(p) for p in centerlines_mm[f"exhaust_muffler_{cyl}"]],
-                       "pulse": "exhaust_pulse", "ribbon": "exhaust_ribbon", "radius": 0.005, "size": 0.0095,
-                       "count": 3})
-    routes.append({"label": "Tailpipe to air", "points": [gl(p) for p in centerlines_mm["exhaust_tailpipe"]],
-                   "pulse": "exhaust_pulse", "ribbon": "exhaust_ribbon", "radius": 0.0065, "size": 0.0115,
-                   "count": 4})
+            g_name = f"Exhaust chamber cyl {cyl}" + (" (wrap)" if k else "")
+            glows.append((g_name, "charge_exhaust", chamber, w0, w1, 0.040))
+            glow_stages[g_name] = st_idx
+        # Initial supersonic blowdown flash right at the exhaust port when the valve cracks open.
+        for k, (w0, w1) in enumerate(_looped_windows(t_open, min(t_close, t_open + 0.52))):
+            accent_glows.append((
+                f"Blowdown flash cyl {cyl}" + (" (wrap)" if k else ""),
+                "exhaust_blowdown", riser[0], w0, w1, 0.036, "sphere", st_idx,
+            ))
+        routes.append({
+            "label": f"Muffler from cyl {cyl}",
+            "points": [gl(p) for p in centerlines_mm[f"exhaust_muffler_{cyl}"]],
+            "pulse": "exhaust_pulse", "ribbon": "exhaust_ribbon",
+            "radius": 0.0115, "size": 0.0145, "count": 3,
+            "gradient": grad_muffler, "vertex_color_only": True,
+            "flow_style": style_muffler, "stage_indices": st_idx,
+        })
+    routes.append({
+        "label": "Tailpipe to air", "points": [gl(p) for p in centerlines_mm["exhaust_tailpipe"]],
+        "pulse": "exhaust_pulse", "ribbon": "exhaust_ribbon",
+        "radius": 0.0155, "size": 0.0185, "count": 4,
+        "gradient": grad_tailpipe, "vertex_color_only": True,
+        "flow_style": style_plume, "stage_indices": [0, 1, 2, 3],
+    })
 
     def exhaust_part(n):
         return (n.startswith("Exhaust__") or "__exhaust_" in n or n.endswith("__piston_forged_14D23912")
@@ -3248,28 +3527,34 @@ def c172p_exhaust_routes(bake, centerlines_mm, valve_t, base_tracks=()):
     associated = [n for n in names if exhaust_part(n)]
     # The gas runs inside the risers, stubs and barrel: those (and the shroud and clamps over them) turn see-through.
     reveal = [n for n in associated if n.startswith("Exhaust__")]
-    order = sorted(valve_t, key=lambda c: valve_t[c][0])
-    stages = [{"progress": round(100 * valve_t[n][0] / DURATION), "label": f"Cylinder {n} exhaust valve opens",
-               "note": (f"Near the end of its power stroke the cylinder {n} exhaust valve opens; the rising piston "
-                        f"pushes the hot gas out of the port and down the {riser_pn[n].split('_')[0]} riser into the "
-                        "muffler.")}
-              for n in order]
+    stages = [{
+        "progress": round(100 * valve_t[n][0] / DURATION),
+        "label": f"Cylinder {n} exhaust valve opens",
+        "note": (f"Cylinder {n}'s exhaust valve cracks open in an incandescent blowdown pulse; the rising piston "
+                 f"scavenges cooling gas (yellow-white to crimson) down the {riser_pn[n].split('_')[0]} riser into the "
+                 "1754001-25 muffler and overboard tailpipe."),
+    } for n in order]
     stages.sort(key=lambda s: s["progress"])
     return {
         "clip": "exhaust-flow",
         "label": "Exhaust flow",
         "routes": routes,
         "glows": glows,
+        "glow_stages": glow_stages,
+        "accent_glows": accent_glows,
         "base_tracks": list(base_tracks),
         "degrees": 720,
         "associated": associated,
         "reveal": reveal,
-        "colors": {"exhaust": "#f97316"},
+        "colors": {
+            "port_blowdown": "#fde047",
+            "hot_riser_gas": "#f97316",
+            "cooling_plume": "#dc2626",
+        },
         "description": ("Hot gas leaves each cylinder while its exhaust valve is open, in the 1-3-2-4 firing order, "
-                        "while the crankshaft, pistons and valves turn. The valve timing is the CAD cam lobe's; the "
-                        "gas follows each riser's CAD path into the 1754001-25 muffler and leaves through the "
-                        "overboard tailpipe below the lower cowl. The paths up the head's port and inside the "
-                        "muffler (its baffles are not modelled) are illustrative."),
+                        "while the crankshaft, pistons and valves turn. Thermal-decay gradients cool from incandescent "
+                        "port blowdown (yellow-white) through each CAD riser into the 1754001-25 muffler and a "
+                        "dissipating overboard tailpipe plume. Port and internal muffler paths are illustrative."),
         "stages": stages,
     }
 
@@ -3317,6 +3602,10 @@ def c172p_propeller_routes(bake, rest_crank_deg, prop_radius_mm, firewall_x_mm, 
     slipstream lines accelerate through the actuator disk with a velocity-shift gradient; twin helical blade-tip
     vortices unspool 1.5 revolutions aft from the two McCauley blade tips; forward thrust vectors emerge at the
     spinner nose and blade-span thrust centers. All aerodynamic streamlines are illustrative. Missing hardware fails.
+
+    Wave C upgrades: locks both helical blade-tip vortices and both 0.60 R blade-span thrust vectors directly onto
+    the rotating McCauley 1C160/DTM7557 blades (rotating 2 full turns = 720 deg about +X in lockstep with the prop
+    from the exact rest blade angle), adds Fresnel gas flow styles, and tags torque bursts with stage indices.
     """
     names = bake.names
     system = "Propeller drive"
@@ -3331,6 +3620,25 @@ def c172p_propeller_routes(bake, rest_crank_deg, prop_radius_mm, firewall_x_mm, 
     x_start, x_end = x_disk + 0.9, firewall_x_mm / 1000.0 - 0.2
     routes = []
 
+    # Exact Blade A rest angle from the modeled white tip stripe when present, else rest_crank_deg.
+    if "Prop__1C160_DTM7557_Blade_A_Tip_Stripe_White" in names:
+        tip_c = bake.center("Prop__1C160_DTM7557_Blade_A_Tip_Stripe_White")
+        blade_a_deg = math.degrees(math.atan2(tip_c[2] - hub[2], tip_c[1] - hub[1]))
+    else:
+        blade_a_deg = float(rest_crank_deg)
+
+    prop_spin = {
+        "pivot": (x_disk, hub[1], hub[2]),
+        "axis": (1.0, 0.0, 0.0),
+        "turns": 2.0,
+        "sign": float(rotation_sign),
+    }
+    style_slip = {"speed": 1.35, "density": 5.5, "pattern": "gas", "fresnel": 0.48}
+    style_vortex = {"speed": 1.75, "density": 7.5, "pattern": "gas", "fresnel": 0.64}
+    style_torque = {"speed": 1.50, "density": 5.8, "pattern": "gas", "fresnel": 0.54}
+    style_thrust = {"speed": 1.45, "density": 5.2, "pattern": "gas", "fresnel": 0.56}
+    all_stages = [0, 1, 2, 3]
+
     # 1. Contracting actuator-disk slipstream (pale ambient inflow -> accelerated electric cyan propwash)
     slip_gradient = ((0.55, 0.88, 1.00, 0.20), (0.04, 0.68, 0.98, 0.50))
     for k in range(8):
@@ -3338,17 +3646,26 @@ def c172p_propeller_routes(bake, rest_crank_deg, prop_radius_mm, firewall_x_mm, 
             "label": f"Slipstream {k + 1}",
             "points": _slipstream_line(x_disk, x_start, x_end, r_disk, 22.5 + 45.0 * k, 35.0, rotation_sign),
             "pulse": "air_pulse", "ribbon": "air_ribbon", "radius": 0.0052, "size": 0.015, "count": 4,
-            "gradient": slip_gradient,
+            "gradient": slip_gradient, "vertex_color_only": True,
+            "flow_style": style_slip, "stage_indices": all_stages,
         })
 
-    # 2. Twin iconic helical blade-tip vortices unspooling 1.5 full turns aft from the two blade tips (0.95 R)
-    vortex_gradient = ((0.88, 0.98, 1.00, 0.68), (0.12, 0.78, 0.98, 0.16))
-    for k, a0 in enumerate((0.0, 180.0), start=1):
+    # 2. Twin blade-locked helical blade-tip vortices unspooling 1.5 turns aft from Blade A & Blade B tips (0.95 R).
+    #    Winding opposite to rotation_sign as x goes aft means rotating the rigid helix by +rotation_sign * 720 deg
+    #    keeps the root welded to the spinning blade tip while the helical coils visibly corkscrew aft!
+    vortex_gradient = (
+        (0.94, 0.99, 1.00, 0.78),
+        (0.32, 0.88, 1.00, 0.48),
+        (0.08, 0.70, 0.98, 0.14),
+    )
+    for k, a0 in enumerate((blade_a_deg, blade_a_deg + 180.0), start=1):
         routes.append({
             "label": f"Tip vortex {k}",
-            "points": _helical_vortex_line(x_disk, x_end, 0.95 * r_prop, a0, 1.5, rotation_sign, steps=144),
-            "pulse": "air_pulse", "ribbon": "air_ribbon", "radius": 0.0068, "size": 0.017, "count": 6,
-            "gradient": vortex_gradient,
+            "points": _helical_vortex_line(x_disk, x_end, 0.95 * r_prop, a0, 1.5, -rotation_sign, steps=144),
+            "pulse": "air_pulse", "ribbon": "air_ribbon", "radius": 0.0074, "size": 0.017, "count": 6,
+            "gradient": vortex_gradient, "vertex_color_only": True,
+            "flow_style": style_vortex, "stage_indices": all_stages,
+            "spin": prop_spin,
         })
 
     # 3. Curved crankshaft-flange rotational torque arcs inside the selectively ghosted spinner
@@ -3356,30 +3673,41 @@ def c172p_propeller_routes(bake, rest_crank_deg, prop_radius_mm, firewall_x_mm, 
         routes.append({
             "label": f"Flange torque arc {idx}",
             "points": _circle_arc_points((x_disk, hub[1], hub[2]), 0.105, "x", a0, a1, steps=22),
-            "pulse": "exhaust_pulse", "ribbon": "exhaust_ribbon", "radius": 0.005, "size": 0.013, "count": 2,
+            "pulse": "exhaust_pulse", "ribbon": "exhaust_ribbon", "radius": 0.0054, "size": 0.013, "count": 2,
+            "flow_style": style_torque, "stage_indices": all_stages,
         })
 
-    # 4. Forward Net Thrust vector ahead of spinner + twin blade-span thrust vectors at +/-0.60 R
-    thrust_grad = ((0.18, 0.86, 0.50, 0.30), (0.52, 1.00, 0.72, 0.62))
+    # 4. Forward Net Thrust vector ahead of spinner + twin blade-locked span thrust vectors at 0.60 R
+    thrust_grad = ((0.18, 0.86, 0.50, 0.34), (0.52, 1.00, 0.72, 0.70))
     thrust = [(tip_x + 0.04 + 0.34 * i / 24, hub[1], hub[2]) for i in range(25)]
     routes.append({
         "label": "Thrust", "points": thrust, "pulse": "thrust_pulse", "ribbon": "thrust_ribbon",
-        "radius": 0.011, "size": 0.025, "count": 3, "gradient": thrust_grad,
+        "radius": 0.011, "size": 0.025, "count": 3, "gradient": thrust_grad, "vertex_color_only": True,
+        "flow_style": style_thrust, "stage_indices": all_stages,
     })
-    for tag, sign_y in (("upper", 1.0), ("lower", -1.0)):
+    for tag, a0 in (("upper", blade_a_deg), ("lower", blade_a_deg + 180.0)):
         span_r = 0.60 * r_prop
-        pts = [(x_disk + 0.06 + 0.24 * i / 20, hub[1] + sign_y * span_r, hub[2]) for i in range(21)]
+        a_rad = math.radians(a0)
+        by = hub[1] + span_r * math.cos(a_rad)
+        bz = hub[2] + span_r * math.sin(a_rad)
+        pts = [(x_disk + 0.06 + 0.24 * i / 20, by, bz) for i in range(21)]
         routes.append({
             "label": f"Blade thrust {tag}", "points": pts, "pulse": "thrust_pulse", "ribbon": "thrust_ribbon",
-            "radius": 0.0065, "size": 0.017, "count": 2, "gradient": thrust_grad,
+            "radius": 0.0068, "size": 0.017, "count": 2, "gradient": thrust_grad, "vertex_color_only": True,
+            "flow_style": style_thrust, "stage_indices": all_stages,
+            "spin": prop_spin,
         })
 
     fire = c172p_firing_times(rest_crank_deg)
+    order = sorted(fire, key=fire.get)
+    cyl_stage = {cyl: idx for idx, cyl in enumerate(order)}
     glows = []
+    glow_stages = {}
     for cyl, t in fire.items():
         for k, (w0, w1) in enumerate(_looped_windows(t, t + 0.9)):
-            glows.append((f"Torque pulse cyl {cyl}" + (" (wrap)" if k else ""), "charge_power",
-                          (x_disk, hub[1], hub[2]), w0, w1, 0.065))
+            g_name = f"Torque pulse cyl {cyl}" + (" (wrap)" if k else "")
+            glows.append((g_name, "charge_power", (x_disk, hub[1], hub[2]), w0, w1, 0.068))
+            glow_stages[g_name] = [cyl_stage[cyl]]
 
     def drive_part(n):
         return (n.startswith("Prop__") or n.startswith("Crankshaft__") or n.startswith("StarterRing__")
@@ -3387,16 +3715,19 @@ def c172p_propeller_routes(bake, rest_crank_deg, prop_radius_mm, firewall_x_mm, 
     associated = [n for n in names if drive_part(n)]
     # The torque pulse glows at the hub inside the spinner: the dome and its bulkheads turn see-through.
     reveal = [n for n in associated if n.startswith("Prop__") and "spinner" in n.lower()]
-    stages = [{"progress": round(100 * t / DURATION), "label": f"Cylinder {cyl} power stroke",
-               "note": (f"Cylinder {cyl} fires; its power stroke drives flange torque into the propeller, "
-                        "accelerating the contracting slipstream and shedding helical blade-tip vortices.")}
-              for cyl, t in fire.items()]
+    stages = [{
+        "progress": round(100 * t / DURATION),
+        "label": f"Cylinder {cyl} power stroke",
+        "note": (f"Cylinder {cyl} fires; its power stroke pulses flange torque into the spinning McCauley blades, "
+                 "accelerating the contracting slipstream and corkscrewing blade-locked helical tip vortices aft."),
+    } for cyl, t in fire.items()]
     stages.sort(key=lambda s: s["progress"])
     return {
         "clip": "propeller-drive",
         "label": "Propeller thrust",
         "routes": routes,
         "glows": glows,
+        "glow_stages": glow_stages,
         "base_tracks": list(base_tracks),
         "degrees": 720,
         "associated": associated,
@@ -3404,9 +3735,8 @@ def c172p_propeller_routes(bake, rest_crank_deg, prop_radius_mm, firewall_x_mm, 
         "colors": {"slipstream_&_tip_vortices": "#38d9ff", "thrust": "#4ade80", "flange_torque": "#ff7a1a"},
         "description": ("The four power strokes (1-3-2-4) deliver crankshaft torque to the fixed-pitch McCauley "
                         "1C160/DTM7557 propeller (75 in diameter, 57 in pitch). Rotating airfoil blades draw air "
-                        "into a contracting streamtube, accelerate it aft with swirl, and shed twin helical "
-                        "blade-tip vortices; the momentum reaction produces forward thrust. Streamlines, tip "
-                        "vortices and thrust vectors are illustrative aerodynamics, not CFD."),
+                        "into a contracting streamtube, accelerate it aft with swirl, and shed blade-locked helical "
+                        "tip vortices; blade-span and net thrust vectors pull forward. Aerodynamics are illustrative, not CFD."),
         "stages": stages,
     }
 
@@ -3527,25 +3857,104 @@ def c172p_induction_routes(bake, centerlines_mm, anchors_mm, intake_valve_t, bas
     }
 
 
+def _c172p_piston_crown_tracker(bake, cyl, rest_crank_deg, base_tracks):
+    """Return ``(xy, z_roof, crown_z_fn, r_vol)`` for Cylinder ``cyl``'s deforming charge volume (glTF metres).
+
+    Uses the exact baked CAD piston translation track from ``base_tracks`` when available so the volume stays
+    welded to the moving piston crown (with a 3 mm anti-z-fighting gap); falls back to analytical Lycoming O-320
+    slider-crank kinematics (98.425 mm stroke, 165.1 mm conrod) when ``base_tracks`` omits piston tracks.
+    """
+    names = bake.names
+    barrel = _one(names, lambda n: n == f"Cylinder_{cyl}__nitrided_barrel", f"cylinder {cyl} barrel", "Four-stroke")
+    bc = bake.center(barrel)
+    bb_b = bake.bbox(barrel)
+    bank = 1.0 if bc[2] >= 0.0 else -1.0
+
+    # Combustion dome roof from the spark plug inserts when present, else 24 mm outboard of the barrel lip.
+    insert_name = f"Cylinder_{cyl}__spark_plug_insert_1_66796"
+    if insert_name in names:
+        z_roof = bake.center(insert_name)[2]
+    else:
+        z_roof = (bb_b.hi[2] if bank > 0 else bb_b.lo[2]) + bank * 0.024
+
+    piston_name = f"PistonRod_Cyl{cyl}__piston_forged_14D23912"
+    if piston_name in names and base_tracks:
+        p_idx = names[piston_name]
+        p_track = next((t for t in base_tracks if t[0] == p_idx and t[1] == "translation"), None)
+        if p_track is not None:
+            bb_p = bake.bbox(piston_name)
+            t0 = bake.transform(p_idx, "translation", (0.0, 0.0, 0.0))
+            crown_rest = bb_p.hi[2] if bank > 0 else bb_p.lo[2]
+            ts_k = [float(x) for x in p_track[2]]
+            # Offset 3 mm toward the combustion dome roof so the bottom cap never z-fights the piston crown.
+            zs_k = [crown_rest + (float(v[2]) - t0[2]) + bank * 0.003 for v in p_track[3]]
+
+            def crown_from_track(t):
+                tc = max(ts_k[0], min(ts_k[-1], t))
+                lo, hi = 0, len(ts_k) - 1
+                while lo + 1 < hi:
+                    mid = (lo + hi) // 2
+                    if ts_k[mid] <= tc:
+                        lo = mid
+                    else:
+                        hi = mid
+                dt = ts_k[hi] - ts_k[lo]
+                u = (tc - ts_k[lo]) / dt if dt > 1e-9 else 0.0
+                return zs_k[lo] + (zs_k[hi] - zs_k[lo]) * u
+
+            return (bc[0], bc[1]), z_roof, crown_from_track, 0.056
+
+    # Analytical Lycoming O-320 slider-crank fallback (stroke = 98.425 mm, conrod = 165.1 mm).
+    z_tdc = (bb_b.hi[2] if bank > 0 else bb_b.lo[2]) - bank * 0.001
+    stroke_m = 0.098425
+    rl_ratio = (stroke_m * 0.5) / 0.1651
+    fire_deg = FIRING_PHASE_DEG[cyl]
+
+    def crown_analytical(t):
+        crank_deg = (rest_crank_deg + 90.0 * t) % 720.0
+        phi = math.radians((crank_deg - fire_deg) % 720.0)
+        # Normalized stroke fraction: 0 at TDC, 1 at BDC (includes second-order conrod obliquity).
+        s_frac = 0.5 * (1.0 - math.cos(phi)) + 0.25 * rl_ratio * (1.0 - math.cos(2.0 * phi))
+        s_frac = max(0.0, min(1.0, s_frac))
+        return z_tdc - bank * (stroke_m * s_frac - 0.003)
+
+    return (bc[0], bc[1]), z_roof, crown_analytical, 0.056
+
+
 def c172p_four_stroke_routes(bake, rest_crank_deg, intake_valve_t, exhaust_valve_t, base_tracks=()):
     """C172P 720-degree four-stroke Otto cycle (power_section) synced to exact crank and cam timing.
 
     Shows all four thermodynamic strokes simultaneously across cylinders 1-3-2-4: cool cyan intake charge
     entering through open intake ports, golden compression, white-gold 25 deg BTDC ignition spark + fiery
     red-orange power expansion driving crankshaft torque, and amber exhaust scavenging out open exhaust ports.
+
+    Wave C upgrades: replaces static chamber spheres with piston-tracked deforming cylindrical gas volumes
+    whose axial height and midpoint expand/compress in exact lockstep with every moving piston crown across
+    Intake, Compression, Power, and Exhaust, plus luminous Fresnel plenum shading and 4-stage spotlighting.
     """
     names = bake.names
     system = "Four-stroke gas exchange"
     crank = _one(names, lambda n: n.startswith("Crankshaft__crankshaft"), "crankshaft", system)
     fire = c172p_firing_times(rest_crank_deg)
     sparks = c172p_spark_times(rest_crank_deg)
+    order = sorted(fire, key=fire.get)
+    cyl_stage = {cyl: idx for idx, cyl in enumerate(order)}
     port_r, port_sz = conduit_flow_radii(34.0, fill=0.64)
     routes = []
     glows = []
+    glow_stages = {}
+    volumes = []
     stroke_s = DURATION / 4.0  # 2.0 s per 180-deg stroke
 
+    grad_in = ((0.14, 0.80, 1.00, 0.42), (0.28, 0.92, 1.00, 0.68))
+    grad_ex = ((1.00, 0.86, 0.46, 0.78), (0.98, 0.42, 0.08, 0.62))
+    style_port = {"speed": 1.45, "density": 5.5, "pattern": "gas", "fresnel": 0.56}
+    all_stages = [0, 1, 2, 3]
+
     for cyl in FIRING_ORDER:
+        st_idx = [cyl_stage[cyl]]
         chamber = _c172p_chamber_center(bake, cyl)
+        xy_cyl, z_roof, crown_z_fn, r_vol = _c172p_piston_crown_tracker(bake, cyl, rest_crank_deg, base_tracks)
         in_port = bake.center(_one(names, lambda n, c=cyl: n == f"Cylinder_{c}__intake_port_gasket", f"cyl {cyl} intake port", system))
         ex_port = bake.center(_one(names, lambda n, c=cyl: n == f"Cylinder_{c}__exhaust_port_gasket", f"cyl {cyl} exhaust port", system))
         # Separate X planes for intake vs exhaust port throats (zero port crossing)
@@ -3558,35 +3967,62 @@ def c172p_four_stroke_routes(bake, rest_crank_deg, intake_valve_t, exhaust_valve
         t_ex0, t_ex1 = exhaust_valve_t[cyl]
         t_sp = sparks[cyl]
 
-        # 1. Intake port surge + cool cyan chamber fill
+        # 1. Intake port surge + expanding cool-cyan piston-tracked charge volume
         in_pts = [_lerp(in_port, in_entry, i / 12) for i in range(13)]
         for k, (w0, w1) in enumerate(_looped_windows(t_in0, t_in1)):
             routes.append({
                 "label": f"4-stroke intake cyl {cyl}" + (" (wrap)" if k else ""),
                 "points": in_pts, "pulse": "air_pulse", "ribbon": "air_ribbon",
                 "radius": port_r, "size": port_sz, "count": 2, "t_start": w0, "t_end": w1,
+                "gradient": grad_in, "vertex_color_only": True,
+                "flow_style": style_port, "stage_indices": st_idx,
             })
-            glows.append((f"Intake charge cyl {cyl}" + (" (wrap)" if k else ""), "charge_intake", chamber, w0, w1, 0.044, "sphere"))
+            volumes.append({
+                "label": f"Intake volume cyl {cyl}" + (" (wrap)" if k else ""),
+                "style": "charge_intake", "xy": xy_cyl, "z_roof": z_roof,
+                "crown_z_fn": crown_z_fn, "radius": r_vol, "t_start": w0, "t_end": w1,
+                "stage_indices": st_idx,
+            })
 
-        # 2. Compression stroke (golden volumetric chamber)
+        # 2. Compression stroke (golden-amber charge cylinder compressing toward combustion dome)
         for k, (w0, w1) in enumerate(_looped_windows(t_comp0, t_comp0 + stroke_s)):
-            glows.append((f"Compression cyl {cyl}" + (" (wrap)" if k else ""), "charge_compress", chamber, w0, w1, 0.036, "sphere"))
+            volumes.append({
+                "label": f"Compression volume cyl {cyl}" + (" (wrap)" if k else ""),
+                "style": "charge_compress", "xy": xy_cyl, "z_roof": z_roof,
+                "crown_z_fn": crown_z_fn, "radius": r_vol, "t_start": w0, "t_end": w1,
+                "stage_indices": st_idx,
+            })
 
-        # 3. Ignition spark (25 deg BTDC) + fiery power expansion
-        for k, (w0, w1) in enumerate(_looped_windows(t_sp, t_sp + 0.36)):
-            glows.append((f"4-stroke spark cyl {cyl}" + (" (wrap)" if k else ""), "spark", chamber, w0, w1, 0.024, "spark"))
+        # 3. Ignition spark (25 deg BTDC) at dome roof + expanding incandescent power volume
+        spark_pt = (xy_cyl[0], xy_cyl[1], z_roof)
+        for k, (w0, w1) in enumerate(_looped_windows(t_sp, t_sp + 0.38)):
+            g_name = f"4-stroke spark cyl {cyl}" + (" (wrap)" if k else "")
+            glows.append((g_name, "spark", spark_pt, w0, w1, 0.026, "spark"))
+            glow_stages[g_name] = st_idx
         for k, (w0, w1) in enumerate(_looped_windows(t_pow0, t_pow0 + stroke_s)):
-            glows.append((f"Power expansion cyl {cyl}" + (" (wrap)" if k else ""), "charge_power", chamber, w0, w1, 0.048, "sphere"))
+            volumes.append({
+                "label": f"Power volume cyl {cyl}" + (" (wrap)" if k else ""),
+                "style": "charge_power", "xy": xy_cyl, "z_roof": z_roof,
+                "crown_z_fn": crown_z_fn, "radius": r_vol, "t_start": w0, "t_end": w1,
+                "stage_indices": st_idx,
+            })
 
-        # 4. Exhaust scavenging stroke (amber chamber + exhaust port blowdown)
+        # 4. Exhaust scavenging stroke (sweeping warm-orange cylinder + exhaust port blowdown)
         ex_pts = [_lerp(ex_start, ex_port, i / 12) for i in range(13)]
         for k, (w0, w1) in enumerate(_looped_windows(t_ex0, t_ex1)):
             routes.append({
                 "label": f"4-stroke exhaust cyl {cyl}" + (" (wrap)" if k else ""),
                 "points": ex_pts, "pulse": "exhaust_pulse", "ribbon": "exhaust_ribbon",
                 "radius": port_r, "size": port_sz, "count": 2, "t_start": w0, "t_end": w1,
+                "gradient": grad_ex, "vertex_color_only": True,
+                "flow_style": style_port, "stage_indices": st_idx,
             })
-            glows.append((f"Exhaust scavenge cyl {cyl}" + (" (wrap)" if k else ""), "charge_exhaust", chamber, w0, w1, 0.040, "sphere"))
+            volumes.append({
+                "label": f"Exhaust volume cyl {cyl}" + (" (wrap)" if k else ""),
+                "style": "charge_exhaust", "xy": xy_cyl, "z_roof": z_roof,
+                "crown_z_fn": crown_z_fn, "radius": r_vol, "t_start": w0, "t_end": w1,
+                "stage_indices": st_idx,
+            })
 
     # Continuous crankshaft rotational torque cue at front journal
     crank_c = bake.center(crank)
@@ -3595,6 +4031,7 @@ def c172p_four_stroke_routes(bake, rest_crank_deg, intake_valve_t, exhaust_valve
             "label": f"Crankshaft torque {idx}",
             "points": _circle_arc_points((crank_c[0], 0.0, 0.0), 0.072, "x", a0, a1, steps=22),
             "pulse": "mech_belt_pulse", "ribbon": "mech_belt_ribbon", "radius": 0.0048, "size": 0.012, "count": 2,
+            "stage_indices": all_stages,
         })
 
     associated = [
@@ -3608,8 +4045,8 @@ def c172p_four_stroke_routes(bake, rest_crank_deg, intake_valve_t, exhaust_valve
     ]
     stages = [
         {"progress": round(100 * fire[cyl] / DURATION), "label": f"Cyl {cyl} power (1-3-2-4)",
-         "note": (f"Cylinder {cyl} ignites and expands while the other three cylinders simultaneously run "
-                  "intake, compression, and exhaust strokes across the 720-degree Otto cycle.")}
+         "note": (f"Cylinder {cyl}'s piston-tracked charge ignites and expands across the full 98.4 mm stroke while "
+                  "the other three cylinders simultaneously run intake, compression, and exhaust strokes.")}
         for cyl in FIRING_ORDER
     ]
     stages.sort(key=lambda s: s["progress"])
@@ -3618,6 +4055,8 @@ def c172p_four_stroke_routes(bake, rest_crank_deg, intake_valve_t, exhaust_valve
         "label": "Four-stroke gas exchange",
         "routes": routes,
         "glows": glows,
+        "glow_stages": glow_stages,
+        "volumes": volumes,
         "base_tracks": list(base_tracks),
         "degrees": 720,
         "associated": associated,
@@ -3628,8 +4067,9 @@ def c172p_four_stroke_routes(bake, rest_crank_deg, intake_valve_t, exhaust_valve
             "power_&_spark": "#ef4444",
             "exhaust": "#f97316",
         },
-        "description": ("Complete 720-degree four-stroke Otto cycle in 1-3-2-4 firing order: intake (cyan), "
-                        "compression (gold), spark & power expansion (red-orange), and exhaust scavenging (amber), "
+        "description": ("Complete 720-degree four-stroke Otto cycle in 1-3-2-4 firing order with piston-tracked "
+                        "deforming charge volumes: intake (expanding cyan), compression (compressing gold), "
+                        "25 deg BTDC spark & power expansion (fiery orange-red), and exhaust scavenging (sweeping amber) "
                         "synchronized with pistons, rods, crankshaft, and valves inside selectively ghosted barrels."),
         "stages": stages,
     }

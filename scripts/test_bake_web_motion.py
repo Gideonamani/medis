@@ -1401,6 +1401,136 @@ class TestWebSystemFlows(unittest.TestCase):
         self.assertIn("10-5217_updraft_air_body", by_id["controls-indicating"]["revealGhostIds"])
         self.assertIn("Induction__0552164-4_formed_housing_and_collars", by_id["controls-indicating"]["revealGhostIds"])
 
+    def test_wave_c_four_stroke_piston_tracked_volumes_expand_and_compress(self):
+        """Wave C four-stroke builds smooth piston-tracked cylindrical gas volumes spanning TDC to BDC."""
+        bake = c172p_propeller_fixture()
+        extra = [
+            ("Crankcase__Crankcase_Left_Half_72081", "crankcase", (-0.30, 0.0, -0.08), (0.50, 0.22, 0.14)),
+            ("Crankcase__Crankcase_Right_Half_72082", "crankcase", (-0.30, 0.0, 0.08), (0.50, 0.22, 0.14)),
+        ]
+        for cyl, (x, sign) in {1: (-0.18, 1), 2: (-0.24, -1), 3: (-0.36, 1), 4: (-0.42, -1)}.items():
+            extra.extend([
+                (f"Cylinder_{cyl}__nitrided_barrel", "cylinders", (x, 0.0, sign * 0.17), (0.14, 0.14, 0.17)),
+                (f"Cylinder_{cyl}__cast_head_LW-12416", "cylinders", (x, 0.0, sign * 0.29), (0.14, 0.14, 0.10)),
+                (f"Cylinder_{cyl}__intake_port_gasket", "cylinders", (x + 0.04, -0.06, sign * 0.26), (0.05, 0.02, 0.05)),
+                (f"Cylinder_{cyl}__exhaust_port_gasket", "cylinders", (x - 0.04, -0.06, sign * 0.26), (0.05, 0.02, 0.05)),
+                (f"Cylinder_{cyl}__intake_valve_17A23938", "cylinders", (x + 0.04, 0.01, sign * 0.26), (0.04, 0.04, 0.08)),
+                (f"Cylinder_{cyl}__exhaust_valve_17B23936", "cylinders", (x - 0.04, 0.01, sign * 0.26), (0.04, 0.04, 0.08)),
+                (f"Cylinder_{cyl}__spark_plug_insert_1_66796", "cylinders", (x, 0.04, sign * 0.285), (0.02, 0.02, 0.02)),
+            ])
+        for name, grp, pos, scl in extra:
+            if name not in bake.names:
+                idx = len(bake.doc["nodes"])
+                bake.doc["nodes"].append({"name": name, "mesh": 0, "translation": list(pos), "scale": list(scl)})
+                bake.scene["nodes"].append(idx)
+                bake.names[name] = idx
+                bake.parts.append({"id": name, "group": grp})
+
+        appended = bwm.Bake.for_existing_document(bake.doc, bake.binary, bake.parts)
+        builder = wsf.SystemFlowBuilder(appended)
+        in_win = {1: (4.0, 6.0), 3: (6.0, 8.0), 2: (0.0, 2.0), 4: (2.0, 4.0)}
+        ex_win = {1: (2.0, 4.0), 3: (4.0, 6.0), 2: (6.0, 8.0), 4: (0.0, 2.0)}
+        flow = wsf.c172p_four_stroke_routes(appended, 30.0, in_win, ex_win)
+        self.assertGreaterEqual(len(flow["volumes"]), 16)
+        builder.build_routed_flow(flow)
+        builder.finalize_systems()
+
+        # Verify volume meshes have NORMAL + TEXCOORD_0 + plenum flow_style and animate axial Z scale.
+        vol_nodes = [
+            (i, n) for i, n in enumerate(appended.doc["nodes"])
+            if (n.get("extras") or {}).get("motion_helper") == "airflow-four-stroke"
+            and " volume cyl " in n["name"]
+        ]
+        self.assertGreaterEqual(len(vol_nodes), 16)
+        tagged = {s for _, n in vol_nodes for s in n["extras"].get("stage_indices", [])}
+        self.assertEqual(tagged, {0, 1, 2, 3})
+        anim = next(a for a in appended.doc["animations"] if a["name"] == "airflow-four-stroke")
+        anim_by_node = {}
+        for ch in anim["channels"]:
+            anim_by_node.setdefault(ch["target"]["node"], set()).add(ch["target"]["path"])
+        for idx, node in vol_nodes:
+            self.assertEqual(node["extras"]["flow_style"]["pattern"], "plenum")
+            prim = appended.doc["meshes"][node["mesh"]]["primitives"][0]
+            self.assertIn("NORMAL", prim["attributes"])
+            self.assertIn("TEXCOORD_0", prim["attributes"])
+            self.assertTrue({"translation", "scale"} <= anim_by_node[idx])
+
+        # Verify slider-crank volume length strictly stretches from TDC to BDC across a power stroke.
+        pow_vol = next(v for v in flow["volumes"] if v["label"] == "Power volume cyl 3")
+        h_start = abs(pow_vol["z_roof"] - pow_vol["crown_z_fn"](pow_vol["t_start"]))
+        h_end = abs(pow_vol["z_roof"] - pow_vol["crown_z_fn"](pow_vol["t_end"]))
+        self.assertGreater(h_end - h_start, 0.085)
+
+    def test_wave_c_propeller_tip_vortices_and_blade_thrust_spin_with_blades(self):
+        """Wave C propeller-drive spins Tip vortex 1/2 and Blade thrust ribbons 2 full turns locked to blades."""
+        bake = c172p_propeller_fixture()
+        idx = len(bake.doc["nodes"])
+        bake.doc["nodes"].append({
+            "name": "Prop__1C160_DTM7557_Blade_A_Tip_Stripe_White", "mesh": 0,
+            "translation": [0.186, 0.776, 0.436], "scale": [0.02, 0.06, 0.04],
+        })
+        bake.scene["nodes"].append(idx)
+        bake.names["Prop__1C160_DTM7557_Blade_A_Tip_Stripe_White"] = idx
+        bake.parts.append({"id": "Prop__1C160_DTM7557_Blade_A_Tip_Stripe_White", "group": "propeller"})
+        appended = bwm.Bake.for_existing_document(bake.doc, bake.binary, bake.parts)
+        builder = wsf.SystemFlowBuilder(appended)
+        flow = wsf.c172p_propeller_routes(appended, 30.0, 952.5, -790.0, 1)
+        builder.build_routed_flow(flow)
+        builder.finalize_systems()
+
+        anim = next(a for a in appended.doc["animations"] if a["name"] == "propeller-drive")
+        animated_paths = {}
+        for ch in anim["channels"]:
+            name = appended.doc["nodes"][ch["target"]["node"]]["name"]
+            animated_paths.setdefault(name, set()).add(ch["target"]["path"])
+        for ribbon_name in (
+            "Tip vortex 1 ribbon", "Tip vortex 2 ribbon",
+            "Blade thrust upper ribbon", "Blade thrust lower ribbon",
+        ):
+            self.assertEqual(animated_paths.get(ribbon_name), {"rotation", "translation"}, ribbon_name)
+
+        # Tip vortex 1 starts at Blade A's exact rest angle (~29.3 deg).
+        v1 = next(r for r in flow["routes"] if r["label"] == "Tip vortex 1")
+        p0 = v1["points"][0]
+        a0 = math.degrees(math.atan2(p0[2], p0[1]))
+        self.assertAlmostEqual(a0, math.degrees(math.atan2(0.436, 0.776)), places=2)
+        self.assertEqual(v1["spin"]["turns"], 2.0)
+
+    def test_wave_c_ignition_two_tone_magnetos_and_exhaust_thermal_decay(self):
+        """Wave C distinguishes Left vs Right magnetos with electric pattern/halos and thermal-decay exhaust."""
+        # 1. Ignition: smooth fixture leads originate from both left and right Slick 4371 magnetos.
+        bake, lines = c172p_ignition_fixture()
+        appended = bwm.Bake.for_existing_document(bake.doc, bake.binary, bake.parts)
+        builder = wsf.SystemFlowBuilder(appended)
+        times = wsf.c172p_spark_times(30.0)
+        flow = wsf.c172p_ignition_routes(appended, lines, times)
+        builder.build_routed_flow(flow)
+        builder.finalize_systems()
+
+        pulse_styles = {r["pulse"] for r in flow["routes"]}
+        self.assertEqual(pulse_styles, {"mag_left_pulse", "mag_right_pulse"})
+        self.assertEqual(len(flow["accent_glows"]), 8)
+        ign_helpers = [n for n in appended.doc["nodes"] if (n.get("extras") or {}).get("motion_helper") == "ignition-and-spark"]
+        self.assertEqual({s for n in ign_helpers for s in n["extras"].get("stage_indices", [])}, {0, 1, 2, 3})
+        lead_rib = next(n for n in ign_helpers if n["name"] == "Voltage cyl 1 upper ribbon")
+        self.assertEqual(lead_rib["extras"]["flow_style"]["pattern"], "electric")
+
+        # 2. Exhaust: multi-stop thermal-decay gradients + blowdown flash spheres + stage spotlighting.
+        ebake, elines = c172p_exhaust_fixture()
+        eapp = bwm.Bake.for_existing_document(ebake.doc, ebake.binary, ebake.parts)
+        ebuilder = wsf.SystemFlowBuilder(eapp)
+        windows = wsf.c172p_valve_windows(exhaust_lift(), 30.0)
+        eflow = wsf.c172p_exhaust_routes(eapp, elines, windows)
+        ebuilder.build_routed_flow(eflow)
+        ebuilder.finalize_systems()
+
+        riser1 = next(r for r in eflow["routes"] if r["label"] == "Exhaust gas cyl 1")
+        self.assertEqual(len(riser1["gradient"]), 3)
+        self.assertTrue(riser1["vertex_color_only"])
+        self.assertEqual(len([g for g in eflow["accent_glows"] if not g[0].endswith("(wrap)")]), 4)
+        ex_helpers = [n for n in eapp.doc["nodes"] if (n.get("extras") or {}).get("motion_helper") == "exhaust-flow"]
+        self.assertEqual({s for n in ex_helpers for s in n["extras"].get("stage_indices", [])}, {0, 1, 2, 3})
+
     def test_gradient_ribbon_default_is_unchanged_for_earlier_clips(self):
         """Opt-in only: a route that does not ask for vertex-colour-only keeps the style factor (Wave 1 clips)."""
         builder, appended = self._wave2_builder()
