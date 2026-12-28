@@ -89,6 +89,10 @@ The rear sheet has a small relief for the ignition harness clamp on the rear cyl
 
 Not modelled: the staples, and the perforated piece on the port front baffle in Fig. 42. The photographed sheets reach about 20 to 28 mm further forward and aft of the cylinders than the model's.
 
+### Oil drains
+
+`1000292206` shows a blue fitting at the lower aft corner of cylinders 1 and 3, on the intake side of the head, with a pale tube turning inboard behind the intake pipe. The shared cylinder drew it at the other corner, beside the exhaust port, on `illustrative` evidence only. The O-360-A4M now has its drains on the intake side (`ROCKER_DRAIN_ON_INTAKE` in its `interfaces.py`), so both Archers do. Where the tubes enter the sump is `reconstructed`: no photograph here shows it.
+
 ## 5. Interfaces
 
 - Firewall edge: leaning, upper edge at X -950 ([01](01_pa28_181_powerplant_dossier.md) section 3): the half-width is Piper's. The crown is at 275 (Piper's figure: 324.9) and the belly at -598 (figure: -514), so the 65845-05 sheet is drawn to the Archer III's own outline. The mount's five bolts are the Archer II's, but the lower two are 38 mm lower.
@@ -115,17 +119,51 @@ Not modelled: the staples, and the perforated piece on the port front baffle in 
    The best angles are 0 to 1.5 degrees, and the crown stays about 50 mm low at every one. The fit's level line can be trusted: it finds the parked aircraft 5.3 to 5.5 degrees nose-up at those angles, and the Cadet manual's Fig. 2-1 draws the static ground line 5.3 degrees from the waterlines. The seam comes out within about 0.5 degrees of level. The firewall does lean, and is drawn so: see [01](01_pa28_181_powerplant_dossier.md) section 3. The aircraft photographs cannot show that by themselves (misfit 53.0 upright, 54.8 at 7.2 degrees). The crown and belly heights stay unresolved.
 8. The photographed aircraft's national flag and registration are left off on purpose.
 9. Oil door: photographed at about X -665 with its hinge inboard, while the engine model's filler stands at X -475. One of the two is wrong; the door was drawn where it was measured.
-10. Seen when the finished model was rendered from the solved camera of `1000292206` and set beside it, not yet changed:
-    - The heater hoses loop down past the tailpipe with the cowling off, and one is wrapped in foil. The model's take a shorter way above it.
-    - The heat valve box looks lower on the firewall than the model's.
-    - The mount's lower feet are about 40 to 75 mm lower ([01](01_pa28_181_powerplant_dossier.md) section 3).
+10. Everything marked **open** in section 8.
 
 ## 7. Checks of 28 December 2026
 
-Both Archers, after the firewall was leaned, the Archer III's exhaust rebuilt, the rocker covers let through the side baffles and the mount's feet moved out.
+Both Archers, after the firewall was leaned, the Archer III's exhaust rebuilt, the rocker covers let through the side baffles the mount's feet moved out and the oil drains moved to the intake side.
 
 | Check | Archer II | Archer III |
 |---|---|---|
-| Overlaps at rest over 1 mm³, airframe parts against each other and the engine | 2,229 nearby pairs, none unintended | 2,489 nearby pairs, none unintended |
-| Takedown sweep (`check_explode_paths.py`) | 4,345 pairs: no hit on the way, at the end or at rest; 8 accepted contacts | 4,675 pairs: the same |
+| Overlaps at rest over 1 mm³, airframe parts against each other and the engine | 2,215 nearby pairs, none unintended | 2,473 nearby pairs, none unintended |
+| Takedown sweep (`check_explode_paths.py`) | 4,299 pairs: no hit on the way, at the end or at rest; 8 accepted contacts | 4,621 pairs: the same |
 | Reopened GLB | 12 views, 6 close-ups | The same, and one from the solved camera beside `1000292206` |
+
+## 8. Cowling-off checklist
+
+[The checklist](../../../skills/firewall-forward-review/cowling-off-checklist.md), run on 28 December 2026 against `1000292206` (starboard, enlarged, and the model rendered from its solved camera). The other cowling-off photographs show three other Archer IIIs; what they add is marked with their number, by eye only. Positions are good to about 25 mm.
+
+**Match:** ring gear, belt and alternator place (A); crankcase, pushrod tubes (B); number, place and outline of the rocker covers, their fit in the sheets, the seam, the folded rear corner, the seal in two lengths (C); exhaust flanges and stacks, intake pipes' number and side, drain fittings and tubes (D); stacks into two mufflers, sprung joint, tailpipe's line and exit (E); magneto, vacuum pump and breather place (G); mount tubes, five feet and their distance from the edge (I); firewall outline (J).
+
+| Zone | Part | Photograph | Model | Result | Action |
+|---|---|---|---|---|---|
+| D | Oil drain fittings, 1 and 3 | Aft lower corner, intake side, blue | Forward lower corner, exhaust side, brass | Wrong side | **Fixed** |
+| D | Oil drain tubes | Turn inboard behind the intake pipe | Ran down outside | Differs | **Fixed** |
+| D | Lower plug leads | Blue; hang in a loop below each cover, tied along the bottom of the covers | Black; go inboard at once | Differs | Open: new lead routes |
+| C | Lead clamp | White, on the **bottom** screw of both covers | On the **top** screw of the rear cover | Wrong place | Open: with the lead routes. The sheet's relief goes too |
+| C | Rocker covers | Chromed, blue label. Painted grey in `-202` to `-204` | Gold | Colour differs | Open: the colour is the shared engine's. Chrome is this owner's choice |
+| C | Side sheets | 20 to 28 mm longer fore and aft; seal stapled, and standing above the sheet | Shorter; no staples; seal lies on the sheet | Differs | Open: needs the rear wall moved aft |
+| D | Bottom tie rod | None seen under the starboard cylinders | One across | Cannot tell | Open: 761-898 Fig. 42 lists two; this aircraft may lack them |
+| D | Primer line, temperature probe | Thin lines at the front intake and exhaust | None | Missing | Open |
+| A | Alternator | Dark body | Red band | Colour differs | Open: shared accessory. The Archer III's is a 28 V unit |
+| D | Forward cylinder's intake elbow | A wide open metal elbow under it, facing aft | None | Missing | Open: what it belongs to is not known |
+| F | Heater hose from the shroud | Two hoses from the firewall, joined and wrapped in foil, looping down past the tailpipe to the front | One, above the tailpipe | Differs | Open: largest visible difference left |
+| F | Heat valve box | Low on the firewall | About a hand's width higher | Differs | Open |
+| E | Tailpipe hanger | Clamp and link to the mount's lower foot | One strap | Differs | Open |
+| G | Oil filler | Brown tube, yellow cap, leaning aft at about 30 degrees, cap outboard | Pale tube, grey cap, about 20 degrees | Differs | Open: with the oil door (item 9) |
+| G | Plug leads behind the engine | Blue bundle, tied to the mount's middle tube | Black, loose, short | Differs | Open: with the lead routes |
+| H | Oil cooler lines | `-204`: orange sleeves, blue fittings at both ends of the cooler | Orange, blue | Match by eye | Port side: no solved camera |
+| H | Hoses with orange sleeves | At least five between engine and firewall | Three | Missing | Open |
+| I | Nose gear steering rods, springs, strut | Under the mount | Strut tube only | Missing | Open: airframe parts |
+| I | Lines tied to the mount | Clamps on three tubes | None | Missing | Open |
+| J | Relay or starter unit, vacuum regulator, black box low down | On the starboard half | Bare | Missing | Open: 761-898 has to name them |
+| J | Seal strip and fasteners round the edge | Brown strip, screws about 130 mm apart | Plain edge | Missing | Open |
+| J | Stiffeners pressed in the sheet | Two across | Flat | Missing | Open |
+| J | Brake fluid reservoir | `-204`: black bottle on the port half | White cylinder | Colour differs | Open |
+| - | Flag and registration | Yes | No | - | Left off on purpose |
+
+The colours in earlier review pictures were wrong: the exporter gave parts each other's materials (a black mount came out as bright steel). `scripts/render_pa28_review.py` now exports plain colours. Compare colours only in pictures made after that.
+
+**Takeaway:** a filled list found 21 differences in one pass where remarks had found four, and the overlap checks cannot find any of them: a part on the wrong side can be perfectly clear of everything.

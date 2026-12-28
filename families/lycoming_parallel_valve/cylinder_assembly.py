@@ -65,6 +65,7 @@ class RockerBoxLayout:
     cover_depth: float
     shroud_end: float | None = None
     clearance_review: bool = False
+    drain_on_intake: bool = False  # which side of the head the rocker box drains from; False is the first reconstruction
 
 
 BASELINE_ROCKER_BOX = RockerBoxLayout(
@@ -83,6 +84,8 @@ RAISED_ROCKER_BOX = RockerBoxLayout(
 
 
 CLEARANCE_REVIEW_ROCKER_BOX = replace(RAISED_ROCKER_BOX, clearance_review=True)
+# The O-360-A4M's heads as photographed: see `ROCKER_DRAIN_ON_INTAKE` in its interfaces.
+INTAKE_DRAIN_ROCKER_BOX = replace(CLEARANCE_REVIEW_ROCKER_BOX, drain_on_intake=True)
 # Pushrod cup relief on the rockers (see _rocker_arm): cone half-angle (deg), radius at the
 # ball centre and depth (mm) below it.
 ROCKER_CUP_FLARE_DEG = 20.0
@@ -221,9 +224,9 @@ _BASELINE_DRAIN = tuple((47, y + S.head_rocker_box_offset, ROCKER_FACE - z) for 
 def drain_connector(layout=BASELINE_ROCKER_BOX):
     """Local outlet tip of the MS20823-6D rocker drain elbow and its outward axis."""
     if layout.clearance_review:
-        face, axis = _review_drain_seat()
+        face, axis = _review_drain_seat(layout)
         face += BOX.position
-        outlet_dir = (axis + bd.Vector(0, 0, 1)).normalized()
+        outlet_dir = _review_drain_outlet(layout)
         return face + axis * 5 + outlet_dir * 13, outlet_dir
     inner, tip = (bd.Vector(p) for p in _BASELINE_DRAIN)
     return tip, (tip - inner).normalized()
@@ -412,7 +415,7 @@ def _head(layout=BASELINE_ROCKER_BOX, head_lift=0.0):
         for cutter in cuts:
             head = head - cutter
     if layout.clearance_review:
-        head = _review_drain_mount(head)
+        head = _review_drain_mount(head, layout)
     # Machine the continuous barrel seat and chamber after the exterior pads are fused.
     # A pad that crosses the seat during casting reconstruction is trimmed back here.
     head = head - _cylinder(PILOT_RADIUS, start - 1, CHAMBER_START)
@@ -715,14 +718,20 @@ def _cover(depth=BASELINE_ROCKER_BOX.cover_depth, gasket_inset=0):
     ]
 
 
-def _review_drain_seat():
-    face = bd.Vector(S.review_rocker_drain_x, -S.review_rocker_drain_outboard_y,
+def _review_drain_seat(layout=CLEARANCE_REVIEW_ROCKER_BOX):
+    side = -1.0 if layout.drain_on_intake else 1.0  # the intake port is at local -X
+    face = bd.Vector(side * S.review_rocker_drain_x, -S.review_rocker_drain_outboard_y,
                      BOX_FACE - S.review_rocker_drain_face_recess)
     return face, bd.Vector(0, -1, 0)
 
 
-def _review_drain_mount(head):
-    face, axis = _review_drain_seat()
+def _review_drain_outlet(layout=CLEARANCE_REVIEW_ROCKER_BOX):
+    """Way out of the elbow: down and outboard, or on the intake side down and away from the intake port."""
+    return bd.Vector(-1, -1, 0).normalized() if layout.drain_on_intake else bd.Vector(0, -1, 1).normalized()
+
+
+def _review_drain_mount(head, layout=CLEARANCE_REVIEW_ROCKER_BOX):
+    face, axis = _review_drain_seat(layout)
     face += BOX.position
     pilot = S.review_rocker_drain_pilot_dia / 2
     passage = S.review_rocker_drain_passage_dia / 2
@@ -732,12 +741,12 @@ def _review_drain_mount(head):
     return head.fuse(boss).cut(pilot_cut, oil_way)
 
 
-def _review_drain_elbow():
-    face, axis = _review_drain_seat()
+def _review_drain_elbow(layout=CLEARANCE_REVIEW_ROCKER_BOX):
+    face, axis = _review_drain_seat(layout)
     pilot_r = S.review_rocker_drain_pilot_dia / 2
     bore_r = S.review_rocker_drain_passage_dia / 2
     bend = face + axis * 5
-    outlet_dir = (axis + bd.Vector(0, 0, 1)).normalized()
+    outlet_dir = _review_drain_outlet(layout)
     outlet = bend + outlet_dir * 13
     pilot = _between(pilot_r, face - axis * 7, bend)
     hex_body = C.locate(hex_head(13, 4.5, chamfer_top=.35), face, axis)
@@ -767,10 +776,11 @@ def _head_dress(layout=BASELINE_ROCKER_BOX):
                 stud = _between(3.15, (bolt_x, mouth[1] + 8, bolt_z), (bolt_x, mouth[1] - 9, bolt_z))
                 yield label_shape(stud, f"exhaust_pad_stud_{index}", Palette.DARK_STEEL)
     drain = (
-        _review_drain_elbow().moved(BOX) if layout.clearance_review
+        _review_drain_elbow(layout).moved(BOX) if layout.clearance_review
         else _between(5.8, *_BASELINE_DRAIN, 3)
     )
-    yield _named_solid(drain, "rocker_oil_drain_elbow_MS20823-6D", Palette.BRASS_FITTING)
+    yield _named_solid(drain, "rocker_oil_drain_elbow_MS20823-6D",
+                       Palette.AN_BLUE if layout.drain_on_intake else Palette.BRASS_FITTING)
 
 
 def _named_solid(shape, name, color):

@@ -40,6 +40,7 @@ class Palette:
     # Bearing & bronze alloys
     BEARING_BRONZE = "#b88a4a"      # Bronze bushings (small-end rod, guides)
     BEARING_SHELL = "#a6adb5"       # Tri-metal main/rod bearing shells
+    AN_BLUE = "#1f5fa8"             # Blue-anodised aluminium AN and MS fittings
     BRASS_FITTING = "#c9a23f"       # AN brass fittings, fuel/oil elbows
 
     # Accessories, fasteners & callout accents

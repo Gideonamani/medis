@@ -35,6 +35,7 @@ from families.lycoming_parallel_valve.valvetrain.camshaft import build_valvetrai
 from families.lycoming_parallel_valve.cranktrain.crankshaft import build_crankshaft
 from families.lycoming_parallel_valve.cylinder_assembly import (
     CLEARANCE_REVIEW_ROCKER_BOX,
+    INTAKE_DRAIN_ROCKER_BOX,
     build_cylinder_assembly,
     cylinder_mount_pose,
 )
@@ -171,12 +172,12 @@ def group_valvetrain(crank_deg: float = 30.0) -> list[bd.Shape]:
     return _flat([build_valvetrain(crank_deg)], "Valvetrain")
 
 
-def cylinder_parts(crank_deg: float, head_lift: float = 0.0) -> list[bd.Shape]:
+def cylinder_parts(crank_deg: float, head_lift: float = 0.0, drain_on_intake: bool = False) -> list[bd.Shape]:
     """One cylinder assembly's solids at its own origin, with their own labels: an engine has the same four, and so have
     all engines whose heads stand as far out (`CylinderStation.head_lift`)."""
     base = build_cylinder_assembly(
-        None, cover=True, piston=False, crank_deg=crank_deg, hardware=True, rocker_layout=CLEARANCE_REVIEW_ROCKER_BOX,
-        head_lift=head_lift,
+        None, cover=True, piston=False, crank_deg=crank_deg, hardware=True, head_lift=head_lift,
+        rocker_layout=INTAKE_DRAIN_ROCKER_BOX if drain_on_intake else CLEARANCE_REVIEW_ROCKER_BOX,
     )
     return _leaves(base, bd.Location())
 
@@ -194,7 +195,8 @@ def group_pistons_and_cylinders(crank_deg: float = 30.0, engine_id: str = D2J_ID
                                 numbers: PartNumbers = ()) -> list[bd.Shape]:
     """Each bank's piston and rod, then its cylinder, in cylinder order (pistons from the engine's spec)."""
     stations = variant(engine_id).interfaces.CYLINDERS
-    base_cyl = bd.Compound(children=shared(cylinder_parts, crank_deg, stations[1].head_lift))
+    drain = (True,) if getattr(variant(engine_id).interfaces, "ROCKER_DRAIN_ON_INTAKE", False) else ()
+    base_cyl = bd.Compound(children=shared(cylinder_parts, crank_deg, stations[1].head_lift, *drain))
     from engines.lycoming_o320_d2j import harness_routes as HR
 
     # A top harness clip's STD-1874 replaces the STD-1925 at its cover hole; the harness group carries it.
@@ -250,9 +252,10 @@ def group_accessories(engine_id: str = D2J_ID) -> list[bd.Shape]:
     ]
 
 
-def group_induction_and_drains(head_lift: float = 0.0, numbers: PartNumbers = ()) -> list[bd.Shape]:
+def group_induction_and_drains(head_lift: float = 0.0, numbers: PartNumbers = (),
+                               drain_routes: tuple = ()) -> list[bd.Shape]:
     A = accessories_and_plumbing
-    return renumbered([*A.build_intake_runners_and_hardware(head_lift), *A.build_oil_drainback_tubes(head_lift)], numbers)
+    return renumbered([*A.build_intake_runners_and_hardware(head_lift), *A.build_oil_drainback_tubes(head_lift, drain_routes)], numbers)
 
 
 def group_ipc_hardware(engine_id: str = D2J_ID) -> list[bd.Shape]:
@@ -387,7 +390,7 @@ def standalone_groups(
         *(core if include_core_and_cylinders else []),
         ("sump_and_carburetor", group_sump_and_carburetor, (v.spec.carb_depth, numbers)),
         ("accessories", group_accessories, (engine_id,)),
-        ("induction_and_drains", group_induction_and_drains, (lift, numbers)),
+        ("induction_and_drains", group_induction_and_drains, (lift, numbers, *([v.interfaces.DRAIN_ROUTES] if hasattr(v.interfaces, "DRAIN_ROUTES") else []))),
         ("harness", group_harness, (engine_id,)),
         *([("fuel_pump", group_fuel_pump, (crank_deg, engine_id, include_core_and_cylinders))]
           if fuel_pump_drive(engine_id) else []),

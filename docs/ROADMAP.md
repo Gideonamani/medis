@@ -134,7 +134,7 @@ The owner's first questions: what is needed, where is it found, how is it organi
 | 2. Break down | Parts catalogue figures and tables | Part roles, part names with numbers | The parts list read from the catalogue and compared with the model's parts |
 | 3. Fit together | Mating faces, bolts, axes, hoses | `interfaces.py`, intended contacts, explode order | One list of which part joins which, and how, so a moved face shows everything that must follow |
 | 4. Shape | Dimensions and photographs | [Photo to CAD](../skills/photo-to-cad/SKILL.md), [measured casting](../skills/measured-casting/SKILL.md), evidence tag on every number | A kept tool that solves several photographs together and lays the model over them |
-| 5. Check and publish | The finished model | Overlap, takedown and motion checks, visual review, release records | One command that runs the stages, stops at set points and says what it needs |
+| 5. Check and publish | The finished model | [Cowling-off checklist](../skills/firewall-forward-review/cowling-off-checklist.md), overlap, takedown and motion checks, visual review, release records | One command that runs the stages, stops at set points and says what it needs |
 
 **What the Archers taught.** The Archer III's exhaust was modelled wrongly because its parts catalogue arrived after the model did (stage 1). Its shape came right only when three photographs were solved together (stage 4), and that code was never kept. A leaning firewall touches the mount, both cowlings and every firewall part (stage 3).
 

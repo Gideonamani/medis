@@ -70,6 +70,16 @@ CLOSEUPS = {
 NAMES = {"archer2": "Archer II (S/N 28-8190001)", "archer3": "Archer III (S/N 2890206 and up)"}
 
 
+def plain_colour(solid):
+    """A copy with its label and colour and no material. `bd.export_gltf` gives parts each other's materials when only some
+    have one: the black engine mount came out as polished steel."""
+    import build123d as bd
+
+    copy = bd.Solid(solid.wrapped)
+    copy.label, copy.color = solid.label, solid.color
+    return copy
+
+
 def export(out: Path, variant: str = "archer2") -> dict[str, Path]:
     import build123d as bd
 
@@ -90,7 +100,7 @@ def export(out: Path, variant: str = "archer2") -> dict[str, Path]:
             eng.extend(cached_list(f"o360_a4m_{gname}", fn, *args))
         items = pa28_installation_parts(include_cowling=True, include_engine=True, engine_parts=eng, variant=variant)
 
-    solids = [i.solid for i in items]
+    solids = [plain_colour(i.solid) for i in items]
     paths = {"on": out / "pa28_cowled.glb", "off": out / "pa28_uncowled.glb"}
     bd.export_gltf(
         bd.Compound(label="PA28_181_cowled", children=solids),

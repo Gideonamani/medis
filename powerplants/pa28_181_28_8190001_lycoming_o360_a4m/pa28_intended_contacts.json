@@ -188,24 +188,6 @@
       "reason": "Welded exhaust riser stubs into 2-bolt cylinder port flanges"
     },
     {
-      "a": "Exhaust__",
-      "b": "68759_oil_drain_tube_",
-      "max_mm3": 550,
-      "reason": "Exhaust port flange stud boss adjacent to #1 oil drainback tube"
-    },
-    {
-      "a": "Exhaust__",
-      "b": "68760_oil_drain_tube_",
-      "max_mm3": 550,
-      "reason": "Exhaust port flange stud boss adjacent to #2 oil drainback tube"
-    },
-    {
-      "a": "Exhaust__",
-      "b": "68761_oil_drain_tube_",
-      "max_mm3": 550,
-      "reason": "Exhaust port flange stud boss adjacent to #3/#4 oil drainback tubes"
-    },
-    {
       "a": "Exhaust__62892_03_Riser_Cyl2_LH_Fwd",
       "b": "70485_induction_pipe_cyl_2",
       "max_mm3": 450,
@@ -316,20 +298,6 @@
       "reason": "Adjacent flexible SCAT ducts touching where they cross outboard of aft muffler (0.46 cm3)"
     },
     {
-      "a": "Plumbing__63633_89_Cabin_Fresh_SCAT_Hose",
-      "b": "68760_oil_drain_tube_",
-      "max_mm3": 400,
-      "residual": true,
-      "reason": "Fresh-air SCAT duct grazes #2 oil drainback tube (0.35 cm3)"
-    },
-    {
-      "a": "Plumbing__63633_89_Cabin_Fresh_SCAT_Hose",
-      "b": "STD-2180_drain_hose_",
-      "max_mm3": 320,
-      "residual": true,
-      "reason": "Fresh-air SCAT duct grazes #2 drain hose (0.27 cm3)"
-    },
-    {
       "a": "Exhaust__62",
       "b": "Cylinder_",
       "max_mm3": 200,
@@ -424,12 +392,6 @@
       "b": "Plumbing__Archer_III_Oil_Cooler_",
       "max_mm3": 50,
       "reason": "Archer III: hose ends seated on the cooler's fittings"
-    },
-    {
-      "a": "Mount__66662_14_Engine_Mount_Truss",
-      "b": "STD-2180_drain_hose_cyl_4",
-      "max_mm3": 30,
-      "reason": "Residual: the mount's tube to the lower port foot grazes the rubber drain hose of cylinder 4 at its cup (3 mm3 on the Archer II, 23 on the Archer III); a real hose is pressed aside"
     }
   ]
 }
