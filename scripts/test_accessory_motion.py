@@ -8,7 +8,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from bake_accessory import ACCESSORIES, Spin, spin_angles  # noqa: E402
+from accessory_motion import Accessory, path  # noqa: E402
+from bake_accessory import ACCESSORIES, Spin, explode_tracks, operating_tracks, rotate, spin_angles  # noqa: E402
 from slick_lesson import simulate  # noqa: E402
 
 
@@ -23,6 +24,41 @@ class SpinAngles(unittest.TestCase):
 
     def test_psh5bd_is_defined(self):
         self.assertEqual(ACCESSORIES["bendix-psh5bd-carburetor"].issue, 353)
+
+
+class CombinedMotion(unittest.TestCase):
+    """glTF is in metres: CAD X is its X, CAD Y is minus its Z and CAD Z is its Y."""
+
+    @staticmethod
+    def place(tracks, i, point):
+        values = {channel: v for _, channel, _, v, _ in tracks}
+        turned = rotate(values["rotation"][i], point)
+        return tuple(a + b for a, b in zip(turned, values.get("translation", [(0, 0, 0)] * (i + 1))[i]))
+
+    def test_a_planet_turns_on_itself_and_rides_its_carrier(self):
+        def about(x, degrees, **kw):
+            return Spin("planet", x, (1, 0, 0), 0, angles=((0.0, 0.0), (1.0, degrees)), **kw)
+
+        planet = about((0, 0, 10), -180.0, carrier=about((0, 0, 0), 90.0))
+        tracks = list(operating_tracks(Accessory("m", "t", 0, "", spins=(planet,)), {"planet": 0}, 4))
+        middle, rim = (self.place(tracks, 4, (0, r, 0)) for r in (0.010, 0.012))
+        for got, want in ((middle, (0, 0, 0.010)), (rim, (0, 0, 0.008))):  # a quarter turn about X carries Z to minus Y; half a turn back points it inward
+            for a, b in zip(got, want):
+                self.assertAlmostEqual(a, b)
+
+    def test_an_unscrewing_part_turns_until_it_is_free(self):
+        move = path("bolt", (0.0, (0, 0, 0)), (0.5, (-20, 0, 0)), (1.0, (-20, 0, -5)))
+        move = type(move)(move.pattern, move.vector, move.start, move.end, move.via, lead=40.0, free=10.0)
+        turns = next(v for _, channel, _, v, _ in explode_tracks(Accessory("m", "t", 0, "", explode=(move,)), {"bolt": 0}) if channel == "rotation")
+        self.assertAlmostEqual(turns[-1][0], -math.sin(math.pi / 4))  # 10 mm at 40 mm a turn
+
+    def test_starter_gears_keep_their_ratios(self):
+        import explore_accessories.kelly_erz_8011 as starter
+        end = {k: v[-1][1] for k, v in starter.SIM.items()}
+        self.assertAlmostEqual(end["motor"] / end["shaft"], 3.6, 4)
+        # Where planet and fixed track touch, the planet stands still: carrier and own turn cancel.
+        self.assertAlmostEqual(end["shaft"] * starter.TRACK + end["planet"] * starter.PLANET, 0.0, 2)
+        self.assertEqual((starter.SIM["travel"][0][1], end["travel"], end["lift"]), (0.0, 0.0, 0.0))
 
 
 class Lessons(unittest.TestCase):

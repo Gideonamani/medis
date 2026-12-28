@@ -132,6 +132,12 @@ def rotate(q, p: Vec) -> Vec:
     return (p[0] + 2 * (w * cx + ccx), p[1] + 2 * (w * cy + ccy), p[2] + 2 * (w * cz + ccz))
 
 
+def compose(q, p) -> tuple[float, float, float, float]:
+    """The turn `p` followed by the turn `q`."""
+    (x, y, z, w), (a, b, c, d) = q, p
+    return (w * a + x * d + y * c - z * b, w * b - x * c + y * d + z * a, w * c + x * b - y * a + z * d, w * d - x * a - y * b - z * c)
+
+
 def operating_tracks(accessory: Accessory, names: dict[str, int], samples: int = 240):
     """glTF tracks (node, path, times, values, interpolation) for the operating clip."""
     times = [accessory.cycle_s * i / samples for i in range(samples + 1)]
@@ -149,10 +155,17 @@ def operating_tracks(accessory: Accessory, names: dict[str, int], samples: int =
             continue
         axis, centre = to_gltf(spin.axis), to_gltf(spin.point)
         rotations = [quaternion(axis, a) for a in spin_angles(spin, samples)]
+        middles = [centre] * len(times)
+        if spin.carrier is not None:
+            hub, about = to_gltf(spin.carrier.point), to_gltf(spin.carrier.axis)
+            turns = [quaternion(about, a) for a in spin_angles(spin.carrier, samples)]
+            arm = tuple(c - h for c, h in zip(centre, hub))
+            middles = [tuple(h + c for h, c in zip(hub, rotate(q, arm))) for q in turns]
+            rotations = [compose(q, own) for q, own in zip(turns, rotations)]
         translations = []
-        for q, off in zip(rotations, offsets):
+        for q, middle, off in zip(rotations, middles, offsets):
             r = rotate(q, centre)
-            translations.append(tuple(c - rc + o for c, rc, o in zip(centre, r, off)))
+            translations.append(tuple(c - rc + o for c, rc, o in zip(middle, r, off)))
         yield node, "rotation", times, rotations, "LINEAR"
         if any(any(abs(c) > 1e-9 for c in t) for t in translations):
             yield node, "translation", times, translations, "LINEAR"
@@ -165,6 +178,15 @@ def explode_offset(move: Move | None, fraction: float) -> Vec:
     return tuple(keyed([(t, v[i]) for t, v in keys], fraction) for i in range(3))
 
 
+def explode_turn(move: Move | None, fraction: float) -> float:
+    """Degrees an unscrewing part has turned about the CAD X axis."""
+    if move is None or not move.lead:
+        return 0.0
+    # It keeps the turn of its furthest travel, however it moves once it is free.
+    reached = [explode_offset(move, t)[0] for t in (*(t for t, _ in move.keys() if t < fraction), fraction)]
+    return 360.0 * max(-move.free, min(move.free, max(reached, key=abs))) / move.lead
+
+
 def explode_tracks(accessory: Accessory, names: dict[str, int]):
     for name, node in names.items():
         move = _first(accessory.explode, name)
@@ -174,6 +196,10 @@ def explode_tracks(accessory: Accessory, names: dict[str, int]):
         times = [accessory.explode_s * k for k in keys]
         values = [to_gltf(explode_offset(move, k)) for k in keys]
         yield node, "translation", times, values, "LINEAR"
+        if move.lead:
+            fine = sorted({*keys, *(i / 240 for i in range(241))})
+            turns = [quaternion(to_gltf((1.0, 0.0, 0.0)), math.radians(explode_turn(move, k))) for k in fine]
+            yield node, "rotation", [accessory.explode_s * k for k in fine], turns, "LINEAR"
 
 
 def checked_tracks(accessory: Accessory, role: str, tracks):
@@ -236,11 +262,12 @@ def _label(name: str) -> str:
     return text[:1].upper() + text[1:]
 
 
-def explode_path_report(accessory: Accessory, parts, fractions=None, tolerance_mm3: float = 0.01) -> dict:
+def explode_path_report(accessory: Accessory, parts, fractions=None, tolerance_mm3: float = 0.01, clear=None) -> dict:
     """Sample the exploded path and list every pair that overlaps more than it does when assembled.
 
-    Pairs that move together, or that never come near each other, are skipped. The result is a sampled check, not a
-    continuous clearance proof."""
+    Pairs that move together, that have not moved apart yet, or that never come near each other are skipped. The result is a
+    sampled check, not a continuous clearance proof. The assembled overlaps are listed only when `fractions` has 0.
+    `clear(a, b, fraction)` may say that two parts share nothing, which spares the exact comparison."""
     import build123d as bd
 
     import gc
@@ -251,8 +278,8 @@ def explode_path_report(accessory: Accessory, parts, fractions=None, tolerance_m
     shapes = {name: shape for name, shape, _ in parts}
 
     def placed(name, f):
-        off = explode_offset(moves[name], f)
-        return shapes[name] if off == (0.0, 0.0, 0.0) else shapes[name].moved(bd.Location(off))
+        off, turn = explode_offset(moves[name], f), explode_turn(moves[name], f)
+        return shapes[name] if off == (0.0, 0.0, 0.0) else shapes[name].moved(bd.Location(off, (turn, 0.0, 0.0)))
 
     def boxes_touch(a, b, pad=0.05):
         amin, amax, bmin, bmax = tuple(a.min), tuple(a.max), tuple(b.min), tuple(b.max)
@@ -277,19 +304,22 @@ def explode_path_report(accessory: Accessory, parts, fractions=None, tolerance_m
     pairs_checked = 0
     for f in fractions:
         current = {n: placed(n, f) for n in names}
+        stands = {n: (explode_offset(moves[n], f), explode_turn(moves[n], f)) for n in names}
         bbs = {n: s.bounding_box() for n, s in current.items()}
         for i, a in enumerate(names):
             for b in names[i + 1:]:
-                if moves[a] == moves[b] and f > 0:
+                if stands[a] == stands[b] and f > 0:
                     continue
                 if not boxes_touch(bbs[a], bbs[b]):
                     continue
                 pairs_checked += 1
-                vol = overlap(current[a], current[b])
+                vol = 0.0 if clear and clear(a, b, f) else overlap(current[a], current[b])
                 key = (a, b)
                 if f == 0:
                     baseline[key] = vol
                     continue
+                if vol > tolerance_mm3 and key not in baseline:
+                    baseline[key] = overlap(shapes[a], shapes[b])
                 excess = vol - baseline.get(key, 0.0) if vol == vol else float("inf")
                 if excess > tolerance_mm3 and excess > worst.get(key, (0, 0))[0]:
                     worst[key] = (excess, f)

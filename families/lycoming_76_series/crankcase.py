@@ -406,9 +406,10 @@ def _cuts(v, side: int) -> list[bd.Shape]:
     if side > 0:
         out.append(C.cyl_z(v.sump_z - 1.0, v.sump_z + 34.0, OIL_HOLE, *v.sump_oil_hole))
         (py, pz), idler = v.pump_shaft, v.pump_idler
-        out += [_box((v.starter_x[0] - 0.5, v.starter_x[1] + 0.5), (22.0, 117.0), (-170.0, v.starter_z)),
+        out += [_box((v.starter_x[0] - 6.0, v.starter_x[1] + 0.5), (20.0, 117.5), (-170.0, v.starter_z)),
                 _box((v.starter_x[0] - 6.6, v.starter_x[0]), (45.0, 117.0), (-170.0, -119.0)),  # clear of the starter's drive housing
-                *(C.cyl_z(v.starter_z - 1.0, v.starter_z + 12.0, 8.0, x, y) for x, y in v.starter_studs),
+                *(C.cyl_z(v.starter_z - 1.0, v.starter_z + (12.0 if n < 4 else 18.5), 8.0, x, y) for n, (x, y) in enumerate(v.starter_studs, 1)),  # a bolt in the fourth
+                *(C.cyl_x(*v.starter_relief[0], 2 * r, y, z) for y, z, r in v.starter_relief[1]),  # the belly stands back from the motor
                 *(_cyl_y(x, z, v.pump_pad[0] - 18.0, v.pump_pad[0] + 1.0, 9.525) for x, z in v.pump_pad[2]),
                 C.cyl_x(x_rear - 8.0, x_rear + 0.8, v.pump_bore, *v.pump),
                 C.cyl_x(x_rear - 8.0, v.rear_chamber[1] + 3.0, v.pump_shaft_dia + 0.1, py, pz),
