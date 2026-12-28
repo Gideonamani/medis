@@ -295,13 +295,14 @@ NEAR_GAP = 0.3  # gap a lead needs beside its neighbours in the same hardware, m
 
 
 def fit_span(grid, pts: list[np.ndarray], radius: float, required: float, *, fixed_out: np.ndarray, fixed_in: np.ndarray,
-             near: float, lead_r: float, max_iter: int = 400, near_grid=None):
+             near: float, lead_r: float, max_iter: int = 400, near_grid=None, leads=None):
     """Make a span polyline take `radius` at every corner and keep `required` clearance on the rounded curve.
 
     `pts` starts [station point, lead-out end, ...] and ends [..., lead-in start, station point]; `fixed_out` and
     `fixed_in` are the station tangents there. Short legs are cured by lengthening the straight lead-out or lead-in,
     or by merging the two corners of a short leg into one; a tight sample pushes its nearest free corner up the
-    clearance gradient. Returns (points, report) with report["ok"] telling whether both conditions hold.
+    clearance gradient. `leads` (a KD-tree) holds the centrelines of the leads already laid: beside them in the
+    hardware the gap is measured exactly, where the grid is too coarse. Returns (points, report) with report["ok"] telling whether both conditions hold.
     """
 
     p = [np.asarray(q, float).copy() for q in pts]
@@ -373,6 +374,8 @@ def fit_span(grid, pts: list[np.ndarray], radius: float, required: float, *, fix
         if near_grid is not None:
             # in the hardware's straight runs the neighbouring leads sit in their own slots: parts only there
             c_near = np.array([near_grid.clearance_at(q) for q in samples])
+        if leads is not None:
+            c_near = np.minimum(c_near if near_grid is not None else c, leads.query(samples)[0] - lead_r)
         # Near each station the lead runs beside its neighbours in the same hardware and leaves it straight: there it
         # needs only `near` (lead radius and a small gap); further on, `required`.
         s_len = np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(samples, axis=0), axis=1))])
@@ -380,16 +383,19 @@ def fit_span(grid, pts: list[np.ndarray], radius: float, required: float, *, fix
         z1 = s_len[-1] - float(np.linalg.norm(p[-1] - p[-2])) - 0.5 * radius
         in_near = (s_len < z0) | (s_len > z1)
         need = np.where(in_near, near, required)
-        if near_grid is not None:
+        if near_grid is not None or leads is not None:
             c = np.where(in_near, c_near, c)
         tight = c < need
         w = int(np.argmin(c - need))
-        last = {"min_margin": round(float((c - need).min()), 2), "iterations": it, "corners": len(p) - 2,
+        near_short = float((need - c)[in_near].max(initial=0.0))
+        last = {"min_margin": round(float((c - need).min()), 2), "near_short": round(near_short, 2), "iterations": it, "corners": len(p) - 2,
                 "worst": [round(float(v), 1) for v in samples[w]], "worst_s": round(float(s_len[w]), 1)}
         if not tight.any():
             last["ok"] = True
             return p, last
-        if best is None or last["min_margin"] > best[1]["min_margin"]:
+        def rank(rep):  # clear of the neighbours in the hardware first, then the most clearance
+            return -max(rep["near_short"], 0.05), rep["min_margin"]
+        if best is None or rank(last) > rank(best[1]):
             best = ([q.copy() for q in p], dict(last))
         free = list(range(2, len(p) - 2))
         q = samples[int(np.argmin(c - need))]
@@ -443,15 +449,15 @@ def fit_span(grid, pts: list[np.ndarray], radius: float, required: float, *, fix
         last["ok"] = False
         return p, last
     # Not clear at `required` everywhere: take the best state if it still keeps LOOSE_GAP of air round the lead
-    # on the grid (the exact solid audit then decides).
+    # on the grid (the exact solid audit then decides). Beside its neighbours there is no such allowance.
     p, last = best
-    last["ok"] = last["min_margin"] >= (lead_r + LOOSE_GAP) - required
+    last["ok"] = last["min_margin"] >= (lead_r + LOOSE_GAP) - required and last["near_short"] <= 0.05
     last["loose"] = True
     return p, last
 
 
 def route_span(field: Field, start, end, radius: float, bend_r: float, margins, *, hot_centre, hot_exempt,
-               exhaust_gap, label: str, extra=(), extra_r: float = 0.0, near_gap: float = NEAR_GAP, seed=None):
+               exhaust_gap, label: str, extra=(), extra_r: float = 0.0, near_gap: float = NEAR_GAP, seed=None, leads=None):
     """A* between the two straight ends, shortcut, then `fit_span`. Returns (points, lead_out, lead_in, report).
 
     `seed` (optional) is a first guess for the interior points; it is fitted first and the search runs only if
@@ -472,7 +478,7 @@ def route_span(field: Field, start, end, radius: float, bend_r: float, margins, 
         m = margins[0]
         pts, rep = fit_span(grid, [p0, a, *[np.asarray(q, float) for q in seed], b, p1], bend_r, radius + min(m, 1.5),
                             fixed_out=t0, fixed_in=t1, near=radius + near_gap, lead_r=radius,
-                            near_grid=near_grid)
+                            near_grid=near_grid, leads=leads)
         rep["margin"], rep["seeded"] = m, True
         print(f"    {label}: seeded -> {rep}", flush=True)
         best = (pts, rep)
@@ -491,7 +497,7 @@ def route_span(field: Field, start, end, radius: float, bend_r: float, margins, 
         inner = shortcut(grid, path, req - 0.5)
         pts = [p0, *inner, p1]
         pts, rep = fit_span(grid, pts, bend_r, radius + min(m, 1.5), fixed_out=t0, fixed_in=t1, near=radius + near_gap,
-                             lead_r=radius, near_grid=near_grid)
+                             lead_r=radius, near_grid=near_grid, leads=leads)
         rep["margin"] = m
         print(f"    {label}: margin {m} -> {rep}", flush=True)
         if rep.get("ok"):
@@ -520,6 +526,8 @@ HINTS = {
 
 
 def stage_route(work: Path, out: Path, order: list[str], margins, keep_unmoved: bool = False) -> None:
+    from scipy.spatial import cKDTree
+
     from core.routing import harness as H
     from engines.lycoming_o320_d2j import harness_routes as HR, harness_stations as HS
 
@@ -531,6 +539,7 @@ def stage_route(work: Path, out: Path, order: list[str], margins, keep_unmoved: 
     runs = {t: [r for r in HR.station_runs(int(t[0]), t[1] == "U") if np.linalg.norm(r[1] - r[0]) > 1e-6]
             for t in order}
     routed: set[str] = set()
+    laid: list[np.ndarray] = []  # centrelines of the leads routed so far
     stored = HR.route_data() if keep_unmoved else {"leads": {}, "trunks": {}}
     moved = {d.name for d in HR.stale_stations()} if keep_unmoved else set()
     kept_report = {"ok": True, "kept": True}
@@ -593,7 +602,7 @@ def stage_route(work: Path, out: Path, order: list[str], margins, keep_unmoved: 
             pts, lo_, li_, rep = route_span(field, s_end, e_end, lead_r, HR.BEND_R, margins, hot_centre=hot,
                                             hot_exempt=HR.HOT_EXEMPT, exhaust_gap=HR.EXHAUST_GAP,
                                             label=f"{t} {st_a.name} -> {st_b.name}", extra=pending(t),
-                                            extra_r=lead_r, seed=seed)
+                                            extra_r=lead_r, seed=seed, leads=cKDTree(np.vstack(laid)) if laid else None)
             a, b = H.span_chord(s_end, e_end, lo_, li_)
             spans.append({"from": st_a.name, "to": st_b.name, "lead_out": round(lo_, 3), "lead_in": round(li_, 3),
                           "points": H.encode_span(pts[2:-2], a, b), "report": rep})
@@ -610,6 +619,7 @@ def stage_route(work: Path, out: Path, order: list[str], margins, keep_unmoved: 
         if not f.feasible:
             reports[f"{t} whole lead"] = {"ok": False, "shortfalls": [str(x) for x in f.shortfalls]}
         field.add_lead(t, samples, lead_r)
+        laid.append(samples)
         routed.add(t)
     data["stations"] = H.stations_record(HS.harness_stations().values())
     for v in data["trunks"].values():

@@ -241,10 +241,11 @@ def lead_path(number: int, upper: bool, socket_forward: float = 0.0, head_lift: 
     runs = station_runs(number, upper, head_lift)
     ends = span_ends(number, upper, head_lift)
     spans = route_data()["leads"][t]
-    # When the heads stand further out, an upper lead's first span is stretched and turns its first corner a little more
-    # than it was routed for, and the routed straight before it is only just long enough: half a millimetre more keeps
-    # the bend at BEND_R.
-    slack = 0.5 if head_lift and upper else 0.0
+    # When the heads stand further out, the span that spans the stretch (an upper lead's first, a lower lead's last)
+    # turns its first corner a little more than it was routed for, and the routed straight before it is only just long
+    # enough: half a millimetre more keeps the bend at BEND_R.
+    slack = 0.5 if head_lift else 0.0
+    stretched = 0 if upper else len(spans) - 1
     shift = np.asarray(socket_forward if isinstance(socket_forward, (tuple, list)) else (socket_forward, 0.0, 0.0),
                        float)
     start = runs[0][0] + shift
@@ -264,7 +265,7 @@ def lead_path(number: int, upper: bool, socket_forward: float = 0.0, head_lift: 
             seg = offset_lead(trunk, oa, ob)
             rad = offset_radii(trunk, seg, TRUNK_BEND_R)
         else:
-            seg = span_points(ends[k][0], ends[k][1], span["lead_out"] + (slack if k == 0 else 0.0), span["lead_in"], span["points"])
+            seg = span_points(ends[k][0], ends[k][1], span["lead_out"] + (slack if k == stretched else 0.0), span["lead_in"], span["points"])
             rad = [BEND_R] * len(seg)
         pts.extend(seg[1:-1])
         radii.extend(rad[1:-1])

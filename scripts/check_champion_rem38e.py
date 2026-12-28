@@ -14,6 +14,7 @@ from check_accessory import ROOT, check, report
 
 from accessories.champion_rem38e import geometry as G
 from accessories.champion_rem38e.spec import dim
+from families.lycoming_parallel_valve.cylinder_assembly import S
 
 CARD_NUMBERS = ("SHELL_END", "TIP", "STUD_TOP", "WIRE_R", "LEAD_END")
 TOUCHING = (  # pairs that seat on each other
@@ -48,6 +49,14 @@ def main() -> int:
                             ("barrel thread", 2 * outer, dim("barrel_thread")), ("hexagon", hexagon(parts["shell"]), dim("hex_af"))):
         if abs(got - want) > 0.01:
             errors.append(f"{what} is {got:.3f} mm, not {want}")
+    # The engines' simple plug: the full one's length, top and hexagon, standing as far out of the head as the heads say.
+    simple = {n: s for n, s, _ in G.installed_parts()}
+    boxes = [s.bounding_box() for s in simple.values()]
+    ends = [parts[n].bounding_box() for n in ("shell", "shielding_barrel")]
+    for what, got, want in (("tip", min(b.min.X for b in boxes), min(b.min.X for b in whole)), ("top", max(b.max.X for b in boxes), max(b.max.X for b in ends)),
+                            ("hexagon", hexagon(simple["shell"]), dim("hex_af")), ("reach in the heads", S.spark_terminal_reach, G.TOP)):
+        if abs(got - want) > 0.02:
+            errors.append(f"installed plug: {what} is {got:.3f} mm, not {want:.3f}")
     out = {"model": "champion-rem38e", "errors": errors, "ok": not errors, "parts": result.get("parts"), "gaps_mm": [round(g, 3) for g in gaps]}
     return report(out, sys.argv[1] if len(sys.argv) > 1 else None)
 
