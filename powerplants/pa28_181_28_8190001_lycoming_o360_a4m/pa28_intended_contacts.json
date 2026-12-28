@@ -424,6 +424,12 @@
       "b": "Plumbing__Archer_III_Oil_Cooler_",
       "max_mm3": 50,
       "reason": "Archer III: hose ends seated on the cooler's fittings"
+    },
+    {
+      "a": "Mount__66662_14_Engine_Mount_Truss",
+      "b": "STD-2180_drain_hose_cyl_4",
+      "max_mm3": 30,
+      "reason": "Residual: the mount's tube to the lower port foot grazes the rubber drain hose of cylinder 4 at its cup (3 mm3 on the Archer II, 23 on the Archer III); a real hose is pressed aside"
     }
   ]
 }

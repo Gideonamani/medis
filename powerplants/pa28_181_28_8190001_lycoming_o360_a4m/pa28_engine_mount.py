@@ -59,11 +59,11 @@ def _curved_tube(p0: bd.Vector, p_mid: bd.Vector, p1: bd.Vector, od: float, wall
 
 
 @memo
-def pa28_engine_mount_components() -> list[bd.Solid]:
+def pa28_engine_mount_components(variant: str = "archer2") -> list[bd.Solid]:
     """Build Piper 66662-14 welded tubular mount, integral nose gear barrel, and 4x Lord J-9613-40 stacks."""
     parts: list[bd.Solid] = []
     ears = {ear.name: ear for ear in A4M_I.DATUMS.dynafocal_ears}
-    fw_pts = {k: bd.Vector(*v) for k, v in H.firewall_mount_points().items()}
+    fw_pts = {k: bd.Vector(*v) for k, v in H.firewall_mount_points(variant).items()}
 
     cup_od = EM["cup_od"].value
     cup_id = EM["cup_id"].value

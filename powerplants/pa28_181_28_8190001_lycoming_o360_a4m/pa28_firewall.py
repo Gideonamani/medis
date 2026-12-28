@@ -89,7 +89,7 @@ def pa28_firewall_components(variant: str = "archer2") -> list[bd.Solid]:
 
     # 4. Five engine mount firewall attach doubler pads (forward face) & AN6 bolts
     bolt_d = FW["mount_bolt_dia"].value
-    for name, py, pz in H.MOUNT_POINTS:
+    for name, py, pz in H.mount_feet(variant):
         add(C.cyl_x(0.0, 4.0, 44.0, py, pz).moved(frame), f"65845_Mount_Pad_{name}", FIREWALL_DOUBLER)
         bolt = C.cyl_x(-sheet_t - 12.0, 30.0, bolt_d, py, pz).moved(frame)
         add(bolt, f"AN6_Firewall_Mount_Bolt_{name}", Palette.FASTENER_CADMIUM)

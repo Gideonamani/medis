@@ -168,15 +168,19 @@ ARCHER3_INDUCTION: dict[str, Claim] = {
     "hose_od": in_claim("hose_od", 2.00, REC, f"{_COOLER}: black hose leaving the box inboard"),
 }
 
+ARCHER3_FIREWALL: dict[str, Claim] = {
+    "pad_lower_z": mm_claim("pad_lower_z", -470.0, REC, f"{_BAY}: Z -512 to -545; held higher so that the mount's lower tube passes over the modelled tailpipe, which sits 25 mm high itself"),
+}
+
 ARCHER3_BAFFLES: dict[str, Claim] = {
     "front_tray_z": mm_claim("front_tray_z", -84.0, REC, f"{_FRONT}: a low black tray ahead of each front cylinder, level with the lower edge of its fins; nothing stands above it"),
     "front_tray_lip": mm_claim("front_tray_lip", 18.0, REC, f"{_FRONT}"),
 }
 
 ARCHER3_OIL_COOLER: dict[str, Claim] = {
-    "center_y": mm_claim("center_y", 318.0, REC, f"{_COOLER}: bolted to the back of the port rear baffle, behind cylinder 4"),
+    "center_y": mm_claim("center_y", 303.0, REC, f"{_COOLER}: inside the port side baffle, bolted to the back of the port rear baffle, behind cylinder 4"),
     "center_z": mm_claim("center_z", 12.0, REC, f"{_COOLER}: its top fitting is level with the top of the rocker cover"),
-    "core_width": mm_claim("core_width", 150.0, REC, f"{_COOLER}: about as wide as a rocker cover is long"),
+    "core_width": mm_claim("core_width", 140.0, REC, f"{_COOLER}: about as wide as a rocker cover is long"),
     "core_height": mm_claim("core_height", 146.0, REC, f"{_COOLER}, seven rows as the Archer II's 18622-00"),
     "core_depth": mm_claim("core_depth", 71.0, REC, f"{_COOLER}, as the Archer II's 18622-00"),
 }
@@ -184,6 +188,6 @@ ARCHER3_OIL_COOLER: dict[str, Claim] = {
 ALL_CLAIMS: dict[str, Claim] = {
     f"archer3.{name}.{k}": v
     for name, group in (("cowling", ARCHER3_COWLING), ("propeller", ARCHER3_PROPELLER), ("exhaust", ARCHER3_EXHAUST),
-                        ("induction", ARCHER3_INDUCTION), ("baffles", ARCHER3_BAFFLES), ("oil_cooler", ARCHER3_OIL_COOLER))
+                        ("induction", ARCHER3_INDUCTION), ("firewall", ARCHER3_FIREWALL), ("baffles", ARCHER3_BAFFLES), ("oil_cooler", ARCHER3_OIL_COOLER))
     for k, v in group.items()
 }

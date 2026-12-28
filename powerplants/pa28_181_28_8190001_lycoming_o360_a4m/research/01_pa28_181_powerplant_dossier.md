@@ -65,7 +65,15 @@ Other stations with this registration:
 | Nose wheel axle, `STA 30.99` (Fig. 6-3) | -503 | Below the raked strut |
 | Lower cowling's aft edge, `STA 44.50` | -846 | The leaning firewall's lower edge |
 
-**The mount's feet are probably too close together (open).** The same photograph puts the upper ones at about Y ±450, Z 115 and the lower at about Y ±360, Z -480 to -548. The model has ±342 / 198 and ±296 / -388, read from a photograph of the bare mount. The heights are uncertain, so nothing was moved.
+**The mount's feet stand near the firewall's edges (`measured`).** There are five: two high on the sides, one in the middle of the top, two low. The owner pointed out on 28 December 2026 that the model had them too far in; it had been read from a photograph of the bare mount. The same solved camera gives, with about 30 mm of uncertainty:
+
+| Foot | Before, Y / Z mm | Photograph | Model |
+|---|---|---|---|
+| Upper, each side | ±342 / 198 | ±426 to 446 / 106 to 135 | ±440 / 120 |
+| Top middle | 0 / 224 | 0 / 226 to 251 | 0 / 238 |
+| Lower, each side | ±296 / -388 | ±315 to 360 / -512 to -545 | ±350 / -470 (Archer III), -432 (Archer II) |
+
+The lower feet are still higher than photographed. On the Archer III the tube to the starboard one has to pass over the modelled tailpipe. On the Archer II the modelled firewall narrows there and leaves no room for the pad. Whether the Archer II's 66662-14 mount has the same feet as the photographed Archer III is not shown by any source here; the two share the firewall 65845-05. Three things near the mount moved with it: the oil cooler's adapter box is 38 mm lower on the Archer II, the cabin heat hose runs 30 mm further inboard, and the breather comes down ahead of the mount's lower port tube.
 
 ## 4. Evidence-Tagged Key Dimensions
 
@@ -102,7 +110,7 @@ Other stations with this registration:
 - **Propeller & Spinner**: Forged aluminum 2-blade Sensenich `76EM8S5-0-62` (black back faces, silver front faces with red/white safety tips) on `1.25 in` `SPM8S5` spacer, `65803-03` aft & `65804-00` fwd bulkheads, polished aluminum `65805-00` spinner dome with 16 aft / 8 fwd screws.
 - **Engine Mount (`66662-14`)**: Black-enameled 4130 steel 5-point firewall truss with 4 canted Type-1 dynafocal rings, top-center V-strut convergence to the 5th firewall bolt, and integral vertical/raked nose landing gear oleo barrel braced to the lower rings and lower firewall corners.
 - **Firewall (`65845-05`)**: Stiffened stainless-steel firewall with perimeter cowl-attachment flange, 5 mount bolt doublers, starboard-lower cabin-heat distributor valve box (`65545-00`), port-lower gascolator/fuel strainer & electric boost pump, and port-upper hydraulic brake reservoir.
-- **Cooling Baffles (`62986`) & Oil Cooler (`18622-00`)**: 6061-T6 bare aluminum front, side, inter-cylinder, and rear baffle walls with black silicone cowl-sealing strips and two `87392-02` tie rods; circular 4-in air takeoff on RH rear baffle (`62383-03`) feeding the remote starboard-aft `18622-00` oil cooler via `63633-88` SCAT hose and `62985-00` plenum adapter.
+- **Cooling Baffles (`62986`) & Oil Cooler (`18622-00`)**: 6061-T6 bare aluminum front, side, inter-cylinder, and rear baffle walls. Each bank has two side sheets, arched over the rocker boxes so that the covers stand through; the cut-out's shape is carried over from the Archer III ([03](03_archer_iii_firewall_forward.md) section 4, `reconstructed`), and which of 63093-00 / 62233-00 and 63092-00 / 62234-00 is the front sheet is not known. The walls have black silicone cowl-sealing strips and two `87392-02` tie rods; circular 4-in air takeoff on RH rear baffle (`62383-03`) feeding the remote starboard-aft `18622-00` oil cooler via `63633-88` SCAT hose and `62985-00` plenum adapter.
 - **Exhaust (`65540-02`)**: Four 321-stainless risers (`#1`–`#4`) feeding two parallel transverse mufflers (`2 × 66894-03`) under the sump — aft muffler wrapped in cabin-heat shroud (`99568-00`/`65543-00`), forward muffler wrapped in carb-heat shroud (`62981-06`/`-07`) — with two tailpipes straight down through the port side of the chin, one behind the other. Fig. 78-1 draws the left-hand muffler's shroud longer fore and aft than two parallel transverse mufflers would show, so their arrangement stays `reconstructed`.
 - **Induction (`62989-00`)**: Updraft carburetor airbox mounted directly under the O-360-A4M MA-4-5 carb (`Z = -426.6 mm`), oval filter housing (`65403-00`/`63246-04`) on its starboard side holding the `89308-00` filter behind the cowling's air scoop, and `99944-02` carb-heat SCAT duct from the forward muffler shroud.
 

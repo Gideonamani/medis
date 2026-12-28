@@ -289,8 +289,9 @@ class ArcherIIISpecTests(unittest.TestCase):
         two, three = H.ARCHER_II.station(H.AFT_X), H.ARCHER_III.station(H.AFT_X)
         self.assertAlmostEqual(two.half_width, three.half_width, places=1)
         self.assertAlmostEqual(three.bottom_z, ARCHER3_COWL_CURVES["chin_z"][-1][1], places=1)
-        for shape in (H.ARCHER_II, H.ARCHER_III):
-            for name, (x, y, z) in H.firewall_mount_points().items():
+        for variant, shape in H.SHAPES.items():
+            for name, (x, y, z) in H.firewall_mount_points(variant).items():
+                self.assertLess(abs(y), shape.half_width_at(x, z) - 25.0, (variant, name))
                 self.assertGreater(shape.upper_z(x, y), z + 25.0, name)
                 self.assertLess(shape.lower_z(x, y), z - 25.0, name)
 
@@ -338,6 +339,21 @@ class ArcherIIIGeometryTests(unittest.TestCase):
             self.assertFalse(meets(y, z + 35.0, 25.0), "open above the ramp")
             self.assertTrue(meets(y, z - 40.0, 5.0), "the ramp closes the duct's lower part")
             self.assertTrue(meets(side * 200.0, 0.0, 4.0), "the skin closes between the spinner and the inlet")
+
+    def test_the_rocker_covers_stand_through_the_side_baffles(self) -> None:
+        from engines.lycoming_o360_a4m import interfaces as A4M_I
+
+        from powerplants.pa28_181_28_8190001_lycoming_o360_a4m.spec import PA28_BAFFLES as B
+
+        sheets = {"85485_002_LH_Side_Baffle_Front": A4M_I.X_CYL2, "85485_004_LH_Side_Baffle_Rear": A4M_I.X_CYL4,
+                  "85485_014_RH_Side_Baffle_Front": A4M_I.X_CYL1, "85485_015_RH_Side_Baffle_Rear": A4M_I.X_CYL3}
+        for name, x in sheets.items():
+            sheet = self.by[f"Baffle__{name}"]
+            box, y = sheet.bounding_box(), B["side_wrap_y"].value * (1.0 if "_LH_" in name else -1.0)
+            self.assertLess(max(abs(box.min.Y), abs(box.max.Y)), 387.9, "behind the covers' gaskets")
+            for dx, z, solid in ((0.0, 0.0, False), (60.0, 0.0, False), (-60.0, 0.0, False), (0.0, 87.5, False), (0.0, 112.0, True), (72.0, 40.0, True), (60.0, 80.0, True)):
+                middle = (x + dx, y + math.copysign(0.5 * B["sheet_t"].value, y), z)  # xyz-ok: probes round the cylinder's axis
+                self.assertEqual(sheet.is_inside(middle), solid, (name, dx, z))
 
     def test_the_tailpipe_leaves_through_the_notch(self) -> None:
         from core.explode_paths import static_overlaps

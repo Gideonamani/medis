@@ -180,11 +180,11 @@ PA28_FIREWALL: dict[str, Claim] = {
     "firewall_x": PA28_AIRFRAME_DATUMS["firewall_x"],
     "sheet_t": mm_claim("sheet_t", 2.0, ILL, f"{_IPC8} item 2 (65845-05 stainless steel firewall sheet)"),
     "flange_depth": mm_claim("flange_depth", 24.0, REC, f"{_IPC8} item 10/38 (perimeter cowl attachment flange)"),
-    "pad_upper_y": mm_claim("pad_upper_y", 342.0, REC, f"{_IPC8} & {_IPC20} (upper corner engine mount attach bolt Y)"),
-    "pad_upper_z": mm_claim("pad_upper_z", 198.0, REC, f"{_IPC8} & {_IPC20} (upper corner engine mount attach bolt Z)"),
-    "pad_center_z": mm_claim("pad_center_z", 224.0, REC, f"{_IPC8} item 5 & 66662-14 photo (5th top-center firewall attach bolt Z)"),
-    "pad_lower_y": mm_claim("pad_lower_y", 296.0, REC, f"{_IPC8} & {_IPC20} (lower corner engine mount attach bolt Y)"),
-    "pad_lower_z": mm_claim("pad_lower_z", -388.0, REC, f"{_IPC8} & {_IPC20} (lower corner engine mount attach bolt Z)"),
+    "pad_upper_y": mm_claim("pad_upper_y", 440.0, M, "Read off the owner's photograph 1000292206 of an Archer III through its solved camera, about 30 mm: Y 426 to 446. The two Archers share the firewall 65845-05"),
+    "pad_upper_z": mm_claim("pad_upper_z", 120.0, M, "Read off the owner's photograph 1000292206 of an Archer III through its solved camera, about 30 mm: Z 106 to 120, or 135 with the fit's own height scale"),
+    "pad_center_z": mm_claim("pad_center_z", 238.0, M, "Read off the owner's photograph 1000292206 of an Archer III through its solved camera, about 30 mm: Z 226 to 251; held 37 mm under the Archer III's crown. Fifth foot: 761-898 Fig. 19 and the 66662-14 photo"),
+    "pad_lower_y": mm_claim("pad_lower_y", 350.0, M, "Read off the owner's photograph 1000292206 of an Archer III through its solved camera, about 30 mm: Y 315 to 360"),
+    "pad_lower_z": mm_claim("pad_lower_z", -432.0, REC, "Lowest place that the Archer II's modelled firewall outline leaves for the pad; the Archer III's foot is lower (archer3_spec)"),
     "mount_bolt_dia": in_claim("mount_bolt_dia", 0.375, D, f"{_IPC20} items 27-28 (5x AN6 firewall-to-mount bolts)"),
     "heater_box_y": mm_claim("heater_box_y", -185.0, REC, f"{_IPC54} item 5 (65545-00 cabin heat valve box, starboard lower firewall)"),
     "heater_box_z": mm_claim("heater_box_z", -300.0, REC, f"{_IPC54} item 5 (65545-00 cabin heat valve box elevation)"),
@@ -215,6 +215,17 @@ PA28_ENGINE_MOUNT: dict[str, Claim] = {
     "lord_washer_od": in_claim("lord_washer_od", 2.00, REC, f"{_IPC40} item 49 (85012-101 snubber washer)"),
 }
 
+# X from the cylinder's axis and Z of the head's rocker box where the side baffles pass it: a half outline, upper side,
+# read off the engine model's cast head LW-12427 at |Y| 380 to 387 (`derived`)
+ROCKER_BOX_OUTLINE: tuple[tuple[float, float], ...] = ((68.9, 57.5), (63.0, 64.5), (50.0, 77.0), (33.0, 83.0), (12.5, 84.0), (8.0, 87.2))
+
+# Screws that hold each side sheet to its cylinder's head: X from that cylinder's axis, Z (`measured`, 1000292206, about 5 mm).
+SIDE_BAFFLE_SCREWS: dict[str, tuple[tuple[float, float], ...]] = {
+    "Front": ((-64.0, 80.0), (76.0, 6.0), (80.0, -28.0), (80.0, -44.0)),
+    "Rear": ((-64.0, 80.0), (76.0, 6.0), (-86.0, -9.0)),
+}
+CORNER_FLANGE_SCREW_Z: tuple[float, ...] = (96.0, 52.0, 8.0)  # rear sheet's folded edge to the side sheet, same photograph
+
 PA28_BAFFLES: dict[str, Claim] = {
     "sheet_t": mm_claim("sheet_t", 1.25, REC, f"{_IPC42}: 0.050 in 6061-T6 aluminum cooling baffles (Airforms / Piper 62986)"),
     "seal_t": mm_claim("seal_t", 3.0, REC, "High-temp silicone baffle seal thickness wiping cowling inner OML"),
@@ -222,13 +233,28 @@ PA28_BAFFLES: dict[str, Claim] = {
     "fwd_baffle_x_lh": mm_claim("fwd_baffle_x_lh", -152.0, DRV, "Forward of Cyl #2 cast head fin envelope (X_CYL2 = -238.0 mm)"),
     "aft_baffle_x_rh": mm_claim("aft_baffle_x_rh", -454.0, DRV, f"{_IPC42} item 11 (62383-03 RH rear baffle aft of Cyl #3)"),
     "aft_baffle_x_lh": mm_claim("aft_baffle_x_lh", -512.0, DRV, f"{_IPC42} item 10 (62387-09 LH rear baffle aft of Cyl #4)"),
-    "side_wrap_y": mm_claim("side_wrap_y", 426.0, DRV, "Clears O-360-A4M rocker box covers (half-width 409.5 mm + 16 mm) inside curved cowl shoulder"),
+    "side_wrap_y": mm_claim("side_wrap_y", 385.0, DRV, "Close behind the rocker covers' gaskets (387.9), so that the covers stand through and no head shows between: 1000292206 and 761-898 Fig. 42"),
+    "side_top_z": mm_claim("side_top_z", 158.0, M, "1000292206 (Archer III): 72 mm above the rocker covers; trimmed lower where the cowling is"),
+    "side_split": mm_claim("side_split", 72.0, M, "1000292206: the front and rear sheets of a side meet at the aft edge of the front cylinder's rocker cover"),
+    "cover_gap": mm_claim("cover_gap", 1.5, REC, "Opening fitted round the head's rocker box (ROCKER_BOX_OUTLINE): 1000292206 shows no gap round the covers"),
+    "clamp_notch_w": mm_claim("clamp_notch_w", 12.0, DRV, "Relief in the rear sheet's opening for the ignition harness clamp on the rear cylinder's top cover screw"),
+    "clamp_notch_z": mm_claim("clamp_notch_z", 107.0, DRV, "Top of that relief, 2 mm above the clamp"),
+    "seal_lap": mm_claim("seal_lap", 18.0, M, "1000292206, scaled from the rocker cover: the seal strip is stapled to the outside of the sheet's top edge"),
+    "side_leg_front_z": mm_claim("side_leg_front_z", -56.0, M, "1000292206, scaled from the rocker cover: the front sheet's leg reaches 18 mm below the covers"),
+    "side_leg_rear_z": mm_claim("side_leg_rear_z", -15.0, M, "1000292206, scaled from the rocker cover: aft leg of the rear sheet"),
+    "side_leg_mid_z": mm_claim("side_leg_mid_z", -4.0, M, "1000292206, scaled from the rocker cover: the rear sheet's edge between the two covers"),
+    "side_lap": mm_claim("side_lap", 14.0, REC, "Width of the rear sheet's edge that is tucked behind the front sheet: 1000292206 shows the lapped seam"),
+    "corner_flange": mm_claim("corner_flange", 14.0, M, "1000292206: the rear sheet's edge folded forward over the side sheet"),
+    "side_screw_head": mm_claim("side_screw_head", 9.0, M, "1000292206, scaled from the rocker cover: slotted screws that hold the side sheets to the heads"),
+    "side_screw_dia": mm_claim("side_screw_dia", 4.8, REC, "No. 10 screw under a 9 mm head"),
     "baffle_top_z": mm_claim("baffle_top_z", 122.0, DRV, "Rigid aluminum side baffle top rim clearing curved forward upper cowl shoulder"),
     "baffle_bot_z": mm_claim("baffle_bot_z", -110.0, DRV, "Lower side baffle lip hugging under-cylinder inter-cylinder deflectors"),
     "cooler_duct_dia": in_claim("cooler_duct_dia", 4.00, REC, f"{_IPC40} item 24 & AF62383-03 photo (4 in SCAT 63633-88 oil cooler air feed)"),
     "cooler_takeoff_y": mm_claim("cooler_takeoff_y", -310.0, REC, f"{_IPC42} item 11 & AF62383-03 photo (4 in circular duct opening on RH rear baffle)"),
     "cooler_takeoff_z": mm_claim("cooler_takeoff_z", 40.0, REC, f"{_IPC42} item 11 & AF62383-03 photo (oil cooler air takeoff Z)"),
     "tie_rod_y": mm_claim("tie_rod_y", 398.0, DRV, "Under the rocker covers with 30 mm to the engine and to the cowling's skin"),
+    "tie_rod_end_y": mm_claim("tie_rod_end_y", 360.0, REC, "Bent in to pass through the front and rear sheets, which end at 369: 761-898 Fig. 42 item 12 draws the rods bent"),
+    "tie_rod_jog": mm_claim("tie_rod_jog", 45.0, REC, "Bend finished within this distance of each sheet"),
     "tie_rod_z": mm_claim("tie_rod_z", -99.0, DRV, "Lower edge of the front and rear sheets, below the cylinders"),
     "tie_rod_dia": mm_claim("tie_rod_dia", 6.35, REC, f"{_IPC42} item 12 (2x 87392-02 1/4 in steel baffle tie rods)"),
 }
@@ -240,7 +266,7 @@ PA28_OIL_COOLER: dict[str, Claim] = {
     "flange_margin": mm_claim("flange_margin", 15.0, REC, "Perimeter mounting flange width on 18622-00"),
     "center_x": mm_claim("center_x", -765.0, REC, f"{_IPC40} items 9-12 & {_MM71} Fig. 71-4 (remote starboard-aft mount ahead of firewall)"),
     "center_y": mm_claim("center_y", -375.0, REC, f"{_IPC40} items 9-12 (starboard aft outboard, clear of right mount struts and inside cowl)"),
-    "center_z": mm_claim("center_z", -125.0, REC, f"{_IPC40} items 9-12 & {_MM71} Fig. 71-4 (below 4 in SCAT duct from RH rear baffle)"),
+    "center_z": mm_claim("center_z", -163.0, REC, f"{_IPC40} items 9-12 & {_MM71} Fig. 71-4 (under the mount's tube to the upper corner foot, below 4 in SCAT duct from RH rear baffle)"),
     "plenum_height": mm_claim("plenum_height", 72.0, REC, f"{_IPC40} item 11 (62985-00 sheet-metal transition adapter from 4 in duct to core)"),
     "hose_od": mm_claim("hose_od", 19.0, D, f"{_IPC40} items 22-23 (63901-26 & 63901-43 -8 AN Aeroquip oil cooler hoses)"),
 }

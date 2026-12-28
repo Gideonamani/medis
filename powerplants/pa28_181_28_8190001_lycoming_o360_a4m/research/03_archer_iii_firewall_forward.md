@@ -75,9 +75,23 @@ Drawn from 761-898 Figs. 41 and 54 for what joins what, and from `1000292206` fo
 - **Moved from what was measured**: the front muffler 26 mm forward, the sprung joint 31 mm up and the pipe's end 25 mm up, so that all of it fits between the modelled sump, nose and lower cowling.
 - **Sizes** of mufflers, shroud and stacks are `reconstructed`.
 
+### Side baffles
+
+The rocker covers stand outside the side baffles, with no gap round them (761-898 Fig. 42; `1000292206`; the owner's two remarks of 28 December 2026). Each bank is an assembly:
+
+- **Two sheets**, front and rear: 85485-002 and -004 to port, 85485-014 and -015 to starboard. They pass the heads at |Y| 385, 3 mm behind the covers' gaskets. The opening is the head's own rocker box outline (`derived`, read off the engine model) plus 1.5 mm (`reconstructed`), open below.
+- **A lapped seam** at the aft edge of the front cover: the rear sheet's edge is tucked behind the front sheet.
+- **Slotted screws** to the heads, seven a side, placed from the photograph (`measured`, about 5 mm).
+- **The rear wall's edge folded over** the side sheet, with three screws.
+- **The seal strip stapled on outside** in two lengths, lapping the sheets by 18 mm.
+
+The rear sheet has a small relief for the ignition harness clamp on the rear cylinder's top cover screw, because the engine model puts a clamp there; the photograph shows none. The sheets' lower edges are scaled from the rocker cover in the photograph. The two tie rods 14513-000 run outside the stacks and are bent in at both ends to go through the front and rear sheets, as Fig. 42 draws them. The oil cooler moved 15 mm inboard and its core is 140 mm wide.
+
+Not modelled: the staples, and the perforated piece on the port front baffle in Fig. 42. The photographed sheets reach about 20 to 28 mm further forward and aft of the cylinders than the model's.
+
 ## 5. Interfaces
 
-- Firewall edge: leaning, upper edge at X -950 ([01](01_pa28_181_powerplant_dossier.md) section 3): the half-width is Piper's. The crown is at 275 (Piper's figure: 324.9) and the belly at -598 (figure: -514), so the 65845-05 sheet is drawn to the Archer III's own outline. The mount's five bolts keep their places and stay inside it.
+- Firewall edge: leaning, upper edge at X -950 ([01](01_pa28_181_powerplant_dossier.md) section 3): the half-width is Piper's. The crown is at 275 (Piper's figure: 324.9) and the belly at -598 (figure: -514), so the 65845-05 sheet is drawn to the Archer III's own outline. The mount's five bolts are the Archer II's, but the lower two are 38 mm lower.
 - Tailpipe: leaves through the starboard one of two arches in the aft edge of the lower cowling. The nose strut has its own round-ended slot between them.
 - Firewall sheet: a gap for the tailpipe, and the upper beam trimmed to the lower crown.
 - Induction hose: comes off the lower cowling's filter housing, runs inboard above cylinder 4's stack, then down to the airbox's port side.
@@ -102,17 +116,16 @@ Drawn from 761-898 Figs. 41 and 54 for what joins what, and from `1000292206` fo
 8. The photographed aircraft's national flag and registration are left off on purpose.
 9. Oil door: photographed at about X -665 with its hinge inboard, while the engine model's filler stands at X -475. One of the two is wrong; the door was drawn where it was measured.
 10. Seen when the finished model was rendered from the solved camera of `1000292206` and set beside it, not yet changed:
-    - The real side baffles are cut out round the rocker covers, which stand through them. The model's are plain sheets.
     - The heater hoses loop down past the tailpipe with the cowling off, and one is wrapped in foil. The model's take a shorter way above it.
     - The heat valve box looks lower on the firewall than the model's.
-    - The mount's firewall feet stand nearer the corners ([01](01_pa28_181_powerplant_dossier.md) section 3).
+    - The mount's lower feet are about 40 to 75 mm lower ([01](01_pa28_181_powerplant_dossier.md) section 3).
 
 ## 7. Checks of 28 December 2026
 
-Both Archers, after the firewall was leaned and the Archer III's exhaust rebuilt.
+Both Archers, after the firewall was leaned, the Archer III's exhaust rebuilt, the rocker covers let through the side baffles and the mount's feet moved out.
 
 | Check | Archer II | Archer III |
 |---|---|---|
-| Overlaps at rest over 1 mm³, airframe parts against each other and the engine | 2,011 nearby pairs, none unintended | 2,298 nearby pairs; the one found (hose stub against its screen) is fixed and was checked again on its own |
-| Takedown sweep (`check_explode_paths.py`) | Running when this was written | Running when this was written |
+| Overlaps at rest over 1 mm³, airframe parts against each other and the engine | 2,229 nearby pairs, none unintended | 2,489 nearby pairs, none unintended |
+| Takedown sweep (`check_explode_paths.py`) | 4,345 pairs: no hit on the way, at the end or at rest; 8 accepted contacts | 4,675 pairs: the same |
 | Reopened GLB | 12 views, 6 close-ups | The same, and one from the solved camera beside `1000292206` |

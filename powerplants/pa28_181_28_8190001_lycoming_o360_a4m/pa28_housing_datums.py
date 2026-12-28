@@ -20,7 +20,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     import build123d as bd
 
-from powerplants.pa28_181_28_8190001_lycoming_o360_a4m.archer3_spec import ARCHER3_COWL_CURVES, ARCHER3_COWL_LOFT_D, ARCHER3_COWLING, ARCHER3_VALLEYS_LOWER, ARCHER3_VALLEYS_UPPER
+from powerplants.pa28_181_28_8190001_lycoming_o360_a4m.archer3_spec import ARCHER3_COWL_CURVES, ARCHER3_COWL_LOFT_D, ARCHER3_COWLING, ARCHER3_FIREWALL as A3F, ARCHER3_VALLEYS_LOWER, ARCHER3_VALLEYS_UPPER
 from powerplants.pa28_181_28_8190001_lycoming_o360_a4m.spec import (
     PA28_AIRFRAME_DATUMS as AD,
     PA28_COWL_CURVES,
@@ -66,18 +66,21 @@ def on_firewall(out: float, y: float, up: float) -> tuple[float, float, float]:
     return firewall_x_at(0.0) + out * c - up * s, y, out * s + up * c
 
 
-MOUNT_POINTS: tuple[tuple[str, float, float], ...] = (
-    ("upper_left", FW["pad_upper_y"].value, FW["pad_upper_z"].value),
-    ("upper_right", -FW["pad_upper_y"].value, FW["pad_upper_z"].value),
-    ("upper_center", 0.0, FW["pad_center_z"].value),
-    ("lower_left", FW["pad_lower_y"].value, FW["pad_lower_z"].value),
-    ("lower_right", -FW["pad_lower_y"].value, FW["pad_lower_z"].value),
-)
+def mount_feet(variant: str = "archer2") -> tuple[tuple[str, float, float], ...]:
+    """Name, Y and height along the firewall of the engine mount's five feet: four corners and the middle of the top."""
+    lower = (A3F if variant == "archer3" else FW)["pad_lower_z"].value
+    return (
+        ("upper_left", FW["pad_upper_y"].value, FW["pad_upper_z"].value),
+        ("upper_right", -FW["pad_upper_y"].value, FW["pad_upper_z"].value),
+        ("upper_center", 0.0, FW["pad_center_z"].value),
+        ("lower_left", FW["pad_lower_y"].value, lower),
+        ("lower_right", -FW["pad_lower_y"].value, lower),
+    )
 
 
-def firewall_mount_points() -> dict[str, tuple[float, float, float]]:
-    """The five 66662-14 engine-mount attachment bolt points on the forward firewall face."""
-    return {name: on_firewall(0.0, y, z) for name, y, z in MOUNT_POINTS}
+def firewall_mount_points(variant: str = "archer2") -> dict[str, tuple[float, float, float]]:
+    """The five engine-mount attachment bolt points on the forward firewall face."""
+    return {name: on_firewall(0.0, y, z) for name, y, z in mount_feet(variant)}
 
 
 def firewall_frame() -> bd.Location:

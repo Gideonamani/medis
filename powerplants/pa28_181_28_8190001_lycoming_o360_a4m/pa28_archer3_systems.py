@@ -158,7 +158,7 @@ def archer3_exhaust_components() -> list[bd.Solid]:
     clamp = C.cyl_along(hang - along * 9.0, hang + along * 9.0, tail_od + 5.0).cut(C.cyl_along(hang - along * 12.0, hang + along * 12.0, tail_od + 0.2))
     add(clamp, "24791_006_Tailpipe_Clamp", EX2.CLAMP_STEEL)
     low = bd.Vector(EM["oleo_barrel_x_bot"].value, 0.0, EM["oleo_barrel_z_bot"].value + 38.0)
-    foot = bd.Vector(*BC.H.firewall_mount_points()["lower_right"])  # the mount's lower tube runs from the nose-gear barrel to this foot
+    foot = bd.Vector(*BC.H.firewall_mount_points("archer3")["lower_right"])  # the mount's lower tube runs from the nose-gear barrel to this foot
     run = foot - low
     tube = low + run * ((hang - low).dot(run) / run.dot(run))
     up = (tube - hang).normalized()
@@ -198,13 +198,19 @@ def cooler_x() -> float:
     return B["aft_baffle_x_lh"].value - 0.5 - 0.5 * A3O["core_depth"].value
 
 
+SIDE_BAFFLES = {"LH_Side_Baffle_Front": "85485_002", "LH_Side_Baffle_Rear": "85485_004", "RH_Side_Baffle_Front": "85485_014", "RH_Side_Baffle_Rear": "85485_015"}
+
+
 @memo
 def archer3_baffle_components() -> list[bd.Solid]:
     """The Archer II's baffle box with low trays ahead of the front cylinders, and the cooler's opening to port."""
     parts = []
     for p in BC.pa28_baffles_components("archer3"):
         name = "Archer_III_" + p.label.split("_", 2)[-1] if p.label[:1].isdigit() else p.label.replace("PA28_", "Archer_III_")
-        parts.append(carry_role(p, styled(p, name, TRAY_BLACK if "Front" in name else p.color)))
+        for tail, number in SIDE_BAFFLES.items():
+            if name.endswith(tail):
+                name = f"{number}_{tail}"
+        parts.append(carry_role(p, styled(p, name, TRAY_BLACK if "Front_Fairing" in name else p.color)))
     return parts
 
 

@@ -23,6 +23,7 @@ from PIL import Image, ImageDraw  # noqa: E402
 
 # Close-up isolation groups (label prefixes) for key firewall-forward junctions.
 CLOSEUPS = {
+    "rocker_covers_and_side_baffles": (("Baffle__", "Cylinder_"), ("270:5", "300:15")),
     "oil_cooler_bay": (
         (
             "OilCooler__",

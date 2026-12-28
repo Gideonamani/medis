@@ -182,7 +182,7 @@ def pa28_plumbing_components() -> list[bd.Solid]:
         [
             ho,
             bd.Vector(ho.X - 110.0, ho.Y - 125.0, ho.Z - 20.0),
-            bd.Vector(hb.X + 125.0, hb.Y - 35.0, hb.Z - 15.0),
+            bd.Vector(hb.X + 125.0, hb.Y - 5.0, hb.Z - 15.0),
             hb,
         ],
         bend_r=64.0,
@@ -254,14 +254,15 @@ def pa28_plumbing_components() -> list[bd.Solid]:
     parts.append(with_role(sweep("PA28_Fuel_Supply_Firesleeved_Hose", fuel_wire, PL["fuel_hose_od"].value, 2.5, FIRESLEEVE_RED), "service_lines", "fuel"))
 
     # 6. 62980-00 / 63913-42 Engine crankcase breather tube routing aft & down clear of mount struts
-    br_start = bd.Vector(A4M_I.X_ACCESSORY_BACK - 18.0, 128.0, 92.0)
-    br_x_aft = br_start.X - 170.0  # ahead of the fuel strainer
+    br_start = bd.Vector(A4M_I.X_ACCESSORY_BACK - 18.0, 165.0, 92.0)  # outboard of the left magneto, which it is drawn down past
+    br_x_aft = br_start.X - 150.0  # ahead of the fuel strainer
     br_wire = filleted_wire(
         [
             br_start,
-            bd.Vector(br_start.X - 115.0, br_start.Y + 95.0, br_start.Z - 25.0),
-            bd.Vector(br_x_aft, br_start.Y + 85.0, br_start.Z - 332.0),
-            bd.Vector(br_x_aft, br_start.Y + 25.0, br_start.Z - 617.0),
+            bd.Vector(br_start.X - 115.0, br_start.Y + 58.0, br_start.Z - 25.0),
+            bd.Vector(br_x_aft, br_start.Y + 48.0, br_start.Z - 332.0),
+            bd.Vector(br_x_aft, br_start.Y + 43.0, br_start.Z - 560.0),  # ahead of the mount's lower tubes, then in to the belly opening
+            bd.Vector(br_x_aft, br_start.Y + 3.0, br_start.Z - 617.0),
         ],
         bend_r=40.0,
     )
