@@ -224,7 +224,7 @@ SIDE_BAFFLE_SCREWS: dict[str, tuple[tuple[float, float], ...]] = {
     "Front": ((-64.0, 80.0), (76.0, 6.0), (80.0, -28.0), (80.0, -44.0)),
     "Rear": ((-64.0, 80.0), (76.0, 6.0), (-86.0, -9.0)),
 }
-CORNER_FLANGE_SCREW_Z: tuple[float, ...] = (96.0, 52.0, 8.0)  # rear sheet's folded edge to the side sheet, same photograph
+CORNER_FLANGE_SCREW_Z: tuple[float, ...] = (96.0, 52.0, 8.0)  # xyz-ok: three heights, not a point; rear sheet's folded edge to the side sheet, same photograph
 
 PA28_BAFFLES: dict[str, Claim] = {
     "sheet_t": mm_claim("sheet_t", 1.25, REC, f"{_IPC42}: 0.050 in 6061-T6 aluminum cooling baffles (Airforms / Piper 62986)"),
