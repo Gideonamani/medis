@@ -18,6 +18,7 @@ ILL = EvidenceStatus.ILLUSTRATIVE
 
 _FIT = "Three-photograph fit, owner's 1000292199-201 (research/03)"
 _SIDE = "Owner's photograph 1000292206 (same aircraft, starboard, cowling off)"
+_BAY = "Owner's photograph 1000292206, its camera solved from the engine (research/01 section 3), about 25 mm"
 _COOLER = "Owner's photograph 1000292203 (Archer III, port rear, cowling off)"
 _FRONT = "Owner's photograph 1000292205 (Archer III, from ahead, cowling off)"
 
@@ -62,8 +63,8 @@ ARCHER3_COWLING: dict[str, Claim] = {
     "slot_half_y": mm_claim("slot_half_y", 55.0, REC, f"{_IN_LOW}: strut slot, 60 px against arches of 140 px"),
     "arch_y_in": mm_claim("arch_y_in", 112.0, REC, f"{_IN_LOW} and 1000292231: arch each side of the slot, for cooling air and, to starboard, the tailpipe"),
     "arch_y_out": mm_claim("arch_y_out", 340.0, REC, "1000292231: 227 mm wide"),
-    "arch_x": mm_claim("arch_x", -770.0, M, "1000292231: top of the port arch at X -775"),
-    "drain_x": mm_claim("drain_x", -865.0, M, "1000292231 and -232: oval hole low on the port flank, X -893 and -836"),
+    "arch_x": mm_claim("arch_x", -730.0, REC, "1000292231: top of the port arch at X -775 with the edge taken at -920; drawn between that and the same height above the leaning edge"),
+    "drain_x": mm_claim("drain_x", -810.0, REC, "1000292231 and -232: oval hole low on the port flank, 27 and 84 mm ahead of an edge then taken at X -920; drawn 44 mm ahead of the leaning edge"),
     "drain_z": mm_claim("drain_z", -455.0, M, "As drain_x: Z -439 and -481"),
     "duct_y_in": mm_claim("duct_y_in", 236.0, REC, f"{_IN_UP}: rectangular duct behind each inlet, its inboard wall"),
     "duct_y_out": mm_claim("duct_y_out", 408.0, REC, f"{_IN_UP}: outboard wall"),
@@ -77,9 +78,9 @@ ARCHER3_COWLING: dict[str, Claim] = {
 # the outline in all three photographs, which puts the firewall's crown 50 mm below that figure's and its belly 84 mm below (research/03).
 ARCHER3_COWL_CURVES: dict[str, tuple[tuple[float, float], ...]] = {
     "half_width": ((0.0, 178.0), (20.0, 194.0), (40.0, 246.0), (60.0, 328.0), (80.0, 382.0), (105.0, 414.0), (150.0, 440.0), (230.0, 466.0), (350.0, 494.0),
-                   (600.0, 520.0), (991.0, 535.0)),
+                   (600.0, 520.0), (1021.0, 535.0)),
     "crown_z": ((0.0, 178.0), (25.0, 184.0), (60.0, 191.0), (100.0, 196.0), (150.0, 201.0), (230.0, 208.0), (350.0, 220.0),
-                (600.0, 243.0), (991.0, 275.0)),
+                (600.0, 243.0), (991.0, 275.0), (1021.0, 277.0)),
     "chin_z": ((0.0, -178.0), (25.0, -215.0), (60.0, -262.0), (100.0, -307.0), (150.0, -377.0), (230.0, -422.0), (350.0, -472.0),
                (600.0, -557.0), (991.0, -598.0)),
     "n_upper": ((0.0, 2.0), (100.0, 2.35), (300.0, 2.75), (991.0, 3.05)),
@@ -101,7 +102,7 @@ ARCHER3_VALLEYS_LOWER: tuple[tuple[float, float, float, float], ...] = (
     (400.0, 262.0, 32.0, 100.0), (650.0, 195.0, 32.0, 105.0), (800.0, 152.0, 28.0, 90.0), (991.0, 135.0, 26.0, 85.0),
 )
 ARCHER3_COWL_LOFT_D: tuple[float, ...] = (0.0, 10.0, 20.0, 30.0, 40.0, 50.0, 60.0, 78.0, 100.0, 125.0, 150.0, 185.0, 230.0, 285.0, 350.0, 430.0, 520.0,
-                                          620.0, 740.0, 870.0, 991.0)
+                                          620.0, 740.0, 870.0, 991.0, 1021.0)
 # Quarter-turn fasteners along the seam and down the firewall edge: measured where the photographs show them, the rest spaced on.
 ARCHER3_SEAM_SCREWS_X: tuple[float, ...] = (-77.0, -225.0, -377.0, -530.0, -690.0, -850.0)
 ARCHER3_FIREWALL_SCREWS_Z: tuple[float, ...] = (-95.0, -170.0, -250.0, -330.0, -405.0)
@@ -115,18 +116,49 @@ ARCHER3_PROPELLER: dict[str, Claim] = {
     "spinner_exponent": scalar_claim("spinner_exponent", 0.70, "", M, "Straighter flanks and sharper point than the Archer II's, 1000292200 and -201"),
 }
 
+# Two mufflers lie side by side across the aircraft under one flat shroud, each fed by one stack from either side; their outlets
+# leave the starboard ends and join at a sprung flange, and one tailpipe hangs from the mount (761-898 Figs. 41 and 54).
 ARCHER3_EXHAUST: dict[str, Claim] = {
-    "collector_y": mm_claim("collector_y", -176.0, REC, f"{_SIDE}: the pipe runs under the starboard cylinders' inboard ends"),
-    "collector_z": mm_claim("collector_z", -372.0, REC, f"{_SIDE}: about 1.2 rocker covers below the exhaust flanges"),
-    "collector_x_fwd": mm_claim("collector_x_fwd", -164.0, REC, f"{_SIDE}: closed end just ahead of cylinder 1's stack"),
-    "collector_od": in_claim("collector_od", 2.50, REC, f"{_SIDE}: about 1.4 times a stack"),
-    "tailpipe_od": in_claim("tailpipe_od", 2.75, REC, f"{_SIDE}: one pipe, sleeved over the collector behind cylinder 3's stack"),
-    "tailpipe_exit_x": mm_claim("tailpipe_exit_x", -950.0, M, f"{_SIDE}: leaves under the firewall's starboard lower corner"),
-    "tailpipe_exit_y": mm_claim("tailpipe_exit_y", -235.0, M, "1000292199 and -200: the pipe's end seen from both sides solves to X -867, Y -239, Z -601, residual 3 px"),
-    "tailpipe_exit_z": mm_claim("tailpipe_exit_z", -600.0, M, f"As tailpipe_exit_y; {_SIDE}: falls about 20 degrees going aft and passes just under the firewall"),
+    "muffler_fwd_x": mm_claim("muffler_fwd_x", -144.0, DRV, f"85477-002 (Fig. 41 item 5). {_BAY}: its starboard collar at X -170; drawn 26 mm forward to leave the rear one room ahead of the sump (X -309)"),
+    "muffler_aft_x": mm_claim("muffler_aft_x", -246.0, M, f"85477-005 (Fig. 41 item 6). {_BAY}: its starboard collar at X -241"),
+    "muffler_z": mm_claim("muffler_z", -318.0, M, f"{_BAY}: collars at Z -316 and -319"),
+    "muffler_od": mm_claim("muffler_od", 100.0, REC, "Fits side by side between the nose and the sump; Fig. 41 draws the length about 3 times the shroud's height"),
+    "muffler_len": mm_claim("muffler_len", 316.0, REC, "761-898 Fig. 41, against the stacks' flanges"),
+    "shroud_gap": mm_claim("shroud_gap", 7.0, REC, "99568-004 top and 65543-002 bottom (761-898 Fig. 41 items 8 and 9): one flat jacket round both, Fig. 54"),
+    "collar_dz": mm_claim("collar_dz", 23.0, REC, "Stack collar above, outlet below the muffler's axis: 1000292206 shows the joining pipe leaving under the stacks"),
+    "outlet_od": in_claim("outlet_od", 2.0, M, f"{_BAY}: 55 mm"),
+    "joint_x": mm_claim("joint_x", -383.0, M, f"{_BAY}: flange 690-091 with its springs (761-898 Fig. 41 item 10)"),
+    "joint_y": mm_claim("joint_y", -190.0, REC, f"{_BAY}: depth assumed when reading joint_x"),
+    "joint_z": mm_claim("joint_z", -388.0, REC, f"{_BAY}: about -419, raised to let the pipe clear the modelled lower cowl"),
+    "tailpipe_od": in_claim("tailpipe_od", 2.75, M, f"85477-011. {_BAY}: 72 mm"),
+    "tailpipe_exit_x": mm_claim("tailpipe_exit_x", -905.0, REC, "1000292199 and -200: the pipe's end solves to X -867, Y -239, Z -601; run on 38 mm along its axis so that it ends behind the leaning firewall's lower edge"),
+    "tailpipe_exit_y": mm_claim("tailpipe_exit_y", -235.0, M, "As tailpipe_exit_x"),
+    "tailpipe_exit_z": mm_claim("tailpipe_exit_z", -576.0, REC, "As tailpipe_exit_x; 25 mm higher, with the joint"),
     "firewall_gap": mm_claim("firewall_gap", 12.0, REC, f"{_SIDE}: the pipe passes the firewall's lower edge in the open; clearance round it"),
     "stack_step": mm_claim("stack_step", 26.0, REC, f"{_SIDE}: the stacks stand outboard of the intake pipes; 26 mm clears them"),
-    "tailpipe_clamp_x": mm_claim("tailpipe_clamp_x", -420.0, REC, f"{_SIDE}"),
+    "tailpipe_clamp_x": mm_claim("tailpipe_clamp_x", -778.0, M, f"{_BAY}: clamp 24791-006 at X -786 (761-898 Fig. 41 item 12), 8 mm ahead to clear the firewall's fittings"),
+    "cold_hose_od": mm_claim("cold_hose_od", 56.0, REC, "63633-207 (761-898 Fig. 41 item 17, Fig. 54 item 30: air inlet), sized to the port flank's screened inlet"),
+    "hot_hose_od": in_claim("hot_hose_od", 2.50, REC, "63633-208 (761-898 Fig. 41 item 21, Fig. 54 item 31: to the cabin-heat valve box)"),
+}
+
+# Where the exhaust's pipes and the hot-air hose bend, in mm (`reconstructed`): the stacks and outlets follow 1000292206 to
+# about 25 mm and then clear the intake pipes, sump and induction hose; None takes the height of the muffler's collar.
+ARCHER3_STACK_BENDS: dict[int, tuple[tuple[float, float, float | None], ...]] = {
+    1: ((-137.0, -357.0, -205.0), (-144.0, -302.0, None)),  # xyz-ok: reconstructed, 1000292206
+    2: ((-285.0, 357.0, -205.0), (-144.0, 292.0, None)),  # xyz-ok: reconstructed, 761-898 Fig. 41, round the sump and under the induction hose
+    3: ((-300.0, -357.0, -205.0), (-246.0, -302.0, None)),  # xyz-ok: reconstructed, 1000292206
+    4: ((-466.0, 357.0, -312.0), (-292.0, 292.0, -362.0), (-246.0, 262.0, None)),  # xyz-ok: reconstructed, 761-898 Fig. 41, round the sump and under the induction hose
+}
+ARCHER3_OUTLET_BENDS: dict[str, tuple[tuple[float, float, float], ...]] = {
+    "fwd": ((-144.0, -214.0, -345.0), (-178.0, -240.0, -368.0), (-292.0, -216.0, -382.0)),  # xyz-ok: reconstructed, 1000292206
+    "aft": ((-246.0, -196.0, -350.0), (-300.0, -213.0, -382.0)),  # xyz-ok: reconstructed, 1000292206
+}
+ARCHER3_HOT_HOSE_BENDS: tuple[tuple[float, float, float], ...] = ((-345.0, -209.0, -281.0), (-560.0, -205.0, -326.0))  # xyz-ok: reconstructed, 761-898 Fig. 54 for its ends; clears the stacks and mount, and is not the route in 1000292206
+# The top shroud's hose collars, mouth and direction, `reconstructed` from 761-898 Fig. 41: the cold one looks forward and to
+# port over the shroud's edge, the hot one lies along its roof, to starboard and aft.
+ARCHER3_SHROUD_COLLARS: dict[str, tuple[tuple[float, float, float], tuple[float, float, float]]] = {
+    "cold": ((-91.8, 126.3, -253.2), (0.62, 0.66, 0.42)),  # xyz-ok: reconstructed, 761-898 Fig. 41
+    "hot": ((-225.2, -158.0, -234.5), (-0.5, -0.94, 0.0)),  # xyz-ok: reconstructed, 761-898 Fig. 41
 }
 
 ARCHER3_INDUCTION: dict[str, Claim] = {
@@ -136,15 +168,19 @@ ARCHER3_INDUCTION: dict[str, Claim] = {
     "hose_od": in_claim("hose_od", 2.00, REC, f"{_COOLER}: black hose leaving the box inboard"),
 }
 
+ARCHER3_FIREWALL: dict[str, Claim] = {
+    "pad_lower_z": mm_claim("pad_lower_z", -470.0, REC, f"{_BAY}: Z -512 to -545; held higher so that the mount's lower tube passes over the modelled tailpipe, which sits 25 mm high itself"),
+}
+
 ARCHER3_BAFFLES: dict[str, Claim] = {
     "front_tray_z": mm_claim("front_tray_z", -84.0, REC, f"{_FRONT}: a low black tray ahead of each front cylinder, level with the lower edge of its fins; nothing stands above it"),
     "front_tray_lip": mm_claim("front_tray_lip", 18.0, REC, f"{_FRONT}"),
 }
 
 ARCHER3_OIL_COOLER: dict[str, Claim] = {
-    "center_y": mm_claim("center_y", 318.0, REC, f"{_COOLER}: bolted to the back of the port rear baffle, behind cylinder 4"),
+    "center_y": mm_claim("center_y", 303.0, REC, f"{_COOLER}: inside the port side baffle, bolted to the back of the port rear baffle, behind cylinder 4"),
     "center_z": mm_claim("center_z", 12.0, REC, f"{_COOLER}: its top fitting is level with the top of the rocker cover"),
-    "core_width": mm_claim("core_width", 150.0, REC, f"{_COOLER}: about as wide as a rocker cover is long"),
+    "core_width": mm_claim("core_width", 140.0, REC, f"{_COOLER}: about as wide as a rocker cover is long"),
     "core_height": mm_claim("core_height", 146.0, REC, f"{_COOLER}, seven rows as the Archer II's 18622-00"),
     "core_depth": mm_claim("core_depth", 71.0, REC, f"{_COOLER}, as the Archer II's 18622-00"),
 }
@@ -152,6 +188,6 @@ ARCHER3_OIL_COOLER: dict[str, Claim] = {
 ALL_CLAIMS: dict[str, Claim] = {
     f"archer3.{name}.{k}": v
     for name, group in (("cowling", ARCHER3_COWLING), ("propeller", ARCHER3_PROPELLER), ("exhaust", ARCHER3_EXHAUST),
-                        ("induction", ARCHER3_INDUCTION), ("baffles", ARCHER3_BAFFLES), ("oil_cooler", ARCHER3_OIL_COOLER))
+                        ("induction", ARCHER3_INDUCTION), ("firewall", ARCHER3_FIREWALL), ("baffles", ARCHER3_BAFFLES), ("oil_cooler", ARCHER3_OIL_COOLER))
     for k, v in group.items()
 }

@@ -504,32 +504,45 @@ DRAIN_BEND_R = 19.0  # centreline bend radius, 2 x OD (`illustrative`: no bend r
 DRAIN_HOSE_INSERT = 10.0  # tube end inside the STD-2180 hose, beyond the casting face, mm (`illustrative`)
 
 
-def drain_tube_ends(n: int, head_lift: float = 0.0):
+DrainRoutes = tuple[tuple[int, tuple[float, ...], tuple[float, ...], tuple[tuple[float, ...], ...]], ...]
+
+
+def drain_plan(n: int, routes: DrainRoutes = ()):
+    """(rocker box layout, nipple face, nipple axis, waypoints) of drain tube `n`: the engine's own routes, whose heads
+    drain on the intake side, or the D2J's."""
+    from engines.lycoming_o320_d2j.drain_routes import DRAIN_ROUTES, SUMP_NIPPLES
+
+    for number, face, axis, mid in routes:
+        if number == n:
+            return cylinder_assembly.INTAKE_DRAIN_ROCKER_BOX, face, axis, mid
+    return ROCKER_LAYOUT, *SUMP_NIPPLES[n], DRAIN_ROUTES[n]
+
+
+def drain_tube_ends(n: int, head_lift: float = 0.0, routes: DrainRoutes = ()):
     """(head start, elbow outlet axis, sump end, nipple axis) of drain tube `n`, world mm.
 
     The head start is 4 mm inside the elbow tip (solid contact with the fitting). The sump end is the tube's end
     inside its STD-2180 hose, `DRAIN_HOSE_INSERT` mm out from the STD-684 nipple's casting face
     (`drain_routes.SUMP_NIPPLES`); the tube enters along the nipple axis, which points out of the casting.
     """
-    from engines.lycoming_o320_d2j.drain_routes import SUMP_NIPPLES
-
-    head_tip, head_out = placement.connector(with_head_lift(I.CYLINDERS, head_lift)[n], cylinder_assembly.drain_connector(ROCKER_LAYOUT))
-    face, axis = (bd.Vector(*v) for v in SUMP_NIPPLES[n])
+    layout, face, axis, _ = drain_plan(n, routes)
+    head_tip, head_out = placement.connector(with_head_lift(I.CYLINDERS, head_lift)[n], cylinder_assembly.drain_connector(layout))
+    face, axis = bd.Vector(*face), bd.Vector(*axis)
     return head_tip - head_out * 4.0, head_out, face + axis * DRAIN_HOSE_INSERT, axis
 
 
-def drain_tube_path(n: int, head_lift: float = 0.0) -> bd.Wire:
+def drain_tube_path(n: int, head_lift: float = 0.0, routes: DrainRoutes = ()) -> bd.Wire:
     """Centreline of drain tube `n`, head end to sump end, world mm: the tube's sweep path and the oil-flow cue's."""
-    from engines.lycoming_o320_d2j.drain_routes import DRAIN_ROUTES
-
-    head_start, head_out, sump_end, axis = drain_tube_ends(n, head_lift)
-    mid = [bd.Vector(*p) for p in DRAIN_ROUTES[n]]
-    pts = [head_start, head_start + head_out * DRAIN_HEAD_LEG, *mid, sump_end + axis * DRAIN_SUMP_LEG, sump_end]
+    head_start, head_out, sump_end, axis = drain_tube_ends(n, head_lift, routes)
+    mid = [bd.Vector(*p) for p in drain_plan(n, routes)[3]]
+    # An engine's own route states its straight leg out of the elbow as its first waypoint.
+    leg = [] if routes else [head_start + head_out * DRAIN_HEAD_LEG]
+    pts = [head_start, *leg, *mid, sump_end + axis * DRAIN_SUMP_LEG, sump_end]
     return filleted_wire(pts, bend_r=DRAIN_BEND_R)
 
 
 @memo
-def build_oil_drainback_tubes(head_lift: float = 0.0) -> list[bd.Solid]:
+def build_oil_drainback_tubes(head_lift: float = 0.0, routes: DrainRoutes = ()) -> list[bd.Solid]:
     """Four rocker-box oil drainback tubes (68759, 68760, 2x 68761) + STD-2180 sleeves (Fig. 11).
 
     Each tube runs from the `MS20823-6D` elbow under its head (`drain_connector(CLEARANCE_REVIEW_ROCKER_BOX)`)
@@ -541,8 +554,8 @@ def build_oil_drainback_tubes(head_lift: float = 0.0) -> list[bd.Solid]:
     parts: list[bd.Solid] = []
     for n in I.CYLINDERS:
         pn = part_numbers[n]
-        _, _, sump_end, axis = drain_tube_ends(n, head_lift)
-        path = drain_tube_path(n, head_lift)
+        _, _, sump_end, axis = drain_tube_ends(n, head_lift, routes)
+        path = drain_tube_path(n, head_lift, routes)
         parts.append(sweep(f"{pn}_oil_drain_tube_cyl_{n}", path, DRAIN_TUBE_OD, 1.4, Palette.STAINLESS_TUBE))
         # STD-2180 hose (3/8 in ID x 1-7/8 in, Fig. 11 item 2) over the STD-684 nipple and the tube end, seated
         # 0.5 mm into the casting face where the nipple threads in (the nipple itself is not modelled)

@@ -1,9 +1,9 @@
-"""What the Archer III (2890206 and up) has different under its cowling: one-pipe exhaust, induction inlet, front baffle
-trays and the oil cooler on the port rear baffle.
+"""What the Archer III (2890206 and up) has different under its cowling: exhaust, induction inlet, front baffle trays
+and the oil cooler on the port rear baffle.
 
-All of it is read off the owner's photographs of Archer IIIs with the cowling off (`archer3_spec.py`, research/03), so the
-arrangement is seen and the sizes are `reconstructed`. Piper's Fig. 41A was not available. Not modelled, because no
-photograph shows where they start: the carburettor-heat and cabin-heat ducts and the shroud that feeds them.
+The exhaust and its heater hoses follow Piper's 761-898, Figs. 41 and 54, placed by the owner's photograph 1000292206; the
+rest is read off the owner's photographs of Archer IIIs with the cowling off (`archer3_spec.py`, research/03). Arrangements
+are seen, sizes are mostly `reconstructed`. Not modelled: how carburettor heat is taken, which no source here shows.
 """
 
 from __future__ import annotations
@@ -17,6 +17,7 @@ from core.part_roles import carry_role, with_role
 from core.shape_ops import filleted_wire, single_solid, styled, sweep
 from engines.lycoming_o320_d2j import ports as D2J_PORTS
 from powerplants.pa28_181_28_8190001_lycoming_o360_a4m import (
+    archer3_spec as A3,
     pa28_baffles_cooler as BC,
     pa28_exhaust as EX2,
     pa28_induction_plumbing as IP,
@@ -27,9 +28,11 @@ from powerplants.pa28_181_28_8190001_lycoming_o360_a4m.archer3_spec import (
     ARCHER3_INDUCTION as A3I,
     ARCHER3_OIL_COOLER as A3O,
 )
-from powerplants.pa28_181_28_8190001_lycoming_o360_a4m.pa28_archer3_cowling import filter_spigot
+from powerplants.pa28_181_28_8190001_lycoming_o360_a4m.pa28_archer3_cowling import cold_air_stub, filter_spigot
+from powerplants.pa28_181_28_8190001_lycoming_o360_a4m.pa28_firewall import heater_box_inlet_port
 from powerplants.pa28_181_28_8190001_lycoming_o360_a4m.spec import (
     PA28_BAFFLES as B,
+    PA28_ENGINE_MOUNT as EM,
     PA28_EXHAUST as E2,
     PA28_INDUCTION as IND,
     PA28_OIL_COOLER as OC,
@@ -38,60 +41,131 @@ from powerplants.pa28_181_28_8190001_lycoming_o360_a4m.spec import (
 SYSTEM_TAG = "archer3_systems"
 
 EXHAUST_DARK = "#5c5552"
+SHROUD_STEEL = "#8d8781"
 HOSE_ORANGE = "#c4502c"
 HOSE_BLACK = "#23262a"
 TRAY_BLACK = "#24272b"
 
 
+def _at(key: str, y: float, dz: float = 0.0) -> bd.Vector:
+    """A point on the front or rear muffler (`fwd`, `aft`) at `y`, `dz` above its axis."""
+    return bd.Vector(A3E[f"muffler_{key}_x"].value, y, A3E["muffler_z"].value + dz)
+
+
+def _joint() -> tuple[bd.Vector, bd.Vector]:
+    """The outlets' sprung joint and the tailpipe's direction from it."""
+    joint = bd.Vector(*(A3E[f"joint_{k}"].value for k in "xyz"))
+    return joint, (bd.Vector(*(A3E[f"tailpipe_exit_{k}"].value for k in "xyz")) - joint).normalized()
+
+
+def shroud_collars() -> dict[str, tuple[bd.Vector, bd.Vector]]:
+    """Mouth and outward direction of the top shroud's two hose collars: cold air in, hot air out (761-898 Fig. 41)."""
+    return {k: (bd.Vector(*mouth), bd.Vector(*out).normalized()) for k, (mouth, out) in A3.ARCHER3_SHROUD_COLLARS.items()}
+
+
+def _jacket(grow: float, y0: float, y1: float) -> bd.Solid:
+    """Flat-topped round both mufflers, `grow` mm outside them."""
+    r = 0.5 * A3E["muffler_od"].value + grow
+    a, b = _at("fwd", y0), _at("aft", y0)
+    middle = BC._box(b.X, a.X, y0, y1, a.Z - r, a.Z + r)
+    ends = [C.cyl_along(p, bd.Vector(p.X, y1, p.Z), 2.0 * r) for p in (a, b)]
+    return single_solid(middle.fuse(*ends), "muffler jacket")
+
+
 @memo
 def archer3_exhaust_components() -> list[bd.Solid]:
-    """Four stacks into one collector under the starboard side, and the single tailpipe that leaves at the firewall."""
-    y, z = A3E["collector_y"].value, A3E["collector_z"].value
-    col_od, tail_od = A3E["collector_od"].value, A3E["tailpipe_od"].value
-    x_clamp = A3E["tailpipe_clamp_x"].value
+    """Four stacks, two mufflers side by side under one heat shroud, and a single tailpipe hung from the engine mount."""
     ports = {n: EX2.a4m_exhaust_port(n) for n in (1, 2, 3, 4)}
-    parts = [with_role(EX2._flange_at(p, f"Archer_III_Cyl{n}_Exhaust_Flange"), "exhaust", ) for n, p in ports.items()]
+    parts = []
 
-    x_mid = 0.5 * (ports[1].X + ports[3].X)
-    joins = {1: x_mid + 38.0, 3: x_mid - 38.0, 2: x_mid + 14.0, 4: x_mid - 40.0}
-    wires = {}
+    def add(part, label: str, color: str = EXHAUST_DARK) -> bd.Solid:
+        solid = styled(single_solid(part, label), label, color)
+        parts.append(with_role(solid, "exhaust"))
+        return solid
+
+    for n, p in ports.items():
+        parts.append(with_role(EX2._flange_at(p, f"Archer_III_Cyl{n}_Exhaust_Flange"), "exhaust"))
+
+    half, od, gap = 0.5 * A3E["muffler_len"].value, A3E["muffler_od"].value, A3E["shroud_gap"].value
+    dz, stub = A3E["collar_dz"].value, 34.0
+    riser_od, out_od = E2["riser_od"].value, A3E["outlet_od"].value
+    joint, along = _joint()
+
+    # the stacks: 35300-002 and 62230-003 to the front muffler, 62231-005 and 62232-004 to the rear one
     step = A3E["stack_step"].value  # outboard, round the intake pipes
+    routes = {
+        1: ("62230_003", "fwd"),
+        2: ("35300_002", "fwd"),
+        3: ("62232_004", "aft"),
+        4: ("62231_005", "aft"),
+    }
+    for n, (number, muffler) in routes.items():
+        p, side = ports[n], 1.0 if ports[n].Y > 0.0 else -1.0
+        end = _at(muffler, side * (half + 3.0), dz)
+        points = [bd.Vector(p.X, p.Y, p.Z - 6.0), bd.Vector(p.X, p.Y, p.Z - 28.0), bd.Vector(p.X, p.Y + side * step, p.Z - 74.0),
+                  *[bd.Vector(x, y, end.Z if z is None else z) for x, y, z in A3.ARCHER3_STACK_BENDS[n]], end]
+        riser = sweep(f"stack {n}", filleted_wire(points, bend_r=42.0), riser_od, E2["riser_wall"].value, EXHAUST_DARK)
+        add(riser, f"{number}_Exhaust_Stack_Cyl{n}")
 
-    def drop(p: bd.Vector) -> list[bd.Vector]:
-        out = step if p.Y > 0.0 else -step
-        return [bd.Vector(p.X, p.Y, p.Z - 6.0), bd.Vector(p.X, p.Y, p.Z - 28.0), bd.Vector(p.X, p.Y + out, p.Z - 74.0)]
+    # the mufflers, each with a collar for a stack at both ends and its outlet pipe at the starboard one
+    runs = {"fwd": "85477_002", "aft": "85477_005"}
+    outlets = {}
+    for key in runs:
+        points = [_at(key, -half + 4.0, -dz - 2.0), *[bd.Vector(*p) for p in A3.ARCHER3_OUTLET_BENDS[key]]]
+        if key == "fwd":
+            points += [joint - along * 34.0, joint - along * 0.4]
+        outlets[key] = (filleted_wire(points, bend_r=26.0), points)
+    front = sweep("front outlet", outlets["fwd"][0], out_od, 0.0, EXHAUST_DARK)
+    for key, number in runs.items():
+        body = C.cyl_along(_at(key, -half), _at(key, half), od)
+        for side in (1.0, -1.0):
+            inner, outer = _at(key, side * (half - 2.0), dz), _at(key, side * (half + stub), dz)
+            body = body.fuse(C.cyl_along(inner, outer, riser_od + 3.4)).cut(C.cyl_along(_at(key, side * (half + 1.0), dz), _at(key, side * (half + stub + 5.0), dz), riser_od + 0.4))
+        pipe = front if key == "fwd" else sweep("rear outlet", outlets["aft"][0], out_od, 0.0, EXHAUST_DARK).cut(front)
+        body = body.fuse(pipe if key == "fwd" else max(pipe.solids(), key=lambda s: s.volume))
+        if key == "fwd":  # open into the tailpipe
+            body = body.cut(C.cyl_along(joint - along * 25.0, joint + along * 5.0, out_od - 3.0))
+        add(body, f"{number}_Muffler_{'Front' if key == 'fwd' else 'Rear'}")
 
-    for n in (1, 3):
-        p, x = ports[n], joins[n]
-        wires[n] = [*drop(p), bd.Vector(p.X, p.Y - step, z + 130.0), bd.Vector(x, y - 82.0, z + 8.0), bd.Vector(x, y, z)]
-    z_cross = z + 6.0
-    for n, low in ((2, 130.0), (4, 60.0)):
-        p, x = ports[n], joins[n]
-        # the port stacks run forward and cross ahead of the sump, cylinder 4's under the induction hose
-        wires[n] = [*drop(p), bd.Vector(p.X, p.Y + step, z + low), bd.Vector(x, p.Y - 62.0, z_cross), bd.Vector(x, y, z_cross)]
-    aft = bd.Axis.X.direction * -1.0
-    start = bd.Vector(A3E["collector_x_fwd"].value, y, z)
-    clamp = bd.Vector(x_clamp, y, z - 14.0)
-    collector = C.cyl_along(start, bd.Vector(joins[4] - 60.0, y, z), col_od)
-    collector = collector.fuse(bd.Solid.make_sphere(0.5 * col_od).moved(bd.Location(bd.Vector(joins[4] - 60.0, y, z))),
-                               C.cyl_along(bd.Vector(joins[4] - 60.0, y, z), clamp, col_od))
-    risers = []
-    for n, pts in wires.items():
-        riser = EX2._riser_tube(f"Archer_III_Exhaust_Stack_Cyl{n}", pts)
-        risers.append(styled(single_solid(riser.cut(collector), f"stack {n}"), riser.label, EXHAUST_DARK))
-    # hollow, open into the tailpipe behind it
-    bore = C.cyl_along(start + aft * 3.0, bd.Vector(joins[4] - 60.0, y, z), col_od - 3.0).fuse(
-        bd.Solid.make_sphere(0.5 * col_od - 1.5).moved(bd.Location(bd.Vector(joins[4] - 60.0, y, z))),
-        C.cyl_along(bd.Vector(joins[4] - 60.0, y, z), clamp + (clamp - bd.Vector(joins[4] - 60.0, y, z)).normalized() * 4.0, col_od - 3.0))
-    parts += [with_role(r, "exhaust") for r in risers]
-    parts.append(with_role(styled(single_solid(collector.cut(bore), "collector"), "Archer_III_Exhaust_Collector", EXHAUST_DARK), "exhaust"))
+    # one jacket round both, in two halves, its ends closed round the mufflers
+    y1 = half - 12.0
+    z = A3E["muffler_z"].value
+    jacket = _jacket(gap, -y1, y1).cut(_jacket(gap - 1.6, -y1 + 1.6, y1 - 1.6), *[C.cyl_along(_at(k, -y1 - 5.0), _at(k, y1 + 5.0), od + 0.6) for k in runs])
+    ends = shroud_collars()
+    top = jacket.intersect(BC._box(-400.0, 0.0, -300.0, 300.0, z + 0.2, z + 200.0))
+    top = single_solid(top, "top shroud")
+    for key, (mouth, out) in ends.items():
+        d = A3E[f"{key}_hose_od"].value
+        tube = C.cyl_along(mouth - out * 80.0, mouth, d).cut(_jacket(gap - 0.8, -y1, y1))
+        top = top.fuse(tube).cut(C.cyl_along(mouth - out * 80.0, mouth + out * 5.0, d - 3.0).cut(_jacket(0.3, -half, half)))
+    add(max(top.solids(), key=lambda s: s.volume), "99568_004_Heat_Shroud_Top", SHROUD_STEEL)
+    add(jacket.intersect(BC._box(-400.0, 0.0, -300.0, 300.0, z - 200.0, z - 0.2)), "65543_002_Heat_Shroud_Bottom", SHROUD_STEEL)
 
-    end = bd.Vector(A3E["tailpipe_exit_x"].value, A3E["tailpipe_exit_y"].value, A3E["tailpipe_exit_z"].value)
-    along = (end - clamp).normalized()
-    pipe = C.cyl_along(clamp + along * 0.5, end, tail_od).cut(C.cyl_along(clamp - along * 5.0, end + along * 5.0, tail_od - 3.2))
-    parts.append(with_role(styled(single_solid(pipe.cut(collector), "tailpipe"), "Archer_III_Tailpipe", EXHAUST_DARK), "exhaust"))
-    ring = C.cyl_along(clamp + along * 8.0, clamp + along * 22.0, tail_od + 7.0).cut(C.cyl_along(clamp, clamp + along * 30.0, tail_od))
-    parts.append(with_role(styled(single_solid(ring, "clamp"), "Archer_III_Tailpipe_Clamp", EX2.CLAMP_STEEL), "exhaust"))
+    # the sprung joint, the tailpipe behind it, and the clamp and straps that hang it from the mount
+    tail_od = A3E["tailpipe_od"].value
+    end = bd.Vector(*(A3E[f"tailpipe_exit_{k}"].value for k in "xyz"))
+    bell = C.cyl_along(joint, joint + along * 14.0, tail_od)
+    pipe = bell.fuse(C.cyl_along(joint + along * 14.0, end, tail_od)).cut(C.cyl_along(joint - along * 5.0, end + along * 5.0, tail_od - 3.2))
+    add(pipe, "85477_011_Tailpipe")
+    ring = C.cyl_along(joint - along * 9.0, joint - along * 1.0, tail_od + 20.0).cut(C.cyl_along(joint - along * 12.0, joint + along * 2.0, out_od + 0.6))
+    ring = ring.fuse(C.cyl_along(joint + along * 1.0, joint + along * 7.0, tail_od + 20.0).cut(C.cyl_along(joint - along, joint + along * 10.0, tail_od + 0.4)))
+    side = along.cross(bd.Axis.Y.direction).normalized()
+    for k in range(3):  # three bolts with their springs
+        a = side.rotate(bd.Axis((0.0, 0.0, 0.0), along), 120.0 * k + 60.0) * (0.5 * tail_od + 5.6)
+        ring = ring.fuse(C.cyl_along(joint + a - along * 24.0, joint + a + along * 12.0, 4.8), C.cyl_along(joint + a - along * 22.0, joint + a - along * 9.0, 8.6))
+    add(ring, "690_091_Sprung_Joint_Flange", EX2.CLAMP_STEEL)
+    hang = joint + along * ((A3E["tailpipe_clamp_x"].value - joint.X) / along.X)
+    clamp = C.cyl_along(hang - along * 9.0, hang + along * 9.0, tail_od + 5.0).cut(C.cyl_along(hang - along * 12.0, hang + along * 12.0, tail_od + 0.2))
+    add(clamp, "24791_006_Tailpipe_Clamp", EX2.CLAMP_STEEL)
+    low = bd.Vector(EM["oleo_barrel_x_bot"].value, 0.0, EM["oleo_barrel_z_bot"].value + 38.0)
+    foot = bd.Vector(*BC.H.firewall_mount_points("archer3")["lower_right"])  # the mount's lower tube runs from the nose-gear barrel to this foot
+    run = foot - low
+    tube = low + run * ((hang - low).dot(run) / run.dot(run))
+    up = (tube - hang).normalized()
+    plane = bd.Plane(hang + up * (0.5 * tail_od + 2.0), x_dir=along, z_dir=up)
+    length = (tube - hang).length - 0.5 * tail_od - 2.0 - 0.5 * EM["main_tube_od"].value - 0.6
+    strap = bd.Solid.extrude((plane * bd.Rectangle(16.0, 3.0)).face(), up * length)
+    add(strap.cut(C.cyl_along(hang - along * 20.0, hang + along * 20.0, tail_od + 5.0)), "24793_004_Tailpipe_Strap", EX2.CLAMP_STEEL)
     return parts
 
 
@@ -124,13 +198,19 @@ def cooler_x() -> float:
     return B["aft_baffle_x_lh"].value - 0.5 - 0.5 * A3O["core_depth"].value
 
 
+SIDE_BAFFLES = {"LH_Side_Baffle_Front": "85485_002", "LH_Side_Baffle_Rear": "85485_004", "RH_Side_Baffle_Front": "85485_014", "RH_Side_Baffle_Rear": "85485_015"}
+
+
 @memo
 def archer3_baffle_components() -> list[bd.Solid]:
     """The Archer II's baffle box with low trays ahead of the front cylinders, and the cooler's opening to port."""
     parts = []
     for p in BC.pa28_baffles_components("archer3"):
         name = "Archer_III_" + p.label.split("_", 2)[-1] if p.label[:1].isdigit() else p.label.replace("PA28_", "Archer_III_")
-        parts.append(carry_role(p, styled(p, name, TRAY_BLACK if "Front" in name else p.color)))
+        for tail, number in SIDE_BAFFLES.items():
+            if name.endswith(tail):
+                name = f"{number}_{tail}"
+        parts.append(carry_role(p, styled(p, name, TRAY_BLACK if "Front_Fairing" in name else p.color)))
     return parts
 
 
@@ -172,6 +252,19 @@ def archer3_plumbing_components() -> list[bd.Solid]:
             points.append(eng + aft * (bow - 30.0))
         wire = filleted_wire([*points, eng], bend_r=40.0)
         parts.append(with_role(sweep(f"Archer_III_Oil_Cooler_{tag}_Hose", wire, od, 3.0, HOSE_ORANGE), "service_lines", "oil_cooler"))
+
+    # heater hoses: outside air from the port flank's screened inlet into the shroud, hot air from it to the firewall's valve box
+    ends, (stub, inward) = shroud_collars(), cold_air_stub()
+    mouth, out = ends["cold"]
+    wire = filleted_wire([stub + inward * 0.4, stub + inward * 45.0, mouth + out * 40.0, mouth + out * 0.4], bend_r=60.0)
+    parts.append(with_role(sweep("63633_207_Heater_Air_Inlet_Hose", wire, A3E["cold_hose_od"].value, 2.0, HOSE_ORANGE), "service_lines", "cabin_fresh"))
+    mouth, out = ends["hot"]
+    port = bd.Vector(*heater_box_inlet_port())
+    square = (bd.Vector(*BC.H.on_firewall(1.0, 0.0, 0.0)) - bd.Vector(*BC.H.on_firewall(0.0, 0.0, 0.0)))
+    box = port + square * 10.4  # the collar's lip
+    wire = filleted_wire([mouth + out * 0.4, mouth + out * 65.0, *[bd.Vector(*p) for p in A3.ARCHER3_HOT_HOSE_BENDS],
+                          box + square * 46.0, box], bend_r=46.0)
+    parts.append(with_role(sweep("63633_208_Cabin_Heat_Hose", wire, A3E["hot_hose_od"].value, 2.2, HOSE_ORANGE), "service_lines", "cabin_heat"))
     return parts
 
 

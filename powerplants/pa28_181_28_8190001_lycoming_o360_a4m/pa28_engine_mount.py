@@ -3,7 +3,7 @@
 Reproduces the welded 4130 chromoly steel-tube mount truss (`66662-14`, IPC Fig. 40-2 & Fig. 20,
 verified against Plane Exhaust hardware photograph `66662-14.jpg`):
   - 4 canted Type 1 (30 deg) steel dynafocal rings coaxial with `engines.lycoming_o360_a4m.interfaces.DYNAFOCAL_EARS`
-  - 5 firewall attachment sleeves matching `pa28_firewall.firewall_mount_points()` (four corners +
+  - 5 firewall attachment sleeves matching `pa28_housing_datums.firewall_mount_points()` (four corners +
     the signature Piper PA-28 top-center 5th bolt with a converging V-pair from the two upper rings)
   - Curved left/right side ring tubes connecting upper and lower dynafocal rings clear of the
     Slick 4371/4370 magnetos and accessory housing
@@ -24,10 +24,7 @@ from core.materials import Palette
 from core.part_roles import with_role
 from engines.lycoming_o360_a4m import interfaces as A4M_I
 from powerplants.geometry import single_solid, styled, sweep
-from powerplants.pa28_181_28_8190001_lycoming_o360_a4m.pa28_firewall import (
-    FIREWALL_FWD_X,
-    firewall_mount_points,
-)
+from powerplants.pa28_181_28_8190001_lycoming_o360_a4m import pa28_housing_datums as H
 from powerplants.pa28_181_28_8190001_lycoming_o360_a4m.spec import PA28_ENGINE_MOUNT as EM
 
 SYSTEM_TAG = "engine_mount"
@@ -62,11 +59,11 @@ def _curved_tube(p0: bd.Vector, p_mid: bd.Vector, p1: bd.Vector, od: float, wall
 
 
 @memo
-def pa28_engine_mount_components() -> list[bd.Solid]:
+def pa28_engine_mount_components(variant: str = "archer2") -> list[bd.Solid]:
     """Build Piper 66662-14 welded tubular mount, integral nose gear barrel, and 4x Lord J-9613-40 stacks."""
     parts: list[bd.Solid] = []
     ears = {ear.name: ear for ear in A4M_I.DATUMS.dynafocal_ears}
-    fw_pts = {k: bd.Vector(*v) for k, v in firewall_mount_points().items()}
+    fw_pts = {k: bd.Vector(*v) for k, v in H.firewall_mount_points(variant).items()}
 
     cup_od = EM["cup_od"].value
     cup_id = EM["cup_id"].value
@@ -88,14 +85,13 @@ def pa28_engine_mount_components() -> list[bd.Solid]:
         cup_centers[name] = _aft_pt(ear, s_cup)
 
     # 2. Five firewall attach sleeves (stand proud forward of firewall plane)
+    off = bd.Vector(*H.on_firewall(1.0, 0.0, 0.0)) - bd.Vector(*H.on_firewall(0.0, 0.0, 0.0))  # square off the firewall
     sleeves: list[bd.Solid] = []
     fw_anchors: dict[str, bd.Vector] = {}
     for name, pt in fw_pts.items():
-        slv = C.cyl_x(FIREWALL_FWD_X + 4.0, FIREWALL_FWD_X + 26.0, 32.0, pt.Y, pt.Z).cut(
-            C.cyl_x(FIREWALL_FWD_X + 2.0, FIREWALL_FWD_X + 28.0, 10.5, pt.Y, pt.Z)
-        )
+        slv = C.cyl_along(pt + off * 4.0, pt + off * 26.0, 32.0).cut(C.cyl_along(pt + off * 2.0, pt + off * 28.0, 10.5))
         sleeves.append(single_solid(slv, f"fw_sleeve_{name}"))
-        fw_anchors[name] = bd.Vector(FIREWALL_FWD_X + 18.0, pt.Y, pt.Z)
+        fw_anchors[name] = pt + off * 18.0
 
     # 3. Integral raked nose landing gear oleo barrel (IPC Fig. 20 & 66662-14 photo)
     oleo_top = bd.Vector(EM["oleo_barrel_x_top"].value, 0.0, EM["oleo_barrel_z_top"].value)

@@ -47,3 +47,38 @@ FUEL_PUMP = "LW-15472"  # PC-306-A4M Fig. 19 item 2, with the 61544 plunger and 
 # belongs to the aircraft (`illustrative`): the family's Airborne 211CC. The catalogue's own 60430 cover is for no pump.
 VACUUM_PUMP = "211CC"
 ACCESSORY_HOUSING_OPTIONS = replace(_FAMILY_HOUSING, fuel_pump_pad=PadMode.OPEN)  # the pump's pad, uncovered
+
+# Rocker boxes drain on the intake side of each head (`measured`: the owner's photograph 1000292206 of an Archer III's
+# O-360-A4M shows the fitting aft of the intake port on cylinders 1 and 3; 2 and 4 are the same casting turned round).
+ROCKER_DRAIN_ON_INTAKE = True
+# (cylinder, nipple's centre on the LW-10828 sump, its outward axis, waypoints of the drain tube), world mm. The first
+# waypoint is straight out of the elbow. `derived`: searched for in both Archers' engine bays at once, 3 mm or more clear of
+# everything and turning inboard behind the intake pipe, as the photograph shows on cylinders 1 and 3. The nipples of 1 and
+# 3 are the O-320-D2J's; 2 and 4 were moved to where their tubes now arrive. No source here shows the lower end of any of
+# the four (`reconstructed`).
+DRAIN_ROUTES = (
+    (1, (-313.5, -144.0, -196.0), (1.0, 0.0, 0.0), (  # xyz-ok: derived, above
+        (-249.9, -373.9, -64.9),  # xyz-ok: derived, above
+        (-284.5, -299.4, -77.5),  # xyz-ok: derived, above
+        (-317.2, -285.8, -110.1),  # xyz-ok: derived, above
+        (-248.8, -170.3, -121.2),  # xyz-ok: derived, above
+    )),
+    (2, (-313.5, 100.0, -180.0), (1.0, 0.0, 0.0), (  # xyz-ok: derived, above
+        (-162.1, 373.9, -70.9),  # xyz-ok: derived, above
+        (-162.4, 307.0, -76.4),  # xyz-ok: derived, above
+        (-167.0, 273.8, -115.0),  # xyz-ok: derived, above
+        (-215.5, 207.7, -128.8),  # xyz-ok: derived, above
+    )),
+    (3, (-426.0, -164.5, -178.0), (0.0, -1.0, 0.0), (  # xyz-ok: derived, above
+        (-433.7, -373.9, -67.6),  # xyz-ok: derived, above
+        (-442.3, -328.7, -72.5),  # xyz-ok: derived, above
+        (-438.8, -307.1, -86.7),  # xyz-ok: derived, above
+        (-422.2, -230.1, -164.0),  # xyz-ok: derived, above
+    )),
+    (4, (-375.0, 164.5, -178.0), (0.0, 1.0, 0.0), (  # xyz-ok: derived, above
+        (-349.1, 373.9, -65.1),  # xyz-ok: derived, above
+        (-328.3, 334.0, -69.2),  # xyz-ok: derived, above
+        (-351.4, 293.6, -86.0),  # xyz-ok: derived, above
+        (-360.7, 289.7, -103.2),  # xyz-ok: derived, above
+    )),
+)

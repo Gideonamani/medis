@@ -38,28 +38,27 @@ class PA28SpecAndDatumsTests(unittest.TestCase):
                 self.assertTrue(claim.source.strip(), f"Missing source for {key}")
 
     def test_airframe_station_and_waterline_registration(self) -> None:
-        """Piper STA 48.60 -> -920 mm stands within 6 mm of the Sensenich 76EM8S5 blade plane at STA 7.00.
-
-        5.0 mm since the engine's flange was corrected (#602); `firewall_x` was fitted to the old stack (dossier 01, section 3).
-        """
-        self.assertAlmostEqual(H.station_to_engine_x(48.60), -920.0, places=3)
+        """The firewall's upper edge (STA 48.60) sets the stations; STA 7.00 then falls between the cowling's lip and the
+        propeller's blades, 35 mm ahead of the lip (an open disagreement, dossier 01, section 3)."""
+        self.assertAlmostEqual(H.station_to_engine_x(48.60), PA28_COWLING["firewall_x"].value, places=3)
+        nose = H.station_to_engine_x(PA28_AIRFRAME_DATUMS["prop_plane_sta_in"].value)
+        self.assertGreater(nose, H.NOSE_X)
+        self.assertLess(nose, H.NOSE_X + 45.0)
         self.assertAlmostEqual(H.wl_to_engine_z(40.00), 0.0, places=3)
         self.assertAlmostEqual(H.wl_to_engine_z(52.79), PA28_COWLING["firewall_top_z"].value, places=1)
-
-        sta7_x = H.station_to_engine_x(PA28_AIRFRAME_DATUMS["prop_plane_sta_in"].value)
-        blade_plane_x = (
-            A4M_I.X_PROP_FLANGE_FRONT
-            + PA28_PROPELLER["ring_support_land_t"].value
-            + PA28_PROPELLER["spacer_t"].value
-            + PA28_PROPELLER["aft_bulkhead_t"].value
-            + 0.5 * PA28_PROPELLER["hub_t"].value
-        )
-        self.assertLess(abs(sta7_x - blade_plane_x), 6.0)
 
         # TCDS 2A13 8-qt oil sump arm (STA 27.50) falls cleanly inside O-360-A4M sump envelope [-557, -309]
         oil_x = H.station_to_engine_x(PA28_AIRFRAME_DATUMS["oil_sump_arm_sta_in"].value)
         self.assertGreater(oil_x, -557.0)
         self.assertLess(oil_x, -309.0)
+
+    def test_the_firewall_leans_with_its_lower_edge_forward(self) -> None:
+        self.assertAlmostEqual(H.firewall_x_at(PA28_COWLING["firewall_top_z"].value), H.station_to_engine_x(48.60), places=6)
+        self.assertAlmostEqual(H.firewall_x_at(PA28_COWLING["firewall_bot_z"].value), H.station_to_engine_x(44.50), places=6)
+        self.assertAlmostEqual(math.degrees(H.FIREWALL_LEAN), 7.1, delta=0.1)
+        foot, off = H.on_firewall(0.0, 0.0, -388.0), H.on_firewall(1.0, 0.0, -388.0)
+        self.assertAlmostEqual(foot[0], H.firewall_x_at(foot[2]), places=6)
+        self.assertAlmostEqual(math.dist(foot, off), 1.0, places=6)
 
     def test_documented_propeller_and_mount_constants(self) -> None:
         self.assertAlmostEqual(PA28_PROPELLER["prop_diameter"].value, 76.0 * 25.4, places=2)
@@ -86,7 +85,7 @@ class PA28SpecAndDatumsTests(unittest.TestCase):
     def test_cowling_follows_pipers_archer_ii_outline(self) -> None:
         """Curves pass through what Piper prints: BL 16.60 behind the cheeks, the crown and half-width at the firewall."""
         self.assertAlmostEqual(H.interpolate_station(H.NOSE_X - 150.0).half_width, 16.60 * 25.4, delta=20.0)
-        aft = H.interpolate_station(H.FIREWALL_X)
+        aft = H.interpolate_station(H.AFT_X)
         self.assertAlmostEqual(aft.top_z, H.wl_to_engine_z(52.79), places=1)
         self.assertAlmostEqual(aft.half_width, PA28_COWLING["firewall_half_width"].value, places=3)
         nose = H.COWL_STATIONS[-1]
@@ -222,10 +221,20 @@ class PA28AirframeGeometryTests(unittest.TestCase):
         self.assertEqual(len([s for s in EX.pa28_exhaust_components() if "Tailpipe" in s.label]), len(axes))
         for top, bottom in axes:
             self.assertGreater(bottom.Y, 90.0)
-            self.assertGreater(bottom.X, H.NOSE_X - 0.35 * (H.NOSE_X - H.FIREWALL_X))
+            self.assertGreater(bottom.X, H.NOSE_X - 0.35 * (H.NOSE_X - H.AFT_X))
             self.assertLess(bottom.Z, PA28_COWLING["tailpipe_fairing_z"].value - 15.0)
             air = bd.Solid.make_cylinder(0.5 * PA28_EXHAUST["tailpipe_od"].value + 4.0, (top - bottom).length, bd.Plane(bottom, z_dir=top - bottom))
             self.assertEqual(shared(halves[1], air), 0.0)
+
+    def test_what_ends_on_the_firewall_meets_its_leaning_face(self) -> None:
+        parts = {p.solid.label: p.solid for p in self.airframe}
+        n = H.on_firewall(1.0, 0.0, 0.0), H.on_firewall(0.0, 0.0, 0.0)
+        ahead = lambda v: (v.X - n[1][0]) * (n[0][0] - n[1][0]) + (v.Z - n[1][2]) * (n[0][2] - n[1][2])  # noqa: E731
+        nearest = lambda label: min(ahead(v) for v in parts[label].vertices())  # noqa: E731
+        for label in ("Cowl__62922_02_Upper_Cowling", "Cowl__62988_05_Lower_Cowling", "Firewall__65545_00_Cabin_Heat_Valve_Box",
+                      "Firewall__PA28_Electric_Fuel_Boost_Pump", "Firewall__65845_Mount_Pad_upper_center"):
+            self.assertAlmostEqual(nearest(label), 0.0, places=2, msg=label)
+        self.assertAlmostEqual(max(ahead(v) for v in parts["Firewall__65845_05_Firewall_Stainless_Plate"].vertices()), 0.0, places=2)
 
     def test_exhaust_does_not_pierce_firewall(self) -> None:
         from powerplants.pa28_181_28_8190001_lycoming_o360_a4m import pa28_exhaust as EX, pa28_firewall as FW
@@ -276,14 +285,15 @@ class ArcherIIISpecTests(unittest.TestCase):
 
     def test_the_firewall_sheet_fits_its_own_cowling_and_holds_the_mount(self) -> None:
         from powerplants.pa28_181_28_8190001_lycoming_o360_a4m.archer3_spec import ARCHER3_COWL_CURVES
-        from powerplants.pa28_181_28_8190001_lycoming_o360_a4m.spec import PA28_FIREWALL as FW
 
-        two, three = H.ARCHER_II.station(H.FIREWALL_X), H.ARCHER_III.station(H.FIREWALL_X)
+        two, three = H.ARCHER_II.station(H.AFT_X), H.ARCHER_III.station(H.AFT_X)
         self.assertAlmostEqual(two.half_width, three.half_width, places=1)
         self.assertAlmostEqual(three.bottom_z, ARCHER3_COWL_CURVES["chin_z"][-1][1], places=1)
-        for shape in (H.ARCHER_II, H.ARCHER_III):
-            self.assertGreater(shape.upper_z(H.FIREWALL_X, FW["pad_upper_y"].value), FW["pad_upper_z"].value + 25.0)
-            self.assertLess(shape.lower_z(H.FIREWALL_X, FW["pad_lower_y"].value), FW["pad_lower_z"].value - 25.0)
+        for variant, shape in H.SHAPES.items():
+            for name, (x, y, z) in H.firewall_mount_points(variant).items():
+                self.assertLess(abs(y), shape.half_width_at(x, z) - 25.0, (variant, name))
+                self.assertGreater(shape.upper_z(x, y), z + 25.0, name)
+                self.assertLess(shape.lower_z(x, y), z - 25.0, name)
 
 
 @unittest.skipUnless(HAS_BUILD123D, "requires build123d")
@@ -306,9 +316,9 @@ class ArcherIIIGeometryTests(unittest.TestCase):
             self.assertIsNotNone(stated_role(s), label)
 
     def test_no_archer_ii_part_is_left_in(self) -> None:
-        for gone in ("Louver", "Landing_Light", "Muffler", "Latch_Box", "62922_02", "62988_05", "65805_00", "18622_00"):
+        for gone in ("Louver", "Landing_Light", "66894_03_Muffler", "Latch_Box", "62922_02", "62988_05", "65805_00", "18622_00"):
             self.assertEqual([k for k in self.by if gone in k], [], gone)
-        self.assertEqual(sum("Tailpipe" in k and "Clamp" not in k for k in self.by), 1)
+        self.assertEqual(sum(k.endswith("_Tailpipe") for k in self.by), 1)
 
     def test_the_inlets_are_round_holes_in_a_closed_nose(self) -> None:
         import build123d as bd
@@ -330,13 +340,29 @@ class ArcherIIIGeometryTests(unittest.TestCase):
             self.assertTrue(meets(y, z - 40.0, 5.0), "the ramp closes the duct's lower part")
             self.assertTrue(meets(side * 200.0, 0.0, 4.0), "the skin closes between the spinner and the inlet")
 
+    def test_the_rocker_covers_stand_through_the_side_baffles(self) -> None:
+        from engines.lycoming_o360_a4m import interfaces as A4M_I
+
+        from powerplants.pa28_181_28_8190001_lycoming_o360_a4m.spec import PA28_BAFFLES as B
+
+        sheets = {"85485_002_LH_Side_Baffle_Front": A4M_I.X_CYL2, "85485_004_LH_Side_Baffle_Rear": A4M_I.X_CYL4,
+                  "85485_014_RH_Side_Baffle_Front": A4M_I.X_CYL1, "85485_015_RH_Side_Baffle_Rear": A4M_I.X_CYL3}
+        for name, x in sheets.items():
+            sheet = self.by[f"Baffle__{name}"]
+            box, y = sheet.bounding_box(), B["side_wrap_y"].value * (1.0 if "_LH_" in name else -1.0)
+            self.assertLess(max(abs(box.min.Y), abs(box.max.Y)), 387.9, "behind the covers' gaskets")
+            for dx, z, solid in ((0.0, 0.0, False), (60.0, 0.0, False), (-60.0, 0.0, False), (0.0, 87.5, False), (0.0, 112.0, True), (72.0, 40.0, True), (60.0, 80.0, True)):
+                middle = (x + dx, y + math.copysign(0.5 * B["sheet_t"].value, y), z)  # xyz-ok: probes round the cylinder's axis
+                self.assertEqual(sheet.is_inside(middle), solid, (name, dx, z))
+
     def test_the_tailpipe_leaves_through_the_notch(self) -> None:
         from core.explode_paths import static_overlaps
 
-        names = ["Cowl__83350_017_Lower_Cowling", "Exhaust__Archer_III_Tailpipe", "Exhaust__Archer_III_Exhaust_Stack_Cyl1", "Exhaust__Archer_III_Exhaust_Stack_Cyl2"]
+        names = ["Cowl__83350_017_Lower_Cowling", "Exhaust__85477_011_Tailpipe", "Exhaust__62230_003_Exhaust_Stack_Cyl1", "Exhaust__35300_002_Exhaust_Stack_Cyl2",
+                 "Exhaust__85477_002_Muffler_Front", "Exhaust__65543_002_Heat_Shroud_Bottom"]
         self.assertEqual(static_overlaps([(n, self.by[n]) for n in names], 1.0), [])
-        end = self.by["Exhaust__Archer_III_Tailpipe"].bounding_box()
-        self.assertLess(end.min.X, H.FIREWALL_X)
+        end = self.by["Exhaust__85477_011_Tailpipe"].bounding_box()
+        self.assertLess(end.min.X, H.firewall_x_at(end.min.Z))
         self.assertLess(end.max.Y, 0.0)
 
 

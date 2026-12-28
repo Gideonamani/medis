@@ -17,6 +17,7 @@ For an engine casting such as an accessory housing or sump, use [measured-castin
 5. Build the bare exterior first. Draw continuous casting sections through the ears and ribs. Establish taper and blends before cutting the machined cavity, bores, and seats. Compare the bare exterior before adding hardware.
 6. Reopen the bare STEP and overlay it in the fixed view. For a +Z face, use `scripts/compare_cad_photo.py MANIFEST PHOTO MASK OUTPUT` with the manifest fields used in the 78528 pilot. Read both outline overlap and boundary distance. Report datum residuals and check landmarks separately. Inspect local disagreements even when overlap is high. Use the reserved view to review depth and variant features.
 7. Assemble the hardware after bare-shape review. Reopen the assembled STEP and visual exports, inspect the actual parts and section cuts, and log validity and exact-curve results separately. Record standalone and installed interface checks separately.
+   For an engine bay, walk the photograph with [the cowling-off checklist](../firewall-forward-review/cowling-off-checklist.md).
 8. Preserve previous revisions. Archive source, comparison inputs, metrics, notes, and CAD under the existing component folder. Record unresolved features and their next measurements in the dossier, and link the archived inputs and results.
 
 ## Check features a silhouette cannot reveal

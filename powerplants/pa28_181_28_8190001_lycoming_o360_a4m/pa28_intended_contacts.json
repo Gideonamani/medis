@@ -188,24 +188,6 @@
       "reason": "Welded exhaust riser stubs into 2-bolt cylinder port flanges"
     },
     {
-      "a": "Exhaust__",
-      "b": "68759_oil_drain_tube_",
-      "max_mm3": 550,
-      "reason": "Exhaust port flange stud boss adjacent to #1 oil drainback tube"
-    },
-    {
-      "a": "Exhaust__",
-      "b": "68760_oil_drain_tube_",
-      "max_mm3": 550,
-      "reason": "Exhaust port flange stud boss adjacent to #2 oil drainback tube"
-    },
-    {
-      "a": "Exhaust__",
-      "b": "68761_oil_drain_tube_",
-      "max_mm3": 550,
-      "reason": "Exhaust port flange stud boss adjacent to #3/#4 oil drainback tubes"
-    },
-    {
       "a": "Exhaust__62892_03_Riser_Cyl2_LH_Fwd",
       "b": "70485_induction_pipe_cyl_2",
       "max_mm3": 450,
@@ -316,20 +298,6 @@
       "reason": "Adjacent flexible SCAT ducts touching where they cross outboard of aft muffler (0.46 cm3)"
     },
     {
-      "a": "Plumbing__63633_89_Cabin_Fresh_SCAT_Hose",
-      "b": "68760_oil_drain_tube_",
-      "max_mm3": 400,
-      "residual": true,
-      "reason": "Fresh-air SCAT duct grazes #2 oil drainback tube (0.35 cm3)"
-    },
-    {
-      "a": "Plumbing__63633_89_Cabin_Fresh_SCAT_Hose",
-      "b": "STD-2180_drain_hose_",
-      "max_mm3": 320,
-      "residual": true,
-      "reason": "Fresh-air SCAT duct grazes #2 drain hose (0.27 cm3)"
-    },
-    {
       "a": "Exhaust__62",
       "b": "Cylinder_",
       "max_mm3": 200,
@@ -367,7 +335,25 @@
     },
     {
       "a": "Exhaust__Archer_III_Cyl",
-      "b": "Exhaust__Archer_III_Exhaust_Stack_",
+      "b": "Exhaust__62230_003_Exhaust_Stack",
+      "max_mm3": 400,
+      "reason": "Archer III: stacks welded into their port flanges"
+    },
+    {
+      "a": "Exhaust__Archer_III_Cyl",
+      "b": "Exhaust__35300_002_Exhaust_Stack",
+      "max_mm3": 400,
+      "reason": "Archer III: stacks welded into their port flanges"
+    },
+    {
+      "a": "Exhaust__Archer_III_Cyl",
+      "b": "Exhaust__62232_004_Exhaust_Stack",
+      "max_mm3": 400,
+      "reason": "Archer III: stacks welded into their port flanges"
+    },
+    {
+      "a": "Exhaust__Archer_III_Cyl",
+      "b": "Exhaust__62231_005_Exhaust_Stack",
       "max_mm3": 400,
       "reason": "Archer III: stacks welded into their port flanges"
     },
@@ -378,7 +364,25 @@
       "reason": "Archer III: exhaust port studs through the unbored holes of the flanges"
     },
     {
-      "a": "Exhaust__Archer_III_Exhaust_Stack_",
+      "a": "Exhaust__62230_003_Exhaust_Stack",
+      "b": "Cylinder_",
+      "max_mm3": 15,
+      "reason": "Archer III: the same studs graze the weld end of the stacks"
+    },
+    {
+      "a": "Exhaust__35300_002_Exhaust_Stack",
+      "b": "Cylinder_",
+      "max_mm3": 15,
+      "reason": "Archer III: the same studs graze the weld end of the stacks"
+    },
+    {
+      "a": "Exhaust__62232_004_Exhaust_Stack",
+      "b": "Cylinder_",
+      "max_mm3": 15,
+      "reason": "Archer III: the same studs graze the weld end of the stacks"
+    },
+    {
+      "a": "Exhaust__62231_005_Exhaust_Stack",
       "b": "Cylinder_",
       "max_mm3": 15,
       "reason": "Archer III: the same studs graze the weld end of the stacks"

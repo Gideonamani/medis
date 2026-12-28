@@ -60,6 +60,7 @@ The names in the design file and in `theme.css` differ in form only (`surface/el
 | Parts sheet (One row, Half, Full, Sideways column) | `.ipc-table-pane`, `.ipc-sheet-grip`, `.ipc-pick`, `.ipc-row-detail` (ipc.css), `parts-sheet.ts` | The parts catalogue's table on phones. From the mock-up the owner approved on 25 December 2026, not yet drawn in the design file. |
 | Motion player (Sheet, Card, One row, One row floating, Stage bar) | `.v-player` and `.v-player-*`, `.v-segments` (viewer.css) | Matches the design. Done and current stages are progress, so they use `--accent-fill`. |
 | Present dock, Dock button, Share card | `.v-present`, `.v-dock-button`, `.v-qr` (viewer.css) | Matches the design. Upright phones show icons alone, others icon and name, computers add the keys. On is the selected look. Present takes the browser's full screen where it allows one (an iPhone does not, so it fills the page there); Esc or leaving full screen ends it. |
+| Model page: Installed in, Also used on, Engine, Other engines, Same engine | `.menu-row` links and `.record` rows in `model-detail-view.ts`; the data and its sources are in `registry/applications.json` | From the mock-up the owner approved on 28 December 2026, not yet drawn in the design file. Only a model the Lab lists is a link. |
 
 ## Known drift
 

@@ -170,7 +170,7 @@ def pa28_airframe_parts(*, crank_deg: float = REST_CRANK_DEG, include_cowling: b
     tagged: list[bd.Solid] = _relabel(_propeller_at(crank_deg, variant), PREFIX_PROP)
     for build, prefix in own:
         tagged += _relabel(build(), prefix)
-    tagged += _relabel(EM.pa28_engine_mount_components(), PREFIX_MOUNT)
+    tagged += _relabel(EM.pa28_engine_mount_components(variant), PREFIX_MOUNT)
     tagged += _relabel(FW.pa28_firewall_components(variant), PREFIX_FIREWALL)
     if include_cowling:
         tagged = [*_relabel(cowling(), PREFIX_COWL), *tagged]

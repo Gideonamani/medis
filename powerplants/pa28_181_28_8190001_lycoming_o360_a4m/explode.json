@@ -27,9 +27,9 @@
       "reason": "The O-360-A4M's cylinder 1 induction pipe passes close under the cylinder 3 exhaust port flange."
     },
     {
-      "parts": "^Exhaust__Archer_III_Exhaust_Stack_Cyl2$",
+      "parts": "^Exhaust__35300_002_Exhaust_Stack_Cyl2$",
       "role": "exhaust:cyl2_stack",
-      "reason": "The Archer III's cylinder 2 stack passes under the cylinder 2 induction pipe, as its flange does, and crosses the centre line to the collector."
+      "reason": "The Archer III's cylinder 2 stack passes under the cylinder 2 induction pipe, as its flange does, and runs forward to the front muffler."
     }
   ],
   "lead_mm": [
@@ -50,9 +50,23 @@
     {
       "role": "exhaust:cyl2_stack",
       "move": {
-        "left": 22
+        "left": 36
       },
-      "reason": "Step the stack 22 mm to port with its flange, past the cylinder 2 induction pipe and out of the collector, before it drops. At 16 to 22 mm it clears; at 8 mm it does not."
+      "reason": "Step the stack 36 mm to port before it drops: past the cylinder 2 induction pipe and out of the front muffler's collar, which holds 31 mm of it."
+    },
+    {
+      "role": "exhaust",
+      "move": {
+        "down": 1
+      },
+      "reason": "Loosens the exhaust a millimetre while the stack and the flanges step aside, so that they all drop together: a stack that dropped later would come back into a muffler's collar that is no longer there."
+    },
+    {
+      "role": "service_lines:breather",
+      "move": {
+        "down": 640
+      },
+      "reason": "The breather runs down ahead of the mount's lower port tube: it is drawn out below the mount before it goes aft."
     }
   ]
 }
