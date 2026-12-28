@@ -20,6 +20,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     import build123d as bd
 
+from powerplants.pa28_181_28_8190001_lycoming_o360_a4m.archer3_spec import ARCHER3_COWL_CURVES, ARCHER3_COWL_LOFT_D, ARCHER3_COWLING, ARCHER3_VALLEYS_LOWER, ARCHER3_VALLEYS_UPPER
 from powerplants.pa28_181_28_8190001_lycoming_o360_a4m.spec import (
     PA28_AIRFRAME_DATUMS as AD,
     PA28_COWL_CURVES,
@@ -48,7 +49,7 @@ def wl_to_engine_z(wl_in: float) -> float:
 
 @dataclass(frozen=True)
 class CowlStation:
-    """One cross-section of the Archer II cowling: superelliptical shoulders and belly, with the raised hood
+    """One cross-section of a PA-28-181 cowling: superelliptical shoulders and belly, with the raised hood
     that runs aft from the spinner between its two crease lines."""
 
     x: float
@@ -59,6 +60,7 @@ class CowlStation:
     n_lower: float = 2.85
     hood_h: float = 0.0
     hood_half_y: float = 150.0
+    split_z: float = COWL_SPLIT_Z
 
 
 def _curve(table: tuple[tuple[float, float], ...], d: float) -> float:
@@ -95,24 +97,213 @@ def _round_over(d: float, length: float, depth: float) -> float:
     return depth * (1.0 - math.sqrt(max(0.0, 1.0 - u * u)))
 
 
-def interpolate_station(x: float) -> CowlStation:
-    """The cowling's cross-section at X, from Piper's plan, crown and chin curves in `PA28_COWL_CURVES`."""
-    x = min(max(x, FIREWALL_X), NOSE_X)
-    d = NOSE_X - x
-    return CowlStation(
-        x=x,
-        half_width=_curve(PA28_COWL_CURVES["half_width"], d)
-        - _round_over(d, C["cheek_round_length"].value, C["cheek_round_depth"].value),
-        top_z=_curve(PA28_COWL_CURVES["crown_z"], d) - _round_over(d, C["hood_lip_r"].value, C["hood_lip_r"].value),
-        bottom_z=_curve(PA28_COWL_CURVES["chin_z"], d),
-        n_upper=_curve(PA28_COWL_CURVES["n_upper"], d),
-        n_lower=_curve(PA28_COWL_CURVES["n_lower"], d),
-        hood_h=_curve(PA28_COWL_CURVES["hood_h"], d),
-        hood_half_y=_curve(PA28_COWL_CURVES["hood_half_y"], d),
-    )
+@dataclass(frozen=True)
+class CowlShape:
+    """One cowling's outer skin, as curves of the distance aft of its nose lip. The Archer II and the Archer III share the
+    firewall and everything aft of it, so only this differs between their skins."""
+
+    curves: dict[str, tuple[tuple[float, float], ...]]
+    loft_d: tuple[float, ...]
+    cheek_round: tuple[float, float]  # (length along X, depth inward) of the nose corners
+    hood_lip_r: float
+    split_nose_z: float  # height of the parting seam at the nose lip and at the firewall
+    split_aft_z: float
+    pull: "NosePull | None" = None  # round inlets drawn out of the nose
+    valleys: "Valleys | None" = None  # hollows that part the skin into a ridge and a bulge behind each inlet
+
+    def split_z(self, x: float) -> float:
+        """Height of the seam between the two halves, where the section is widest."""
+        return self.split_nose_z + (self.split_aft_z - self.split_nose_z) * (NOSE_X - x) / (NOSE_X - FIREWALL_X)
+
+    def station(self, x: float) -> CowlStation:
+        """The cowling's cross-section at X."""
+        x = min(max(x, FIREWALL_X), NOSE_X)
+        d = NOSE_X - x
+        at = {k: _curve(rows, d) for k, rows in self.curves.items()}
+        return CowlStation(
+            x=x,
+            half_width=at["half_width"] - _round_over(d, *self.cheek_round),
+            top_z=at["crown_z"] - _round_over(d, self.hood_lip_r, self.hood_lip_r),
+            bottom_z=at["chin_z"],
+            n_upper=at["n_upper"],
+            n_lower=at["n_lower"],
+            hood_h=at["hood_h"],
+            hood_half_y=at["hood_half_y"],
+            split_z=self.split_z(x),
+        )
+
+    def loft(self, inset: float = 0.0, samples: int = 32) -> bd.Solid:
+        """Solid inside the outer skin moved in by `inset` (out when negative).
+
+        The offset skin is every section shrunk by `inset` and moved aft by it, so the wall keeps its thickness where the
+        skin faces forward as well as where it faces outboard. It runs a little past the firewall, open for the
+        cowling's aft edge.
+        """
+        import build123d as bd
+
+        if self.pull:
+            return _pulled_loft(self, inset)
+        stations = [self.station(NOSE_X - d) for d in reversed(self.loft_d)]
+        sections = [cowl_section_face(st, inset, samples, at_x=st.x - inset) for st in stations]
+        aft = cowl_section_face(stations[0], inset, samples, at_x=FIREWALL_X - 24.0)
+        return bd.Solid.make_loft([f.outer_wire() for f in (aft, *sections)], ruled=False)
+
+    def upper_z(self, x: float, y: float, inset: float = COWL_SKIN_T) -> float:
+        """Z of the upper half's inner (or, with `inset=0`, outer) skin at world (x, y)."""
+        st = self.station(x + inset)
+        z = _upper_z(st, y, inset)
+        return z - self.valleys.depth(NOSE_X - x - inset, y, True, z - st.split_z) if self.valleys else z
+
+    def lower_z(self, x: float, y: float, inset: float = COWL_SKIN_T) -> float:
+        """Z of the lower half's inner (or, with `inset=0`, outer) skin at world (x, y)."""
+        st = self.station(x + inset)
+        z = _lower_z(st, y, inset)
+        return z + self.valleys.depth(NOSE_X - x - inset, y, False, st.split_z - z) if self.valleys else z
+
+    def half_width_at(self, x: float, z: float, inset: float = COWL_SKIN_T) -> float:
+        """Half-width |Y| of the inner (or outer) skin at world (x, z), outboard of any hood crease."""
+        if not self.pull:
+            return self._half_width_at(x, z, inset)
+        low, high = x - 160.0, x + 160.0  # the plain skin's X from which the inlet draws this point to `x`
+        for _ in range(40):
+            mid = 0.5 * (low + high)
+            low, high = (low, mid) if self.pull.x(mid, self._half_width_at(mid, z, inset), z, inset) > x else (mid, high)
+        return self._half_width_at(low, z, inset)
+
+    def _half_width_at(self, x: float, z: float, inset: float) -> float:
+        st = self.station(x + inset)
+        upper = z >= st.split_z
+        n = st.n_upper if upper else st.n_lower
+        span = (st.top_z - st.hood_h - st.split_z) if upper else (st.split_z - st.bottom_z)
+        return max(st.half_width - inset, 12.0) * _super((z - st.split_z) / max(span - inset, 8.0), n)
+
+    def normal(self, x: float, z: float, side: float) -> tuple[float, float, float]:
+        """Unit outward normal of the outer skin at (x, z) on one side (`side` +1 port, -1 starboard)."""
+        e = 0.5
+        dy_dx = (self.half_width_at(x + e, z, 0.0) - self.half_width_at(x - e, z, 0.0)) / (2 * e)
+        dy_dz = (self.half_width_at(x, z + e, 0.0) - self.half_width_at(x, z - e, 0.0)) / (2 * e)
+        size = math.sqrt(1.0 + dy_dx**2 + dy_dz**2)
+        return -dy_dx / size, side / size, -dy_dz / size
 
 
-COWL_STATIONS: tuple[CowlStation, ...] = tuple(interpolate_station(NOSE_X - d) for d in reversed(PA28_COWL_LOFT_D))
+@dataclass(frozen=True)
+class Valleys:
+    """Two hollows along each half of the skin, one each side of the centre: rows of (distance aft of the nose lip, |Y| of
+    the hollow's floor, depth, half its width)."""
+
+    upper: tuple[tuple[float, float, float, float], ...]
+    lower: tuple[tuple[float, float, float, float], ...]
+
+    def depth(self, d: float, y: float, upper: bool, height: float) -> float:
+        """Depth at `y`, `d` aft of the lip, where the plain skin stands `height` above or below the seam: never more
+        than about half that height, so that the two halves cannot fold through each other near the nose."""
+        rows = self.upper if upper else self.lower
+        floor, deep, half = (_curve(tuple((r[0], r[k]) for r in rows), d) for k in range(1, 4))
+        t = (abs(y) - floor) / half
+        if abs(t) >= 1.0 or deep <= 0.0:
+            return 0.0
+        return deep * (1.0 - t * t) ** 3 * (1.0 - math.exp(-((height / (1.5 * deep)) ** 2)))
+
+
+@dataclass(frozen=True)
+class NosePull:
+    """A round inlet on each side as a deformation of the skin itself: the lip is a ring at one X, and between it and
+    `blend` the skin runs back to where it was. The distance differs for each quarter, so the lip turns into the crown,
+    the flank, the chin and the spinner's opening at the pace each has room for."""
+
+    x_lip: float
+    y: float
+    z: float
+    lip_r: float
+    blend: tuple[float, float, float, float]  # radius at which the lip has become the crown, flank, chin, spinner side
+
+    def share(self, y: float, z: float) -> float:
+        """1 on the lip and inside it, 0 on the undisturbed skin; curvature runs out to nothing at the outer end."""
+        dy, dz = abs(y) - self.y, z - self.z
+        r = math.hypot(dy, dz)
+        if r <= self.lip_r:
+            return 1.0
+        top, out, bottom, inboard = self.blend
+        end = ((out if dy > 0.0 else inboard) * dy**2 + (top if dz > 0.0 else bottom) * dz**2) / r**2
+        t = (r - self.lip_r) / (end - self.lip_r)
+        return (1.0 - t) ** 3 * (1.0 + 3.0 * t) if t < 1.0 else 0.0
+
+    def x(self, x: float, y: float, z: float, inset: float = 0.0) -> float:
+        """Where the skin's point (x, y, z) goes along X."""
+        return x + self.share(y, z) * (self.x_lip - inset - x)
+
+
+def _pulled_loft(shape: CowlShape, inset: float) -> bd.Solid:
+    """`CowlShape.loft` for a skin with a `NosePull`: one bicubic surface each side through a grid of its points, both
+    square to the centre plane so that they meet smoothly there."""
+    import build123d as bd
+    import numpy as np
+    from OCP.BRepBuilderAPI import BRepBuilderAPI_MakeFace
+    from OCP.collections import Array1_double, Array1_int, Array2_gp_Pnt
+    from OCP.Geom import Geom_BSplineSurface
+    from OCP.gp import gp_Pnt
+    from scipy.interpolate import make_interp_spline
+
+    d = [0.0, 6.0, 13.0, 20.0, 25.0, 30.0, 35.0, 39.0, 42.0, 45.0, 48.0, 51.0, 54.0, 57.0, 60.0, 63.0, 67.0, 71.0, 76.0, 82.0, 89.0, 97.0,
+         106.0, 116.0, 127.0, 139.0, 152.0, 166.0, 181.0, 197.0, 215.0, 236.0, 262.0, 295.0, 335.0, 385.0, 450.0, 530.0, 620.0, 720.0, 810.0, 890.0, 945.0, NOSE_X - FIREWALL_X]
+    s = np.concatenate([np.linspace(0.0, 0.30, 17), np.linspace(0.30, 0.62, 25)[1:], np.linspace(0.62, 1.0, 25)[1:]])
+    rows = []
+    for k in d:
+        st = shape.station(NOSE_X - k)
+        half = st.half_width - inset
+        a = np.linspace(0.0, 0.5 * np.pi, 600) ** 2 / (0.5 * np.pi)
+        run = lambda n, h: (half * np.sin(a) ** (2.0 / n), (h - inset) * np.cos(a) ** (2.0 / n))  # noqa: E731, B023
+        yu, zu = run(st.n_upper, st.top_z - st.split_z)
+        yl, zl = run(st.n_lower, st.split_z - st.bottom_z)
+        if shape.valleys:
+            zu = zu - np.array([shape.valleys.depth(k, b, True, h) for b, h in zip(yu, zu)])
+            zl = zl - np.array([shape.valleys.depth(k, b, False, h) for b, h in zip(yl, zl)])
+        ys = np.concatenate([yu, yl[::-1][1:]])
+        zs = st.split_z + np.concatenate([zu, -zl[::-1][1:]])
+        ys[0] = ys[-1] = 0.0
+        far = np.concatenate([[0.0], np.cumsum(np.hypot(np.diff(ys), np.diff(zs)))])
+        y, z = (np.interp(s * far[-1], far, c) for c in (ys, zs))
+        rows.append([(shape.pull.x(st.x - inset, b, c, inset) if k else st.x - inset, b, c) for b, c in zip(y, z)])
+    rows.append([(FIREWALL_X - 24.0, b, c) for _, b, c in rows[-1]])
+    grid = np.array(rows)
+    v = np.concatenate([[0.0], np.cumsum(np.maximum(np.linalg.norm(np.diff(grid, axis=0), axis=2).mean(axis=1), 1.0))])
+    along = make_interp_spline(v, grid, k=3, axis=0)
+    still = np.zeros(len(grid))
+    flat, free = [(1, still)], [(2, still)]  # square to the centre plane
+    across = [make_interp_spline(s, along.c[:, :, i].T, k=3, bc_type=(free, free) if i == 1 else (flat, flat)) for i in range(3)]
+    poles = np.stack([c.c.T for c in across], axis=2)
+
+    def knots(t) -> tuple[Array1_double, Array1_int]:
+        values, counts = np.unique(t, return_counts=True)
+        ks, ms = Array1_double(1, len(values)), Array1_int(1, len(values))
+        for i, (value, count) in enumerate(zip(values, counts), 1):
+            ks.SetValue(i, float(value))
+            ms.SetValue(i, int(count))
+        return ks, ms
+
+    (kv, mv), (ku, mu) = knots(along.t), knots(across[0].t)
+    faces = []
+    for side in (1.0, -1.0):
+        net = Array2_gp_Pnt(1, poles.shape[0], 1, poles.shape[1])
+        for i in range(poles.shape[0]):
+            for j in range(poles.shape[1]):
+                net.SetValue(i + 1, j + 1, gp_Pnt(float(poles[i, j, 0]), side * float(poles[i, j, 1]), float(poles[i, j, 2])))
+        faces.append(bd.Face(BRepBuilderAPI_MakeFace(Geom_BSplineSurface(net, kv, ku, mv, mu, 3, 3), 1e-6).Face()))
+    for x in (NOSE_X - inset, FIREWALL_X - 24.0):
+        rim = [e for f in faces for e in f.edges() if abs(e.bounding_box().min.X - x) < 1e-3 and abs(e.bounding_box().max.X - x) < 1e-3]
+        faces.append(bd.Face(bd.Wire(rim)))
+    solid = bd.Solid(bd.Shell(faces))
+    return solid if solid.volume > 0.0 else bd.Solid(solid.wrapped.Reversed())
+
+
+ARCHER_II = CowlShape(
+    curves=PA28_COWL_CURVES,  # Piper's plan, crown and chin
+    loft_d=PA28_COWL_LOFT_D,
+    cheek_round=(C["cheek_round_length"].value, C["cheek_round_depth"].value),
+    hood_lip_r=C["hood_lip_r"].value,
+    split_nose_z=COWL_SPLIT_Z,
+    split_aft_z=COWL_SPLIT_Z,
+)
 
 
 def _super(ratio: float, n: float) -> float:
@@ -120,15 +311,15 @@ def _super(ratio: float, n: float) -> float:
 
 
 def _upper_z(st: CowlStation, y: float, inset: float) -> float:
-    shoulder = max((st.top_z - st.hood_h - COWL_SPLIT_Z) - inset, 8.0)
-    z = COWL_SPLIT_Z + shoulder * _super(y / max(st.half_width - inset, 12.0), st.n_upper)
+    shoulder = max((st.top_z - st.hood_h - st.split_z) - inset, 8.0)
+    z = st.split_z + shoulder * _super(y / max(st.half_width - inset, 12.0), st.n_upper)
     rise = max(0.0, 1.0 - (abs(y) / st.hood_half_y) ** 4)
     return z + st.hood_h * rise
 
 
 def _lower_z(st: CowlStation, y: float, inset: float) -> float:
-    depth = max((COWL_SPLIT_Z - st.bottom_z) - inset, 8.0)
-    return COWL_SPLIT_Z - depth * _super(y / max(st.half_width - inset, 12.0), st.n_lower)
+    depth = max((st.split_z - st.bottom_z) - inset, 8.0)
+    return st.split_z - depth * _super(y / max(st.half_width - inset, 12.0), st.n_lower)
 
 
 def _quarter(st: CowlStation, inset: float, upper: bool, y_end: float, samples: int) -> list[tuple[float, float]]:
@@ -171,43 +362,26 @@ def cowl_section_face(station: CowlStation, inset: float = 0.0, samples: int = 3
     return bd.Face(bd.Wire(edges))
 
 
-def cowl_loft(inset: float = 0.0, samples: int = 32) -> bd.Solid:
-    """Solid inside the cowling's outer skin moved in by `inset` (out when negative).
+# The Archer II's skin, under the names its modules use.
+interpolate_station = ARCHER_II.station
+cowl_loft = ARCHER_II.loft
+cowl_upper_z = ARCHER_II.upper_z
+cowl_lower_z = ARCHER_II.lower_z
+cowl_half_width_at = ARCHER_II.half_width_at
+cowl_skin_normal = ARCHER_II.normal
+COWL_STATIONS: tuple[CowlStation, ...] = tuple(ARCHER_II.station(NOSE_X - d) for d in reversed(PA28_COWL_LOFT_D))
 
-    The offset skin is every section shrunk by `inset` and moved aft by it, so the wall keeps its thickness where the
-    skin faces forward as well as where it faces outboard. It runs a little past the firewall, open for the cowling's
-    aft edge.
-    """
-    import build123d as bd
-
-    sections = [cowl_section_face(st, inset, samples, at_x=st.x - inset) for st in COWL_STATIONS]
-    aft = cowl_section_face(COWL_STATIONS[0], inset, samples, at_x=FIREWALL_X - 24.0)
-    return bd.Solid.make_loft([f.outer_wire() for f in (aft, *sections)], ruled=False)
-
-
-def cowl_upper_z(x: float, y: float, inset: float = COWL_SKIN_T) -> float:
-    """Z of the upper cowling's inner (or, with `inset=0`, outer) skin at world (x, y)."""
-    return _upper_z(interpolate_station(x + inset), y, inset)
-
-
-def cowl_lower_z(x: float, y: float, inset: float = COWL_SKIN_T) -> float:
-    """Z of the lower cowling's inner (or, with `inset=0`, outer) skin at world (x, y)."""
-    return _lower_z(interpolate_station(x + inset), y, inset)
-
-
-def cowl_half_width_at(x: float, z: float, inset: float = COWL_SKIN_T) -> float:
-    """Half-width |Y| of the cowling's inner (or outer) skin at world (x, z), outboard of the hood's crease."""
-    st = interpolate_station(x + inset)
-    upper = z >= COWL_SPLIT_Z
-    n = st.n_upper if upper else st.n_lower
-    span = (st.top_z - st.hood_h - COWL_SPLIT_Z) if upper else (COWL_SPLIT_Z - st.bottom_z)
-    return max(st.half_width - inset, 12.0) * _super((z - COWL_SPLIT_Z) / max(span - inset, 8.0), n)
-
-
-def cowl_skin_normal(x: float, z: float, side: float) -> tuple[float, float, float]:
-    """Unit outward normal of the outer skin at (x, z) on one side (`side` +1 port, -1 starboard)."""
-    e = 0.5
-    dy_dx = (cowl_half_width_at(x + e, z, 0.0) - cowl_half_width_at(x - e, z, 0.0)) / (2 * e)
-    dy_dz = (cowl_half_width_at(x, z + e, 0.0) - cowl_half_width_at(x, z - e, 0.0)) / (2 * e)
-    size = math.sqrt(1.0 + dy_dx**2 + dy_dz**2)
-    return -dy_dx / size, side / size, -dy_dz / size
+ARCHER_III = CowlShape(
+    curves=ARCHER3_COWL_CURVES,
+    loft_d=ARCHER3_COWL_LOFT_D,
+    cheek_round=(1.0, 0.0),  # the rounding is in the curves themselves
+    hood_lip_r=1e-6,
+    split_nose_z=ARCHER3_COWLING["split_nose_z"].value,
+    split_aft_z=ARCHER3_COWLING["split_aft_z"].value,
+    valleys=Valleys(ARCHER3_VALLEYS_UPPER, ARCHER3_VALLEYS_LOWER),
+    pull=NosePull(
+        *(ARCHER3_COWLING[f"inlet_{k}"].value for k in ("x", "y", "z", "lip_r")),
+        blend=tuple(ARCHER3_COWLING[f"inlet_blend_{k}"].value for k in ("top", "out", "bottom", "in")),
+    ),
+)
+SHAPES: dict[str, CowlShape] = {"archer2": ARCHER_II, "archer3": ARCHER_III}

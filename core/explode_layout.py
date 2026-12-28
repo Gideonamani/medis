@@ -167,7 +167,7 @@ class Exceptions:
             raise ValueError(f"{path}: an accepted contact needs a reason")
         lead = {e["role"]: e["move"] for e in doc.get("lead_mm", ()) if str(e.get("reason", "")).strip()}
         if len(lead) != len(doc.get("lead_mm", ())) or {k.split(":")[0] for k in lead} - set(ROLES) or {
-                d for v in lead.values() for d in v} - set(LANES):
+                d for v in lead.values() for d in v} - {*LANES, *DIRECTIONS}:
             raise ValueError(f"{path}: a lead_mm needs a known role, known directions and a reason")
         before = {e["unit"]: e["before"] for e in doc.get("leaves_before", ()) if str(e.get("reason", "")).strip()}
         if len(before) != len(doc.get("leaves_before", ())) or {
@@ -267,7 +267,8 @@ HOLD = 0.04           # share of the clip that rests on the finished layout
 
 
 def _lead(rest: Box, lead: Mapping[str, float]) -> Vec:
-    """A `lead_mm` entry as a vector; a group that lies across the centre line has no side to step to."""
+    """A `lead_mm` entry as a vector; a group that lies across the centre line has no outboard
+    side to step to, so its entry names `left` or `right`."""
     side = None if rest[1] < 0 < rest[4] else "left" if rest[1] >= 0 else "right"
     steps = [(DIRECTIONS[side if d == "outboard" else d], mm) for d, mm in lead.items() if d != "outboard" or side]
     return tuple(float(sum(mm * d[k] for d, mm in steps)) for k in range(3))

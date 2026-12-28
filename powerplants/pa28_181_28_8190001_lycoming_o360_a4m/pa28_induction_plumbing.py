@@ -96,9 +96,14 @@ def fuel_inlet_elbow() -> tuple[bd.Solid, bd.Vector]:
     return single_solid(pieces[0].fuse(*pieces[1:]), "fuel pump inlet elbow"), end
 
 
+def airbox_side_port() -> bd.Vector:
+    """Where a duct meets the collar on the airbox's port wall."""
+    return bd.Vector(IND["carb_inlet_x"].value, 0.5 * IND["box_w_y"].value + 20.0, IND["carb_inlet_z"].value - 0.5 * IND["box_h_z"].value)
+
+
 @memo
-def pa28_airbox_components() -> list[bd.Solid]:
-    """Build Piper 62989-00 updraft carb airbox, and 89308-00 filter housing."""
+def pa28_airbox_components(front_filter: bool = True) -> list[bd.Solid]:
+    """Build Piper 62989-00 updraft carb airbox and, unless the air comes in from the side, its 89308-00 filter housing."""
     parts: list[bd.Solid] = []
     cx = IND["carb_inlet_x"].value
     cz = IND["carb_inlet_z"].value
@@ -125,6 +130,9 @@ def pa28_airbox_components() -> list[bd.Solid]:
     fy, fw = IND["filter_y"].value, IND["filter_w"].value
     f_zc = cz - hz + 0.5 * IND["filter_h"].value + 11.0
     throat = _oval_x(cx + 0.5 * wx - 36.0, cx + 0.5 * wx, 0.5 * (fy - 0.5 * fw), f_zc - 4.0, 0.5 * fw - fy, IND["filter_h"].value - 10.0)
+    if not front_filter:
+        airbox = single_solid(flange.fuse(body).fuse(ch_collar).fuse(shaft), "airbox")
+        return [with_role(styled(airbox, "Archer_III_Carburetor_Airbox", AIRBOX_ALUM), "airbox")]
     airbox = single_solid(flange.fuse(body).fuse(throat).fuse(ch_collar).fuse(shaft), "62921-00 airbox")
     parts.append(with_role(styled(airbox, "62921_00_Carburetor_Airbox", AIRBOX_ALUM), "airbox"))
 

@@ -26,6 +26,7 @@ from core.part_roles import with_role
 from core.shape_ops import filleted_wire, single_solid, styled, sweep
 from engines.lycoming_o360_a4m import interfaces as A4M_I
 from powerplants.pa28_181_28_8190001_lycoming_o360_a4m import pa28_housing_datums as H
+from powerplants.pa28_181_28_8190001_lycoming_o360_a4m.archer3_spec import ARCHER3_BAFFLES as A3B, ARCHER3_OIL_COOLER as A3O
 from powerplants.pa28_181_28_8190001_lycoming_o360_a4m.spec import (
     PA28_BAFFLES as B,
     PA28_OIL_COOLER as OC,
@@ -47,9 +48,9 @@ def _box(x0: float, x1: float, y0: float, y1: float, z0: float, z1: float) -> bd
     return bd.Solid.make_box(x1 - x0, y1 - y0, z1 - z0).moved(bd.Location((x0, y0, z0)))
 
 
-def _inside_cowl(sheet: bd.Solid, gap: float = 14.0) -> bd.Solid:
+def _inside_cowl(sheet: bd.Solid, gap: float = 14.0, shape: H.CowlShape = H.ARCHER_II) -> bd.Solid:
     """A baffle sheet trimmed to follow the cowling's inner skin, `gap` mm inside it, where the seal strip bridges."""
-    return single_solid(sheet.intersect(H.cowl_loft(H.COWL_SKIN_T + gap)), "baffle sheet inside the cowling")
+    return single_solid(sheet.intersect(shape.loft(H.COWL_SKIN_T + gap)), "baffle sheet inside the cowling")
 
 
 def oil_cooler_port_points() -> dict[str, tuple[float, float, float]]:
@@ -72,9 +73,15 @@ def cabin_fresh_baffle_port() -> tuple[float, float, float]:
 
 
 @memo
-def pa28_baffles_components() -> list[bd.Solid]:
-    """Build Piper 62986 cooling baffle sheets, inter-cylinder deflectors, tie rods, and silicone seals."""
+def pa28_baffles_components(variant: str = "archer2") -> list[bd.Solid]:
+    """Build Piper 62986 cooling baffle sheets, inter-cylinder deflectors, tie rods, and silicone seals.
+
+    The Archer III has low trays instead of front sheets, so that its round inlets blow over the cylinders, and its oil
+    cooler draws through an opening in the port rear sheet instead of a duct from the starboard one.
+    """
     parts: list[bd.Solid] = []
+    shape = H.SHAPES[variant]
+    archer3 = variant == "archer3"
     t = B["sheet_t"].value
     st = B["seal_t"].value
     y_side = B["side_wrap_y"].value
@@ -88,21 +95,27 @@ def pa28_baffles_components() -> list[bd.Solid]:
 
     # 1. Outer side baffle walls (left +Y: 63093-00 / 62233-00; right -Y: 63092-00 / 62234-00)
     # Left side wall spans x_aft_lh to x_fwd_lh
-    lh_side = _inside_cowl(_box(x_aft_lh, x_fwd_lh, y_side, y_side + t, z_bot, z_top))
+    lh_side = _inside_cowl(_box(x_aft_lh, x_fwd_lh, y_side, y_side + t, z_bot, z_top), shape=shape)
     parts.append(with_role(styled(lh_side, "63093_62233_LH_Side_Baffle", BAFFLE_ALUM), "baffles", "left"))
     # Right side wall spans x_aft_rh to x_fwd_rh
-    rh_side = _inside_cowl(_box(x_aft_rh, x_fwd_rh, -(y_side + t), -y_side, z_bot, z_top))
+    rh_side = _inside_cowl(_box(x_aft_rh, x_fwd_rh, -(y_side + t), -y_side, z_bot, z_top), shape=shape)
     parts.append(with_role(styled(rh_side, "63092_62234_RH_Side_Baffle", BAFFLE_ALUM), "baffles", "right"))
 
     # 2. Front cheek baffle ramps (63244-02 LH, 99577-00 RH) staying clear of crankcase/alternator/starter
     # Start inboard at |Y| = 215 mm (outside crankcase & alternator) and slope up to z_top
-    lh_fwd = _inside_cowl(_box(x_fwd_lh - t, x_fwd_lh, 215.0, y_side + t, 18.0, z_top))
-    rh_fwd = _inside_cowl(_box(x_fwd_rh - t, x_fwd_rh, -(y_side + t), -218.0, 18.0, z_top))
+    z_low = A3B["front_tray_z"].value if archer3 else -45.0
+    lh_fwd = _inside_cowl(_box(x_fwd_lh - t, x_fwd_lh, 215.0, y_side + t, 18.0, z_top), shape=shape)
+    rh_fwd = _inside_cowl(_box(x_fwd_rh - t, x_fwd_rh, -(y_side + t), -218.0, 18.0, z_top), shape=shape)
     # Lower front chin deflectors under #1 and #2 cylinders (outside alternator)
-    lh_fwd_lo = _inside_cowl(_box(x_fwd_lh - t, x_fwd_lh, 225.0, y_side + t, z_bot, -45.0))
-    rh_fwd_lo = _inside_cowl(_box(x_fwd_rh - t, x_fwd_rh, -(y_side + t), -225.0, z_bot, -45.0))
-    parts.append(with_role(styled(lh_fwd, "63244_02_LH_Front_Baffle", BAFFLE_ALUM), "baffles", "left"))
-    parts.append(with_role(styled(rh_fwd, "99577_00_RH_Front_Baffle", BAFFLE_ALUM), "baffles", "right"))
+    lh_fwd_lo = _inside_cowl(_box(x_fwd_lh - t, x_fwd_lh, 225.0, y_side + t, z_bot, z_low), shape=shape)
+    rh_fwd_lo = _inside_cowl(_box(x_fwd_rh - t, x_fwd_rh, -(y_side + t), -225.0, z_bot, z_low), shape=shape)
+    if archer3:
+        lip = A3B["front_tray_lip"].value
+        lh_fwd_lo = single_solid(lh_fwd_lo.fuse(_box(x_fwd_lh - t, x_fwd_lh + lip, 225.0, 400.0, z_low - t, z_low)), "port front tray")
+        rh_fwd_lo = single_solid(rh_fwd_lo.fuse(_box(x_fwd_rh - t, x_fwd_rh + lip, -400.0, -225.0, z_low - t, z_low)), "starboard front tray")
+    else:
+        parts.append(with_role(styled(lh_fwd, "63244_02_LH_Front_Baffle", BAFFLE_ALUM), "baffles", "left"))
+        parts.append(with_role(styled(rh_fwd, "99577_00_RH_Front_Baffle", BAFFLE_ALUM), "baffles", "right"))
     parts.append(with_role(styled(lh_fwd_lo, "99578_00_LH_Front_Fairing", BAFFLE_ALUM), "baffles", "left"))
     parts.append(with_role(styled(rh_fwd_lo, "99573_00_RH_Front_Fairing", BAFFLE_ALUM), "baffles", "right"))
 
@@ -112,23 +125,29 @@ def pa28_baffles_components() -> list[bd.Solid]:
     lh_rear = _box(x_aft_lh, x_aft_lh + t, 188.0, y_side + t, z_bot, z_top)
     # Cut 2.5 in fresh-air cabin-heat takeoff hole on LH rear baffle
     cfx, cfy, cfz = cabin_fresh_baffle_port()
-    lh_rear = single_solid(lh_rear.cut(C.cyl_x(x_aft_lh - 4.0, x_aft_lh + 6.0, 62.0, cfy, cfz)), "62387-09")
+    if archer3:
+        y0, z0, half_w, half_h = A3O["center_y"].value, A3O["center_z"].value, 0.5 * A3O["core_width"].value - 12.0, 0.5 * A3O["core_height"].value - 8.0
+        lh_rear = single_solid(lh_rear.cut(_box(x_aft_lh - 4.0, x_aft_lh + 6.0, y0 - half_w, y0 + half_w, z0 - half_h, z0 + half_h)), "port rear baffle")
+    else:
+        lh_rear = single_solid(lh_rear.cut(C.cyl_x(x_aft_lh - 4.0, x_aft_lh + 6.0, 62.0, cfy, cfz)), "62387-09")
     lh_collar = C.cyl_x(x_aft_lh - 16.0, x_aft_lh + 1.0, 65.0, cfy, cfz).cut(
         C.cyl_x(x_aft_lh - 18.0, x_aft_lh + 3.0, 61.0, cfy, cfz)
     )
     parts.append(with_role(styled(lh_rear, "62387_09_LH_Rear_Baffle", BAFFLE_ALUM), "baffles", "left"))
-    parts.append(with_role(styled(single_solid(lh_collar), "PA28_Cabin_Fresh_Baffle_Collar", BAFFLE_ALUM), "baffles", "left"))
+    if not archer3:
+        parts.append(with_role(styled(single_solid(lh_collar), "PA28_Cabin_Fresh_Baffle_Collar", BAFFLE_ALUM), "baffles", "left"))
 
     rh_rear_raw = _box(x_aft_rh, x_aft_rh + t, -(y_side + t), -188.0, z_bot, z_top)
     cd = B["cooler_duct_dia"].value
     cy_t = B["cooler_takeoff_y"].value
     cz_t = B["cooler_takeoff_z"].value
-    rh_rear = single_solid(rh_rear_raw.cut(C.cyl_x(x_aft_rh - 4.0, x_aft_rh + 6.0, cd - 2.0, cy_t, cz_t)), "62383-03")
+    rh_rear = rh_rear_raw if archer3 else single_solid(rh_rear_raw.cut(C.cyl_x(x_aft_rh - 4.0, x_aft_rh + 6.0, cd - 2.0, cy_t, cz_t)), "62383-03")
     rh_collar = C.cyl_x(x_aft_rh - 22.0, x_aft_rh + 1.0, cd + 3.0, cy_t, cz_t).cut(
         C.cyl_x(x_aft_rh - 24.0, x_aft_rh + 3.0, cd - 1.5, cy_t, cz_t)
     )
     parts.append(with_role(styled(rh_rear, "62383_03_RH_Rear_Baffle", BAFFLE_ALUM), "baffles", "right"))
-    parts.append(with_role(styled(single_solid(rh_collar), "62383_Oil_Cooler_Air_Collar", BAFFLE_ALUM), "baffles", "right"))
+    if not archer3:
+        parts.append(with_role(styled(single_solid(rh_collar), "62383_Oil_Cooler_Air_Collar", BAFFLE_ALUM), "baffles", "right"))
 
     # Center rear top bridge connecting LH and RH rear baffles over the crankcase spine
     x_spine_rear = x_aft_lh + 12.0
@@ -156,11 +175,11 @@ def pa28_baffles_components() -> list[bd.Solid]:
         unit = "left" if sgn > 0 else "right"
         y0, y1 = sorted((sgn * (y_side - 0.5 * st), sgn * (y_side + 0.5 * st)))
         # the strip fills what is left between the sheet's trimmed top edge and the cowling
-        strip = _inside_cowl(_box(x0, x1, y0, y1, 30.0, 400.0), 1.0)
-        strip = single_solid(strip.cut(_inside_cowl(_box(x0 - 1.0, x1 + 1.0, y0 - 1.0, y1 + 1.0, 20.0, z_top))), f"side seal {side}")
+        strip = _inside_cowl(_box(x0, x1, y0, y1, 30.0, 400.0), 1.0, shape=shape)
+        strip = single_solid(strip.cut(_inside_cowl(_box(x0 - 1.0, x1 + 1.0, y0 - 1.0, y1 + 1.0, 20.0, z_top), shape=shape)), f"side seal {side}")
         parts.append(with_role(styled(strip, f"PA28_Silicone_Side_Seal_{side}", SEAL_BLACK), "baffles", unit))
         # Rear baffle top seal strip bounded by outer-edge upper cowl shoulder Z
-        z_rear_seal = H.cowl_upper_z(x0, sgn * (y_side - 10.0)) - 10.0
+        z_rear_seal = shape.upper_z(x0, sgn * (y_side - 10.0)) - 10.0
         if z_rear_seal > z_top + 4.0:
             y_lo, y_hi = (192.0, y_side - 10.0) if sgn > 0 else (-(y_side - 10.0), -192.0)
             seal_rear = _box(x0 - 0.5 * st, x0 + 0.5 * st, y_lo, y_hi, z_top, z_rear_seal)

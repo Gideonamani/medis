@@ -5,7 +5,7 @@ Tracking issue: [#589](https://github.com/Gideonamani/medis/issues/589)
 ## 1. Scope & Applicability
 
 - **Aircraft**: Piper Cherokee Archer II, Model **PA-28-181** (4-place, fixed tricycle gear, low semi-tapered wing, Normal/Utility Category)
-- **Reference Serial Number**: **`28-8190001`** (1981 model year, representing the primary Archer II production effectivity bracket `28-8090001` through `28-8690056`, and `2890001` through `2890205`; distinct from the later 1995+ Archer III `2890206 and up` with round-inlet LoPresti-style cowling, single-tailpipe exhaust, and 28 V electrical system)
+- **Reference Serial Number**: **`28-8190001`** (1981 model year, representing the primary Archer II production effectivity bracket `28-8090001` through `28-8690056`, and `2890001` through `2890205`; distinct from the later 1995+ Archer III `2890206 and up` with round-inlet LoPresti-style cowling, single-tailpipe exhaust, and 28 V electrical system, which is the `archer3` variant in [03](03_archer_iii_firewall_forward.md))
 - **Engine**: Textron/Avco Lycoming **O-360-A4M** (`engines/lycoming_o360_a4m/`, 180 hp at 2,700 rpm, 5.125 in bore × 4.375 in stroke, 8.50:1 CR, Type 1 30° dynafocal mount, MA-4-5 updraft carburetor, solid crankshaft `13B47134` with 1/2-in prop flange bolts, Slick `4371`/`4370` magnetos, `LW-15472` engine-driven fuel pump, `211CC` dry vacuum pump)
 - **Propeller**: **Sensenich `76EM8S5-0-62`** (76.0 in diameter, 62 in pitch, 2-blade forged 2025 aluminum fixed-pitch, integral `1.25 in` `SPM8S5` spacer, `6 × AN8H-57AS` 1/2-20 bolts, FAA TC `P4EA`; Piper P/N `550 981`)
 - **Spinner**: Piper **`65805-00`** dome with **`65803-03`** rear bulkhead and **`65804-00`** forward bulkhead

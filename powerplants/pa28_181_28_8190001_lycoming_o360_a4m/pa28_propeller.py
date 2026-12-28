@@ -12,6 +12,7 @@ All rotating parts are tagged with `spin_x` motion and canonical roles (`core/pa
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 import math
 
 import build123d as bd
@@ -24,6 +25,7 @@ from core.part_motion import with_motion
 from core.part_roles import with_role
 from engines.lycoming_o360_a4m import interfaces as A4M_I
 from powerplants.geometry import single_solid, styled
+from powerplants.pa28_181_28_8190001_lycoming_o360_a4m.archer3_spec import ARCHER3_PROPELLER as A3
 from powerplants.pa28_181_28_8190001_lycoming_o360_a4m.spec import (
     PA28_BLADE_STATIONS,
     PA28_PROPELLER as P,
@@ -49,7 +51,6 @@ X_WASHER_FWD = X_FWD_BH_FWD + P["washer_t"].value
 X_BOLT_HEAD_FWD = X_WASHER_FWD + P["bolt_head_h"].value
 
 X_DOME_BASE = X_SPACER_FWD - P["aft_bulkhead_rim"].value
-X_DOME_TIP = X_DOME_BASE + P["spinner_length"].value
 
 BUSHING_BORE_GAP, BUSHING_END_GAP = 0.2, 0.5  # illustrative: on the diameter of a drive bushing, and ahead of it
 
@@ -69,12 +70,33 @@ def _bolt_positions_yz() -> list[tuple[float, float]]:
     return out
 
 
-def _spinner_radius(x: float) -> float:
-    """Smooth ogive-parabolic profile for Piper 65805-00 spinner dome from X_DOME_BASE to X_DOME_TIP."""
-    length = max(X_DOME_TIP - X_DOME_BASE, 1.0)
-    t = min(max((x - X_DOME_BASE) / length, 0.0), 1.0)
+@dataclass(frozen=True)
+class Spinner:
+    """A spinner dome's profile from its base to its tip, and what its three parts are called."""
+
+    radius: float
+    length: float
+    exponent: float
+    dome: str
+    aft_bulkhead: str
+    fwd_bulkhead: str
+
+    @property
+    def tip_x(self) -> float:
+        return X_DOME_BASE + self.length
+
+    def r(self, x: float) -> float:
+        t = min(max((x - X_DOME_BASE) / max(self.length, 1.0), 0.0), 1.0)
+        return self.radius * ((1.0 - t) ** self.exponent)
+
+
+SPINNERS: dict[str, Spinner] = {
     # Classic Piper Archer II blunt-ogive spinner: full base tangent, gently rounded nose cap.
-    return DOME_RADIUS * ((1.0 - t) ** 0.58)
+    "archer2": Spinner(DOME_RADIUS, P["spinner_length"].value, 0.58, "65805_00_Spinner_Dome", "65803_03_Aft_Spinner_Bulkhead", "65804_00_Fwd_Spinner_Bulkhead"),
+    # The Archer III's is narrower, longer and sharper; its part numbers are not known here.
+    "archer3": Spinner(0.5 * A3["spinner_base_dia"].value, A3["spinner_length"].value, A3["spinner_exponent"].value,
+                       "Archer_III_Spinner_Dome", "Archer_III_Aft_Spinner_Bulkhead", "Archer_III_Fwd_Spinner_Bulkhead"),
+}
 
 
 def _bolt_holes(x0: float, x1: float, dia: float) -> list[bd.Solid]:
@@ -156,11 +178,11 @@ def _build_propeller() -> bd.Solid:
     )
 
 
-def _build_aft_bulkhead() -> bd.Solid:
+def _build_aft_bulkhead(sp: Spinner) -> bd.Solid:
     """Piper 65803-03 aft spinner bulkhead plate with rolled outer rim nested inside dome."""
-    # Tapered 65805-00 dome inner radius narrows from DOME_RADIUS - SKIN_T at X_DOME_BASE;
+    # Tapered 65805-00 dome inner radius narrows from sp.radius - SKIN_T at X_DOME_BASE;
     # keep bulkhead rim 4.5 mm inside base OD so it seats cleanly inside the dome cone.
-    r_outer = DOME_RADIUS - SKIN_T - 4.5
+    r_outer = sp.radius - SKIN_T - 4.5
     plate = C.cyl_x(X_SPACER_FWD, X_AFT_BH_FWD, 2.0 * r_outer)
     rim_outer = C.cyl_x(X_DOME_BASE, X_AFT_BH_FWD, 2.0 * r_outer)
     rim_inner = C.cyl_x(X_DOME_BASE - 1.0, X_SPACER_FWD, 2.0 * (r_outer - 5.0))
@@ -169,39 +191,39 @@ def _build_aft_bulkhead() -> bd.Solid:
     for h in _bolt_holes(X_DOME_BASE - 2.0, X_AFT_BH_FWD + 2.0, P["bolt_hole_dia"].value):
         bh = bh.cut(h)
     return with_role(
-        styled(single_solid(bh, "65803-03"), "65803_03_Aft_Spinner_Bulkhead", BULKHEAD_ALUM),
+        styled(single_solid(bh, "65803-03"), sp.aft_bulkhead, BULKHEAD_ALUM),
         "spinner_bulkhead_aft",
     )
 
 
-def _build_fwd_bulkhead() -> bd.Solid:
+def _build_fwd_bulkhead(sp: Spinner) -> bd.Solid:
     """Piper 65804-00 forward spinner bulkhead plate."""
-    r_fwd = _spinner_radius(X_HUB_FWD) - SKIN_T - 0.6
+    r_fwd = sp.r(X_HUB_FWD) - SKIN_T - 0.6
     bh = C.cyl_x(X_HUB_FWD, X_FWD_BH_FWD, 2.0 * r_fwd)
     bh = bh.cut(C.cyl_x(X_HUB_FWD - 1.0, X_FWD_BH_FWD + 1.0, P["pilot_bore"].value))
     for h in _bolt_holes(X_HUB_FWD - 1.0, X_FWD_BH_FWD + 1.0, P["bolt_hole_dia"].value):
         bh = bh.cut(h)
     return with_role(
-        styled(single_solid(bh, "65804-00"), "65804_00_Fwd_Spinner_Bulkhead", BULKHEAD_ALUM),
+        styled(single_solid(bh, "65804-00"), sp.fwd_bulkhead, BULKHEAD_ALUM),
         "spinner_bulkhead_fwd",
     )
 
 
-def _build_spinner_dome() -> bd.Solid:
+def _build_spinner_dome(sp: Spinner) -> bd.Solid:
     """Piper 65805-00 spun-aluminum ogive spinner dome with two blade cutouts."""
     n = 24
     pts_outer: list[tuple[float, float]] = []
     pts_inner: list[tuple[float, float]] = []
     for i in range(n + 1):
         t = i / n
-        x = X_DOME_BASE + t * (X_DOME_TIP - X_DOME_BASE)
-        r = _spinner_radius(x)
+        x = X_DOME_BASE + t * (sp.tip_x - X_DOME_BASE)
+        r = sp.r(x)
         pts_outer.append((x, max(r, 0.5)))
         if i < n:
-            xi = min(x + SKIN_T * 0.4, X_DOME_TIP - SKIN_T)
-            ri = max(_spinner_radius(xi) - SKIN_T, 0.5)
+            xi = min(x + SKIN_T * 0.4, sp.tip_x - SKIN_T)
+            ri = max(sp.r(xi) - SKIN_T, 0.5)
             pts_inner.append((xi, ri))
-    pts_inner.append((X_DOME_TIP - SKIN_T, 0.5))
+    pts_inner.append((sp.tip_x - SKIN_T, 0.5))
 
     # Build revolved shell in XZ plane around X axis
     outer_edges = [bd.Edge.make_spline([bd.Vector(x, 0.0, r) for x, r in pts_outer])]
@@ -216,15 +238,15 @@ def _build_spinner_dome() -> bd.Solid:
     for ang_deg in (clk, clk + 180.0):
         ang = math.radians(ang_deg)
         p0 = bd.Vector(X_HUB_CENTER, 70.0 * math.cos(ang), 70.0 * math.sin(ang))
-        p1 = bd.Vector(X_HUB_CENTER, (DOME_RADIUS + 40.0) * math.cos(ang), (DOME_RADIUS + 40.0) * math.sin(ang))
+        p1 = bd.Vector(X_HUB_CENTER, (sp.radius + 40.0) * math.cos(ang), (sp.radius + 40.0) * math.sin(ang))
         slot_cyl = C.cyl_along(p0, p1, 96.0)
         # Extend slot aft to the rear dome skirt so the dome slides cleanly forward over the blades
-        aft_box = bd.Solid.make_box(X_HUB_CENTER - X_DOME_BASE + 12.0, 96.0, DOME_RADIUS + 40.0)
+        aft_box = bd.Solid.make_box(X_HUB_CENTER - X_DOME_BASE + 12.0, 96.0, sp.radius + 40.0)
         aft_box = aft_box.moved(bd.Location((X_DOME_BASE - 6.0, -48.0, 60.0)))
         aft_box = aft_box.rotate(bd.Axis.X, ang_deg - 90.0)
         dome = dome.cut(slot_cyl).cut(aft_box)
 
-    return with_role(styled(single_solid(dome, "65805-00"), "65805_00_Spinner_Dome", SPINNER_POLISHED), "spinner")
+    return with_role(styled(single_solid(dome, "65805-00"), sp.dome, SPINNER_POLISHED), "spinner")
 
 
 def _build_bolts_and_washers() -> list[bd.Solid]:
@@ -248,15 +270,16 @@ def _build_bolts_and_washers() -> list[bd.Solid]:
 
 
 @memo
-def pa28_propeller_components() -> list[bd.Solid]:
-    """Build all Sensenich 76EM8S5-0-62 propeller and Piper 65805-00 spinner solids."""
+def pa28_propeller_components(variant: str = "archer2") -> list[bd.Solid]:
+    """Build all Sensenich 76EM8S5-0-62 propeller and spinner solids, with the spinner of `variant`."""
+    sp = SPINNERS[variant]
     parts: list[bd.Solid] = [
         _build_spacer(),
-        _build_aft_bulkhead(),
+        _build_aft_bulkhead(sp),
         _build_propeller(),
-        _build_fwd_bulkhead(),
+        _build_fwd_bulkhead(sp),
         *_build_bolts_and_washers(),
-        _build_spinner_dome(),
+        _build_spinner_dome(sp),
     ]
     return with_motion(parts, "crank")
 

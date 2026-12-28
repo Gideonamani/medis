@@ -17,6 +17,10 @@ engine (`standalone_groups(engine_id="lycoming_o360_a4m")`):
   - Piper `65845-05` stainless firewall with `65545-00` heater box, gascolator, electric boost
     pump, and hydraulic brake reservoir (`pa28_firewall.py`)
 
+`variant="archer3"` builds the later Archer III (2890206 and up) on the same firewall, mount and engine, with its own
+cowling, spinner, exhaust, induction inlet, front baffle trays and oil cooler (`pa28_archer3_cowling.py`,
+`pa28_archer3_systems.py`).
+
 Sorts all solids into MEDIS's canonical outside-in teardown layers:
     cowling -> baffles -> intake_exhaust -> harness_tubing -> accessories
     -> cylinders -> crankcase -> (crankshaft + propeller, rotating together)
@@ -35,6 +39,8 @@ from engines.lycoming_o320_d2j.assemblies.standalone_engine import standalone_gr
 from engines.lycoming_o360_a4m import interfaces as A4M_I
 from powerplants.geometry import styled
 from powerplants.pa28_181_28_8190001_lycoming_o360_a4m import (
+    pa28_archer3_cowling as CW3,
+    pa28_archer3_systems as A3,
     pa28_baffles_cooler as BC,
     pa28_cowling as CW,
     pa28_engine_mount as EM,
@@ -130,26 +136,44 @@ def layer_of(name: str) -> str:
     return _engine_layer(name)
 
 
-def _propeller_at(crank_deg: float) -> list[bd.Solid]:
+VARIANTS = ("archer2", "archer3")
+
+
+def _propeller_at(crank_deg: float, variant: str) -> list[bd.Solid]:
     """The propeller, spinner and bolts turned with the crankshaft, so the bolts meet its flange bushings."""
     turn = A4M_I.CRANK_ROTATION_SIGN * crank_deg
-    return [carry_role(p, styled(p.rotate(bd.Axis.X, turn), p.label, p.color)) for p in PROP.pa28_propeller_components()]
+    return [carry_role(p, styled(p.rotate(bd.Axis.X, turn), p.label, p.color)) for p in PROP.pa28_propeller_components(variant)]
 
 
-def pa28_airframe_parts(*, crank_deg: float = REST_CRANK_DEG, include_cowling: bool = True) -> list[LayerPart]:
+def pa28_airframe_parts(*, crank_deg: float = REST_CRANK_DEG, include_cowling: bool = True, variant: str = "archer2") -> list[LayerPart]:
     """Build only the PA-28-181 firewall-forward airframe hardware (without engine core)."""
-    tagged: list[bd.Solid] = [
-        *_relabel(_propeller_at(crank_deg), PREFIX_PROP),
-        *_relabel(BC.pa28_baffles_components(), PREFIX_BAFFLE),
-        *_relabel(BC.pa28_oil_cooler_components(), PREFIX_COOLER),
-        *_relabel(EX.pa28_exhaust_components(), PREFIX_EXHAUST),
-        *_relabel(IP.pa28_airbox_components(), PREFIX_AIRBOX),
-        *_relabel(IP.pa28_plumbing_components(), PREFIX_PLUMBING),
-        *_relabel(EM.pa28_engine_mount_components(), PREFIX_MOUNT),
-        *_relabel(FW.pa28_firewall_components(), PREFIX_FIREWALL),
-    ]
+    if variant == "archer2":
+        own = [
+            (BC.pa28_baffles_components, PREFIX_BAFFLE),
+            (BC.pa28_oil_cooler_components, PREFIX_COOLER),
+            (EX.pa28_exhaust_components, PREFIX_EXHAUST),
+            (IP.pa28_airbox_components, PREFIX_AIRBOX),
+            (IP.pa28_plumbing_components, PREFIX_PLUMBING),
+        ]
+        cowling = CW.pa28_cowling_components
+    elif variant == "archer3":
+        own = [
+            (A3.archer3_baffle_components, PREFIX_BAFFLE),
+            (A3.archer3_oil_cooler_components, PREFIX_COOLER),
+            (A3.archer3_exhaust_components, PREFIX_EXHAUST),
+            (A3.archer3_airbox_components, PREFIX_AIRBOX),
+            (A3.archer3_plumbing_components, PREFIX_PLUMBING),
+        ]
+        cowling = CW3.pa28_archer3_cowling_components
+    else:
+        raise ValueError(f"unknown PA-28-181 variant {variant!r}: one of {VARIANTS}")
+    tagged: list[bd.Solid] = _relabel(_propeller_at(crank_deg, variant), PREFIX_PROP)
+    for build, prefix in own:
+        tagged += _relabel(build(), prefix)
+    tagged += _relabel(EM.pa28_engine_mount_components(), PREFIX_MOUNT)
+    tagged += _relabel(FW.pa28_firewall_components(variant), PREFIX_FIREWALL)
     if include_cowling:
-        tagged = [*_relabel(CW.pa28_cowling_components(), PREFIX_COWL), *tagged]
+        tagged = [*_relabel(cowling(), PREFIX_COWL), *tagged]
     return [LayerPart(s, layer_of(s.label)) for s in tagged]
 
 
@@ -160,9 +184,10 @@ def pa28_installation_parts(
     include_cowling: bool = True,
     include_engine: bool = True,
     engine_parts: list[bd.Solid] | None = None,
+    variant: str = "archer2",
 ) -> list[LayerPart]:
-    """Build every installed solid of the PA-28-181 Archer II + O-360-A4M installation."""
-    parts = pa28_airframe_parts(crank_deg=crank_deg, include_cowling=include_cowling)
+    """Build every installed solid of the PA-28-181 + O-360-A4M installation, Archer II unless `variant` says otherwise."""
+    parts = pa28_airframe_parts(crank_deg=crank_deg, include_cowling=include_cowling, variant=variant)
     if include_engine:
         if engine_parts is None:
             raw_eng: list[bd.Solid] = []
@@ -180,6 +205,15 @@ def pa28_181_installation() -> bd.Compound:
     return bd.Compound(
         children=[lp.solid for lp in pa28_installation_parts()],
         label="PA28_181_28_8190001_O360_A4M_Powerplant",
+    )
+
+
+@model
+def pa28_181_archer3_installation() -> bd.Compound:
+    """Zero-argument `cad` entrypoint for the complete PA-28-181 Archer III powerplant."""
+    return bd.Compound(
+        children=[lp.solid for lp in pa28_installation_parts(variant="archer3")],
+        label="PA28_181_Archer_III_O360_A4M_Powerplant",
     )
 
 

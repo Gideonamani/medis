@@ -243,5 +243,102 @@ class PA28AirframeGeometryTests(unittest.TestCase):
                 self.assertLess(vol, 0.05, f"Exhaust {e.label} pierces firewall {f.label} ({vol:.2f} mm^3)")
 
 
+class ArcherIIISpecTests(unittest.TestCase):
+    def test_every_number_has_evidence_and_a_source(self) -> None:
+        from powerplants.pa28_181_28_8190001_lycoming_o360_a4m import archer3_spec as A3
+
+        self.assertGreater(len(A3.ALL_CLAIMS), 40)
+        for key, claim in A3.ALL_CLAIMS.items():
+            self.assertIsInstance(claim.status, EvidenceStatus, key)
+            self.assertTrue(claim.source.strip(), key)
+
+    def test_the_inlet_lip_is_the_skin_itself_and_fades_into_it(self) -> None:
+        pull = H.ARCHER_III.pull
+        top, out, bottom, inboard = pull.blend
+        for dy, dz, end in ((0.0, 1.0, top), (1.0, 0.0, out), (0.0, -1.0, bottom), (-1.0, 0.0, inboard)):
+            shares = [pull.share(pull.y + dy * r, pull.z + dz * r) for r in range(0, int(end) + 20, 2)]
+            self.assertEqual(shares[0], 1.0)
+            self.assertEqual(shares, sorted(shares, reverse=True))
+            self.assertEqual(shares[-1], 0.0)
+            self.assertLess(pull.share(pull.y + dy * (end - 5.0), pull.z + dz * (end - 5.0)), 0.01)  # no edge where it ends
+        self.assertIsNone(H.ARCHER_II.pull)
+
+    def test_a_hollow_parts_a_ridge_from_the_bulge_behind_each_inlet(self) -> None:
+        shape = H.ARCHER_III
+        for upper, x in ((True, -46.0), (True, -140.0), (True, -340.0), (False, -46.0), (False, -340.0), (False, -590.0)):
+            rows = shape.valleys.upper if upper else shape.valleys.lower
+            floor, half = (H._curve(tuple((r[0], r[k]) for r in rows), H.NOSE_X - x) for k in (1, 3))
+            height = lambda y: shape.upper_z(x, y) if upper else -shape.lower_z(x, y)  # noqa: B023, E731
+            for side in (1.0, -1.0):
+                chord = 0.5 * (height(side * (floor - half)) + height(side * (floor + half)))
+                self.assertLess(height(side * floor), chord, (upper, x, side))
+        self.assertIsNone(H.ARCHER_II.valleys)
+
+    def test_the_firewall_sheet_fits_its_own_cowling_and_holds_the_mount(self) -> None:
+        from powerplants.pa28_181_28_8190001_lycoming_o360_a4m.archer3_spec import ARCHER3_COWL_CURVES
+        from powerplants.pa28_181_28_8190001_lycoming_o360_a4m.spec import PA28_FIREWALL as FW
+
+        two, three = H.ARCHER_II.station(H.FIREWALL_X), H.ARCHER_III.station(H.FIREWALL_X)
+        self.assertAlmostEqual(two.half_width, three.half_width, places=1)
+        self.assertAlmostEqual(three.bottom_z, ARCHER3_COWL_CURVES["chin_z"][-1][1], places=1)
+        for shape in (H.ARCHER_II, H.ARCHER_III):
+            self.assertGreater(shape.upper_z(H.FIREWALL_X, FW["pad_upper_y"].value), FW["pad_upper_z"].value + 25.0)
+            self.assertLess(shape.lower_z(H.FIREWALL_X, FW["pad_lower_y"].value), FW["pad_lower_z"].value - 25.0)
+
+
+@unittest.skipUnless(HAS_BUILD123D, "requires build123d")
+class ArcherIIIGeometryTests(unittest.TestCase):
+    """What the Archer III has instead of the Archer II's parts (research/03)."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        from powerplants.pa28_181_28_8190001_lycoming_o360_a4m import pa28_installation as INST
+
+        cls.parts = INST.pa28_airframe_parts(include_cowling=True, variant="archer3")
+        cls.by = {p.solid.label: p.solid for p in cls.parts}
+
+    def test_solids_are_valid_named_once_and_have_roles(self) -> None:
+        from core.part_roles import stated_role
+
+        self.assertEqual(len(self.by), len(self.parts))
+        for label, s in self.by.items():
+            self.assertTrue(s.is_valid and s.volume > 0, label)
+            self.assertIsNotNone(stated_role(s), label)
+
+    def test_no_archer_ii_part_is_left_in(self) -> None:
+        for gone in ("Louver", "Landing_Light", "Muffler", "Latch_Box", "62922_02", "62988_05", "65805_00", "18622_00"):
+            self.assertEqual([k for k in self.by if gone in k], [], gone)
+        self.assertEqual(sum("Tailpipe" in k and "Clamp" not in k for k in self.by), 1)
+
+    def test_the_inlets_are_round_holes_in_a_closed_nose(self) -> None:
+        import build123d as bd
+
+        from powerplants.pa28_181_28_8190001_lycoming_o360_a4m.archer3_spec import ARCHER3_COWLING as C3
+
+        halves = [self.by["Cowl__83350_018_Upper_Cowling"], self.by["Cowl__83350_017_Lower_Cowling"]]
+        halves += [s for k, s in self.by.items() if "Cream_Lower_Band" in k]
+        shared = lambda a, b: sum(s.volume for s in c.solids()) if (c := a.intersect(b)) else 0.0  # noqa: E731
+
+        def meets(y: float, z: float, r: float, x: float = -150.0) -> bool:
+            probe = bd.Solid.make_cylinder(r, H.NOSE_X + 40.0 - x, bd.Plane((x, y, z), z_dir=(1.0, 0.0, 0.0)))  # xyz-ok: straight in
+            return any(shared(h, probe) > 0.0 for h in halves)
+
+        for side in (1.0, -1.0):
+            y, z = side * C3["inlet_y"].value, C3["inlet_z"].value
+            self.assertFalse(meets(y, z, C3["inlet_throat_r"].value - 1.0, C3["inlet_x"].value - C3["inlet_bell_len"].value - 4.0), "round and clear at the throat")
+            self.assertFalse(meets(y, z + 35.0, 25.0), "open above the ramp")
+            self.assertTrue(meets(y, z - 40.0, 5.0), "the ramp closes the duct's lower part")
+            self.assertTrue(meets(side * 200.0, 0.0, 4.0), "the skin closes between the spinner and the inlet")
+
+    def test_the_tailpipe_leaves_through_the_notch(self) -> None:
+        from core.explode_paths import static_overlaps
+
+        names = ["Cowl__83350_017_Lower_Cowling", "Exhaust__Archer_III_Tailpipe", "Exhaust__Archer_III_Exhaust_Stack_Cyl1", "Exhaust__Archer_III_Exhaust_Stack_Cyl2"]
+        self.assertEqual(static_overlaps([(n, self.by[n]) for n in names], 1.0), [])
+        end = self.by["Exhaust__Archer_III_Tailpipe"].bounding_box()
+        self.assertLess(end.min.X, H.FIREWALL_X)
+        self.assertLess(end.max.Y, 0.0)
+
+
 if __name__ == "__main__":
     unittest.main()

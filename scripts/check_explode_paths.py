@@ -34,6 +34,9 @@ from core.part_roles import stated_role  # noqa: E402
 from explode_sweep import failures, summary, sweep_model  # noqa: E402
 from installation_clip import INSTALLATIONS  # noqa: E402
 
+# two airframes on one engine, mount and firewall
+PA28_VARIANTS = {"pa28-181-o360-a4m-installation": "archer2", "pa28-181-archer3-o360-a4m-installation": "archer3"}
+
 
 def engine_models() -> list[str]:
     return sorted(e.model_id for e in ENGINES.values())
@@ -60,7 +63,7 @@ def build_parts(model: str) -> list[tuple[str, object]]:
             from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_installation import installation_parts
 
             parts = installation_parts()
-        elif model == "pa28-181-o360-a4m-installation":
+        elif model in PA28_VARIANTS:
             from core.shared_parts import sharing
             from engines.lycoming_o320_d2j.assemblies.standalone_engine import standalone_groups
             from powerplants.pa28_181_28_8190001_lycoming_o360_a4m.pa28_installation import (
@@ -75,7 +78,7 @@ def build_parts(model: str) -> list[tuple[str, object]]:
                 eng = []
                 for gname, fn, args in standalone_groups(crank_deg=REST_CRANK_DEG, engine_id=ENGINE_ID):
                     eng.extend(cached_list(f"o360_a4m_{gname}", fn, *args))
-                parts = pa28_installation_parts(include_cowling=True, include_engine=True, engine_parts=eng)
+                parts = pa28_installation_parts(include_cowling=True, include_engine=True, engine_parts=eng, variant=PA28_VARIANTS[model])
         else:
             # a bare engine: labelled as its bake names the parts in the GLB
             from part_sorting import NAMING
