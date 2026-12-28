@@ -82,15 +82,35 @@ FLUID_STYLES = {
     "elec_charge_pulse": ([0.98, 0.62, 0.04, 1.00], False),
     "mech_belt_ribbon": ([0.14, 0.78, 0.98, 0.38], True),
     "mech_belt_pulse": ([0.10, 0.84, 1.00, 1.00], False),
-    "cooling_warm_ribbon": ([0.98, 0.44, 0.10, 0.34], True),
-    "cooling_warm_pulse": ([0.96, 0.34, 0.04, 1.00], False),
-    "cooling_cold_pulse": ([0.06, 0.56, 0.96, 1.00], False),
+    "cooling_warm_ribbon": ([0.98, 0.40, 0.06, 0.42], True),
+    "cooling_warm_pulse": ([0.98, 0.32, 0.02, 1.00], False),
+    "cooling_cold_pulse": ([0.02, 0.48, 0.98, 1.00], False),
+    "cooling_plenum_high": ([0.04, 0.54, 1.00, 0.28], True),
+    "cooling_collector_low": ([1.00, 0.38, 0.04, 0.26], True),
     "thrust_ribbon": ([0.30, 0.95, 0.45, 0.30], True),
     "thrust_pulse": ([0.43, 0.91, 0.53, 0.96], True),
     "ctrl_mixture_ribbon": ([0.96, 0.22, 0.22, 0.38], True),
     "ctrl_mixture_pulse": ([0.98, 0.24, 0.24, 1.00], False),
     "fire_zone_plane": ([0.96, 0.22, 0.12, 0.26], True),
     "cabin_safe_plane": ([0.14, 0.82, 0.46, 0.22], True),
+}
+
+# Default flow-shader hints (optional glTF extras.flow_style consumed by Preview Lab medis-flow-ribbon-v2).
+# Viewers without the shader ignore these extras and still render clean translucent ribbons and gradients.
+STYLE_FLOW_DEFAULTS = {
+    "air_ribbon": {"speed": 0.95, "density": 5.0, "pattern": "gas", "fresnel": 0.48},
+    "cooling_warm_ribbon": {"speed": 1.10, "density": 5.5, "pattern": "gas", "fresnel": 0.50},
+    "exhaust_ribbon": {"speed": 1.35, "density": 6.0, "pattern": "gas", "fresnel": 0.52},
+    "thrust_ribbon": {"speed": 1.25, "density": 5.0, "pattern": "gas", "fresnel": 0.52},
+    "fuel_ribbon": {"speed": 0.62, "density": 3.8, "pattern": "liquid", "fresnel": 0.44},
+    "oil_ribbon": {"speed": 0.55, "density": 3.5, "pattern": "liquid", "fresnel": 0.46},
+    "voltage_ribbon": {"speed": 1.65, "density": 8.0, "pattern": "electric", "fresnel": 0.62},
+    "elec_starter_ribbon": {"speed": 1.40, "density": 7.0, "pattern": "electric", "fresnel": 0.58},
+    "elec_charge_ribbon": {"speed": 1.30, "density": 6.5, "pattern": "electric", "fresnel": 0.56},
+    "mech_belt_ribbon": {"speed": 1.05, "density": 5.0, "pattern": "gas", "fresnel": 0.45},
+    "ctrl_mixture_ribbon": {"speed": 0.85, "density": 4.5, "pattern": "gas", "fresnel": 0.45},
+    "cooling_plenum_high": {"speed": 0.35, "density": 2.0, "pattern": "plenum", "fresnel": 0.78},
+    "cooling_collector_low": {"speed": 0.40, "density": 2.2, "pattern": "plenum", "fresnel": 0.74},
 }
 
 
@@ -373,18 +393,20 @@ def _looped_keys(keys):
     return [(0.0, at_end), *late, *early, (DURATION, at_end)]
 
 
-def _tube_mesh_data(points, radius, radial=8, gradient=None):
-    """Return (positions, uvs, colors_or_None) for a smooth, twist-free translucent guide tube.
+def _tube_mesh_data(points, radius, radial=8, gradient=None, *, with_normals=False):
+    """Return (positions, uvs, colors_or_None) — or (+ normals) when ``with_normals=True`` — for a twist-free guide tube.
 
     Uses Bishop parallel-transport (rotation-minimizing) frames so tubes never pinch
     or twist into bowtie knots when curving through vertical tangents. ``radius`` may be
     a scalar (metres) or a per-point sequence for variable-bore transitions (e.g. venturi
     neck-downs and plenum expansions). Emits ``TEXCOORD_0`` with ``v`` running 0..1 along
-    arc length for animated WebGL flow shaders, plus optional ``COLOR_0`` linear RGBA gradients.
+    arc length for animated WebGL flow shaders, plus optional ``COLOR_0`` linear RGBA gradients
+    (2 or more stops) and smooth outward ``NORMAL`` vectors for Fresnel rim glow.
     """
     if len(points) < 2:
-        return [], [], None
+        return ([], [], None, []) if with_normals else ([], [], None)
     rings = []
+    ring_normals = []
     u_vals = []
     n_pts = len(points)
     per_point_r = None
@@ -425,21 +447,33 @@ def _tube_mesh_data(points, radius, radial=8, gradient=None):
             taper = 0.68 + 0.32 * math.sin(math.pi * min(1.0, max(0.0, u)))
             r = radius * taper
         ring = []
+        rnorm = []
         for j in range(radial):
             phi = j * math.tau / radial
-            offset = _add(_scale(normal, math.cos(phi) * r), _scale(binormal, math.sin(phi) * r))
-            ring.append(_add(p, offset))
+            unit_out = _norm(_add(_scale(normal, math.cos(phi)), _scale(binormal, math.sin(phi))))
+            ring.append(_add(p, _scale(unit_out, r)))
+            rnorm.append(unit_out)
         rings.append(ring)
+        ring_normals.append(rnorm)
 
     def color_at(u):
-        c0, c1 = gradient
-        return tuple(c0[k] + (c1[k] - c0[k]) * u for k in range(4))
+        stops = gradient
+        if len(stops) == 2:
+            c0, c1 = stops
+            return tuple(c0[k] + (c1[k] - c0[k]) * u for k in range(4))
+        scaled = min(1.0, max(0.0, u)) * (len(stops) - 1)
+        idx = min(len(stops) - 2, int(scaled))
+        f = scaled - idx
+        c0, c1 = stops[idx], stops[idx + 1]
+        return tuple(c0[k] + (c1[k] - c0[k]) * f for k in range(4))
 
     tris = []
     uvs = []
+    norms = [] if with_normals else None
     colors = [] if gradient is not None else None
     for i in range(n_pts - 1):
         r0, r1 = rings[i], rings[i + 1]
+        n0, n1 = ring_normals[i], ring_normals[i + 1]
         u0, u1 = u_vals[i], u_vals[i + 1]
         c0 = color_at(u0) if colors is not None else None
         c1 = color_at(u1) if colors is not None else None
@@ -448,15 +482,72 @@ def _tube_mesh_data(points, radius, radial=8, gradient=None):
             s0, s1 = j / radial, (j + 1) / radial
             tris.extend([r0[j], r1[j], r1[jn], r0[j], r1[jn], r0[jn]])
             uvs.extend([(s0, u0), (s0, u1), (s1, u1), (s0, u0), (s1, u1), (s1, u0)])
+            if norms is not None:
+                norms.extend([n0[j], n1[j], n1[jn], n0[j], n1[jn], n0[jn]])
             if colors is not None:
                 colors.extend([c0, c1, c1, c0, c1, c0])
-    return tris, uvs, colors
+    return (tris, uvs, colors, norms) if with_normals else (tris, uvs, colors)
 
 
 def _tube_triangles(points, radius, radial=6):
     """Return flattened triangle positions for a smooth, twist-free translucent guide tube."""
     tris, _, _ = _tube_mesh_data(points, radius, radial=radial)
     return tris
+
+
+def _canopy_mesh_data(center, dims, u_steps=16, v_steps=10, power=2.4):
+    """Return (positions, uvs, normals) for a soft pillowed superellipsoid volume (plenum / collector zone)."""
+    cx, cy, cz = center
+    hx, hy, hz = dims[0] / 2.0, dims[1] / 2.0, dims[2] / 2.0
+    exp = 2.0 / power
+
+    def spow(val, p):
+        return math.copysign(abs(val) ** p, val) if abs(val) > 1e-12 else 0.0
+
+    grid = []
+    ngrid = []
+    uvgrid = []
+    for iv in range(v_steps + 1):
+        v = iv / v_steps
+        phi = -0.5 * math.pi + math.pi * v
+        cphi, sphi = math.cos(phi), math.sin(phi)
+        row, nrow, uvrow = [], [], []
+        for iu in range(u_steps + 1):
+            u = iu / u_steps
+            theta = math.tau * u
+            cth, sth = math.cos(theta), math.sin(theta)
+            px = cx + spow(cphi * cth, exp) * hx
+            py = cy + spow(sphi, exp) * hy
+            pz = cz + spow(cphi * sth, exp) * hz
+            nx = (cphi * cth) / max(hx, 1e-6)
+            ny = sphi / max(hy, 1e-6)
+            nz = (cphi * sth) / max(hz, 1e-6)
+            row.append((px, py, pz))
+            nrow.append(_norm((nx, ny, nz)))
+            # v_uv runs 0..1 forward-to-aft along X so flow shaders drift aft smoothly across the canopy.
+            uvrow.append((u, 0.5 - 0.5 * cphi * cth))
+        grid.append(row)
+        ngrid.append(nrow)
+        uvgrid.append(uvrow)
+
+    tris, uvs, norms = [], [], []
+    for iv in range(v_steps):
+        for iu in range(u_steps):
+            p00, p10 = grid[iv][iu], grid[iv + 1][iu]
+            p01, p11 = grid[iv][iu + 1], grid[iv + 1][iu + 1]
+            n00, n10 = ngrid[iv][iu], ngrid[iv + 1][iu]
+            n01, n11 = ngrid[iv][iu + 1], ngrid[iv + 1][iu + 1]
+            t00, t10 = uvgrid[iv][iu], uvgrid[iv + 1][iu]
+            t01, t11 = uvgrid[iv][iu + 1], uvgrid[iv + 1][iu + 1]
+            if iv > 0:
+                tris.extend([p00, p01, p11])
+                norms.extend([n00, n01, n11])
+                uvs.extend([t00, t01, t11])
+            if iv < v_steps - 1:
+                tris.extend([p00, p11, p10])
+                norms.extend([n00, n11, n10])
+                uvs.extend([t00, t11, t10])
+    return tris, uvs, norms
 
 
 class SystemFlowBuilder:
@@ -534,12 +625,27 @@ class SystemFlowBuilder:
         self._shared_meshes[key] = index
         return index
 
-    def _helper_node(self, name, mesh_index, clip_id, *, translation=None, scale=(0.0, 0.0, 0.0)):
+    def _helper_node(
+        self,
+        name,
+        mesh_index,
+        clip_id,
+        *,
+        translation=None,
+        scale=(0.0, 0.0, 0.0),
+        flow_style=None,
+        stage_indices=None,
+    ):
         index = len(self.doc["nodes"])
+        extras = {"motion_helper": clip_id}
+        if flow_style:
+            extras["flow_style"] = dict(flow_style)
+        if stage_indices is not None:
+            extras["stage_indices"] = [int(i) for i in stage_indices]
         node = {
             "name": name,
             "mesh": mesh_index,
-            "extras": {"motion_helper": clip_id},
+            "extras": extras,
         }
         if translation is not None:
             node["translation"] = list(translation)
@@ -554,13 +660,27 @@ class SystemFlowBuilder:
             return drop_repeated_points([tuple(p) for p in points])
         return drop_repeated_points(catmull_rom(points, samples_per_seg=samples_per_seg))
 
-    def add_ribbon(self, name, style_name, clip_id, curve, radius=0.0045, gradient=None, vertex_only=False):
-        verts, uvs, colors = _tube_mesh_data(curve, radius=radius, radial=8, gradient=gradient)
+    def add_ribbon(
+        self,
+        name,
+        style_name,
+        clip_id,
+        curve,
+        radius=0.0045,
+        gradient=None,
+        vertex_only=False,
+        flow_style=None,
+        stage_indices=None,
+    ):
+        verts, uvs, colors, norms = _tube_mesh_data(
+            curve, radius=radius, radial=8, gradient=gradient, with_normals=True
+        )
         if not verts:
             return None
         pos = self.bake.accessor(itertools.chain.from_iterable(verts), 3)
         attrs = {
             "POSITION": pos,
+            "NORMAL": self.bake.accessor(itertools.chain.from_iterable(norms), 3),
             "TEXCOORD_0": self.bake.accessor(itertools.chain.from_iterable(uvs), 2),
         }
         if colors is not None:
@@ -571,7 +691,10 @@ class SystemFlowBuilder:
             "name": f"ribbon_{name}",
             "primitives": [{"attributes": attrs, "material": self._material(style_name, vertex_only=vertex_only and colors is not None)}],
         })
-        return self._helper_node(name, mesh_index, clip_id, scale=None)
+        resolved_style = {**STYLE_FLOW_DEFAULTS.get(style_name, {}), **(flow_style or {})} or None
+        return self._helper_node(
+            name, mesh_index, clip_id, scale=None, flow_style=resolved_style, stage_indices=stage_indices
+        )
 
     def add_stream(
         self,
@@ -590,6 +713,8 @@ class SystemFlowBuilder:
         ribbon_radius=0.0042,
         ribbon_gradient=None,
         ribbon_vertex_only=False,
+        flow_style=None,
+        stage_indices=None,
         presampled=False,
         samples_per_seg=6,
     ):
@@ -600,6 +725,7 @@ class SystemFlowBuilder:
             self.add_ribbon(
                 f"{prefix} ribbon", ribbon_style, clip_id, curve,
                 radius=ribbon_radius, gradient=ribbon_gradient, vertex_only=ribbon_vertex_only,
+                flow_style=flow_style, stage_indices=stage_indices,
             )
 
         cum = [0.0]
@@ -649,7 +775,9 @@ class SystemFlowBuilder:
         closed_loop = math.dist(curve[0], curve[-1]) <= 1e-4
 
         for k in range(count):
-            node = self._helper_node(f"{prefix} #{k + 1}", mesh_index, clip_id, translation=curve[0])
+            node = self._helper_node(
+                f"{prefix} #{k + 1}", mesh_index, clip_id, translation=curve[0], stage_indices=stage_indices
+            )
             if full_loop:
                 phase = k / count
                 steps = max(24, min(len(curve), 44))
@@ -789,7 +917,7 @@ class SystemFlowBuilder:
         tracks.append((node, "scale", [t for t, _ in events],
                        [(s, s, s) for _, s in events], "LINEAR"))
 
-    def add_box_helper(self, name, style_name, clip_id, center, dims):
+    def add_box_helper(self, name, style_name, clip_id, center, dims, *, flow_style=None, stage_indices=None):
         """Add a translucent unlit box (e.g. wet-sump oil reservoir pool) tagged as a motion_helper."""
         cx, cy, cz = center
         hx, hy, hz = dims[0] / 2.0, dims[1] / 2.0, dims[2] / 2.0
@@ -812,7 +940,30 @@ class SystemFlowBuilder:
             "name": f"box_{name}",
             "primitives": [{"attributes": {"POSITION": pos}, "material": self._material(style_name)}],
         })
-        return self._helper_node(name, mesh_index, clip_id, scale=None)
+        return self._helper_node(
+            name, mesh_index, clip_id, scale=None, flow_style=flow_style, stage_indices=stage_indices
+        )
+
+    def add_canopy_helper(self, name, style_name, clip_id, center, dims, *, flow_style=None, stage_indices=None):
+        """Add a soft pillowed superellipsoid volume (e.g. high-pressure plenum / low-pressure collector)."""
+        verts, uvs, norms = _canopy_mesh_data(center, dims)
+        if not verts:
+            return None
+        attrs = {
+            "POSITION": self.bake.accessor(itertools.chain.from_iterable(verts), 3),
+            "NORMAL": self.bake.accessor(itertools.chain.from_iterable(norms), 3),
+            "TEXCOORD_0": self.bake.accessor(itertools.chain.from_iterable(uvs), 2),
+        }
+        meshes = self.doc["meshes"]
+        mesh_index = len(meshes)
+        meshes.append({
+            "name": f"canopy_{name}",
+            "primitives": [{"attributes": attrs, "material": self._material(style_name)}],
+        })
+        resolved_style = {**STYLE_FLOW_DEFAULTS.get(style_name, {}), **(flow_style or {})} or None
+        return self._helper_node(
+            name, mesh_index, clip_id, scale=None, flow_style=resolved_style, stage_indices=stage_indices
+        )
 
     def _spin_gear_tracks(self, node_index, pivot, turns=2.0, sign=1.0, steps=48):
         """Return rotation + pivot-compensated translation tracks spinning a mesh around X."""
@@ -1717,39 +1868,108 @@ class SystemFlowBuilder:
                     any(k in n.lower() for k in ("housing", "end_frame", "end_cover", "end_casting")))],
             )
 
-    def build_cooling(self, routes):
-        """C172P open-volume cooling cues; routes in glTF metres, not CFD streamlines."""
+    def build_cooling(self, routes, base_tracks=()):
+        """C172P open-volume cooling cues; routes in glTF metres, not CFD streamlines.
+
+        Accepts either legacy 4-tuples ``(stage, label, points, warm)`` or rich 5-tuples
+        ``(stage, label, points, warm, opts)`` carrying variable-radius profiles, thermal
+        ``COLOR_0`` gradients, ``flow_style`` hints, ``stage_indices`` spotlighting, or
+        pressure-zone canopies (``opts["kind"] == "canopy"``).
+        """
         clip = "cooling-airflow"
-        required = ("inlet", "plenum", "fins", "cooler", "exit")
-        if {stage for stage, _, _, _ in routes} != set(required):
+        stage_index_by_name = {"inlet": 0, "plenum": 1, "fins": 2, "cooler": 3, "exit": 4}
+        required = set(stage_index_by_name)
+        seen_stages = {r[0] for r in routes}
+        if not required <= seen_stages:
             raise ValueError("Cooling review requires inlet, plenum, fins, cooler and exit cues")
-        tracks = []
-        for stage, label, points, warm in routes:
+
+        def eval_radius_profile(curve, profile):
+            cum = [0.0]
+            for a, b in itertools.pairwise(curve):
+                cum.append(cum[-1] + math.dist(a, b))
+            total = cum[-1] or 1.0
+            n_stops = len(profile)
+            out = []
+            for d in cum:
+                u = min(1.0, max(0.0, d / total))
+                scaled = u * (n_stops - 1)
+                idx = min(n_stops - 2, int(scaled))
+                frac = scaled - idx
+                out.append(profile[idx] + (profile[idx + 1] - profile[idx]) * frac)
+            return out
+
+        tracks = list(base_tracks)
+        for entry in routes:
+            if len(entry) == 5:
+                stage, label, points, warm, opts = entry
+                opts = opts or {}
+            else:
+                stage, label, points, warm = entry
+                opts = {}
+            stage_indices = opts.get("stage_indices")
+            if stage_indices is None and stage in stage_index_by_name:
+                stage_indices = [stage_index_by_name[stage]]
+
+            if opts.get("kind") == "canopy":
+                self.add_canopy_helper(
+                    label,
+                    opts["style"],
+                    clip,
+                    opts["center"],
+                    opts["dims"],
+                    flow_style=opts.get("flow_style"),
+                    stage_indices=stage_indices,
+                )
+                continue
+
             # Dense smooth interpolation for the illustrative open-air paths.
-            curve = self._prepare_curve(points, samples_per_seg=24)
+            presampled = bool(opts.get("presampled", False))
+            curve = self._prepare_curve(points, presampled=presampled, samples_per_seg=24)
             if max_turn_deg(curve) > 18:
                 raise ValueError(f"Cooling path exceeds 18 degree turn gate: {label}")
             path_len = sum(math.dist(a, b) for a, b in itertools.pairwise(curve))
-            count = 4 if path_len >= 0.24 else (3 if path_len >= 0.10 else 2)
-            chev_size = 0.018 if stage in ("inlet", "plenum", "exit") else 0.015
-            rib_r = 0.0062 if stage in ("inlet", "plenum", "exit") else 0.0048
+            count = opts.get("count") or (4 if path_len >= 0.24 else (3 if path_len >= 0.10 else 2))
+            chev_size = opts.get("size", 0.017 if stage in ("inlet", "plenum", "exit") else 0.013)
+            if "radius_profile" in opts:
+                rib_r = eval_radius_profile(curve, opts["radius_profile"])
+            else:
+                rib_r = opts.get("radius", 0.0062 if stage in ("inlet", "plenum", "exit") else 0.0048)
+            gradient = opts.get("gradient")
+            vertex_only = bool(opts.get("vertex_color_only", gradient is not None))
             # True seamless full-loop playback (t_start=0.0, t_end=DURATION) prevents loop-seam gaps.
             self.add_stream(
-                tracks, label, "cooling_warm_pulse" if warm else "cooling_cold_pulse",
-                clip, curve, count=count, size=chev_size,
-                ribbon_style="cooling_warm_ribbon" if warm else "air_ribbon",
-                ribbon_radius=rib_r, presampled=True, t_start=0.0, t_end=DURATION,
+                tracks,
+                label,
+                opts.get("pulse", "cooling_warm_pulse" if warm else "cooling_cold_pulse"),
+                clip,
+                curve,
+                count=count,
+                size=chev_size,
+                ribbon_style=opts.get("ribbon", "cooling_warm_ribbon" if warm else "air_ribbon"),
+                ribbon_radius=rib_r,
+                ribbon_gradient=gradient,
+                ribbon_vertex_only=vertex_only,
+                flow_style=opts.get("flow_style"),
+                stage_indices=stage_indices,
+                presampled=True,
+                t_start=0.0,
+                t_end=DURATION,
             )
         associated = self._parts_matching(lambda n: n.startswith("Baffle__") or
             "nitrided_barrel" in n or "cast_head" in n or "Inlet_Lip" in n or "Cooling_Exit_Lip" in n)
         self._system_clip(clip, "Cooling airflow", tracks, associated, [
-            {"progress": 5, "label": "Ram air inlets", "note": "Cyan arrows enter the twin nose cooling inlets (not the lower carburetor airbox intake)."},
-            {"progress": 25, "label": "Upper high-pressure plenum", "note": "Baffles and seals confine ram air in the upper plenum above both cylinder banks."},
-            {"progress": 48, "label": "Cylinder cooling fins", "note": "Air turns down across the finned heads and barrels; cues terminate at the simplified fin faces without piercing solid proxies."},
-            {"progress": 70, "label": "8406R oil cooler branch", "note": "Parallel cooling branch enters the RH rear-baffle oil cooler and exits warmed aft; the simplified solid core is not pierced."},
-            {"progress": 90, "label": "Lower cowl exit", "note": "Warmed amber air collects beneath the cylinders and sweeps aft-and-down past the lower cowl exit lip (qualitative heat pickup, not CFD)."},
-        ], {"cool_air": "#0f8ff5", "heated_air": "#f5570a"},
-        "Illustrative pressure-driven airflow, not CFD, cooling-performance data or a validated clearance path. Fins and cooler are simplified; arrows terminate at their faces.")
+            {"progress": 0, "label": "Ram air inlets",
+             "note": "Propwash and forward flight drive cool ram air through the twin nose inlets (distinct from the lower carburetor airbox intake) and expand it into the upper cowling."},
+            {"progress": 20, "label": "Upper high-pressure plenum",
+             "note": "Baffle plates and silicone seals trap ram air in the high-pressure upper deck above both cylinder banks, creating the pressure drop needed to force air downward."},
+            {"progress": 42, "label": "Cylinder cooling fins",
+             "note": "Pressurized air accelerates down across the finned heads and barrels, picking up heat (cyan to amber) before collecting below; cues stop cleanly clear of simplified fin proxies."},
+            {"progress": 66, "label": "8406R oil cooler branch",
+             "note": "A parallel branch from the RH upper plenum feeds the rear-baffle 8406R oil cooler and discharges warmed air downward behind the baffle; the simplified solid core is not pierced."},
+            {"progress": 84, "label": "Lower cowl exit",
+             "note": "Heated low-pressure air converges beneath the cylinders and accelerates aft-and-down past the 0552210-1 lower cowl exit lip (qualitative heat pickup, not CFD)."},
+        ], {"cool_ram_air": "#0f8ff5", "upper_plenum": "#38bdf8", "heated_exhaust_air": "#f5570a"},
+        "Illustrative pressure-differential downdraft cooling (high-pressure upper plenum above baffle seals to low-pressure lower cowl exit), not CFD or measured cooling data. Fins and 8406R core are simplified; cues terminate clear of their faces.")
 
 
     def build_routed_flow(self, flow):
@@ -1775,6 +1995,8 @@ class SystemFlowBuilder:
                 size=route.get("size", 0.0075), ribbon_style=route["ribbon"],
                 ribbon_radius=route.get("radius", 0.0035), ribbon_gradient=route.get("gradient"),
                 ribbon_vertex_only=route.get("vertex_color_only", False),
+                flow_style=route.get("flow_style"),
+                stage_indices=route.get("stage_indices"),
                 presampled=True, t_start=route.get("t_start", 0.0), t_end=route.get("t_end", DURATION),
             )
         for name, style, center, dims in flow.get("pools", ()):
@@ -1886,11 +2108,13 @@ def c172p_electrical_cable_routes():
 
 
 def c172p_cooling_routes(bake):
-    """Directional cues tied to the actual installed parts and cowl spec.
+    """Vivid pressure-differential downdraft cooling cues tied to the installed C172P parts and cowl spec.
 
-    Segments deliberately stop short of solid proxy fin/cooler envelopes.
-    Open-volume offsets are illustrative review positions, not CFD or
-    measured passage clearance. No path through solid cooler material.
+    Produces five stage-tagged layers (inlet fans, upper high-pressure plenum streams & canopies,
+    multi-curtain cylinder fin entry/thermal-pickup discharge, connected 8406R oil cooler branch,
+    and converging accelerating lower cowl exit jets & collector volume).
+    Segments deliberately stop clear of simplified solid fin (>= 10 mm) and 8406R cooler (>= 8 mm)
+    proxies. Open-volume paths are illustrative aerodynamics, not CFD.
     """
     from powerplants.c172p_17274010_lycoming_o320_d2j.spec import (
         C172P_COWLING as C, C172P_OIL_COOLER as OC, eval_cowl_station_tuple,
@@ -1914,13 +2138,44 @@ def c172p_cooling_routes(bake):
     # Engine world millimetres -> glTF: X forward, Y up, Z right.
     nose = C["nose_x"].value / 1000
     in_y = (C["cooling_inlet_bottom_z"].value + C["cooling_inlet_top_z"].value) / 2000
-    in_z = (C["spinner_cutout_dia"].value / 2 + C["cooling_inlet_web"].value
-            + C["cooling_inlet_outer_y"].value) / 2000
+    in_z_min = (C["spinner_cutout_dia"].value / 2 + C["cooling_inlet_web"].value) / 1000
+    in_z_max = C["cooling_inlet_outer_y"].value / 1000
     depth = C["cooling_inlet_duct_depth"].value / 1000
     ex, ey, _ = bake.center(exit_lip)
+
+    # Consistent Wave A thermal & continuity palette (saturated for crisp contrast against white baffles).
+    grad_inlet = ((0.18, 0.76, 1.00, 0.42), (0.02, 0.48, 0.98, 0.74))
+    grad_plenum = ((0.02, 0.56, 1.00, 0.58), (0.01, 0.40, 0.96, 0.72))
+    grad_fin_in = ((0.01, 0.46, 0.98, 0.68), (0.12, 0.74, 1.00, 0.80))
+    grad_fin_out = ((1.00, 0.74, 0.14, 0.68), (1.00, 0.42, 0.04, 0.78), (0.96, 0.24, 0.02, 0.82))
+    grad_cooler_in = ((0.02, 0.50, 0.98, 0.64), (0.14, 0.74, 1.00, 0.78))
+    grad_cooler_out = ((1.00, 0.72, 0.14, 0.68), (0.98, 0.28, 0.03, 0.80))
+    grad_exit = ((1.00, 0.36, 0.04, 0.74), (1.00, 0.46, 0.08, 0.82), (0.96, 0.24, 0.05, 0.22))
+
+    style_inlet = {"speed": 1.35, "density": 5.5, "pattern": "gas", "fresnel": 0.55}
+    style_plenum = {"speed": 0.62, "density": 3.5, "pattern": "gas", "fresnel": 0.58}
+    style_fins = {"speed": 1.15, "density": 6.0, "pattern": "gas", "fresnel": 0.50}
+    style_cooler = {"speed": 0.95, "density": 5.0, "pattern": "gas", "fresnel": 0.52}
+    style_exit = {"speed": 1.50, "density": 6.5, "pattern": "gas", "fresnel": 0.56}
+    style_canopy_high = {"speed": 0.35, "density": 2.0, "pattern": "plenum", "fresnel": 0.78}
+    style_canopy_low = {"speed": 0.42, "density": 2.2, "pattern": "plenum", "fresnel": 0.74}
+
     routes = []
-    def line(stage, label, pts, warm=False):
-        routes.append((stage, label, pts, warm))
+
+    def line(stage, label, pts, warm=False, **opts):
+        routes.append((stage, label, pts, warm, opts))
+
+    def roof_at(x, abs_z, bank):
+        _, half_width, top, _, exponent, _ = eval_cowl_station_tuple(x * 1000)
+        mid = bezier_value_at_x(C172P_COWL_GUIDE_CURVES["z_mid"], x * 1000)
+        inset = C["cowl_skin_t"].value
+        u = abs(abs_z * 1000) / (half_width - inset)
+        if u >= 1:
+            raise ValueError(f"No plenum at {bank} station {x:g}")
+        return (mid + (top - mid - inset) * (1 - u ** exponent) ** (1 / exponent)) / 1000
+
+    rh_plenum_y = None
+    cyl3_bbox = None
 
     for sign, bank, cylinders in ((1, "RH", (1, 3)), (-1, "LH", (2, 4))):
         heads = [only(lambda n, cyl=cyl: n == f"Cylinder_{cyl}__cast_head_LW-12416", f"cylinder {cyl} head")
@@ -1929,68 +2184,167 @@ def c172p_cooling_routes(bake):
         first, rear = bounds
         x0, x1 = (first.lo[0] + first.hi[0]) / 2, (rear.lo[0] + rear.hi[0]) / 2
         z = sign * min(abs(bake.center(heads[0])[2]), abs(bake.center(heads[1])[2]))
-        def roof_at(x):
-            _, half_width, top, _, exponent, _ = eval_cowl_station_tuple(x * 1000)
-            mid = bezier_value_at_x(C172P_COWL_GUIDE_CURVES["z_mid"], x * 1000)
-            inset = C["cowl_skin_t"].value
-            u = abs(z * 1000) / (half_width - inset)
-            if u >= 1:
-                raise ValueError(f"No plenum at {bank} station {x:g}")
-            return (mid + (top - mid - inset) * (1-u**exponent)**(1/exponent)) / 1000
-        roof = min(roof_at(x) for x in (x0, x1))
-        plenum_y = (max(b.hi[1] for b in bounds) + roof) / 2
-        if plenum_y <= max(b.hi[1] for b in bounds):
+        head_top = max(b.hi[1] for b in bounds)
+        roof = min(roof_at(x, abs(z), bank) for x in (x0, x1))
+        plenum_y = (head_top + roof) / 2
+        if plenum_y <= head_top:
             raise ValueError(f"No modeled upper-plenum room above {bank} cylinder heads")
+        if bank == "RH":
+            rh_plenum_y = plenum_y
+            cyl3_bbox = rear
 
-        # 1. Ram-air inlet sweep: enters ahead of nose lip and curves smoothly up toward the upper plenum.
-        inlet_mid_x = nose - depth * 0.6
-        inlet_end_x = max(x0 + 0.04, nose - depth - 0.05)
-        line("inlet", f"{bank} inlet", [
-            (nose + 0.055, in_y, sign * in_z),
-            (inlet_mid_x, in_y + 0.008, sign * in_z),
-            (inlet_end_x, _lerp((0, in_y, 0), (0, plenum_y, 0), 0.72)[1], _lerp((0, 0, sign * in_z), (0, 0, z), 0.55)[2]),
-        ])
+        # 1. Twin 3-stream ram-air inlet fans: span the real nose-inlet aperture and diffuse into the upper plenum.
+        inlet_mid_x = nose - depth * 0.55
+        inlet_end_x = max(x0 + 0.045, nose - depth - 0.05)
+        fan_specs = (
+            ("upper", +0.032, 0.28, -0.028),
+            ("center", +0.004, 0.50, 0.0),
+            ("lower", -0.022, 0.72, +0.024),
+        )
+        for tag, dy_in, z_frac, dz_plenum in fan_specs:
+            iz = sign * (in_z_min + z_frac * (in_z_max - in_z_min))
+            pz = z + sign * dz_plenum
+            line(
+                "inlet", f"{bank} inlet ({tag})",
+                [
+                    (nose + 0.075, in_y + dy_in, iz),
+                    (inlet_mid_x, in_y + dy_in + 0.010, iz),
+                    (inlet_end_x, _lerp((0, in_y + dy_in, 0), (0, plenum_y, 0), 0.78)[1],
+                     _lerp((0, 0, iz), (0, 0, pz), 0.62)[2]),
+                ],
+                radius_profile=(0.0052, 0.0074, 0.0098),
+                size=0.015, count=4,
+                gradient=grad_inlet, flow_style=style_inlet, stage_indices=[0],
+            )
 
-        # 2. Upper high-pressure plenum: sweeps smoothly across both cylinder heads toward the rear baffle.
-        line("plenum", f"{bank} upper plenum", [
-            (inlet_end_x, plenum_y, _lerp((0, 0, sign * in_z), (0, 0, z), 0.75)[2]),
-            (x0, plenum_y, z),
-            (0.5 * (x0 + x1), plenum_y, z),
-            (x1 - 0.035, plenum_y, z),
-        ])
+        # 2. Upper high-pressure plenum: dual broad streams + soft pressurized deck canopy above each cylinder bank.
+        for tag, dz_off in (("inboard", -0.032), ("outboard", +0.024)):
+            pz = z + sign * dz_off
+            pl_roof = min(roof_at(x, abs(pz), bank) for x in (x0, x1))
+            py = min(plenum_y, (head_top + pl_roof) / 2)
+            start_z = _lerp((0, 0, sign * (in_z_min + 0.5 * (in_z_max - in_z_min))), (0, 0, pz), 0.78)[2]
+            line(
+                "plenum", f"{bank} upper plenum ({tag})",
+                [
+                    (inlet_end_x, py, start_z),
+                    (x0, py, pz),
+                    (0.5 * (x0 + x1), py, pz),
+                    (x1 - 0.035, py, pz),
+                ],
+                radius_profile=(0.0112, 0.0104, 0.0086, 0.0070),
+                size=0.016, count=4,
+                gradient=grad_plenum, flow_style=style_plenum, stage_indices=[1],
+            )
 
-        # 3. Cylinder fin entry & warmed discharge: curve down from plenum onto top face and sweep aft-inboard below.
+        canopy_h = max(0.020, min(0.052, (roof - head_top) * 0.62))
+        line(
+            "plenum", f"{bank} high-pressure plenum zone", [], False,
+            kind="canopy", style="cooling_plenum_high",
+            center=(0.5 * (x0 + x1) + 0.01, head_top + 0.008 + canopy_h * 0.5, z),
+            dims=(abs(x0 - x1) + 0.14, canopy_h, 0.125),
+            flow_style=style_canopy_high, stage_indices=[1],
+        )
+
+        # 3. Cylinder cooling fins: 2-stream entry curtain + 2-stream thermal-pickup discharge curtain per cylinder.
         for cyl, bbox in zip(cylinders, bounds):
             x = (bbox.lo[0] + bbox.hi[0]) / 2
-            cz = sign * min(abs(bbox.lo[2]), abs(bbox.hi[2]))
-            top_y = bbox.hi[1] + 0.010
-            bot_y = bbox.lo[1] - 0.010
-            # Curve smoothly from upper plenum down onto the cylinder head top face (stops 10 mm clear of solid proxy).
-            line("fins", f"Cylinder {cyl} inlet face", [
-                (x + 0.028, plenum_y, cz),
-                (x + 0.010, _lerp((0, plenum_y, 0), (0, top_y, 0), 0.55)[1], cz),
-                (x, top_y, cz),
-            ])
-            # Emerge 10 mm below cylinder fins and sweep smoothly inboard & aft toward lower cowl exit.
-            line("fins", f"Cylinder {cyl} discharge face", [
-                (x, bot_y, cz),
-                (x - 0.022, bot_y - 0.038, cz * 0.82),
-                (x - 0.065, bot_y - 0.072, cz * 0.62),
-            ], True)
+            barrel_name = f"Cylinder_{cyl}__nitrided_barrel"
+            barrel_box = bake.bbox(barrel_name) if barrel_name in names else None
+            top_y = max(bbox.hi[1], barrel_box.hi[1] if barrel_box else bbox.hi[1]) + 0.010
+            bot_y = min(bbox.lo[1], barrel_box.lo[1] if barrel_box else bbox.lo[1]) - 0.010
+            # Two lateral stations spanning the finned barrel/head zone without leaving the cylinder envelope.
+            cz_in = sign * (abs(bbox.lo[2]) if sign > 0 else abs(bbox.hi[2]))
+            cz_mid = sign * (abs(bbox.lo[2] + bbox.hi[2]) * 0.5)
+            for tag, cz_k in (("inboard", cz_in), ("outboard", cz_mid)):
+                line(
+                    "fins", f"Cylinder {cyl} inlet face ({tag})",
+                    [
+                        (x + 0.032, plenum_y, cz_k),
+                        (x + 0.012, _lerp((0, plenum_y, 0), (0, top_y, 0), 0.55)[1], cz_k),
+                        (x, top_y, cz_k),
+                    ],
+                    radius_profile=(0.0076, 0.0064, 0.0052),
+                    size=0.013, count=2,
+                    gradient=grad_fin_in, flow_style=style_fins, stage_indices=[2],
+                )
+                line(
+                    "fins", f"Cylinder {cyl} discharge face ({tag})",
+                    [
+                        (x, bot_y, cz_k),
+                        (x - 0.032, bot_y - 0.056, cz_k * 0.82),
+                        (x - 0.095, bot_y - 0.112, cz_k * 0.54),
+                    ],
+                    True,
+                    radius_profile=(0.0068, 0.0086, 0.0102),
+                    size=0.0155, count=3,
+                    gradient=grad_fin_out, flow_style=style_fins, stage_indices=[2],
+                )
 
-    # 4. Parallel 8406R oil cooler branch: straight face cues stopping 8 mm clear of simplified solid core.
+    # 4. Connected 8406R oil cooler branch: 3 rows peeling from RH upper plenum onto the front face (8 mm clear)
+    #    and exiting 8 mm aft, curving smoothly downward toward the lower cowl collector (zero core piercing).
     cb = bake.bbox(cooler)
     cy, cz = OC["cooler_center_z"].value / 1000, -OC["cooler_center_y"].value / 1000
-    line("cooler", "8406R inlet face", [(cb.hi[0] + 0.065, cy, cz), (cb.hi[0] + 0.008, cy, cz)])
-    line("cooler", "8406R discharge face", [(cb.lo[0] - 0.008, cy, cz), (cb.lo[0] - 0.068, cy, cz)], True)
+    core_span_y = min(0.048, (cb.hi[1] - cb.lo[1]) * 0.25)
+    cyl3_top = (cyl3_bbox.hi[1] + 0.014) if cyl3_bbox is not None else (cy + 0.11)
+    inlet_face_x = cb.hi[0] + 0.008
+    exit_face_x = cb.lo[0] - 0.008
+    for tag, dy in (("upper", +core_span_y), ("mid", 0.0), ("lower", -core_span_y)):
+        y_row = cy + dy
+        y_approach = min(rh_plenum_y, max(cyl3_top, y_row + 0.045))
+        line(
+            "cooler", f"8406R inlet ({tag})",
+            [
+                (inlet_face_x + 0.072, y_approach, cz * 0.96),
+                (inlet_face_x + 0.032, _lerp((0, y_approach, 0), (0, y_row, 0), 0.65)[1], cz),
+                (inlet_face_x, y_row, cz),
+            ],
+            radius_profile=(0.0068, 0.0058, 0.0052),
+            size=0.012, count=2,
+            gradient=grad_cooler_in, flow_style=style_cooler, stage_indices=[3],
+        )
+        line(
+            "cooler", f"8406R discharge ({tag})",
+            [
+                (exit_face_x, y_row, cz),
+                (exit_face_x - 0.034, y_row - 0.014, cz * 0.95),
+                (exit_face_x - 0.076, y_row - 0.072, cz * 0.72),
+            ],
+            True,
+            radius_profile=(0.0052, 0.0064, 0.0076),
+            size=0.0125, count=3,
+            gradient=grad_cooler_out, flow_style=style_cooler, stage_indices=[3],
+        )
 
-    # 5. Lower cowl exit: warmed air sweeps aft and downward past the modeled 0552210-1 exit lip.
-    for sign in (-1, 1):
-        line("exit", f"Lower exit {sign:+d}", [
-            (ex + 0.03, ey + 0.14, sign * 0.095),
-            (ex - 0.06, ey + 0.04, sign * 0.095),
-            (ex - 0.17, ey - 0.07, sign * 0.095),
-        ], True)
+    # 5. Lower cowl exit: low-pressure warm collector zone + 4 converging accelerating exit jets past 0552210-1 lip.
+    line(
+        "exit", "Lower low-pressure collector zone", [], True,
+        kind="canopy", style="cooling_collector_low",
+        center=(ex + 0.125, ey + 0.145, 0.0),
+        dims=(0.24, 0.080, 0.30),
+        flow_style=style_canopy_low, stage_indices=[4],
+    )
+    exit_specs = (
+        ("LH outer", -0.165, -0.130),
+        ("LH inner", -0.058, -0.042),
+        ("RH inner", +0.058, +0.042),
+        ("RH outer", +0.165, +0.130),
+    )
+    for tag, z_start, z_end in exit_specs:
+        z_mid = 0.5 * (z_start + z_end)
+        line(
+            "exit", f"Lower exit ({tag})",
+            [
+                (ex + 0.095, ey + 0.165, z_start),
+                (ex + 0.020, ey + 0.095, z_mid),
+                (ex - 0.065, ey + 0.022, z_end),
+                (ex - 0.160, ey - 0.055, z_end),
+                (ex - 0.245, ey - 0.112, z_end),
+            ],
+            True,
+            radius_profile=(0.0102, 0.0086, 0.0072, 0.0088, 0.0112),
+            size=0.0165, count=4,
+            gradient=grad_exit, flow_style=style_exit, stage_indices=[4],
+        )
     return routes
 
 

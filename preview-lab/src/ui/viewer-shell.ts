@@ -692,6 +692,7 @@ export class ViewerShell {
         this.activeClipTime = state.animation.time;
         this.sceneManager.seekAnimation(state.animation.time);
         this.sceneManager.setAnimationPlaying(this.activeClipPlaying);
+        this.syncMotionStageEmphasis(true);
         this.syncExplorerVisuals();
       }
     }
@@ -1201,6 +1202,7 @@ export class ViewerShell {
     this.lastMotionRole = role;
     if (!this.wide.matches) this.motionsOpen = false;
     this.sceneManager.setAnimationPlaying(play);
+    this.syncMotionStageEmphasis(true);
     this.syncExplorerVisuals();
     this.syncChrome();
   }
@@ -1235,7 +1237,24 @@ export class ViewerShell {
     this.sceneManager?.seekAnimation(this.activeClipTime);
   }
 
+  private syncMotionStageEmphasis(immediate = false): void {
+    if (!this.sceneManager) return;
+    if (!this.activeClipName) {
+      this.sceneManager.setActiveMotionStage(null, immediate);
+      return;
+    }
+    const meta = this.flowMeta.get(this.activeClipName);
+    if (!meta?.stages.length) {
+      this.sceneManager.setActiveMotionStage(null, immediate);
+      return;
+    }
+    const progress = clipProgress(this.activeClipTime, this.activeClipDuration, this.activeClipReversed);
+    const active = this.stepIndex ?? stageAt(meta.stages, progress);
+    this.sceneManager.setActiveMotionStage(active >= 0 ? active : null, immediate);
+  }
+
   private syncScrubber(): void {
+    this.syncMotionStageEmphasis();
     this.syncPlayers();
   }
 

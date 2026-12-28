@@ -565,7 +565,7 @@ class TestWebSystemFlows(unittest.TestCase):
         self.assertTrue(all(n["extras"]["motion_helper"] in {"starting-system", "electrical-charging", "cooling-airflow"}
                             for n in bake.doc["nodes"][before:]))
         self.assertEqual(len(appended.parts), before)
-        self.assertEqual(len([r for r in routes if r[0] == "fins"]), 8)
+        self.assertEqual(len([r for r in routes if r[0] == "fins"]), 16)
         self.assertTrue(all(wsf.max_turn_deg(curve) <= 18 for k, curve in builder._recorded_curves.items()
                             if k.startswith("cooling-airflow:")))
         by_id = {s["id"]: s for s in builder.systems}
@@ -578,7 +578,15 @@ class TestWebSystemFlows(unittest.TestCase):
             motion = next(m for m in appended.motions if m["id"] == spec["id"])
             self.assertTrue(set(spec["revealGhostIds"]).issubset(spec["componentIds"]))
             self.assertEqual(set(motion["display"]["ghostPartIds"]), set(spec["contextGhostIds"]) | set(spec["revealGhostIds"]))
-        self.assertTrue(all(r[0] != "cooler" or len(r[2]) == 2 for r in routes))
+        # Cooler curves stop strictly clear (>= 8 mm) of the simplified 8406R solid core (never piercing it).
+        cb = appended.bbox("Baffle__8406R_Stewart_Warner_Oil_Cooler")
+        for r in routes:
+            if r[0] == "cooler":
+                pts = r[2]
+                if r[3]:  # warm discharge aft
+                    self.assertTrue(all(p[0] <= cb.lo[0] - 0.008 + 1e-6 for p in pts), r[1])
+                else:  # cool inlet forward
+                    self.assertTrue(all(p[0] >= cb.hi[0] + 0.008 - 1e-6 for p in pts), r[1])
         # Reopen the actual baked byte stream; every channel targets a real node.
         import json
         raw = bwm.pack_glb(appended.doc, appended.binary)
@@ -588,6 +596,50 @@ class TestWebSystemFlows(unittest.TestCase):
             self.assertTrue(clip["channels"])
             for ch in clip["channels"]:
                 self.assertLess(ch["target"]["node"], len(reopened["nodes"]))
+
+    def test_wave_a_cooling_pressure_decks_gradients_normals_and_clearance(self):
+        bake = c172p_flow_fixture()
+        before = len(bake.doc["nodes"])
+        appended = bwm.Bake.for_existing_document(bake.doc, bake.binary, bake.parts)
+        builder = wsf.SystemFlowBuilder(appended)
+        routes = wsf.c172p_cooling_routes(appended)
+        # Verify base_tracks (e.g. spinning propeller) merge cleanly into cooling-airflow.
+        prop_dummy = [(0, "rotation", [0.0, 8.0], [(0.0, 0.0, 0.0, 1.0), (0.0, 0.0, 0.0, 1.0)], "LINEAR")]
+        builder.build_cooling(routes, base_tracks=prop_dummy)
+        builder.finalize_systems()
+
+        cooling_nodes = [n for n in appended.doc["nodes"][before:]
+                         if n.get("extras", {}).get("motion_helper") == "cooling-airflow"]
+        self.assertTrue(cooling_nodes)
+        # Every cooling helper carries stage_indices in [0..4] for Preview Lab stage spotlighting.
+        stages_seen = set()
+        ribbons = 0
+        canopies = 0
+        for node in cooling_nodes:
+            extras = node["extras"]
+            self.assertIn("stage_indices", extras, node["name"])
+            for s in extras["stage_indices"]:
+                self.assertIn(s, {0, 1, 2, 3, 4})
+                stages_seen.add(s)
+            mesh = appended.doc["meshes"][node["mesh"]]
+            attrs = mesh["primitives"][0]["attributes"]
+            if mesh["name"].startswith("ribbon_"):
+                ribbons += 1
+                self.assertIn("NORMAL", attrs, mesh["name"])
+                self.assertIn("TEXCOORD_0", attrs, mesh["name"])
+                self.assertIn("COLOR_0", attrs, mesh["name"])
+                self.assertIn("flow_style", extras, node["name"])
+            elif mesh["name"].startswith("canopy_"):
+                canopies += 1
+                self.assertIn("NORMAL", attrs, mesh["name"])
+                self.assertIn("TEXCOORD_0", attrs, mesh["name"])
+                self.assertEqual(extras.get("flow_style", {}).get("pattern"), "plenum")
+        self.assertEqual(stages_seen, {0, 1, 2, 3, 4})
+        self.assertEqual(canopies, 3)  # RH & LH upper high-pressure canopies + lower collector zone
+        self.assertGreaterEqual(ribbons, 30)  # 6 inlet + 4 plenum + 16 fins + 6 cooler + 4 exit = 36
+        # Verify dummy base track target node 0 is present in the baked clip.
+        clip = next(a for a in appended.doc["animations"] if a["name"] == "cooling-airflow")
+        self.assertTrue(any(ch["target"]["node"] == 0 and ch["target"]["path"] == "rotation" for ch in clip["channels"]))
 
     def test_c172p_oil_flow_traces_the_cooler_loop_and_drains(self):
         bake, lines = c172p_oil_fixture()
