@@ -56,6 +56,15 @@ The **Piper PA-28-181 airframe frame** uses Fuselage Station (`STA`, inches aft 
 
 **Open question on the first check.** In Fig. 6-3 the arrow of `STA 7.00` points to the cowling's lip and the spinner's aft edge, not to the blades. Read that way (lip at `X = +71 mm`, spinner's aft edge at `+81 mm`) the firewall would be at about `X = -976` to `-986 mm`, some 60 mm further aft, and the oil arm (`STA 27.50`) would fall at about `X = -440` to `-450 mm`, the middle of the sump instead of its front. The mount and firewall hang on this, so it is left as it was here. #602 moved the propeller flange but does not settle this.
 
+**The firewall leans; the propeller axis is close to level (28 December 2026).** Not yet in the model, which has an upright firewall at `X = -920 mm`.
+
+- **Lean, about 7 degrees, bottom forward (`derived`).** The Cadet and Dakota manuals (761-829 section 2; 761-681 Chapter 6) both say in words that station 0 is 44.5 in ahead of the *lower* edge of the firewall. Their figures draw one straight seam from there up to the foot of the windshield. The Archer's Fig. 6-3 lists the same `STA 44.50` and puts the top at `STA 48.60`, `WL 52.79`, so the bottom edge is 4.1 in (104 mm) ahead of the top. Over the model's 839 mm firewall that is 7.1 degrees. The small drawings measure 5.6 and 5.9 (Cadet) and 8.1 (Dakota).
+- **The same on a real Archer III (`measured`).** A bare upper cowling stands on its firewall edge in the owner's photographs `1000292348` and `1000292349`. Its seam is 5.0 to 7.1 degrees off square with that edge, depending on the lens assumed. The seam itself is within about 0.5 degrees of level ([03](03_archer_iii_firewall_forward.md) section 6), so the lean is 5.5 to 7.5 degrees.
+- **Propeller axis.** The spinner outlines in the drawings slope 1.5 to 3.6 degrees down, but each spinner is only a few millimetres long on the page. The photograph fit gives 0 to 1.5 degrees. No Piper text read here states an angle. The level axis stays, `reconstructed`.
+- **`WL 40.00`** points to the spinner's tip, so it fixes the height there, not the direction of the axis.
+- **`STA 7.00` is the cowling's lip.** The Dakota and Cadet plan views point to the cowling's front edge, and the Cadet's side view gives `STA 7.08` there. That supports the reading in the open question above. With the lip at `X = +71 mm`, a leaning firewall would stand at about `X = -986 mm` at the top, `-945 mm` at the propeller axis and `-881 mm` at the bottom. Today's upright plane at `-920 mm` lies between them.
+- **To change together:** the firewall, the engine mount's five firewall feet, both cowlings' aft edges and everything fixed to the firewall.
+
 ## 4. Evidence-Tagged Key Dimensions
 
 | Parameter | Value (in) | Value (mm) | Evidence Status | Source Locator | Notes |

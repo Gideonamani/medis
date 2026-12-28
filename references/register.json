@@ -3475,6 +3475,116 @@
         "powerplants/pa28_181_28_8190001_lycoming_o360_a4m/research/01_pa28_181_powerplant_dossier.md",
         "powerplants/pa28_181_28_8190001_lycoming_o360_a4m/spec.py"
       ]
+    },
+    {
+      "id": "piper-761-898",
+      "doc_no": "761-898",
+      "title": "Piper PA-28-181 Archer III Airplane Parts Catalog",
+      "publisher": "Piper Aircraft, Inc.",
+      "kind": "airframe-parts-catalog",
+      "edition": "Reissued December 10, 2006, revised June 10, 2007 (PR070610)",
+      "applicability": "PA-28-181 Archer III, S/N 2843001 and up; not the 1995 aircraft S/N 2890206 to 2890231, and not the Archer II",
+      "purpose": "Archer III firewall-forward parts and how they connect: nose gear and engine mount (Fig. 19), power plant (Fig. 40), exhaust, muffler and heat shroud (Fig. 41), baffles (Fig. 42), cowling (Fig. 43), firewall (Fig. 8 list), cabin heat (Fig. 54).",
+      "supports": [
+        "pa28_181_28_8190001_lycoming_o360_a4m"
+      ],
+      "source": {
+        "landing_url": null,
+        "retrieved": "2026-12-28",
+        "provenance": "Supplied by the owner; publisher URL not recorded."
+      },
+      "file": {
+        "name": "Piper-PA28-181-Archer-PARTS_CAT-v2007.pdf",
+        "bytes": 4354560,
+        "pages": 314,
+        "sha256": "c1a9c1a91d4bf903dd71f03fe2cbd360415e30899f7a18a8f840ed3e8b4d1fae"
+      },
+      "drive": {
+        "id": "1OSgCyjsuKRfvv1DvUbR7aL-Fj40y6b2M",
+        "path": "MEDIS/Reference/Airframe/Piper PA-28-181/Piper-PA28-181-Archer-PARTS_CAT-v2007.pdf"
+      },
+      "also_at": [],
+      "integrity_check": "2026-12-28: Hashed, 314 pages; the Drive copy has the same size. Figs. 19, 40 to 43 and 54 rendered and read.",
+      "cited_by": [
+        "powerplants/pa28_181_28_8190001_lycoming_o360_a4m/research/03_archer_iii_firewall_forward.md"
+      ]
+    },
+    {
+      "id": "piper-761-829",
+      "doc_no": "761-829",
+      "title": "Piper PA-28-161 Cadet Airplane Maintenance Manual",
+      "publisher": "Piper Aircraft Corporation",
+      "kind": "airframe-maintenance-manual",
+      "edition": "Pages used issued February 28, 1989",
+      "applicability": "sister model (PA-28-161 Cadet, S/N 2841001 and up); not the PA-28-181",
+      "purpose": "Direction of the firewall and propeller axis on the PA-28 fuselage: section 2 station text (STA 0 is 44.5 in ahead of the lower edge of the firewall), Fig. 2-1 with the static ground line, Fig. 2-2 station lines.",
+      "supports": [
+        "pa28_181_28_8190001_lycoming_o360_a4m"
+      ],
+      "source": {
+        "landing_url": null,
+        "retrieved": "2026-12-27",
+        "provenance": "Owner's Google Drive manuals library (source Drive ID 1B0NhOrmtvSwimW6UnwZ3eq5gyLeesidr); publisher URL not recorded. Independent copy in MEDIS/Reference/Airframe/Piper PA-28 sister models/."
+      },
+      "file": {
+        "name": "pa-28-161_cadet_mmv1995.pdf",
+        "bytes": 7035370,
+        "pages": 422,
+        "sha256": "45bb38ffb2ccf80022f65368555d18bc8f56ce26da2ef1a89819fe9494c26037"
+      },
+      "drive": {
+        "id": "1npf3Ecrg1iIKijvrMpFNW8eCCifNxFJb",
+        "path": "MEDIS/Reference/Airframe/Piper PA-28 sister models/pa-28-161_cadet_mmv1995.pdf"
+      },
+      "also_at": [
+        {
+          "drive_id": "1B0NhOrmtvSwimW6UnwZ3eq5gyLeesidr",
+          "note": "Owner's manuals library"
+        }
+      ],
+      "integrity_check": "2026-12-28: Source downloaded and hashed; the Drive copy has the same size. Station figures rendered at 900 dpi and measured.",
+      "cited_by": [
+        "powerplants/pa28_181_28_8190001_lycoming_o360_a4m/research/01_pa28_181_powerplant_dossier.md",
+        "powerplants/pa28_181_28_8190001_lycoming_o360_a4m/research/03_archer_iii_firewall_forward.md"
+      ]
+    },
+    {
+      "id": "piper-761-681",
+      "doc_no": "761-681",
+      "title": "Piper PA-28-236 Dakota Airplane Maintenance Manual",
+      "publisher": "Piper Aircraft Corporation",
+      "kind": "airframe-maintenance-manual",
+      "edition": "Reissued August 1, 1986",
+      "applicability": "sister model (PA-28-236 Dakota); not the PA-28-181",
+      "purpose": "Second reading of the firewall lean and of what STA 7.00 points to: station text and station figure in Chapter 6 (PDF p. 42).",
+      "supports": [
+        "pa28_181_28_8190001_lycoming_o360_a4m"
+      ],
+      "source": {
+        "landing_url": null,
+        "retrieved": "2026-12-27",
+        "provenance": "Owner's Google Drive manuals library (source Drive ID 1bMv0BjWemSiu1_J5BLLslTmUOG7ig_2S); publisher URL not recorded. Independent copy in MEDIS/Reference/Airframe/Piper PA-28 sister models/."
+      },
+      "file": {
+        "name": "pa-28-236_mmv1995.pdf",
+        "bytes": 6453247,
+        "pages": 616,
+        "sha256": "84e510f1c3e2f67eaa19fb2b88bbcbc215a40fbd492d0874c8d937d56a5b2b7d"
+      },
+      "drive": {
+        "id": "11oKIpZTlK3KLUljaSQWEm5B2fxe38wIQ",
+        "path": "MEDIS/Reference/Airframe/Piper PA-28 sister models/pa-28-236_mmv1995.pdf"
+      },
+      "also_at": [
+        {
+          "drive_id": "1bMv0BjWemSiu1_J5BLLslTmUOG7ig_2S",
+          "note": "Owner's manuals library"
+        }
+      ],
+      "integrity_check": "2026-12-28: Source downloaded and hashed; the Drive copy has the same size. Station figures rendered at 900 dpi and measured.",
+      "cited_by": [
+        "powerplants/pa28_181_28_8190001_lycoming_o360_a4m/research/01_pa28_181_powerplant_dossier.md"
+      ]
     }
   ]
 }

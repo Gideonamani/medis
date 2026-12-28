@@ -8,7 +8,7 @@ Tracking issue: [#589](https://github.com/Gideonamani/medis/issues/589). Builds 
 - **Shared, unchanged**: O-360-A4M engine, 66662-14 mount, everything mounted on the firewall, Sensenich propeller, fuel hose, breather.
 - **Own**: cowling, outline of the firewall sheet, spinner, exhaust, induction inlet, front baffle trays, oil cooler and its hoses.
 - **In code**: `variant="archer3"` of `pa28_installation_parts()`. Numbers are in `archer3_spec.py`, solids in `pa28_archer3_cowling.py` and `pa28_archer3_systems.py`.
-- **Not checked**: that the Archer III carries the same mount, firewall and engine accessories by part number. It has a 28 V system, so its starter and alternator differ.
+- **By part number** (761-898, s/n 2843001 and up): the firewall is the same 65845-005 up to the Entegra aircraft (65845-006 from 2843598). The mount is 66662-015, not the Archer II's 66662-14; what differs is not known. The propeller is 76EM8S14-0-62, not 76EM8S5-0-62. It has a 28 V system, so its starter and alternator differ.
 
 ## 2. Sources
 
@@ -21,7 +21,9 @@ Tracking issue: [#589](https://github.com/Gideonamani/medis/issues/589). Builds 
 | Owner's photographs `1000292234` (lower half) and `1000292235` (upper half) from inside | Ducts behind the inlets, filter housing, moulded stiffeners, hose stub |
 | AOPA, [Piper Archer III (1994)](https://www.aopa.org/news-and-media/all-news/1994/november/pilot/piper-archer-iii) and [The New Piper's Archer III (1998)](https://www.aopa.org/news-and-media/all-news/1998/november/pilot/the-new-pipers-archer-iii) | Round inlets, landing lights moved to the wing tips |
 | Parts listings: [83350-017](https://shop.boeing.com/cpd/bdi_83350-017%3Dpi) lower cowl, [83350-018](https://baspartsales.com/airframe/cowling-cowl-flaps/) upper cowl | Part numbers only |
-| Piper `761-678`, Fig. 41A and the Archer III cowling figure | **Not read**: the copies known to this project could not be opened. Read them before any size here is called more than `reconstructed` |
+| Piper `761-898`, Archer III parts catalogue, revised June 2007, Figs. 19, 40 to 43 and 54 | Part numbers and how the parts connect. Read on 28 December 2026, **after** the geometry was made; section 6 lists what it changes. It has no dimensions |
+| Owner's photographs `1000292342`, `-346` to `-351`: a bare upper cowling from outside, both sides, the front and inside; `1000292341`: cowling off, starboard | Lean of the firewall edge, oil door, inlet ducts, heater hoses. Received 28 December 2026 |
+| Piper `761-678`, Fig. 41A | **Not read** |
 
 The photographs are the owner's files and are not in this repository.
 
@@ -72,13 +74,20 @@ The clear diameter was measured (27.5 px at 5.0 mm/px), so it was kept when the 
 
 ## 6. Unresolved
 
-1. Fig. 41A and the Archer III cowling figure (section 2).
-2. Two round screened inlets on the port flank: drawn where they are seen. The larger has a hose stub inside; where its hose goes is unknown, so no hose is drawn.
-3. Carburettor-heat and cabin-heat ducts and the shroud that feeds them: left out, because no photograph shows where they start. The real aircraft has them.
-4. A muffler, if any, inside the wrapped collector: the photograph shows only the outside.
-5. Spinner and bulkhead part numbers; the solids are named `Archer_III_...` without a number.
+1. Fig. 41A of 761-678 (section 2).
+2. Two round screened inlets on the port flank: drawn where they are seen. They are 85481-002 and 85238-019 with screens 85481-009 and 85238-021 (Fig. 43, items 19 and 20). Fig. 40 lists an alternator cooling hose, 63633-198, which may be what the hose stub carries; the catalogue does not show it joined, so no hose is drawn.
+3. **Heater ducts: now known, not yet modelled.** Two hoses join the muffler's top shroud (Figs. 41 and 54). 63633-207, listed as the air inlet, brings air in; 63633-208, listed as cabin heat, runs to the heat valve on the firewall. `1000292341` shows hoses there. Neither figure shows how carburettor heat is taken, so that stays open.
+4. **The muffler: known, and the model is wrong.** Fig. 41 shows a muffler (85477-002 and -005) lying across the aircraft under the engine, wrapped by a top shroud 99568-004 and a bottom shroud 65543-002. The four stacks (35300-002, 62231-005, 62230-003, 62232-004) run into its ends. One tailpipe, 85477-011, leaves on the starboard side. The model has a single fore-and-aft collector instead.
+5. Part numbers now known, not yet in the solids' names: spinner 83349-015, bulkheads 83349-004 (rear) and 83349-014 (front); upper cowling 83350-004 or -018, lower 83350-003 or -017 (before and from 2843082); inlets 85475-008 and -009; baffles 85485, 85486 and 85487; oil cooler 85472-010 or -012; airbox 85474-019; air filter 460-632.
 6. Depth of the flank inlet's ramp, inside of the filter housing, and the depth of the hollows: `reconstructed`.
-7. Firewall section. Piper prints the crown at WL 52.79, 324.9 mm above the thrust line if that line is level at WL 40. The photographs put it 50 mm lower relative to the propeller's axis, and the belly 84 mm lower than Fig. 6-1's small front view. A propeller axis tilted a few degrees down would explain most of both. If so, the Archer II's firewall, mount and cowling need the same tilt. They were not changed here.
+7. Firewall section. Piper prints the crown at WL 52.79, 324.9 mm above the thrust line if that line is level at WL 40. The photographs put it about 50 mm lower relative to the propeller's axis, and the belly 84 mm lower than Fig. 6-1's small front view. **A drooping propeller was suspected and is not the explanation** (28 December 2026). The fit was repeated with the axis held at angles from 3 degrees up to 6 degrees down:
+
+   | Axis, degrees down | -3 | -1.5 | 0 | 0.75 | 1.5 | 2.25 | 3 | 4.5 | 6 |
+   |---|---|---|---|---|---|---|---|---|---|
+   | Misfit, whole fit (lower is better) | 59.7 | 55.1 | 53.1 | 54.5 | 54.8 | 56.2 | 59.2 | 61.8 | 65.0 |
+   | Crown against Piper's, mm | -66 | -61 | -52 | -51 | -48 | -50 | -49 | -51 | -57 |
+
+   The best angles are 0 to 1.5 degrees, and the crown stays about 50 mm low at every one. The fit's level line can be trusted: it finds the parked aircraft 5.3 to 5.5 degrees nose-up at those angles, and the Cadet manual's Fig. 2-1 draws the static ground line 5.3 degrees from the waterlines. The seam comes out within about 0.5 degrees of level. The firewall does lean, about 7 degrees: see [01](01_pa28_181_powerplant_dossier.md) section 3. The aircraft photographs cannot show that by themselves (misfit 53.0 upright, 54.8 at 7.2 degrees). The crown and belly heights stay unresolved.
 8. The photographed aircraft's national flag and registration are left off on purpose.
 9. Oil door: photographed at about X -665 with its hinge inboard, while the engine model's filler stands at X -475. One of the two is wrong; the door was drawn where it was measured.
 
