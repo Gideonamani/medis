@@ -36,7 +36,6 @@ from families.lycoming_parallel_valve.valvetrain.camshaft import build_valvetrai
 from families.lycoming_parallel_valve.cranktrain.crankshaft import build_crankshaft
 from families.lycoming_parallel_valve.cylinder_assembly import (
     CLEARANCE_REVIEW_ROCKER_BOX,
-    INTAKE_DRAIN_ROCKER_BOX,
     build_cylinder_assembly,
     cylinder_mount_pose,
 )
@@ -172,12 +171,12 @@ def group_valvetrain(crank_deg: float = 30.0) -> list[bd.Shape]:
     return _flat([build_valvetrain(crank_deg)], "Valvetrain")
 
 
-def cylinder_parts(crank_deg: float, head_lift: float = 0.0, drain_on_intake: bool = False) -> list[bd.Shape]:
+def cylinder_parts(crank_deg: float, head_lift: float = 0.0) -> list[bd.Shape]:
     """One cylinder assembly's solids at its own origin, with their own labels: an engine has the same four, and so have
     all engines whose heads stand as far out (`CylinderStation.head_lift`)."""
     base = build_cylinder_assembly(
         None, cover=True, piston=False, crank_deg=crank_deg, hardware=True, head_lift=head_lift,
-        rocker_layout=INTAKE_DRAIN_ROCKER_BOX if drain_on_intake else CLEARANCE_REVIEW_ROCKER_BOX,
+        rocker_layout=CLEARANCE_REVIEW_ROCKER_BOX,
     )
     return _leaves(base, bd.Location())
 
@@ -195,8 +194,7 @@ def group_pistons_and_cylinders(crank_deg: float = 30.0, engine_id: str = D2J_ID
                                 numbers: PartNumbers = ()) -> list[bd.Shape]:
     """Each bank's piston and rod, then its cylinder, in cylinder order (pistons from the engine's spec)."""
     stations = variant(engine_id).interfaces.CYLINDERS
-    drain = (True,) if getattr(variant(engine_id).interfaces, "ROCKER_DRAIN_ON_INTAKE", False) else ()
-    base_cyl = bd.Compound(children=shared(cylinder_parts, crank_deg, stations[1].head_lift, *drain))
+    base_cyl = bd.Compound(children=shared(cylinder_parts, crank_deg, stations[1].head_lift))
     from engines.lycoming_o320_d2j import harness_routes as HR
 
     # A top harness clip's STD-1874 replaces the STD-1925 at its cover hole; the harness group carries it.

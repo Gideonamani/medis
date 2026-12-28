@@ -48,9 +48,6 @@ FUEL_PUMP = "LW-15472"  # PC-306-A4M Fig. 19 item 2, with the 61544 plunger and 
 VACUUM_PUMP = "211CC"
 ACCESSORY_HOUSING_OPTIONS = replace(_FAMILY_HOUSING, fuel_pump_pad=PadMode.OPEN)  # the pump's pad, uncovered
 
-# Rocker boxes drain on the intake side of each head (`measured`: the owner's photograph 1000292206 of an Archer III's
-# O-360-A4M shows the fitting aft of the intake port on cylinders 1 and 3; 2 and 4 are the same casting turned round).
-ROCKER_DRAIN_ON_INTAKE = True
 # (cylinder, nipple's centre on the LW-10828 sump, its outward axis, waypoints of the drain tube), world mm. The first
 # waypoint is straight out of the elbow. `derived`: searched for in both Archers' engine bays at once, 3 mm or more clear of
 # everything and turning inboard behind the intake pipe, as the photograph shows on cylinders 1 and 3. The nipples of 1 and

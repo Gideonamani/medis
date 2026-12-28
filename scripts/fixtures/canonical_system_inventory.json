@@ -1976,11 +1976,7 @@
       "Harness_clamp_L_top_bracket_stay",
       "Harness_clamp_L_lower_Harness_loop_clamp_strap",
       "Harness_clamp_L_lower_Harness_loop_clamp_cushion",
-      "Harness_clamp_L_lower_bracket_stay",
-      "Ignition_elbow_cyl_1_lower",
-      "Ignition_elbow_cyl_3_lower",
-      "Ignition_elbow_cyl_2_lower",
-      "Ignition_elbow_cyl_4_lower"
+      "Harness_clamp_L_lower_bracket_stay"
     ],
     "fuel-induction": [
       "RSA_sump_transition_plate",

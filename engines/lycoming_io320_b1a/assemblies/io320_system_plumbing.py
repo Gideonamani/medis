@@ -305,34 +305,6 @@ def _build_fuel_plumbing(parts, centerlines):
 # Ignition
 # ---------------------------------------------------------------------------
 
-def _elbow_terminal(number):
-    from engines.lycoming_io320_b1a.assemblies.pa30_routes import connector
-
-    target, approach = connector(I.CYLINDERS[number], cylinder_assembly.spark_connector(-1))
-    end = target + approach * .18
-    return (float(end.X), float(end.Y), float(end.Z))
-
-
-def _round_elbow(points, terminal, radius=4.0):
-    """Continue a lead centerline that ends at an elbow corner round a quarter bend into `terminal`."""
-    corner = bd.Vector(points[-1])
-    trimmed = [p for p in points if (bd.Vector(p) - corner).length > radius]
-    start = bd.Vector(trimmed[-1])
-    incoming = (corner - start).normalized()
-    outgoing = (bd.Vector(terminal) - corner).normalized()
-    a = corner - incoming * radius
-    centre = a + outgoing * radius
-    arc = []
-    for k in range(10):
-        t = math.radians(9 * (k + 1))
-        p = centre - outgoing * (radius * math.cos(t)) + incoming * (radius * math.sin(t))
-        arc.append((float(p.X), float(p.Y), float(p.Z)))
-    tail = corner + outgoing * radius
-    steps = max(1, math.ceil((bd.Vector(terminal) - tail).length / CENTERLINE_STEP_MM))
-    line = [tuple(float(c) for c in tail + (bd.Vector(terminal) - tail) * (i / steps)) for i in range(1, steps + 1)]
-    return [*trimmed, (float(a.X), float(a.Y), float(a.Z)), *arc, *line]
-
-
 def _build_clamped_ignition_harness(parts, centerlines):
     for clamp in firewall_forward.harness_clamps():
         name = clamp.label.replace("Support_", "Harness_clamp_", 1)
@@ -345,30 +317,16 @@ def _build_clamped_ignition_harness(parts, centerlines):
         _part(parts, name, f"Cylinder {number} {level} shielded ignition lead", "ignition", lead, LEAD,
               replace_existing=True)
         _record(centerlines, f"ignition_lead_{number}_{level}", path, 80)
-    for number, elbow in firewall_forward.harness_plug_elbows():
-        _part(parts, elbow.label.replace("Harness_elbow_", "Ignition_elbow_", 1),
-              f"Cylinder {number} lower plug terminal elbow", "ignition", elbow, LEAD)
-        # The pulse continues round the rigid elbow into the plug terminal.
-        key = f"ignition_lead_{number}_lower"
-        centerlines[key] = _round_elbow(centerlines[key], _elbow_terminal(number))
     # 5/8"-24 hex coupling B-nuts bridging every upper & lower harness boot onto the REM38E barrel (D2J parity).
-    from core import castings as C
-    from core.materials import Palette
     from engines.lycoming_io320_b1a.assemblies.pa30_routes import connector
+    from families.lycoming_parallel_valve.placement import lead_end
 
     for number, station in I.CYLINDERS.items():
         for side in (-1, 1):
             term, axis = connector(station, cylinder_assembly.spark_connector(side))
-            # 5/8"-24 B-nut hex across flats = 3/4 in (19.05 mm) -> circumradius 11.00 mm (L-1318H DOC).
-            bnut_cyl = C.cyl_along(term - axis * 12.0, term + axis * 4.0, 19.6)
-            bnut_hex = bd.extrude(
-                bd.Plane(origin=term - axis * 8.0, z_dir=axis) * bd.RegularPolygon(19.05 / math.sqrt(3), 6),
-                amount=9.0,
-            )
-            bore = C.cyl_along(term - axis * 13.0, term + axis * 5.0, 17.4)
-            collar = bnut_cyl.fuse(bnut_hex).cut(bore)
             level = "upper" if side > 0 else "lower"
             name = f"Harness_bnut_cyl_{number}_{level}"
+            collar = lead_end(term, axis, firewall_forward.HARNESS_LEAD_OD, name)
             _part(parts, name, f"Cylinder {number} {level} 5/8-24 ignition B-nut collar",
                   "ignition", collar, Palette.MACHINED_STEEL)
 
@@ -379,7 +337,7 @@ def _build_clamped_ignition_harness(parts, centerlines):
 
 def drain_elbow_outlet(number: int) -> tuple[bd.Vector, bd.Vector]:
     """Engine-mm outlet tip and outward axis of cylinder `number`'s MS20823-6D drain elbow."""
-    return _station_point(number, cylinder_assembly.drain_connector())
+    return _station_point(number, cylinder_assembly.drain_connector(cylinder_assembly.CLEARANCE_REVIEW_ROCKER_BOX))
 
 
 def drain_return_point(number: int) -> bd.Vector:

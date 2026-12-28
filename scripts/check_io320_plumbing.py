@@ -46,7 +46,7 @@ CONDUIT_OD = (
 # (plumbing name fragment, other name fragment): the two parts are meant to touch or nest.
 MATING = (
     ("Ignition_lead_", "Harness_clamp_"),
-    ("Ignition_lead_", "Ignition_elbow_"),
+    ("Ignition_lead_", "Harness_bnut_"),
     ("Harness_clamp_", "Harness_clamp_"),
     ("Oil_drainback_tube_cyl_", "Oil_drainback_clamp_cyl_"),
     ("Fuel_injector_line_cyl_", "Fuel_line_clamp_cyl_"),
@@ -62,7 +62,6 @@ CONTEXT_MATING = (
     ("Oil_drainback_tube_cyl_", "74513_"),
     ("Oil_drainback_tube_cyl_", "Sump_"),
     ("Ignition_lead_", "spark_plug_insert"),
-    ("Ignition_elbow_", "spark_plug_insert"),
     ("Ignition_lead_", "magneto_"),
     ("Fuel_hose_pump_to_servo", "fuel_pump_HiP_reference"),
     ("Fuel_hose_pump_to_servo", "servo_2524145_12_unmetered"),

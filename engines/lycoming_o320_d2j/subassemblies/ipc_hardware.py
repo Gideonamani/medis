@@ -274,7 +274,7 @@ def _sump_attaching_parts(k: Kit) -> None:
 # --- Fig. 11: drain hose fittings and intercylinder baffles --------------------------------------------------------
 
 def _drains_and_baffles(k: Kit) -> None:
-    for n, (face, axis) in drain_routes.SUMP_NIPPLES.items():
+    for n, face, axis, _ in drain_routes.DRAIN_ROUTES:
         face, a = bd.Vector(*face), bd.Vector(*axis).normalized()
         nipple = cyl(8.6, -0.6, 8.6) + cyl(12.0, -9.0, 8.4)
         nipple -= cyl(6.6, -10.0, 20.0)

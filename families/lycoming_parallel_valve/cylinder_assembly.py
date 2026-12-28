@@ -86,9 +86,10 @@ RAISED_ROCKER_BOX = RockerBoxLayout(
 )
 
 
-CLEARANCE_REVIEW_ROCKER_BOX = replace(RAISED_ROCKER_BOX, clearance_review=True)
-# The O-360-A4M's heads as photographed: see `ROCKER_DRAIN_ON_INTAKE` in its interfaces.
-INTAKE_DRAIN_ROCKER_BOX = replace(CLEARANCE_REVIEW_ROCKER_BOX, drain_on_intake=True)
+# Rocker boxes drain on the intake side of each head (`measured`: the owner's photograph 1000292206 of an Archer III's
+# O-360-A4M and the starboard photograph of the Cessna 172 N65107 both show the blue fitting aft of the intake port on
+# cylinders 1 and 3, with the lower plug on the port's other side; 2 and 4 are the same casting turned round).
+CLEARANCE_REVIEW_ROCKER_BOX = replace(RAISED_ROCKER_BOX, clearance_review=True, drain_on_intake=True)
 # Pushrod cup relief on the rockers (see _rocker_arm): cone half-angle (deg), radius at the
 # ball centre and depth (mm) below it.
 ROCKER_CUP_FLARE_DEG = 20.0

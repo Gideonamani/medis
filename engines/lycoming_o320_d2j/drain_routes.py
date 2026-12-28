@@ -13,26 +13,32 @@ and its front wall at X -313..-325), and ran each tube outboard under the exhaus
 
 from __future__ import annotations
 
-# cylinder -> ((x, y, z) of the nipple's centre on the casting face, outward nipple axis), world mm. `reconstructed`:
-# a point on the outer face of the LW-10828 casting (measured on the modelled solid) where the hose and the tube's
-# straight end have >= 8.3 mm and >= 5.5 mm grid clearance (`scripts/study_c172p_drain_ka12.py` station search).
-# The front-bank tubes reach the casting's front wall, the rear-bank tubes its side walls; the rubber hoses also keep
-# >= 10 mm more than that from the exhaust risers.
-SUMP_NIPPLES = {
-    1: ((-313.5, -144.0, -196.0), (1.0, 0.0, 0.0)),
-    2: ((-313.5, 144.0, -196.0), (1.0, 0.0, 0.0)),
-    3: ((-426.0, -164.5, -178.0), (0.0, -1.0, 0.0)),
-    # On the flank's aft chamfer (the left flank steps in from |Y| 163 at X -468 to 119 at X -500), its axis normal to
-    # it: aft and outboard, away from riser 4, which passes forward of it. A station on the straight flank at X -460
-    # left the rubber hose 2.6 mm from riser 4.
-    4: ((-480.0, 147.0, -180.0), (-0.808, 0.589, 0.0)),
-}
-
-# cylinder -> free waypoints between the elbow leg and the hose leg, world mm. `derived`: MEDIS passage router in
-# the C172P (17274010) bay, the D2J's only installation (scripts/study_c172p_drain_ka12.py).
-DRAIN_ROUTES: dict[int, tuple[tuple[float, float, float], ...]] = {
-    1: ((-268.0, -228.0, -196.0),),
-    2: ((-252.0, 340.0, -92.0), (-268.0, 228.0, -168.0)),
-    3: ((-378.0, -308.0, -130.0),),
-    4: ((-502.0, 316.0, -124.0), (-502.0, 220.0, -136.0)),
-}
+# (cylinder, nipple's centre on the LW-10828 sump, its outward axis, waypoints of the drain tube), world mm. The first
+# waypoint is straight out of the elbow. `derived`: the O-360-A4M's routes, which turn inboard behind the intake pipe as
+# its photograph shows, brought in for this engine's shorter cylinders. The nipples' stations are `reconstructed`.
+DRAIN_ROUTES = (
+    (1, (-313.5, -144.0, -196.0), (1.0, 0.0, 0.0), (  # xyz-ok: derived, above
+        (-249.9, -359.5, -64.9),  # xyz-ok: derived, above
+        (-284.5, -293.7, -77.5),  # xyz-ok: derived, above
+        (-317.2, -281.6, -110.1),  # xyz-ok: derived, above
+        (-248.8, -170.3, -121.2),  # xyz-ok: derived, above
+    )),
+    (2, (-313.5, 100.0, -180.0), (1.0, 0.0, 0.0), (  # xyz-ok: derived, above
+        (-162.1, 359.5, -70.9),  # xyz-ok: derived, above
+        (-162.4, 300.4, -76.4),  # xyz-ok: derived, above
+        (-167.0, 271.0, -115.0),  # xyz-ok: derived, above
+        (-215.5, 207.7, -128.8),  # xyz-ok: derived, above
+    )),
+    (3, (-426.0, -164.5, -178.0), (0.0, -1.0, 0.0), (  # xyz-ok: derived, above
+        (-433.7, -359.5, -67.6),  # xyz-ok: derived, above
+        (-442.3, -319.6, -72.5),  # xyz-ok: derived, above
+        (-438.8, -300.5, -86.7),  # xyz-ok: derived, above
+        (-422.2, -230.1, -164.0),  # xyz-ok: derived, above
+    )),
+    (4, (-375.0, 164.5, -178.0), (0.0, 1.0, 0.0), (  # xyz-ok: derived, above
+        (-349.1, 359.5, -65.1),  # xyz-ok: derived, above
+        (-328.3, 324.2, -69.2),  # xyz-ok: derived, above
+        (-351.4, 288.5, -86.0),  # xyz-ok: derived, above
+        (-360.7, 285.1, -103.2),  # xyz-ok: derived, above
+    )),
+)

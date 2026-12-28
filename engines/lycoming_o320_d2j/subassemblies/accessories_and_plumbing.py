@@ -508,14 +508,10 @@ DrainRoutes = tuple[tuple[int, tuple[float, ...], tuple[float, ...], tuple[tuple
 
 
 def drain_plan(n: int, routes: DrainRoutes = ()):
-    """(rocker box layout, nipple face, nipple axis, waypoints) of drain tube `n`: the engine's own routes, whose heads
-    drain on the intake side, or the D2J's."""
-    from engines.lycoming_o320_d2j.drain_routes import DRAIN_ROUTES, SUMP_NIPPLES
+    """(nipple face, nipple axis, waypoints) of drain tube `n`: the engine's own routes, or the D2J's."""
+    from engines.lycoming_o320_d2j.drain_routes import DRAIN_ROUTES
 
-    for number, face, axis, mid in routes:
-        if number == n:
-            return cylinder_assembly.INTAKE_DRAIN_ROCKER_BOX, face, axis, mid
-    return ROCKER_LAYOUT, *SUMP_NIPPLES[n], DRAIN_ROUTES[n]
+    return next(plan for number, *plan in routes or DRAIN_ROUTES if number == n)
 
 
 def drain_tube_ends(n: int, head_lift: float = 0.0, routes: DrainRoutes = ()):
@@ -523,10 +519,10 @@ def drain_tube_ends(n: int, head_lift: float = 0.0, routes: DrainRoutes = ()):
 
     The head start is 4 mm inside the elbow tip (solid contact with the fitting). The sump end is the tube's end
     inside its STD-2180 hose, `DRAIN_HOSE_INSERT` mm out from the STD-684 nipple's casting face
-    (`drain_routes.SUMP_NIPPLES`); the tube enters along the nipple axis, which points out of the casting.
+    (`drain_routes.DRAIN_ROUTES`); the tube enters along the nipple axis, which points out of the casting.
     """
-    layout, face, axis, _ = drain_plan(n, routes)
-    head_tip, head_out = placement.connector(with_head_lift(I.CYLINDERS, head_lift)[n], cylinder_assembly.drain_connector(layout))
+    face, axis, _ = drain_plan(n, routes)
+    head_tip, head_out = placement.connector(with_head_lift(I.CYLINDERS, head_lift)[n], cylinder_assembly.drain_connector(ROCKER_LAYOUT))
     face, axis = bd.Vector(*face), bd.Vector(*axis)
     return head_tip - head_out * 4.0, head_out, face + axis * DRAIN_HOSE_INSERT, axis
 
@@ -534,10 +530,8 @@ def drain_tube_ends(n: int, head_lift: float = 0.0, routes: DrainRoutes = ()):
 def drain_tube_path(n: int, head_lift: float = 0.0, routes: DrainRoutes = ()) -> bd.Wire:
     """Centreline of drain tube `n`, head end to sump end, world mm: the tube's sweep path and the oil-flow cue's."""
     head_start, head_out, sump_end, axis = drain_tube_ends(n, head_lift, routes)
-    mid = [bd.Vector(*p) for p in drain_plan(n, routes)[3]]
-    # An engine's own route states its straight leg out of the elbow as its first waypoint.
-    leg = [] if routes else [head_start + head_out * DRAIN_HEAD_LEG]
-    pts = [head_start, *leg, *mid, sump_end + axis * DRAIN_SUMP_LEG, sump_end]
+    mid = [bd.Vector(*p) for p in drain_plan(n, routes)[2]]  # the first is straight out of the elbow
+    pts = [head_start, *mid, sump_end + axis * DRAIN_SUMP_LEG, sump_end]
     return filleted_wire(pts, bend_r=DRAIN_BEND_R)
 
 
