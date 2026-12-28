@@ -3,7 +3,7 @@
  * own coordinates, labels in the pixels of the stage.
  */
 import { Vector3 } from 'three';
-import type { FeaturePlace, FeatureRing, Vec3 } from '../types/features.ts';
+import type { FeaturePlace, FeatureRing, PartFeature, Vec3 } from '../types/features.ts';
 
 export interface AnchorCandidate {
   /** Which place, and which spot of it. Stable from frame to frame. */
@@ -14,6 +14,17 @@ export interface AnchorCandidate {
 }
 
 const vector = (v: Vec3) => new Vector3(v[0], v[1], v[2]);
+
+/** A feature's places in the coordinates of a mesh whose foremost point is at X = `front`. */
+export function placesInMesh(feature: Pick<PartFeature, 'places' | 'measuredFrom'>, front: number): FeaturePlace[] {
+  if (feature.measuredFrom !== 'front') return feature.places;
+  const placed = ([x, y, z]: Vec3): Vec3 => [front + x, y, z];
+  return feature.places.map((place) =>
+    place.ring
+      ? { ring: { ...place.ring, center: placed(place.ring.center) } }
+      : { points: place.points.map((spot) => ({ ...spot, at: placed(spot.at) })) }
+  );
+}
 
 /** A unit vector from the ring's axis towards the eye: the side of a shaft that can be seen. */
 function towardsEye(ring: FeatureRing, eye: Vector3): Vector3 {

@@ -43,6 +43,7 @@
         "description": { "type": "string" },
         "howItWorks": { "type": "string" },
         "source": { "type": ["string", "null"], "description": "null: not yet checked against a publication" },
+        "measuredFrom": { "const": "front", "description": "X is counted from the foremost point of the mesh (its greatest X), not from its origin: for what moves with that end when the part is redrawn" },
         "places": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/place" } }
       }
     },

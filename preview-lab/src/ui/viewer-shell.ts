@@ -37,7 +37,7 @@ import {
 } from '../selection/selection-manager.ts';
 import { featureSheetFor } from '../features/feature-catalog.ts';
 import { FeatureOverlay } from '../features/feature-overlay.ts';
-import type { LabelArea } from '../features/feature-layout.ts';
+import { placesInMesh, type LabelArea } from '../features/feature-layout.ts';
 import {
   featureIdsFor, featureLabel, featureListRows, featuresPanelMarkup, featuresViewMatches, targetHasFeatures,
   type FeaturesView,
@@ -2015,6 +2015,8 @@ export class ViewerShell {
       subject && this.visualManager.isPartVisible(subject.partId)
         ? this.hierarchy?.parts.get(subject.partId)?.meshes[0]
         : undefined;
+    if (mesh && !mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+    const front = mesh?.geometry.boundingBox?.max.x ?? 0;
     const changed = this.featureOverlay.setState(
       subject && mesh
         ? {
@@ -2022,7 +2024,7 @@ export class ViewerShell {
             activeId: this.activeFeatureId,
             features: subject.sheet.features
               .filter((f) => this.shownFor(subject.sheet).has(f.id))
-              .map((f) => ({ id: f.id, label: featureLabel(f), colour: f.colour, places: f.places })),
+              .map((f) => ({ id: f.id, label: featureLabel(f), colour: f.colour, places: placesInMesh(f, front) })),
           }
         : null
     );

@@ -7,7 +7,7 @@
     {"model":"lycoming-o320-d2j","partId":"crankshaft_forging_75008"},
     {"model":"c172p-o320-d2j-installation","partId":"Crankshaft__crankshaft_forging_75008"}
   ],
-  "notes": "Anchors are in the mesh's own coordinates, in metres: the CAD frame of build_crankshaft (engines/lycoming_io320_b1a/subassemblies/crankshaft.py, +X forward) at crank angle 0. tests/features-model.test.mjs checks each one against the published mesh. A null source means the text is general engineering knowledge not yet checked against a publication in the reference register.",
+  "notes": "Anchors are in the mesh's own coordinates, in metres: the CAD frame of build_crankshaft (engines/lycoming_io320_b1a/subassemblies/crankshaft.py, +X forward) at crank angle 0. tests/features-model.test.mjs checks each one against the published mesh. A feature measured from the front has its X counted from the foremost point of the mesh, so it follows the propeller flange when the nose is redrawn. A null source means the text is general engineering knowledge not yet checked against a publication in the reference register.",
   "features": [
     {
       "id": "main-journals",
@@ -99,8 +99,9 @@
       "description": "Carries the propeller.",
       "howItWorks": "The propeller bolts to this disc. Engine torque passes through it to the blades, and the propeller’s pull and weight come back into the crankshaft.",
       "source": null,
+      "measuredFrom": "front",
       "places": [
-        {"ring":{"center":[0.0292,0,0],"axis":[1,0,0],"radius":0.0762}}
+        {"ring":{"center":[-0.0243,0,0],"axis":[1,0,0],"radius":0.0762}}
       ]
     },
     {
@@ -113,13 +114,14 @@
       "description": "Hold the propeller drive bushings.",
       "howItWorks": "A bushing is pressed into each of the six holes, and the propeller bolts screw into the bushings.",
       "source": null,
+      "measuredFrom": "front",
       "places": [
-        {"points":[{"at":[0.034,-0.06886,0],"normal":[1,0,0]},{"at":[0.02435,-0.06886,0],"normal":[-1,0,0]}]},
-        {"points":[{"at":[0.034,-0.03413,0.05912],"normal":[1,0,0]},{"at":[0.02435,-0.03413,0.05912],"normal":[-1,0,0]}]},
-        {"points":[{"at":[0.034,0.03413,0.05912],"normal":[1,0,0]},{"at":[0.02435,0.03413,0.05912],"normal":[-1,0,0]}]},
-        {"points":[{"at":[0.034,0.06826,0],"normal":[1,0,0]},{"at":[0.02435,0.06826,0],"normal":[-1,0,0]}]},
-        {"points":[{"at":[0.034,0.03413,-0.05912],"normal":[1,0,0]},{"at":[0.02435,0.03413,-0.05912],"normal":[-1,0,0]}]},
-        {"points":[{"at":[0.034,-0.03413,-0.05912],"normal":[1,0,0]},{"at":[0.02435,-0.03413,-0.05912],"normal":[-1,0,0]}]}
+        {"points":[{"at":[-0.0195,-0.06886,0],"normal":[1,0,0]},{"at":[-0.02915,-0.06886,0],"normal":[-1,0,0]}]},
+        {"points":[{"at":[-0.0195,-0.03413,0.05912],"normal":[1,0,0]},{"at":[-0.02915,-0.03413,0.05912],"normal":[-1,0,0]}]},
+        {"points":[{"at":[-0.0195,0.03413,0.05912],"normal":[1,0,0]},{"at":[-0.02915,0.03413,0.05912],"normal":[-1,0,0]}]},
+        {"points":[{"at":[-0.0195,0.06826,0],"normal":[1,0,0]},{"at":[-0.02915,0.06826,0],"normal":[-1,0,0]}]},
+        {"points":[{"at":[-0.0195,0.03413,-0.05912],"normal":[1,0,0]},{"at":[-0.02915,0.03413,-0.05912],"normal":[-1,0,0]}]},
+        {"points":[{"at":[-0.0195,-0.03413,-0.05912],"normal":[1,0,0]},{"at":[-0.02915,-0.03413,-0.05912],"normal":[-1,0,0]}]}
       ]
     },
     {
@@ -131,8 +133,9 @@
       "description": "Where the shaft leaves the crankcase.",
       "howItWorks": "The front oil seal in the crankcase nose rides on this smooth neck and keeps oil in while the shaft turns.",
       "source": null,
+      "measuredFrom": "front",
       "places": [
-        {"ring":{"center":[0.002,0,0],"axis":[1,0,0],"radius":0.0312}}
+        {"ring":{"center":[-0.0515,0,0],"axis":[1,0,0],"radius":0.0312}}
       ]
     },
     {
@@ -145,7 +148,7 @@
       "howItWorks": "As the shaft turns, these raised lips throw oil outwards before it reaches the seal.",
       "source": null,
       "places": [
-        {"ring":{"center":[-0.011,0,0],"axis":[1,0,0],"radius":0.0413}}
+        {"ring":{"center":[-0.0102,0,0],"axis":[1,0,0],"radius":0.0365}}
       ]
     },
     {
