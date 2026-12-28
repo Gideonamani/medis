@@ -74,6 +74,16 @@ class SweepTests(unittest.TestCase):
         with mock.patch.object(E, "mesh_arrays", lambda solid, *setting: (mesh(solid)[0], mesh(solid)[1][1:])):
             self.assertIsNone(E.PartSamples(block).manifold)  # never closed: the caller falls back to OCCT
 
+    def test_a_mesh_the_part_already_has_is_not_used(self) -> None:
+        """The weekly run meshes every part for another check first, and then measured other overlaps than were stored."""
+        import build123d as bd
+        from core.explode_paths import PartSamples, mesh_arrays
+
+        fresh = PartSamples(bd.Solid.make_sphere(20.0)).manifold.volume()
+        ball = bd.Solid.make_sphere(20.0)
+        mesh_arrays(ball, 0.02, 0.05)
+        self.assertEqual(PartSamples(ball).manifold.volume(), fresh)
+
     def test_near_gives_the_same_answer_from_either_side(self) -> None:
         from core.explode_paths import MARGIN_MM, PartSamples
 

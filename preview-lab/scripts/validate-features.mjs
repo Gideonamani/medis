@@ -60,6 +60,9 @@ export function validateFeatureSheet(sheet, name, modelIds) {
     if (!/^#[0-9a-f]{6}$/.test(feature.colour ?? '')) errors.push(`${where}: colour must be #rrggbb`);
     if (typeof feature.defaultVisible !== 'boolean') errors.push(`${where}: defaultVisible must be true or false`);
     if (feature.source !== null && !text(feature.source)) errors.push(`${where}: source must be text or null`);
+    if (feature.measuredFrom !== undefined && feature.measuredFrom !== 'front') {
+      errors.push(`${where}: measuredFrom can only be "front"`);
+    }
     const places = Array.isArray(feature.places) ? feature.places : [];
     if (!places.length) errors.push(`${where}: no places`);
     if (feature.count !== undefined && feature.count !== places.length) {

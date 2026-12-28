@@ -85,7 +85,8 @@ REMESH = ((0.1, 0.3), (0.2, 0.2), (0.05, 0.2))  # (linear, angular) deflections 
 
 
 def _unmeshed(solid):
-    """A copy of `solid` without its triangulation, which the mesher would otherwise keep."""
+    """A copy of `solid` without its triangulation: the mesher keeps one that is there already, whatever made it, and
+    the overlaps measured on it would then depend on what else the run had done."""
     import build123d as bd
     from OCP.BRepBuilderAPI import BRepBuilderAPI_Copy
 
@@ -103,7 +104,7 @@ class PartSamples:
     def __init__(self, solid, spacing: float = SAMPLE_MM):
         self.solid = solid
         try:
-            v, t = mesh_arrays(solid)
+            v, t = mesh_arrays(_unmeshed(solid))
             if len(t) == 0:
                 raise ValueError("empty mesh")
         except Exception:  # noqa: BLE001 - no triangulation: a grid over the bounding box (conservative)

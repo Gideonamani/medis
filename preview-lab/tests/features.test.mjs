@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Vector3 } from 'three';
-import { anchorCandidates, layoutLabels, pickAnchor, visibleArcs } from '../src/features/feature-layout.ts';
+import { anchorCandidates, layoutLabels, pickAnchor, placesInMesh, visibleArcs } from '../src/features/feature-layout.ts';
 import { featureLabel, featureListRows, targetHasFeatures } from '../src/features/feature-panel.ts';
 import { deserializeSceneStateFromParams, serializeSceneStateToParams } from '../src/state/scene-serializer.ts';
 import { selectAllState, selectionLevelLabels } from '../src/ui/viewer-helpers.ts';
@@ -185,4 +185,15 @@ test('a null point reports its location and validation continues', () => {
   const errors = validateFeatureSheet(copy, name, models).join();
   assert.match(errors, /places\[0\]\.points\[0\]/);
   assert.match(errors, /places\[0\]\.points\[1\].*normal/);
+});
+
+test('a feature measured from the front follows the end of the part', () => {
+  const places = [{ ring }, { points: [{ at: [-0.02, 1, 2], normal: [1, 0, 0] }] }];
+  assert.deepEqual(placesInMesh({ places }, 0.07), places);
+  const [turned, spot] = placesInMesh({ places, measuredFrom: 'front' }, 0.07);
+  assert.deepEqual(turned.ring, { ...ring, center: [0.07 + ring.center[0], ring.center[1], ring.center[2]] });
+  assert.deepEqual(spot.points[0], { at: [0.07 - 0.02, 1, 2], normal: [1, 0, 0] });
+  const copy = structuredClone(sheet);
+  copy.features[0].measuredFrom = 'back';
+  assert.match(validateFeatureSheet(copy, name, models).join(), /measuredFrom/);
 });

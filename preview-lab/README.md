@@ -105,6 +105,7 @@ Adding a newly generated model requires **zero changes to viewer code** and **ze
 The **Feature** selection level labels the features of one part (a crankshaft's journals, crankpins, oil holes). Each part that has them has a sheet in `registry/features/`, in the shape of [`part-features.v1.schema.json`](./registry/schema/part-features.v1.schema.json); no change to the model is needed.
 
 - Anchors are in the part mesh's own coordinates (metres). For a part exported from CAD, mesh `(x, y, z)` is CAD `(x, z, -y)` in millimetres divided by 1000.
+- A feature with `"measuredFrom": "front"` has its X counted from the mesh's foremost point instead. Use it for what moves with that end when the part is redrawn (a crankshaft's propeller flange): the sheet then fits the published model and the one about to replace it.
 - `appliesTo` names each model and part node the sheet's coordinates are valid for. The same part id in another model may be cut down or placed differently, so check before adding it.
 - Import the sheet in `src/features/feature-catalog.ts`.
 - `npm test` checks the sheet's shape, and `tests/features-model.test.mjs` checks every anchor against the published mesh (CI fails if the model is missing).

@@ -39,6 +39,8 @@ export interface PartFeature {
   howItWorks: string;
   /** Where the text was checked. `null`: general engineering knowledge, not yet checked. */
   source: string | null;
+  /** `front`: X is counted from the foremost point of the mesh, for what moves with that end. */
+  measuredFrom?: 'front';
   places: FeaturePlace[];
 }
 

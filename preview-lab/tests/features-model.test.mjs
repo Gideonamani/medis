@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { findNode, modelFiles, nodeTriangles, readGlb } from '../scripts/glb-read.mjs';
 import { surfaceDistance } from '../scripts/surface-distance.mjs';
 import { meshBounds, placeFits } from '../scripts/feature-bounds.mjs';
+import { placesInMesh } from '../src/features/feature-layout.ts';
 import { readFeatureSheets } from '../scripts/validate-features.mjs';
 
 const registry = JSON.parse(readFileSync(new URL('../registry/models.json', import.meta.url), 'utf8'));
@@ -46,7 +47,7 @@ for (const { name, sheet } of readFeatureSheets()) {
         const bounds = meshBounds(triangles);
         const off = [];
         for (const feature of sheet.features) {
-          for (const place of feature.places) {
+          for (const place of placesInMesh(feature, bounds.max[0])) {
             assert.ok(placeFits(place, bounds, TOLERANCE), `${feature.id} exceeds ${partId} bounds in ${model}`);
             for (const point of samples(place)) {
               const distance = surfaceDistance(point, triangles);
