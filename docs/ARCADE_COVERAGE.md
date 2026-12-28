@@ -254,10 +254,10 @@ that only Quick Fire has says what the game takes it for: when that is not what 
 
 ### Parts with no question
 
-- Ignition (12 pieces)
 - servo 2524145 12 (12 pieces)
 - divider 2524232 (9 pieces)
 - Delco (8 pieces)
+- Ignition lead (8 pieces)
 - magneto 4373 (8 pieces)
 - Fuel injector line (4 pieces)
 - Fuel nozzle (4 pieces)
@@ -346,11 +346,11 @@ that only Quick Fire has says what the game takes it for: when that is not what 
 
 ### Parts with no question
 
-- Ignition (12 pieces)
 - servo 2524145 12 (12 pieces)
 - 7663-4 Blade (10 pieces)
 - divider 2524232 (9 pieces)
 - Delco (8 pieces)
+- Ignition lead (8 pieces)
 - magneto 4373 (8 pieces)
 - Fin Row (7 pieces)
 - 23610-04 Firewall Attach Fitting (4 pieces)
