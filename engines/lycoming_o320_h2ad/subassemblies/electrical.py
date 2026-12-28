@@ -5,6 +5,7 @@ from __future__ import annotations
 import build123d as bd
 from cad import model
 
+from accessories.champion_rem38e import geometry as rem38e
 from accessories.bendix_d3000 import geometry as magneto
 from accessories.charging_units import geometry as charging
 from accessories.kelly_erz_8011 import geometry as starter
@@ -132,7 +133,7 @@ def _plug_place(n: int, side: int, connector) -> bd.Location:
 def build_spark_plugs() -> bd.Compound:
     """The parallel-valve engines' plug envelopes, moved to this head's plug holes."""
     parts = []
-    for p in placement.spark_plugs(I.CYLINDERS, PV.S.spark_terminal_reach):
+    for p in placement.spark_plugs(I.CYLINDERS, rem38e.installed_parts()):
         n, side = int(p.label.split("_cyl_")[1][0]), 1 if "_upper_" in p.label else -1
         label, color = p.label, p.color
         p = p.moved(_plug_place(n, side, Y.plug_connector) * _plug_place(n, side, PV.spark_connector).inverse())

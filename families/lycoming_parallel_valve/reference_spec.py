@@ -25,7 +25,7 @@ _SI1121 = "Lycoming SI 1121 (1964-12-24), identification table, 12/14 row"
 REFERENCE: dict[str, Claim] = {
     "bore": in_claim("bore", 5.125, D, "60297-31 Sec 2 p.2-1; TCDS 1E12"),
     "starter_pitch_dp": scalar_claim("starter_pitch_dp", 12, "teeth/in", D, _SI1121 + ", pitch footnote"),
-    "spark_terminal_reach": mm_claim("spark_terminal_reach", 38.5, ILL, "REM38E external packaging study above the modeled cylinder port"),
+    "spark_terminal_reach": mm_claim("spark_terminal_reach", 69.23, DRV, "Head's plug seat to the end of the REM38E's shielding barrel: the crushed M-674 gasket's 2.03 and the plug's 67.2 (accessories/champion_rem38e/spec.py; scripts/check_champion_rem38e.py holds the two together)"),
     "prop_flange_thickness": in_claim(
         "prop_flange_thickness", 0.27, D, "SI-1098Q Table 1 p.4 (IO-320-B1A standard 0.27 in / 6.86 mm flange)"
     ),
@@ -110,14 +110,16 @@ REFERENCE: dict[str, Claim] = {
     "head_rocker_face_station": mm_claim("head_rocker_face_station", 265.5, DRV, "60297-31 Table 1 width 32.24 in, halved, less the 108 mm deck and the gasket and cover; 60297-30 Fig. 7-7 and 60297-31 Fig. 7-6 (research/07) scale to 265.3 and 265.6"),
     "head_rocker_box_offset": mm_claim("head_rocker_box_offset", 24, REC, "60297-30 Fig. 7-7 and 60297-31 Fig. 7-6: centre of the cover flange 22 to 25 mm above the bore axis"),
     "head_port_station": mm_claim("head_port_station", 209, REC, "60297-30 Fig. 7-7 and 60297-31 Fig. 7-6: centre of the intake flange; LW12416 PGA102500 agrees"),
-    "head_lower_plug_station": mm_claim("head_lower_plug_station", 177, REC, "LW12416 14DA0 and PGA102500 port-side photos: plug opening between the port and the lower fin bank"),
+    "head_plug_station": mm_claim("head_plug_station", 175.6, REC, "LW12416 14DA0 photos from above and along the bore, both cameras solved together from the cover screws, base studs and the fitted plug's known length (research/10): 175.6 +/- 2.6; the lower plug is taken as its mirror image, which the PGA102500 port-side photo shows to about 3 mm"),
+    "head_plug_offset": mm_claim("head_plug_offset", 68, REC, "Plug seat's centre from the bore axis: LW12416 14DA0 photos from above and along the bore, both cameras solved together from the cover screws, base studs and the fitted plug's known length (research/10): 68 +/- 2.9"),
+    "head_plug_tilt_deg": scalar_claim("head_plug_tilt_deg", 49, "deg", REC, "Plug's axis from square to the bore toward the rocker cover: LW12416 14DA0 photos from above and along the bore, both cameras solved together from the cover screws, base studs and the fitted plug's known length (research/10): 49 +/- 3; 60297-30 Fig. 7-7 draws the lower plug near 45"),
     "head_rocker_half_width": mm_claim("head_rocker_half_width", 69, REC, "PC-303 Fig. 21; provisional cover envelope"),
     "head_rocker_half_height": mm_claim("head_rocker_half_height", 59, REC, "PC-303 Fig. 21; provisional cover envelope"),
     "head_valve_half_spacing": mm_claim("head_valve_half_spacing", 28, REC, "PC-303 Fig. 20; valve center spacing unresolved"),
     "head_valve_axis_offset": mm_claim("head_valve_axis_offset", -6, REC, "PC-303 Fig. 20; provisional valve plane"),
     "head_port_gasket_thickness": mm_claim("head_port_gasket_thickness", 1.4, ILL, "Cylinder assembly gasket envelope, research/06"),
     "head_port_radius": mm_claim("head_port_radius", 17, ILL, "Provisional port envelope for cutaway"),
-    "head_plug_well_dia": mm_claim("head_plug_well_dia", 30, ILL, "Room for the plug's 7/8 in hexagon (25.7 mm over its corners) and a socket wrench; the casting's own recess is not measured"),
+    "head_plug_well_dia": mm_claim("head_plug_well_dia", 34, REC, "LW12416 14DA0 photo from above: the round recess at the plug's foot is 1.3 times its 7/8 in hexagon's corners"),
     "head_plug_thread_dia": mm_claim("head_plug_thread_dia", 18, D, "PC-303 Fig. 19 item 6, M18 x 1.5 insert"),
     "head_intake_stem_dia": in_claim("head_intake_stem_dia", .4026, DRV, "Midpoint of SSP-1776-5 Ref. 616 stem OD"),
     "head_intake_guide_id": in_claim("head_intake_guide_id", .4045, DRV, "Midpoint of SSP-1776-5 Ref. 616 finished guide ID"),

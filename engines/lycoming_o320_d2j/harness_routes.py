@@ -30,17 +30,26 @@ PLUG_LEAD_IN = 30.0  # straight run into the upper plug terminal, mm (`illustrat
 ELBOW_DROP = 9.0  # lower terminal elbow: plug face to bend, mm (`illustrative`)
 ELBOW_LEAD_IN = 24.0  # straight lead into the lower elbow, mm (`illustrative`)
 ELBOW_OD = 7.0  # lower terminal elbow OD, mm (`illustrative`)
-# Direction the lead leaves each lower terminal elbow, degrees from +X toward +Y in the horizontal plane.
-# `derived`: the clearest of 16 directions at each plug in the C172P bay (the 2026-12-08 router study);
-# each is inboard, under the case, where the lower leads run.
-ELBOW_AXIS_DEG = {1: 135.0, 2: 270.0, 3: 45.0, 4: 292.5}
+# Direction the lead leaves each lower terminal elbow, degrees about the plug's axis: 0 is forward (+X), 90 inboard and
+# down, square to the plug, as 60297-30 Fig. 7-7 draws them. `derived` from the 2026-12-08 router study in the C172P bay.
+ELBOW_AXIS_DEG = {1: 135.0, 2: 90.0, 3: 45.0, 4: 67.5}
 
 
 def elbow_axis(number: int) -> tuple[float, float, float]:
     import math
 
+    import build123d as bd
+
+    from families.lycoming_parallel_valve import cylinder_assembly
+    from families.lycoming_parallel_valve.placement import connector
+
+    _, plug = connector(I.CYLINDERS[number], cylinder_assembly.spark_connector(-1))
+    inboard = plug.cross(bd.Vector(1, 0, 0))
+    inboard = inboard if inboard.Z < 0 else -inboard
     a = math.radians(ELBOW_AXIS_DEG[number])
-    return (math.cos(a), math.sin(a), 0.0)
+    return (math.cos(a), math.sin(a) * inboard.Y, math.sin(a) * inboard.Z)
+
+
 BEND_R = S.harness_bend_r  # centreline bend radius of the swept leads (spec.py, `illustrative`)
 
 # Top clips on the rocker covers (#56 follow-up, 2026-12-12). PC-O-320-D2J Fig. 21 (p. 41) lists the

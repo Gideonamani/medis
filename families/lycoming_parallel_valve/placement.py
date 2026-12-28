@@ -148,28 +148,20 @@ def connector(station, local):
     return point, (_point(pose, origin + axis) - point).normalized()
 
 
-def spark_plugs(cylinders, terminal_reach: float):
-    """Two REM38E plug envelopes per cylinder in `cylinders` (number -> station)."""
+def spark_plugs(cylinders, plug):
+    """Two spark plugs per cylinder in `cylinders` (number -> station).
+
+    `plug` is one plug's [(name, solid, colour)] in the accessory's frame: origin on the seat, +X out to the lead."""
     from families.lycoming_parallel_valve import cylinder_assembly
 
     parts = []
     for number, station in cylinders.items():
         for side in (-1, 1):
-            terminal, axis = cylinder_assembly.spark_connector(side)
-            mouth = terminal - axis * terminal_reach
+            tip, axis = cylinder_assembly.spark_connector(side)
+            seat = bd.Plane(tip - axis * cylinder_assembly.S.spark_terminal_reach, x_dir=axis, z_dir=(1, 0, 0))
+            place = cylinder_assembly.head_mount_pose(station) * seat.location
             tag = f"REM38E_cyl_{number}_{'upper' if side > 0 else 'lower'}"
-            # Use the modeled insert bore for the thread envelope. The outer
-            # shield and terminal dimensions still represent package geometry.
-            shell = C.cyl_along(mouth - axis * 9, mouth + axis * 2, 15.0)
-            wrench = bd.extrude(bd.Plane(mouth + axis * .1, z_dir=axis) * bd.RegularPolygon(11, 6), amount=8)
-            shield = C.cyl_along(mouth + axis * 7.8, mouth + axis * 36, 17.0)
-            contact = C.cyl_along(mouth + axis * 36, terminal, 6.0)
-            for solid, suffix, color in (
-                (shell.fuse(wrench, shield), "shell", Palette.MACHINED_STEEL),
-                (contact, "terminal", Palette.BRASS_FITTING),
-            ):
-                solid = solid.moved(cylinder_assembly.head_mount_pose(station))
-                parts.append(with_role(part(solid, f"{tag}_{suffix}", color), "cylinder", str(number)))
+            parts += [with_role(part(solid.moved(place), f"{tag}_{name}", color), "cylinder", str(number)) for name, solid, color in plug]
     return parts
 
 

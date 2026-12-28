@@ -124,7 +124,7 @@ def lower_elbow(number: int, head_lift: float = 0.0) -> HarnessStation:
     axis = HR.elbow_axis(number)
     return HarnessStation(
         f"lower_elbow_{number}", "elbow", f"cylinder {number} lower spark plug", tuple(corner), scale(axis, -1.0),
-        _UP, hardware="90 degree terminal elbow", evidence="illustrative",
+        _square(axis), hardware="90 degree terminal elbow", evidence="illustrative",
         source="harness_routes.ELBOW_AXIS_DEG, ELBOW_DROP")
 
 

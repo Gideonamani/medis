@@ -24,6 +24,7 @@ from __future__ import annotations
 import build123d as bd
 from cad import model
 
+from accessories.champion_rem38e import geometry as rem38e
 from accessories.airborne_211cc import geometry as pump_geo
 from core.engine_interface import PropFlangeBushingSpec, with_head_lift
 from core.leaves import moved_leaf
@@ -61,7 +62,6 @@ from engines.lycoming_o320_d2j.subassemblies import (
 # geometry cache keys each group on it.
 D2J_ID = "lycoming_o320_d2j"
 # REM38E packaging reach above the cylinder's plug port; the D2J's spec does not claim its own.
-_SPARK_TERMINAL_REACH = S_B1A.spark_terminal_reach
 
 
 def flatten_compound_preserving_transforms(
@@ -212,7 +212,7 @@ def group_pistons_and_cylinders(crank_deg: float = 30.0, engine_id: str = D2J_ID
 # The groups below are the same parts on every engine but for a few plain values: how far out its heads stand
 # (`CylinderStation.head_lift`), its flange bushings, its carburetor's depth and its own part numbers.
 def group_spark_plugs(head_lift: float = 0.0) -> list[bd.Shape]:
-    return _flat(placement.spark_plugs(with_head_lift(I_D2J.CYLINDERS, head_lift), _SPARK_TERMINAL_REACH), "SparkPlug")
+    return _flat(placement.spark_plugs(with_head_lift(I_D2J.CYLINDERS, head_lift), rem38e.installed_parts()), "SparkPlug")
 
 
 def group_starter_ring(crank_deg: float = 30.0, bushings: tuple[PropFlangeBushingSpec, ...] = I_D2J.PROP_FLANGE_BUSHINGS,
