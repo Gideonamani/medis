@@ -147,9 +147,11 @@ HARNESS_RUN_OUT_SPLIT = 8.0
 HARNESS_LOWER_CORRIDOR_DROP = 62.0  # under the rear stacks' tails on the way to the clamp
 HARNESS_TOWER_LEAD_OUT = 14.0  # straight run out of the distributor tower
 HARNESS_PLUG_LEAD_IN = 30.0  # straight run into the plug, along its axis
-HARNESS_LOWER_RISE = 20.0
-HARNESS_LOWER_RUN_OUT_X = 40.0
-HARNESS_LOWER_RUN_OUT = 34.0  # outboard of the plug
+HARNESS_LOWER_LEAD_IN = 20.0  # the same, where the PA-30 cowl is close
+HARNESS_LOWER_DROP = 18.0  # the front lower lead runs this far under the rear one
+HARNESS_LOWER_RISE = 30.0
+HARNESS_LOWER_RUN_OUT_X = 60.0
+HARNESS_LOWER_RUN_OUT = 30.0  # outboard of the plug
 # Two leads side by side in the loop clamp, 0.3 mm inside its cushion bore.
 HARNESS_LEAD_HALF_PITCH = S.nacelle_harness_clamp_id / 2 - HARNESS_LEAD_OD / 2 - 0.3
 
@@ -228,17 +230,16 @@ def _harness(d2j_harness, c172_heat_clearance):
                     run_out = (264 if upper else abs(end.Y) + HARNESS_LOWER_RUN_OUT) + (2 * j - 1) * HARNESS_RUN_OUT_SPLIT
                     # The front lead (j = 0) runs on past the rear lead's plug turn-off,
                     # a little below it (below the PA-30 raw-air duct on the upper run).
-                    run_z = hold.Z - HARNESS_RUN_OUT_SPLIT * (1 - j)
+                    run_z = hold.Z - (HARNESS_RUN_OUT_SPLIT if upper else HARNESS_LOWER_DROP) * (1 - j)
                     if not upper:
-                        # Induction runners and a rear stack pass close under the lower
-                        # plugs: both lower leads come in level, just under the cylinders.
+                        # Both lower leads run outside the induction runners, inside the cowl.
                         run_z += HARNESS_LOWER_RISE
                     if j == 0:
                         points.append(anchor + bd.Vector(62, 0, run_z - hold.Z))
                     # The front lead's run-out waypoint lies well forward of that point.
                     run_x = max(end.X - (40 if upper else HARNESS_LOWER_RUN_OUT_X), anchor.X + 60)
                     points.append(bd.Vector(run_x, bank * run_out, run_z))
-                points.extend((end + approach * HARNESS_PLUG_LEAD_IN, end))
+                points.extend((end + approach * (HARNESS_PLUG_LEAD_IN if upper else HARNESS_LOWER_LEAD_IN), end))
                 routes.append((number, upper, _smooth_wire(points, -FRONT, -approach)))
     return routes
 

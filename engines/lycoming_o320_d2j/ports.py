@@ -1,7 +1,6 @@
 """O-320-D2J crankcase and accessory housing as port-publishing parts (plan item 9, the port pilot).
 
-The crankcase publishes the face the accessory housing bolts to and the anchors of the two lower harness rail clamps. The
-housing attaches to that face (`core.ports.mate`) and publishes the two magneto pads. Everything that sits on or aims
+The crankcase publishes the face the accessory housing bolts to. The housing attaches to that face (`core.ports.mate`) and publishes the two magneto pads. Everything that sits on or aims
 at a magneto pad reads it here, instead of copying the register into its own file:
 
   - the housing casting's magneto bores (`subassemblies/accessory_housing.py`)

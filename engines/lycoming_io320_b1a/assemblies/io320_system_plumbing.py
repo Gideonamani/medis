@@ -42,7 +42,7 @@ from engines.lycoming_io320_b1a.subassemblies import (
 )
 from engines.lycoming_io320_b1a.spec import S
 from powerplants import firewall_forward
-from core.shape_ops import sweep
+from core.shape_ops import filleted_wire, sweep
 from powerplants.layouts import PA30, pa30_airbox_pose
 
 STRAP = "#536773"
@@ -354,29 +354,29 @@ def drain_return_point(number: int) -> bd.Vector:
     return bd.Vector(x, side * (wall - S.drainback_return_engagement), z)
 
 
+# Waypoints of each drain tube between its elbow and the sump wall, engine mm; the first is straight out of the elbow.
+# `derived`: searched for among this engine's and the PA-30's parts, 4 mm or more clear of all of them.
+DRAINBACK_ROUTES = {
+    1: ((-246.1, -359.5, -61.1), (-275.5, -321.5, -116.8), (-291.3, -276.3, -126.2), (-382.0, -200.2, -164.1)),  # xyz-ok: derived, above
+    2: ((-171.9, 359.5, -61.1), (-107.7, 314.8, -91.3), (-351.0, 212.8, -148.7)),  # xyz-ok: derived, above
+    3: ((-427.2, -359.5, -61.1), (-441.4, -347.1, -75.6), (-459.4, -245.8, -124.9)),  # xyz-ok: derived, above
+    4: ((-353.1, 359.5, -61.1), (-332.7, 318.4, -130.8), (-391.0, 245.9, -147.4), (-482.0, 174.2, -176.5)),  # xyz-ok: derived, above
+}
+DRAINBACK_SUMP_LEG = 30.0  # straight run into the sump wall, mm (`illustrative`)
+DRAINBACK_CLAMP_IN = 14.0  # lower clamp's middle from the tube's end, mm (`illustrative`)
+DRAINBACK_BEND_R = 19.0  # centreline bend radius, mm (`illustrative`)
+
+
 def _build_oil_drainback_tubes(parts, centerlines):
     od, wall = S.drainback_tube_od, S.drainback_tube_wall
     for n, station in I.CYLINDERS.items():
-        side = station.bank_sign
-        tip, axis = drain_elbow_outlet(n)
+        tip, _ = drain_elbow_outlet(n)
         end = drain_return_point(n)
-        corridor_y = side * getattr(S, f"drainback_corridor_y_cyl{n}")
-        corridor_z = getattr(S, f"drainback_corridor_z_cyl{n}")
-        # Out of the elbow, down to the outboard corridor, aft along it, then inboard
-        # to the sump wall square to its surface.
-        run = end.X - tip.X
-        points = [
-            tip, tip + axis * 22,
-            bd.Vector(tip.X + 0.15 * run, corridor_y, corridor_z + 30),
-            bd.Vector(tip.X + 0.45 * run, corridor_y, corridor_z),
-            bd.Vector(end.X, corridor_y - side * 40, 0.5 * (corridor_z + end.Z)),
-            bd.Vector(end.X, end.Y + side * 40, end.Z),
-            end,
-        ]
-        path = _route(points, axis, bd.Vector(0, -side, 0))
+        path = filleted_wire([tip, *(bd.Vector(*p) for p in DRAINBACK_ROUTES[n]),
+                              end + bd.Vector(0, station.bank_sign * DRAINBACK_SUMP_LEG, 0), end], bend_r=DRAINBACK_BEND_R)
         _part(parts, f"Oil_drainback_tube_cyl_{n}", f"Cylinder {n} rocker-box oil drainback tube",
               "sump", sweep(f"Oil_drainback_tube_cyl_{n}", path, od, wall, OIL_HOSE), OIL_HOSE)
-        for tag, u in (("upper", 0.04), ("lower", 0.97)):
+        for tag, u in (("upper", 0.04), ("lower", 1.0 - DRAINBACK_CLAMP_IN / path.length)):
             band = _hose_clamp_band(path @ u, path % u, od)
             _part(parts, f"Oil_drainback_clamp_cyl_{n}_{tag}", f"Cylinder {n} oil drainback {tag} hose clamp",
                   "sump", band, STAINLESS)

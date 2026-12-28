@@ -46,9 +46,8 @@ DEDUPE = 0.75  # keep one sample per cube of this size, mm (big flat faces sampl
 EXHAUST = ("_Exhaust_Riser_", "1754001-25_Transverse_Muffler", "0554001-9_Muffler_Cabin_Heat_Shroud", "0554006-1_",
            "1754008-1", "Exhaust")
 # Harness parts that move with the routes or hold the leads (the clamps set the lead spacing in their own slots):
-# left out of the obstacles. The lead-end nuts and rocker cover
-# screws stay: they do not move.
-SKIP = ("Harness_lead_", "_Harness_loop_clamp_", "_Harness_clamp_", "_clamp_stay")
+# left out of the obstacles, and so is the nut each lead ends in. The rocker cover screws stay: they do not move.
+SKIP = ("Harness_lead_", "Harness_bnut_", "_Harness_loop_clamp_", "_Harness_clamp_", "_clamp_stay")
 
 
 def _skip(label: str) -> bool:
@@ -95,7 +94,7 @@ def stage_sample(work: Path) -> None:
     # The O-320-E2D and -D2G carry this harness past an upright fuel pump where the D2J has a flat cover.
     from engines.lycoming_o320_e2d.subassemblies.fuel_pump import build_fuel_pump
 
-    groups["other_engines_fuel_pump"] = list(build_fuel_pump(30.0))
+    groups["other_engines_fuel_pump"] = [p for p in build_fuel_pump(30.0) if "spring" not in p.label]  # its coils are inside and slow to mesh
     pts, idx, labels, skipped = [], [], [], []
     lo, hi = np.array(BOX_LO), np.array(BOX_HI)
     for g, solids in groups.items():
@@ -480,7 +479,8 @@ def route_span(field: Field, start, end, radius: float, bend_r: float, margins, 
     for m in margins if best is None or not best[1].get("ok") else ():
         req = radius + m
         try:
-            path = astar(coarse, a, b, req, end_required=radius + 0.3, end_zone=16.0, clearance_weight=300.0,
+            # Leads leave a clamp side by side, under a voxel apart: `fit_span` judges the gap there, not the search.
+            path = astar(coarse, a, b, req, end_required=radius - 1.0, end_zone=16.0, clearance_weight=300.0,
                          turn_weight=6.0, max_expansions=2_000_000)
         except ValueError as e:
             print(f"    {label}: {e}", flush=True)
@@ -513,6 +513,8 @@ def route_span(field: Field, start, end, radius: float, bend_r: float, margins, 
 # the mount truss); the fit then rounds and moves them like any other route (`illustrative`).
 HINTS = {
     ("2U", 0): ((-713.0, 116.0, 56.0), (-660.0, 132.0, 70.0), (-556.0, 216.0, 150.0)),  # xyz-ok: router guess
+    # A little inboard of the side baffle's seal strip, which stands beside plug 2's end.
+    ("2U", 2): ((-300.0, 346.0, 128.0), (-258.0, 356.0, 142.0)),  # xyz-ok: router guess
     ("4U", 0): ((-713.0, 133.0, 50.0), (-650.0, 146.0, 84.0), (-588.0, 204.0, 130.0), (-560.0, 216.0, 132.0)),  # xyz-ok: router guess
 }
 

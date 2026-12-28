@@ -1,9 +1,10 @@
 """Fast unit tests for the harness stations (core/routing/stations.py, engines/lycoming_o320_d2j/harness_stations.py;
-issue #116 section 1). Plain Python: the stations that need the CAD kernel (rocker clips, plug terminals, elbows) are
+issue #116 section 1). Plain Python: the stations that need the CAD kernel (clips, plug terminals) are
 covered by the harness audit in the CAD checks."""
 
 from __future__ import annotations
 
+import importlib.util
 import math
 import unittest
 
@@ -34,7 +35,8 @@ class StationTest(unittest.TestCase):
         self.assertAlmostEqual(sum(a * b for a, b in zip(r.tangent, st.tangent)), -1.0)
 
 
-class D2JStationTest(unittest.TestCase):
+@unittest.skipUnless(importlib.util.find_spec("build123d"), "the clips stand on the intake pipes: needs the CAD kernel")
+class ClipStationTest(unittest.TestCase):
     def test_clamp_slots_leave_a_gap_between_leads(self):
         for st in (HS.rear_crossover_clamp(), HS.runner_clip("R")):
             self.assertGreaterEqual(slot_gap(st, HR.LEAD_OD), 1.0, st.name)
@@ -59,6 +61,8 @@ class D2JStationTest(unittest.TestCase):
         near, far = HS.runner_clip("R"), HS.runner_clip("R", 12.0)
         self.assertLess(far.origin[1], near.origin[1])
 
+
+class D2JStationTest(unittest.TestCase):
     def test_crossover_clamp_moves_with_the_housing(self):
         housing = P.accessory_housing()
         seat = P.crankcase().port("accessory_face")

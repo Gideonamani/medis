@@ -14,31 +14,31 @@ and its front wall at X -313..-325), and ran each tube outboard under the exhaus
 from __future__ import annotations
 
 # (cylinder, nipple's centre on the LW-10828 sump, its outward axis, waypoints of the drain tube), world mm. The first
-# waypoint is straight out of the elbow. `derived`: the O-360-A4M's routes, which turn inboard behind the intake pipe as
-# its photograph shows, brought in for this engine's shorter cylinders. The nipples' stations are `reconstructed`.
+# waypoint is straight out of the elbow, which stands on the intake side of the head
+# (families/lycoming_parallel_valve/research/spark_plug_seats.md). `derived`: searched for in the C172P (17274010) bay,
+# 3.7 mm or more clear of everything in it. The nipples are the O-360-A4M's, on the same sump; their stations are
+# `reconstructed`.
 DRAIN_ROUTES = (
     (1, (-313.5, -144.0, -196.0), (1.0, 0.0, 0.0), (  # xyz-ok: derived, above
-        (-249.9, -359.5, -64.9),  # xyz-ok: derived, above
-        (-284.5, -293.7, -77.5),  # xyz-ok: derived, above
-        (-317.2, -281.6, -110.1),  # xyz-ok: derived, above
-        (-248.8, -170.3, -121.2),  # xyz-ok: derived, above
+        (-241.8, -359.5, -56.8),  # xyz-ok: derived, above
+        (-264.3, -345.2, -77.6),  # xyz-ok: derived, above
+        (-288.1, -172.9, -176.8),  # xyz-ok: derived, above
     )),
     (2, (-313.5, 100.0, -180.0), (1.0, 0.0, 0.0), (  # xyz-ok: derived, above
-        (-162.1, 359.5, -70.9),  # xyz-ok: derived, above
-        (-162.4, 300.4, -76.4),  # xyz-ok: derived, above
-        (-167.0, 271.0, -115.0),  # xyz-ok: derived, above
-        (-215.5, 207.7, -128.8),  # xyz-ok: derived, above
+        (-176.2, 359.5, -56.8),  # xyz-ok: derived, above
+        (-156.0, 333.9, -142.3),  # xyz-ok: derived, above
+        (-176.9, 275.6, -149.6),  # xyz-ok: derived, above
+        (-217.7, 202.0, -162.2),  # xyz-ok: derived, above
     )),
     (3, (-426.0, -164.5, -178.0), (0.0, -1.0, 0.0), (  # xyz-ok: derived, above
-        (-433.7, -359.5, -67.6),  # xyz-ok: derived, above
-        (-442.3, -319.6, -72.5),  # xyz-ok: derived, above
-        (-438.8, -300.5, -86.7),  # xyz-ok: derived, above
-        (-422.2, -230.1, -164.0),  # xyz-ok: derived, above
+        (-423.0, -359.5, -56.8),  # xyz-ok: derived, above
+        (-444.7, -339.1, -115.8),  # xyz-ok: derived, above
+        (-454.3, -294.3, -127.9),  # xyz-ok: derived, above
     )),
     (4, (-375.0, 164.5, -178.0), (0.0, 1.0, 0.0), (  # xyz-ok: derived, above
-        (-349.1, 359.5, -65.1),  # xyz-ok: derived, above
-        (-328.3, 324.2, -69.2),  # xyz-ok: derived, above
-        (-351.4, 288.5, -86.0),  # xyz-ok: derived, above
-        (-360.7, 285.1, -103.2),  # xyz-ok: derived, above
+        (-357.3, 359.5, -56.8),  # xyz-ok: derived, above
+        (-342.7, 352.4, -73.2),  # xyz-ok: derived, above
+        (-331.8, 326.3, -99.1),  # xyz-ok: derived, above
+        (-347.7, 287.9, -123.6),  # xyz-ok: derived, above
     )),
 )

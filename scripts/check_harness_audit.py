@@ -236,8 +236,6 @@ IO320_KNOWN: tuple[KnownFailure, ...] = (
                  "the lower leads pass the formed stacks closer than 25 mm (2L 2.5 mm)"),
     KnownFailure("lead-part", "Harness_lead_cyl_*_upper <-> Cowl_upper_panel_*", _116,
                  "1U cuts the upper cowl panel"),
-    KnownFailure("lead-part", "Harness_lead_cyl_*_upper <-> Install_baffle_*", _116,
-                 "upper leads cross the cowl seals and run under 1 mm from the baffle side sheets"),
     KnownFailure("lead-part", "Harness_lead_cyl_*_lower <-> Support_*_lower_Harness_loop_clamp_cushion", _116,
                  "3L and 4L press 0.06 mm3 into the lower loop clamp cushions"),
 )

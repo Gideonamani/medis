@@ -9,9 +9,9 @@ Routes (issue #116): each lead runs clamp to clamp through its hardware stations
 through each one for `RUNS[kind]`, and from one station to the next along a span that `scripts/route_d2j_harness.py`
 found in the C172P (17274010) engine bay, the D2J's only installation in this repository (`derived`). The spans are
 stored relative to their two stations (`harness_spans.py`, written by that script), so a lead follows its stations
-when an engine part moves; the harness audit says when a station has moved since the spans were made. The lower
-leads of one bank share a trunk between the rear crossover clamp and their rail clamp, side by side in the clamps'
-slots (`TRUNKS`). Every corner is an arc of exactly `BEND_R` (`core.routing.harness.fillet`), the curve the router
+when an engine part moves; the harness audit says when a station has moved since the spans were made. The two
+lower leads of the right bank share a trunk between the rear crossover clamp and the clip on the rear intake pipe, side
+by side in the clamps' slots (`TRUNKS`). Every corner is an arc of exactly `BEND_R` (`core.routing.harness.fillet`), the curve the router
 checked. The real leads are flexible and are clipped where the line drawing in the 01P19762-1-43 attaching bag says
 (PC-O-320-D2J Fig. 21); that drawing is not available, so the stations are `reconstructed`.
 """
@@ -26,8 +26,8 @@ LEAD_OD = S.harness_lead_od  # spec.py, `illustrative`
 SOCKET_STUB = 16.0  # straight lead aft of a socket that is not where the stored routes start: past a Bendix cap tower
 # (12 mm above its base) before the lead bends, mm (`illustrative`)
 TOWER_LEAD_OUT = 37.0  # allow for ferrules and tangent setback at first bend, mm (`derived`)
-PLUG_LEAD_IN = 22.0  # straight run into a plug: its nut's ferrule, which ends 21.8 mm past the barrel
-# (accessories/champion_rem38e lead_stand_in), mm (`illustrative`)
+PLUG_LEAD_IN = 20.0  # straight run into a plug: its nut's ferrule, which ends 19.8 mm past the barrel
+# (`placement.lead_end`), mm (`illustrative`)
 BEND_R = S.harness_bend_r  # centreline bend radius of the swept leads (spec.py, `illustrative`)
 
 # Top clips on the rocker covers (#56 follow-up, 2026-12-12). PC-O-320-D2J Fig. 21 (p. 41) lists the
@@ -36,15 +36,15 @@ BEND_R = S.harness_bend_r  # centreline bend radius of the swept leads (spec.py,
 # screws, zip straps and 2 x LW-M-2375 cable plate sets, and no bracket or stay (`documented`). The clips therefore
 # bolt straight to 1/4-in screw holes, the rocker box cover screws among them. Which screws is on the bag's
 # engine line drawing, not available (`unresolved`); 60294-7-13 para 4-8 also says attaching points vary by
-# installation. Each top clip here takes the upper forward cover screw of its bank's rear
-# cylinder and holds the long lead to the front one (`reconstructed`); the plug's end stands beside the top screw. The STD-1874 replaces the STD-1925 at
-# that hole, lifted by the clip's tab.
+# installation. Each top clip here takes the upper forward cover screw of its bank's rear cylinder and holds the long lead
+# to the front one (`reconstructed`): the plug's own end stands beside the top screw. The STD-1874 replaces the STD-1925
+# at that hole, lifted by the clip's tab.
 # tag -> (cylinder, cover hole index, cylinder whose lead it holds; 1-based as in cylinder_assembly._cover_hole_centers)
-ROCKER_CLIPS = {"R_top": (3, 4, 1), "L_top": (4, 3, 2)}
+ROCKER_CLIPS = {"R_top": (3, 4, 1), "L_top": (4, 3, 2)}  # xyz-ok: cylinder and hole numbers, not points
 CLIP_TAB_T = 1.6  # two 0.8 mm strap layers in the tab (`illustrative`)
 CLIP_TAB_W = 9.5  # strap and tab width (`illustrative`)
 CLIP_HOLE_D = 6.6  # tab hole for the 1/4-20 screw (`illustrative`)
-CLIP_REACH = 20.0  # screw hole centre up to loop centre, mm (`derived`: the loop clears the rocker box and the head's fins)
+CLIP_REACH = 47.0  # screw hole centre up to loop centre, mm (`derived`: the lead passes over the pushrod side of the head)
 CLIP_SET_BACK = 35.0  # screw hole inboard to loop centre, mm (`derived`: 5 mm inside the C172P side baffle)
 CLIP_RUN = 9.0  # straight lead each side of the loop centre, mm (`illustrative`: past the cushion ends)
 CLIP_LEAD_OUT = 10.0  # further straight run out of the clip before the router takes over, mm (`illustrative`)

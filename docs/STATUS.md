@@ -34,15 +34,15 @@ Fasteners, washers, gaskets and other small parts, each from the engine's own pa
 
 Every number in an engine's `spec.py` carries an evidence category. Only documented, derived and measured values rest directly on a source; reconstructed and illustrative values do not.
 
-### `lycoming_io320_b1a` (322 claims, 37% documented, derived or measured)
+### `lycoming_io320_b1a` (316 claims, 38% documented, derived or measured)
 
 | Category | Claims | Share |
 |---|---|---|
 | documented | 79 | 25% |
-| derived | 25 | 8% |
+| derived | 26 | 8% |
 | measured | 14 | 4% |
-| reconstructed | 93 | 29% |
-| illustrative | 110 | 34% |
+| reconstructed | 96 | 30% |
+| illustrative | 100 | 32% |
 | unresolved | 1 | 0% |
 
 Unresolved: `tappet_guide_elevation`

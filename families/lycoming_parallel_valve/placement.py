@@ -167,11 +167,11 @@ def spark_plugs(cylinders, plug):
 
 def lead_end(tip, axis, lead_od: float, name: str):
     """The end of an ignition lead at a plug's barrel: the 5/8-24 nut (3/4 in hexagon) over the barrel's thread, capped
-    round the lead's ferrule, which stands out behind it (accessories/champion_rem38e `lead_stand_in`)."""
+    round the lead's ferrule, which stands 19.8 mm out behind it (`illustrative`)."""
     tip = bd.Vector(tip)
     nut = C.cyl_along(tip - axis * 12.0, tip + axis * 4.0, 18.6).fuse(
         bd.extrude(bd.Plane(tip - axis * 6.0, z_dir=axis) * bd.RegularPolygon(19.05 / 2 / cos(radians(30)), 6), amount=9.0),
-        C.cyl_along(tip + axis * 3.0, tip + axis * 21.8, 9.7))
+        C.cyl_along(tip + axis * 3.0, tip + axis * 19.8, 9.7))
     nut = nut.cut(C.cyl_along(tip - axis * 13.0, tip + axis * 0.3, 16.0), C.cyl_along(tip, tip + axis * 23.0, lead_od + 0.4))
     return part(nut, name, Palette.MACHINED_STEEL)
 
