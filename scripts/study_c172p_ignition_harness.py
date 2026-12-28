@@ -124,10 +124,7 @@ def lead_ports(number: int, upper: bool):
     target, approach = _connector(st, cylinder_assembly.spark_connector(1 if upper else -1))
     end = target + approach * 0.18
     start = Port(tuple(src), (-1.0, 0.0, 0.0))
-    if upper:
-        return start, Port(tuple(end), tuple(approach)), HR.PLUG_LEAD_IN
-    corner = end + approach * HR.ELBOW_DROP
-    return start, Port(tuple(corner), HR.elbow_axis(number)), HR.ELBOW_LEAD_IN
+    return start, Port(tuple(end), tuple(approach)), HR.PLUG_LEAD_IN
 
 
 def fixed_legs(a: Port, b: Port, straight_a: float, straight_b: float):

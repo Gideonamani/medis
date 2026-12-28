@@ -62,8 +62,8 @@ def bom_rules(cylinders) -> list[BomRule]:
         BomRule("spark_plugs", rf"^SparkPlug__REM38E_cyl_{cyl}_(upper|lower)_terminal", 2 * count, f"{2 * count} REM38E spark plugs"),
         BomRule("spark_plug_bnuts", rf"^Harness_bnut_cyl_{cyl}_(upper|lower)$", 2 * count, f"{2 * count} 5/8-24 harness B-nut collars"),
         BomRule("ignition_leads", rf"^Harness_lead_cyl_{cyl}_(upper|lower)$", 2 * count, f"{2 * count} ignition harness leads"),
-        BomRule("harness_clamps", r"^Support_(rear_crossover_clamp|rail_clamp_[LR])_clamp_stay$", 3,
-                "3 engine-grounded lower harness clamp stays: the rear crossover clamp and a rail clamp per case half (#116)"),
+        BomRule("harness_clamps", r"^Support_(rear_crossover_clamp|runner_clip_[LR])_clamp_stay$", 3,
+                "3 engine-grounded lower harness clamp stays: the rear crossover clamp and a clip on each rear intake pipe (#116, #609)"),
         BomRule("harness_rocker_clips", r"^Support_[LR]_top_rocker_box_screw_STD-1874$", 2,
                 "2 top harness clips on rocker box screws (01P19762-1-43 bag)"),
         BomRule("starter_ring_gear", r"^StarterRing__", 2, "74414 support & 72566 149T ring gear"),
@@ -184,15 +184,15 @@ def build_o320_contact_rules(engine_id: str, cylinders) -> list[PairContactRule]
                         r"21A21533-05_Accessory_housing_casting", 2.5),
         PairContactRule("Crossover clamp stay <-> cushion", r"Support_rear_crossover_clamp_clamp_stay",
                         r"Support_rear_crossover_clamp_Harness_clamp_cushion", 2.5),
-        PairContactRule("R rail clamp stay <-> cushion", r"Support_rail_clamp_R_clamp_stay", r"Support_rail_clamp_R_Harness_clamp_cushion", 2.5),
-        PairContactRule("L rail clamp stay <-> cushion", r"Support_rail_clamp_L_clamp_stay", r"Support_rail_clamp_L_Harness_clamp_cushion", 2.5),
+        PairContactRule("R pipe clip stay <-> cushion", r"Support_runner_clip_R_clamp_stay", r"Support_runner_clip_R_Harness_clamp_cushion", 2.5),
+        PairContactRule("L pipe clip stay <-> cushion", r"Support_runner_clip_L_clamp_stay", r"Support_runner_clip_L_Harness_clamp_cushion", 2.5),
     ]
     for n in sorted(cylinders):
         rules.extend([
             PairContactRule(f"Cyl {n} upper B-nut <-> plug barrel", f"Harness_bnut_cyl_{n}_upper", f"REM38E_cyl_{n}_upper_shell", 1.5),
             PairContactRule(f"Cyl {n} upper B-nut <-> harness wire", f"Harness_bnut_cyl_{n}_upper", f"Harness_lead_cyl_{n}_upper", 2.0),
             PairContactRule(f"Cyl {n} lower B-nut <-> plug barrel", f"Harness_bnut_cyl_{n}_lower", f"REM38E_cyl_{n}_lower_shell", 1.5),
-            PairContactRule(f"Cyl {n} lower B-nut <-> plug elbow", f"Harness_bnut_cyl_{n}_lower", f"Harness_elbow_cyl_{n}_lower", 1.5),
+            PairContactRule(f"Cyl {n} lower B-nut <-> harness wire", f"Harness_bnut_cyl_{n}_lower", f"Harness_lead_cyl_{n}_lower", 2.0),
             PairContactRule(f"Cyl {n} 73346 flange <-> head gasket", f"73346_intake_flange_cyl_{n}", f"Cylinder_{n}__intake_port_gasket", 1.5),
             PairContactRule(f"Cyl {n} oil drain <-> head elbow", f"(68759|68760|68761)_oil_drain_tube_cyl_{n}", f"Cylinder_{n}__rocker_oil_drain_elbow", 2.0),
             # The rigid tube ends inside its STD-2180 hose; the hose is what seats on the sump (#15, Fig. 11).
@@ -282,18 +282,19 @@ O320_JUNCTION_ZONES: list[JunctionZone] = [
 ]
 
 
-RAIL_FOOT_GAP = 0.05  # mm between a rail clamp's stay and the case half it is screwed to
+CLIP_FOOT_GAP = 0.05  # mm between a pipe clip's stay and the intake pipe it is clipped to
 
 
-def rail_clamp_feet(parts) -> list[tuple[str, bool, str]]:
-    """Whether each rail clamp's stay touches its case half, measured on the solids. The sample points the contact rules
-    use stand several millimetres apart on a casting: a seated foot read up to 3.2 mm, a loose one 4.0 mm (#155)."""
+def pipe_clip_feet(parts) -> list[tuple[str, bool, str]]:
+    """Whether each pipe clip's stay touches its intake pipe, measured on the solids: the sample points the contact rules
+    use can read a seated foot millimetres off (#155)."""
     solids = {as_drawn(p.label): p for p in parts}
     checks = []
-    for bank, half in (("R", "Crankcase__Crankcase_Right_Half_72082"), ("L", "Crankcase__Crankcase_Left_Half_72081")):
-        stay, case = (p.solid if hasattr(p, "fingerprint") else p for p in (solids[f"Support_rail_clamp_{bank}_clamp_stay"], solids[half]))
-        gap = stay.distance_to(case)
-        checks.append((f"{bank} rail clamp stay <-> crankcase", gap <= RAIL_FOOT_GAP, f"gap {gap:.2f} mm > {RAIL_FOOT_GAP} mm"))
+    for bank, n in (("R", 3), ("L", 4)):
+        pipe = next(p for label, p in solids.items() if label.endswith(f"D2J_induction_pipe_cyl_{n}"))
+        stay, pipe = (p.solid if hasattr(p, "fingerprint") else p for p in (solids[f"Support_runner_clip_{bank}_clamp_stay"], pipe))
+        gap = stay.distance_to(pipe)
+        checks.append((f"{bank} pipe clip stay <-> intake pipe", gap <= CLIP_FOOT_GAP, f"gap {gap:.2f} mm > {CLIP_FOOT_GAP} mm"))
     return checks
 
 
@@ -415,7 +416,7 @@ def main() -> int:
         extra_checks.append(("The web bake can sort every part", not unsorted, "; ".join(unsorted)))
         still = running_gear(args.engine).missing(stated_motion(p) for p in parts)
         extra_checks.append(("The web bake can run the engine", not still, "no part states: " + ", ".join(still) if still else ""))
-        extra_checks += rail_clamp_feet(parts)
+        extra_checks += pipe_clip_feet(parts)
 
     t_gates = time.monotonic()
     stored = parts is not None and all(hasattr(p, "fingerprint") for p in parts)

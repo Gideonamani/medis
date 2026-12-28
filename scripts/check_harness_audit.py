@@ -71,8 +71,6 @@ D2J_EXHAUST = ("_Exhaust_Riser_", "1754001-25_Transverse_Muffler", "0554001-9_Mu
                "Exhaust_", "Tailpipe")
 
 D2J_ALLOWANCES = (
-    Allowance("Harness_lead_cyl_*_lower", "Harness_elbow_cyl_{n}_lower", -1.0,
-              "a lower lead ends inside its own terminal elbow"),
     Allowance("Harness_lead_cyl_*", "Harness_bnut_cyl_{n}_{level}", -1.0, "a lead ends inside its own plug's B-nut"),
     Allowance("Harness_lead_cyl_*", "Cylinder_{n}__spark_plug_insert_{side}_*", -1.0,
               "a lead ends in the insert of its own plug"),
@@ -125,11 +123,7 @@ def _d2j_leads(engine_id: str = D2J_ID):
         start = Station("magneto socket", _vec(socket), (-1.0, 0.0, 0.0))
         target, approach = _connector(I.CYLINDERS[number], cylinder_assembly.spark_connector(1 if upper else -1))
         tip = target + approach * 0.18
-        if upper:
-            end = Station("plug terminal", _vec(tip), _vec(-approach))
-        else:
-            corner = tip + approach * HR.ELBOW_DROP
-            end = Station("lower terminal elbow", _vec(corner), _vec(-bd.Vector(*HR.elbow_axis(number))))
+        end = Station("plug terminal", _vec(tip), _vec(-approach))
         # Every station between the socket and the plug (engines/lycoming_o320_d2j/harness_stations.py), in this
         # lead's slot and along the direction it runs.
         t = HS.tag(number, upper)
@@ -194,7 +188,7 @@ D2J_ZONE_GAP = 0.5  # gap between two leads there, mm (in the hardware itself th
 
 
 def _d2j_zones() -> list[SharedZone]:
-    """Each station that holds several leads (grommets, crossover and rail clamps) is a zone where they converge."""
+    """Each station that holds several leads (grommets, the crossover clamp, the pipe clip) is a zone where they converge."""
     from engines.lycoming_o320_d2j import harness_stations as HS
 
     zones = []

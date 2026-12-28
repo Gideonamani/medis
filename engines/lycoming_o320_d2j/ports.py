@@ -123,16 +123,9 @@ def params() -> PilotParams:
 # housing's aft face, below the sump flange: higher up, the leads leaving it sideways run into the governor and fuel
 # pump pads (under 1 mm at the first spot tried), and here every lead has at least 8 mm as it leaves.
 # It stands to starboard of the centre: on the real pad the E2D's fuel pump reaches down beside it (issue #584).
-# The right foot stands on the oil filler boss, and moved 2.7 mm when that boss was turned (#155); its clamp did not.
 # (foot on the part's surface, clamp centre), world mm, measured from the part's own datums so they move with it.
 HARNESS_CROSSOVER_CLAMP = ((I.X_ACCESSORY_BACK, H.LEAD_CLIP_Y, I.SUMP_FLANGE_Z + 8.0),
                            (I.X_ACCESSORY_BACK - 20.0, H.LEAD_CLIP_Y, I.SUMP_FLANGE_Z - 6.0))
-HARNESS_RAIL_CLAMPS = {
-    "R": ((I.X_CRANKCASE_REAR + 62.6, -163.1, I.SUMP_FLANGE_Z + 33.2),
-          (I.X_CRANKCASE_REAR + 71.0, -175.0, I.SUMP_FLANGE_Z + 29.0)),
-    "L": ((I.X_CRANKCASE_REAR + 67.0, 150.0, I.SUMP_FLANGE_Z + 34.9),
-          (I.X_CRANKCASE_REAR + 71.0, 168.0, I.SUMP_FLANGE_Z + 29.0)),
-}
 
 
 def _clock_axis(clock_deg: float) -> Vec3:
@@ -142,15 +135,10 @@ def _clock_axis(clock_deg: float) -> Vec3:
 
 
 def crankcase() -> Part:
-    """The crankcase halves: the accessory housing face, the sump rail and the lower harness rail clamp anchors, in world coordinates."""
+    """The crankcase halves: the accessory housing face, and the sump rail, in world coordinates."""
     face = Frame((I.X_CRANKCASE_REAR, 0.0, 0.0), _AFT, _UP)
     # Local (u, v) of a port on this face is (world z, world y).
     bolts = BoltPattern(tuple((z, y) for y, z in I.ACCESSORY_CASE_BOLT_YZ), I.REAR_CASTING_BOLT_CLEARANCE)
-    anchors = [
-        SurfaceAnchor(f"harness_rail_clamp_{bank}", foot, unit(sub(centre, foot)),
-                      "HARNESS_RAIL_CLAMPS (reconstructed, issue #116)")
-        for bank, (foot, centre) in HARNESS_RAIL_CLAMPS.items()
-    ]
     # The sump rail: the flange the LW-13353 gasket and the LW-10828 sump bolt to, facing down. Local (u, v) is
     # (world x, -world y).
     rail = Frame((0.0, 0.0, I.SUMP_FLANGE_Z), _DOWN, _FWD)
@@ -160,7 +148,6 @@ def crankcase() -> Part:
         ports=[Port("accessory_face", face, kind="flange", bolts=bolts, source="families datums x_crankcase_rear"),
                Port("sump_rail", rail, kind="flange", size=I.SUMP_FLANGE_X_MAX - I.SUMP_FLANGE_X_MIN,
                     bolts=rail_bolts, source="families datums sump_flange_z, sump_case_bolt_xy")],
-        anchors=anchors,
         part_number="LW-18402-2",
     )
 
@@ -307,17 +294,16 @@ def oil_cooler_land(flow: str) -> Port:
 
 
 def harness_clamp_anchor(name: str) -> SurfaceAnchor:
-    """A harness clamp's foot on its part, world coordinates: `crossover` (on the seated housing) or `rail_R` /
-    `rail_L` (on the crankcase). The clamp centre is the foot plus `clamp_standoff(name)` along the anchor normal."""
-    if name == "crossover":
-        return installed_housing().anchor("harness_crossover_clamp")
-    return crankcase().anchor(f"harness_{name.replace('rail_', 'rail_clamp_')}")
+    """A harness clamp's foot on its part, world coordinates: `crossover`, on the seated housing. The clamp centre is
+    the foot plus `clamp_standoff(name)` along the anchor normal."""
+    return installed_housing().anchor(f"harness_{name}_clamp")
 
 
 def clamp_standoff(name: str) -> float:
     """Foot to clamp centre, mm."""
-    foot, centre = HARNESS_CROSSOVER_CLAMP if name == "crossover" else HARNESS_RAIL_CLAMPS[name[-1]]
-    return math.dist(foot, centre)
+    if name != "crossover":
+        raise KeyError(name)
+    return math.dist(*HARNESS_CROSSOVER_CLAMP)
 
 
 __all__ = [

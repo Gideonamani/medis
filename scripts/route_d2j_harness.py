@@ -1,8 +1,8 @@
 """Route the O-320-D2J ignition leads clamp to clamp, and check the real rounded curve (issue #116, sections 2 and 3).
 
 Each lead runs through its hardware stations (`engines/lycoming_o320_d2j/harness_stations.py`): magneto socket,
-clamps or grommet, top clip, plug terminal or lower elbow. Between two stations the router finds a span; where two
-leads share both stations (the lower leads between the rear crossover clamp and their bank's rail clamp) it routes one
+clamps or grommet, top or pipe clip, plug terminal. Between two stations the router finds a span; where two
+leads share both stations (the lower leads between the rear crossover clamp and the clip on the rear intake pipe) it routes one
 trunk for the pair and sets each lead in its slot beside it. Every span is rounded at `BEND_R` with
 `core.routing.harness.fillet`, the same arcs the sweep builds, and accepted only when that rounded curve keeps its
 clearance: from every part in the C172P bay, from the leads already routed, and 25 mm from the exhaust outside the
@@ -46,7 +46,7 @@ DEDUPE = 0.75  # keep one sample per cube of this size, mm (big flat faces sampl
 EXHAUST = ("_Exhaust_Riser_", "1754001-25_Transverse_Muffler", "0554001-9_Muffler_Cabin_Heat_Shroud", "0554006-1_",
            "1754008-1", "Exhaust")
 # Harness parts that move with the routes or hold the leads (the clamps set the lead spacing in their own slots):
-# left out of the obstacles. The terminal elbows, B-nuts and rocker cover
+# left out of the obstacles. The lead-end nuts and rocker cover
 # screws stay: they do not move.
 SKIP = ("Harness_lead_", "_Harness_loop_clamp_", "_Harness_clamp_", "_clamp_stay")
 
@@ -507,10 +507,6 @@ def route_span(field: Field, start, end, radius: float, bend_r: float, margins, 
     return pts, lead_out, lead_in, rep
 
 
-CLIP_LOOP = (20.0, 20.0)  # first guess from a top clip to its plug: run on past the clip, and back up the plug's
-# lead-in, before each square turn, mm (`derived`: a square turn at BEND_R takes 18 mm of each leg)
-
-
 # First guesses for spans the search does not find on its own, (lead, span index) -> interior points, world mm.
 # They come from the hand-placed routes these leads had before #116 (the left bank's upper leads turn back from
 # the magneto outlets, climb over the S1495-12 breather hose and reach the left grommet from above, outboard of
@@ -519,19 +515,6 @@ HINTS = {
     ("2U", 0): ((-713.0, 116.0, 56.0), (-660.0, 132.0, 70.0), (-556.0, 216.0, 150.0)),  # xyz-ok: router guess
     ("4U", 0): ((-713.0, 133.0, 50.0), (-650.0, 146.0, 84.0), (-588.0, 204.0, 130.0), (-560.0, 216.0, 132.0)),  # xyz-ok: router guess
 }
-
-
-def clip_loop_seed(start, end, radius: float):
-    """First guess from a top clip to its plug, whose lead-in lies behind the clip and above it: on past the clip,
-    a square turn up, back over the plug, and down its lead-in (three square turns). The search alone does not
-    find this loop."""
-    p0, t0 = np.asarray(start.point, float), np.asarray(start.tangent, float)
-    p1, t1 = np.asarray(end.point, float), np.asarray(end.tangent, float)
-    a = p0 + t0 * (0.6 * radius + CLIP_LOOP[0])
-    c = p1 - t1 * (0.6 * radius + CLIP_LOOP[1])
-    d = c - a
-    b = a + d - (d @ t0) * t0
-    return [a, b, c]
 
 
 def stage_route(work: Path, out: Path, order: list[str], margins, keep_unmoved: bool = False) -> None:
@@ -605,8 +588,6 @@ def stage_route(work: Path, out: Path, order: list[str], margins, keep_unmoved: 
                 continue
             s_end, e_end = ends[k]
             seed = HINTS.get((t, k))
-            if seed is None and (st_a.kind, st_b.kind) == ("clip", "terminal"):
-                seed = clip_loop_seed(s_end, e_end, HR.BEND_R)
             pts, lo_, li_, rep = route_span(field, s_end, e_end, lead_r, HR.BEND_R, margins, hot_centre=hot,
                                             hot_exempt=HR.HOT_EXEMPT, exhaust_gap=HR.EXHAUST_GAP,
                                             label=f"{t} {st_a.name} -> {st_b.name}", extra=pending(t),

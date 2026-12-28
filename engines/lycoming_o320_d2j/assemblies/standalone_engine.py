@@ -200,7 +200,7 @@ def group_pistons_and_cylinders(crank_deg: float = 30.0, engine_id: str = D2J_ID
     from engines.lycoming_o320_d2j import harness_routes as HR
 
     # A top harness clip's STD-1874 replaces the STD-1925 at its cover hole; the harness group carries it.
-    clip_screws = {f"Cylinder_{cyl}__cover_screw_{hole}_STD-1925" for cyl, hole in HR.ROCKER_CLIPS.values()}
+    clip_screws = {f"Cylinder_{cyl}__cover_screw_{hole}_STD-1925" for cyl, hole, _ in HR.ROCKER_CLIPS.values()}
     out: list[bd.Shape] = []
     for n in (1, 2, 3, 4):
         out.extend(_flat([build_piston_rod_at_cylinder(n, crank_deg, variant=variant(engine_id))], f"PistonRod_Cyl{n}"))
