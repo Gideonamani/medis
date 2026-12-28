@@ -17,6 +17,7 @@ from core.part_roles import carry_role, with_role
 from core.shape_ops import filleted_wire, single_solid, styled, sweep
 from engines.lycoming_o320_d2j import ports as D2J_PORTS
 from powerplants.pa28_181_28_8190001_lycoming_o360_a4m import (
+    archer3_spec as A3,
     pa28_baffles_cooler as BC,
     pa28_exhaust as EX2,
     pa28_induction_plumbing as IP,
@@ -28,7 +29,7 @@ from powerplants.pa28_181_28_8190001_lycoming_o360_a4m.archer3_spec import (
     ARCHER3_OIL_COOLER as A3O,
 )
 from powerplants.pa28_181_28_8190001_lycoming_o360_a4m.pa28_archer3_cowling import cold_air_stub, filter_spigot
-from powerplants.pa28_181_28_8190001_lycoming_o360_a4m.pa28_firewall import firewall_mount_points, heater_box_inlet_port
+from powerplants.pa28_181_28_8190001_lycoming_o360_a4m.pa28_firewall import heater_box_inlet_port
 from powerplants.pa28_181_28_8190001_lycoming_o360_a4m.spec import (
     PA28_BAFFLES as B,
     PA28_ENGINE_MOUNT as EM,
@@ -59,14 +60,7 @@ def _joint() -> tuple[bd.Vector, bd.Vector]:
 
 def shroud_collars() -> dict[str, tuple[bd.Vector, bd.Vector]]:
     """Mouth and outward direction of the top shroud's two hose collars: cold air in, hot air out (761-898 Fig. 41)."""
-    return {k: (bd.Vector(*mouth), bd.Vector(*out).normalized()) for k, (mouth, out) in _COLLARS.items()}
-
-
-# the cold one looks forward and to port over the shroud's edge; the hot one lies along its roof, to starboard and aft
-_COLLARS = {
-    "cold": ((-91.8, 126.3, -253.2), (0.62, 0.66, 0.42)),  # xyz-ok: mouth and direction
-    "hot": ((-225.2, -158.0, -234.5), (-0.5, -0.94, 0.0)),  # xyz-ok: mouth and direction
-}
+    return {k: (bd.Vector(*mouth), bd.Vector(*out).normalized()) for k, (mouth, out) in A3.ARCHER3_SHROUD_COLLARS.items()}
 
 
 def _jacket(grow: float, y0: float, y1: float) -> bd.Solid:
@@ -100,30 +94,29 @@ def archer3_exhaust_components() -> list[bd.Solid]:
     # the stacks: 35300-002 and 62230-003 to the front muffler, 62231-005 and 62232-004 to the rear one
     step = A3E["stack_step"].value  # outboard, round the intake pipes
     routes = {
-        1: ("62230_003", "fwd", [(-137.0, -357.0, -205.0), (-144.0, -302.0, None)]),
-        2: ("35300_002", "fwd", [(-285.0, 357.0, -205.0), (-144.0, 292.0, None)]),
-        3: ("62232_004", "aft", [(-300.0, -357.0, -205.0), (-246.0, -302.0, None)]),
-        4: ("62231_005", "aft", [(-466.0, 357.0, -312.0), (-292.0, 292.0, -362.0), (-246.0, 262.0, None)]),  # under the induction hose
+        1: ("62230_003", "fwd"),
+        2: ("35300_002", "fwd"),
+        3: ("62232_004", "aft"),
+        4: ("62231_005", "aft"),
     }
-    for n, (number, muffler, via) in routes.items():
+    for n, (number, muffler) in routes.items():
         p, side = ports[n], 1.0 if ports[n].Y > 0.0 else -1.0
         end = _at(muffler, side * (half + 3.0), dz)
         points = [bd.Vector(p.X, p.Y, p.Z - 6.0), bd.Vector(p.X, p.Y, p.Z - 28.0), bd.Vector(p.X, p.Y + side * step, p.Z - 74.0),
-                  *[bd.Vector(x, y, end.Z if z is None else z) for x, y, z in via], end]
+                  *[bd.Vector(x, y, end.Z if z is None else z) for x, y, z in A3.ARCHER3_STACK_BENDS[n]], end]
         riser = sweep(f"stack {n}", filleted_wire(points, bend_r=42.0), riser_od, E2["riser_wall"].value, EXHAUST_DARK)
         add(riser, f"{number}_Exhaust_Stack_Cyl{n}")
 
     # the mufflers, each with a collar for a stack at both ends and its outlet pipe at the starboard one
-    runs = {"fwd": ("85477_002", [(-144.0, -214.0, -345.0), (-178.0, -240.0, -368.0), (-292.0, -216.0, -382.0)]),
-            "aft": ("85477_005", [(-246.0, -196.0, -350.0), (-300.0, -213.0, -382.0)])}
+    runs = {"fwd": "85477_002", "aft": "85477_005"}
     outlets = {}
-    for key, (_, via) in runs.items():
-        points = [_at(key, -half + 4.0, -dz - 2.0), *[bd.Vector(*p) for p in via]]
+    for key in runs:
+        points = [_at(key, -half + 4.0, -dz - 2.0), *[bd.Vector(*p) for p in A3.ARCHER3_OUTLET_BENDS[key]]]
         if key == "fwd":
             points += [joint - along * 34.0, joint - along * 0.4]
         outlets[key] = (filleted_wire(points, bend_r=26.0), points)
     front = sweep("front outlet", outlets["fwd"][0], out_od, 0.0, EXHAUST_DARK)
-    for key, (number, _) in runs.items():
+    for key, number in runs.items():
         body = C.cyl_along(_at(key, -half), _at(key, half), od)
         for side in (1.0, -1.0):
             inner, outer = _at(key, side * (half - 2.0), dz), _at(key, side * (half + stub), dz)
@@ -165,7 +158,7 @@ def archer3_exhaust_components() -> list[bd.Solid]:
     clamp = C.cyl_along(hang - along * 9.0, hang + along * 9.0, tail_od + 5.0).cut(C.cyl_along(hang - along * 12.0, hang + along * 12.0, tail_od + 0.2))
     add(clamp, "24791_006_Tailpipe_Clamp", EX2.CLAMP_STEEL)
     low = bd.Vector(EM["oleo_barrel_x_bot"].value, 0.0, EM["oleo_barrel_z_bot"].value + 38.0)
-    foot = bd.Vector(*firewall_mount_points()["lower_right"])  # the mount's lower tube runs from the nose-gear barrel to this foot
+    foot = bd.Vector(*BC.H.firewall_mount_points()["lower_right"])  # the mount's lower tube runs from the nose-gear barrel to this foot
     run = foot - low
     tube = low + run * ((hang - low).dot(run) / run.dot(run))
     up = (tube - hang).normalized()
@@ -263,7 +256,7 @@ def archer3_plumbing_components() -> list[bd.Solid]:
     port = bd.Vector(*heater_box_inlet_port())
     square = (bd.Vector(*BC.H.on_firewall(1.0, 0.0, 0.0)) - bd.Vector(*BC.H.on_firewall(0.0, 0.0, 0.0)))
     box = port + square * 10.4  # the collar's lip
-    wire = filleted_wire([mouth + out * 0.4, mouth + out * 65.0, bd.Vector(-345.0, -209.0, -281.0), bd.Vector(-560.0, -205.0, -326.0),
+    wire = filleted_wire([mouth + out * 0.4, mouth + out * 65.0, *[bd.Vector(*p) for p in A3.ARCHER3_HOT_HOSE_BENDS],
                           box + square * 46.0, box], bend_r=46.0)
     parts.append(with_role(sweep("63633_208_Cabin_Heat_Hose", wire, A3E["hot_hose_od"].value, 2.2, HOSE_ORANGE), "service_lines", "cabin_heat"))
     return parts

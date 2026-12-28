@@ -36,20 +36,6 @@ RESERVOIR_ALUM = "#c7cfd6"
 
 
 # (name, Y, height up the firewall) of the five engine-mount bolts
-_MOUNT_POINTS: tuple[tuple[str, float, float], ...] = (
-    ("upper_left", FW["pad_upper_y"].value, FW["pad_upper_z"].value),
-    ("upper_right", -FW["pad_upper_y"].value, FW["pad_upper_z"].value),
-    ("upper_center", 0.0, FW["pad_center_z"].value),
-    ("lower_left", FW["pad_lower_y"].value, FW["pad_lower_z"].value),
-    ("lower_right", -FW["pad_lower_y"].value, FW["pad_lower_z"].value),
-)
-
-
-def firewall_mount_points() -> dict[str, tuple[float, float, float]]:
-    """The five 66662-14 engine-mount attachment bolt points on the forward firewall face."""
-    return {name: H.on_firewall(0.0, y, z) for name, y, z in _MOUNT_POINTS}
-
-
 def heater_box_inlet_port() -> tuple[float, float, float]:
     """Forward inlet collar center of the 65545-00 cabin-heat valve box on the starboard lower firewall."""
     return H.on_firewall(76.0, FW["heater_box_y"].value, FW["heater_box_z"].value)
@@ -103,7 +89,7 @@ def pa28_firewall_components(variant: str = "archer2") -> list[bd.Solid]:
 
     # 4. Five engine mount firewall attach doubler pads (forward face) & AN6 bolts
     bolt_d = FW["mount_bolt_dia"].value
-    for name, py, pz in _MOUNT_POINTS:
+    for name, py, pz in H.MOUNT_POINTS:
         add(C.cyl_x(0.0, 4.0, 44.0, py, pz).moved(frame), f"65845_Mount_Pad_{name}", FIREWALL_DOUBLER)
         bolt = C.cyl_x(-sheet_t - 12.0, 30.0, bolt_d, py, pz).moved(frame)
         add(bolt, f"AN6_Firewall_Mount_Bolt_{name}", Palette.FASTENER_CADMIUM)

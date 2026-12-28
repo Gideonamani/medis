@@ -141,6 +141,26 @@ ARCHER3_EXHAUST: dict[str, Claim] = {
     "hot_hose_od": in_claim("hot_hose_od", 2.50, REC, "63633-208 (761-898 Fig. 41 item 21, Fig. 54 item 31: to the cabin-heat valve box)"),
 }
 
+# Where the exhaust's pipes and the hot-air hose bend, in mm (`reconstructed`): the stacks and outlets follow 1000292206 to
+# about 25 mm and then clear the intake pipes, sump and induction hose; None takes the height of the muffler's collar.
+ARCHER3_STACK_BENDS: dict[int, tuple[tuple[float, float, float | None], ...]] = {
+    1: ((-137.0, -357.0, -205.0), (-144.0, -302.0, None)),  # xyz-ok: reconstructed, 1000292206
+    2: ((-285.0, 357.0, -205.0), (-144.0, 292.0, None)),  # xyz-ok: reconstructed, 761-898 Fig. 41, round the sump and under the induction hose
+    3: ((-300.0, -357.0, -205.0), (-246.0, -302.0, None)),  # xyz-ok: reconstructed, 1000292206
+    4: ((-466.0, 357.0, -312.0), (-292.0, 292.0, -362.0), (-246.0, 262.0, None)),  # xyz-ok: reconstructed, 761-898 Fig. 41, round the sump and under the induction hose
+}
+ARCHER3_OUTLET_BENDS: dict[str, tuple[tuple[float, float, float], ...]] = {
+    "fwd": ((-144.0, -214.0, -345.0), (-178.0, -240.0, -368.0), (-292.0, -216.0, -382.0)),  # xyz-ok: reconstructed, 1000292206
+    "aft": ((-246.0, -196.0, -350.0), (-300.0, -213.0, -382.0)),  # xyz-ok: reconstructed, 1000292206
+}
+ARCHER3_HOT_HOSE_BENDS: tuple[tuple[float, float, float], ...] = ((-345.0, -209.0, -281.0), (-560.0, -205.0, -326.0))  # xyz-ok: reconstructed, 761-898 Fig. 54 for its ends; clears the stacks and mount, and is not the route in 1000292206
+# The top shroud's hose collars, mouth and direction, `reconstructed` from 761-898 Fig. 41: the cold one looks forward and to
+# port over the shroud's edge, the hot one lies along its roof, to starboard and aft.
+ARCHER3_SHROUD_COLLARS: dict[str, tuple[tuple[float, float, float], tuple[float, float, float]]] = {
+    "cold": ((-91.8, 126.3, -253.2), (0.62, 0.66, 0.42)),  # xyz-ok: reconstructed, 761-898 Fig. 41
+    "hot": ((-225.2, -158.0, -234.5), (-0.5, -0.94, 0.0)),  # xyz-ok: reconstructed, 761-898 Fig. 41
+}
+
 ARCHER3_INDUCTION: dict[str, Claim] = {
     "filter_box_dia": mm_claim("filter_box_dia", 145.0, REC, f"{_IN_LOW}; {_COOLER}: round dished box low on the port side, below the cooler"),
     "filter_box_inset": mm_claim("filter_box_inset", 34.0, REC, f"{_IN_LOW}: middle of the box, which grows out of the flank"),

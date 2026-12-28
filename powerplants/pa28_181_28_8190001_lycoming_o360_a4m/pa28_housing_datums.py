@@ -26,6 +26,7 @@ from powerplants.pa28_181_28_8190001_lycoming_o360_a4m.spec import (
     PA28_COWL_CURVES,
     PA28_COWL_LOFT_D,
     PA28_COWLING as C,
+    PA28_FIREWALL as FW,
 )
 
 # The firewall leans: its lower edge stands 4.1 in ahead of its upper one. The cowlings end on that plane, and their lofts run
@@ -63,6 +64,20 @@ def on_firewall(out: float, y: float, up: float) -> tuple[float, float, float]:
     """World point `out` mm square off the firewall's forward face, `up` mm along it from the propeller axis's height."""
     c, s = math.cos(FIREWALL_LEAN), math.sin(FIREWALL_LEAN)
     return firewall_x_at(0.0) + out * c - up * s, y, out * s + up * c
+
+
+MOUNT_POINTS: tuple[tuple[str, float, float], ...] = (
+    ("upper_left", FW["pad_upper_y"].value, FW["pad_upper_z"].value),
+    ("upper_right", -FW["pad_upper_y"].value, FW["pad_upper_z"].value),
+    ("upper_center", 0.0, FW["pad_center_z"].value),
+    ("lower_left", FW["pad_lower_y"].value, FW["pad_lower_z"].value),
+    ("lower_right", -FW["pad_lower_y"].value, FW["pad_lower_z"].value),
+)
+
+
+def firewall_mount_points() -> dict[str, tuple[float, float, float]]:
+    """The five 66662-14 engine-mount attachment bolt points on the forward firewall face."""
+    return {name: on_firewall(0.0, y, z) for name, y, z in MOUNT_POINTS}
 
 
 def firewall_frame() -> bd.Location:

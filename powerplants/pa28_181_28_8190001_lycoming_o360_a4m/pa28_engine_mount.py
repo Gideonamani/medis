@@ -3,7 +3,7 @@
 Reproduces the welded 4130 chromoly steel-tube mount truss (`66662-14`, IPC Fig. 40-2 & Fig. 20,
 verified against Plane Exhaust hardware photograph `66662-14.jpg`):
   - 4 canted Type 1 (30 deg) steel dynafocal rings coaxial with `engines.lycoming_o360_a4m.interfaces.DYNAFOCAL_EARS`
-  - 5 firewall attachment sleeves matching `pa28_firewall.firewall_mount_points()` (four corners +
+  - 5 firewall attachment sleeves matching `pa28_housing_datums.firewall_mount_points()` (four corners +
     the signature Piper PA-28 top-center 5th bolt with a converging V-pair from the two upper rings)
   - Curved left/right side ring tubes connecting upper and lower dynafocal rings clear of the
     Slick 4371/4370 magnetos and accessory housing
@@ -25,9 +25,6 @@ from core.part_roles import with_role
 from engines.lycoming_o360_a4m import interfaces as A4M_I
 from powerplants.geometry import single_solid, styled, sweep
 from powerplants.pa28_181_28_8190001_lycoming_o360_a4m import pa28_housing_datums as H
-from powerplants.pa28_181_28_8190001_lycoming_o360_a4m.pa28_firewall import (
-    firewall_mount_points,
-)
 from powerplants.pa28_181_28_8190001_lycoming_o360_a4m.spec import PA28_ENGINE_MOUNT as EM
 
 SYSTEM_TAG = "engine_mount"
@@ -66,7 +63,7 @@ def pa28_engine_mount_components() -> list[bd.Solid]:
     """Build Piper 66662-14 welded tubular mount, integral nose gear barrel, and 4x Lord J-9613-40 stacks."""
     parts: list[bd.Solid] = []
     ears = {ear.name: ear for ear in A4M_I.DATUMS.dynafocal_ears}
-    fw_pts = {k: bd.Vector(*v) for k, v in firewall_mount_points().items()}
+    fw_pts = {k: bd.Vector(*v) for k, v in H.firewall_mount_points().items()}
 
     cup_od = EM["cup_od"].value
     cup_id = EM["cup_id"].value

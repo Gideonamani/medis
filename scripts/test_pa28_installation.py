@@ -285,13 +285,12 @@ class ArcherIIISpecTests(unittest.TestCase):
 
     def test_the_firewall_sheet_fits_its_own_cowling_and_holds_the_mount(self) -> None:
         from powerplants.pa28_181_28_8190001_lycoming_o360_a4m.archer3_spec import ARCHER3_COWL_CURVES
-        from powerplants.pa28_181_28_8190001_lycoming_o360_a4m.pa28_firewall import firewall_mount_points
 
         two, three = H.ARCHER_II.station(H.AFT_X), H.ARCHER_III.station(H.AFT_X)
         self.assertAlmostEqual(two.half_width, three.half_width, places=1)
         self.assertAlmostEqual(three.bottom_z, ARCHER3_COWL_CURVES["chin_z"][-1][1], places=1)
         for shape in (H.ARCHER_II, H.ARCHER_III):
-            for name, (x, y, z) in firewall_mount_points().items():
+            for name, (x, y, z) in H.firewall_mount_points().items():
                 self.assertGreater(shape.upper_z(x, y), z + 25.0, name)
                 self.assertLess(shape.lower_z(x, y), z - 25.0, name)
 
