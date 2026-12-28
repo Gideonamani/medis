@@ -28,7 +28,9 @@ from powerplants.pa28_181_28_8190001_lycoming_o360_a4m.spec import (
     PA28_COWLING as C,
 )
 
-FIREWALL_X: float = C["firewall_x"].value
+# The firewall leans: its lower edge stands 4.1 in ahead of its upper one. The cowlings end on that plane, and their lofts run
+# on to its aftmost point, the upper edge at `AFT_X`.
+AFT_X: float = C["firewall_x"].value
 NOSE_X: float = C["nose_x"].value
 COWL_SKIN_T: float = C["cowl_skin_t"].value
 COWL_SPLIT_Z: float = C["cowl_split_z"].value
@@ -39,12 +41,42 @@ _THRUST_WL_IN: float = AD["thrust_line_wl_in"].value
 
 def station_to_engine_x(sta_in: float) -> float:
     """Convert Piper PA-28-181 Fuselage Station (inches) to engine-frame X (mm)."""
-    return FIREWALL_X + (_FW_STA_IN - sta_in) * 25.4
+    return AFT_X + (_FW_STA_IN - sta_in) * 25.4
 
 
 def wl_to_engine_z(wl_in: float) -> float:
     """Convert Piper PA-28-181 Water Line (inches) to engine-frame Z (mm)."""
     return (wl_in - _THRUST_WL_IN) * 25.4
+
+
+_FW_TOP_Z: float = C["firewall_top_z"].value
+_FW_RUN: float = station_to_engine_x(AD["lower_cowl_exit_sta_in"].value) - AFT_X
+FIREWALL_LEAN: float = math.atan2(_FW_RUN, _FW_TOP_Z - C["firewall_bot_z"].value)  # radians, lower edge forward
+
+
+def firewall_x_at(z: float) -> float:
+    """X of the firewall's forward face at height Z."""
+    return AFT_X + (_FW_TOP_Z - z) * math.tan(FIREWALL_LEAN)
+
+
+def on_firewall(out: float, y: float, up: float) -> tuple[float, float, float]:
+    """World point `out` mm square off the firewall's forward face, `up` mm along it from the propeller axis's height."""
+    c, s = math.cos(FIREWALL_LEAN), math.sin(FIREWALL_LEAN)
+    return firewall_x_at(0.0) + out * c - up * s, y, out * s + up * c
+
+
+def firewall_frame() -> bd.Location:
+    """Carries a part drawn on an upright firewall at X = 0 to where `on_firewall` puts its points."""
+    import build123d as bd
+
+    return bd.Location((firewall_x_at(0.0), 0.0, 0.0), (0.0, -math.degrees(FIREWALL_LEAN), 0.0))  # xyz-ok: turn about Y
+
+
+def firewall_slab(out0: float, out1: float) -> bd.Solid:
+    """Everything between two planes parallel to the firewall, `out0` and `out1` mm ahead of its forward face."""
+    import build123d as bd
+
+    return bd.Solid.make_box(out1 - out0, 1600.0, 1800.0).moved(bd.Location((out0, -800.0, -900.0))).moved(firewall_frame())
 
 
 @dataclass(frozen=True)
@@ -113,11 +145,11 @@ class CowlShape:
 
     def split_z(self, x: float) -> float:
         """Height of the seam between the two halves, where the section is widest."""
-        return self.split_nose_z + (self.split_aft_z - self.split_nose_z) * (NOSE_X - x) / (NOSE_X - FIREWALL_X)
+        return self.split_nose_z + (self.split_aft_z - self.split_nose_z) * (NOSE_X - x) / (NOSE_X - firewall_x_at(COWL_SPLIT_Z))
 
     def station(self, x: float) -> CowlStation:
         """The cowling's cross-section at X."""
-        x = min(max(x, FIREWALL_X), NOSE_X)
+        x = min(max(x, AFT_X), NOSE_X)
         d = NOSE_X - x
         at = {k: _curve(rows, d) for k, rows in self.curves.items()}
         return CowlStation(
@@ -145,7 +177,7 @@ class CowlShape:
             return _pulled_loft(self, inset)
         stations = [self.station(NOSE_X - d) for d in reversed(self.loft_d)]
         sections = [cowl_section_face(st, inset, samples, at_x=st.x - inset) for st in stations]
-        aft = cowl_section_face(stations[0], inset, samples, at_x=FIREWALL_X - 24.0)
+        aft = cowl_section_face(stations[0], inset, samples, at_x=AFT_X - 40.0)
         return bd.Solid.make_loft([f.outer_wire() for f in (aft, *sections)], ruled=False)
 
     def upper_z(self, x: float, y: float, inset: float = COWL_SKIN_T) -> float:
@@ -245,7 +277,7 @@ def _pulled_loft(shape: CowlShape, inset: float) -> bd.Solid:
     from scipy.interpolate import make_interp_spline
 
     d = [0.0, 6.0, 13.0, 20.0, 25.0, 30.0, 35.0, 39.0, 42.0, 45.0, 48.0, 51.0, 54.0, 57.0, 60.0, 63.0, 67.0, 71.0, 76.0, 82.0, 89.0, 97.0,
-         106.0, 116.0, 127.0, 139.0, 152.0, 166.0, 181.0, 197.0, 215.0, 236.0, 262.0, 295.0, 335.0, 385.0, 450.0, 530.0, 620.0, 720.0, 810.0, 890.0, 945.0, NOSE_X - FIREWALL_X]
+         106.0, 116.0, 127.0, 139.0, 152.0, 166.0, 181.0, 197.0, 215.0, 236.0, 262.0, 295.0, 335.0, 385.0, 450.0, 530.0, 620.0, 720.0, 810.0, 890.0, 945.0, 991.0, NOSE_X - AFT_X]
     s = np.concatenate([np.linspace(0.0, 0.30, 17), np.linspace(0.30, 0.62, 25)[1:], np.linspace(0.62, 1.0, 25)[1:]])
     rows = []
     for k in d:
@@ -264,7 +296,7 @@ def _pulled_loft(shape: CowlShape, inset: float) -> bd.Solid:
         far = np.concatenate([[0.0], np.cumsum(np.hypot(np.diff(ys), np.diff(zs)))])
         y, z = (np.interp(s * far[-1], far, c) for c in (ys, zs))
         rows.append([(shape.pull.x(st.x - inset, b, c, inset) if k else st.x - inset, b, c) for b, c in zip(y, z)])
-    rows.append([(FIREWALL_X - 24.0, b, c) for _, b, c in rows[-1]])
+    rows.append([(AFT_X - 40.0, b, c) for _, b, c in rows[-1]])
     grid = np.array(rows)
     v = np.concatenate([[0.0], np.cumsum(np.maximum(np.linalg.norm(np.diff(grid, axis=0), axis=2).mean(axis=1), 1.0))])
     along = make_interp_spline(v, grid, k=3, axis=0)
@@ -289,7 +321,7 @@ def _pulled_loft(shape: CowlShape, inset: float) -> bd.Solid:
             for j in range(poles.shape[1]):
                 net.SetValue(i + 1, j + 1, gp_Pnt(float(poles[i, j, 0]), side * float(poles[i, j, 1]), float(poles[i, j, 2])))
         faces.append(bd.Face(BRepBuilderAPI_MakeFace(Geom_BSplineSurface(net, kv, ku, mv, mu, 3, 3), 1e-6).Face()))
-    for x in (NOSE_X - inset, FIREWALL_X - 24.0):
+    for x in (NOSE_X - inset, AFT_X - 40.0):
         rim = [e for f in faces for e in f.edges() if abs(e.bounding_box().min.X - x) < 1e-3 and abs(e.bounding_box().max.X - x) < 1e-3]
         faces.append(bd.Face(bd.Wire(rim)))
     solid = bd.Solid(bd.Shell(faces))

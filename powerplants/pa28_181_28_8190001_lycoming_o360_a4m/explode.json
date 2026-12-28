@@ -27,9 +27,9 @@
       "reason": "The O-360-A4M's cylinder 1 induction pipe passes close under the cylinder 3 exhaust port flange."
     },
     {
-      "parts": "^Exhaust__Archer_III_Exhaust_Stack_Cyl2$",
+      "parts": "^Exhaust__35300_002_Exhaust_Stack_Cyl2$",
       "role": "exhaust:cyl2_stack",
-      "reason": "The Archer III's cylinder 2 stack passes under the cylinder 2 induction pipe, as its flange does, and crosses the centre line to the collector."
+      "reason": "The Archer III's cylinder 2 stack passes under the cylinder 2 induction pipe, as its flange does, and runs forward to the front muffler."
     }
   ],
   "lead_mm": [

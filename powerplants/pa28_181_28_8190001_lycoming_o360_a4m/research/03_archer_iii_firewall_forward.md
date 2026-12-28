@@ -15,13 +15,13 @@ Tracking issue: [#589](https://github.com/Gideonamani/medis/issues/589). Builds 
 | Source | Used for |
 |---|---|
 | Owner's photographs `1000292199` (front), `1000292200` (port three-quarter), `1000292201` (starboard three-quarter): one Archer III, Malaysia, 31 July 2013, within 48 seconds | Outer shape, inlets, seam, flank inlet, plugs, fasteners, spinner, paint, end of the tailpipe |
-| Owner's photograph `1000292206`: the same aircraft, starboard, cowling off | Exhaust |
+| Owner's photograph `1000292206`: the same aircraft, starboard, cowling off | Exhaust, heater hoses, place of the firewall ([01](01_pa28_181_powerplant_dossier.md) section 3) |
 | Owner's photographs `1000292202`, `-203`, `-204`, `-205`: Archer IIIs, cowling off | Baffles, front trays, oil cooler, filter box and its hose |
 | Owner's photographs `1000292231`, `-232`, `-233`: a bare cowling, primed, standing on its aft edge | Hollows and bulges, screened inlets, flank inlet, strut slot, arches, oil door, screws |
 | Owner's photographs `1000292234` (lower half) and `1000292235` (upper half) from inside | Ducts behind the inlets, filter housing, moulded stiffeners, hose stub |
 | AOPA, [Piper Archer III (1994)](https://www.aopa.org/news-and-media/all-news/1994/november/pilot/piper-archer-iii) and [The New Piper's Archer III (1998)](https://www.aopa.org/news-and-media/all-news/1998/november/pilot/the-new-pipers-archer-iii) | Round inlets, landing lights moved to the wing tips |
 | Parts listings: [83350-017](https://shop.boeing.com/cpd/bdi_83350-017%3Dpi) lower cowl, [83350-018](https://baspartsales.com/airframe/cowling-cowl-flaps/) upper cowl | Part numbers only |
-| Piper `761-898`, Archer III parts catalogue, revised June 2007, Figs. 19, 40 to 43 and 54 | Part numbers and how the parts connect. Read on 28 December 2026, **after** the geometry was made; section 6 lists what it changes. It has no dimensions |
+| Piper `761-898`, Archer III parts catalogue, revised June 2007, Figs. 19, 40 to 43 and 54 | Part numbers and how the parts connect: exhaust and heater hoses (Figs. 41, 54). It has no dimensions |
 | Owner's photographs `1000292342`, `-346` to `-351`: a bare upper cowling from outside, both sides, the front and inside; `1000292341`: cowling off, starboard | Lean of the firewall edge, oil door, inlet ducts, heater hoses. Received 28 December 2026 |
 | Piper `761-678`, Fig. 41A | **Not read** |
 
@@ -49,7 +49,7 @@ The three outside photographs were taken by one person walking round the nose. T
 | Seam | Through the middle of both inlets | Lower, with draw latches |
 | Fasteners | Quarter-turn, along the seam and firewall edge | External draw latches |
 | Induction air | Flush triangular inlet on the port flank, to a round filter housing moulded into the lower cowling, and a hose to the airbox | Chin scoop and filter |
-| Exhaust | Four stacks into one collector under the starboard cylinders; one tailpipe out at the firewall | Two mufflers; two tailpipes behind the nose, to port |
+| Exhaust | Two mufflers side by side under one flat shroud, their outlets joined into one tailpipe that leaves at the firewall, to starboard | Two mufflers; two tailpipes behind the nose, to port |
 | Oil cooler | Bolted to the port rear baffle | Remote, starboard, fed by a duct |
 | Front baffles | Low trays ahead of the front cylinders | Upright front sheets |
 | Side louvers | None | One each side |
@@ -64,9 +64,20 @@ The lip is not a separate ring. `H.NosePull` draws the skin's own points forward
 
 The clear diameter was measured (27.5 px at 5.0 mm/px), so it was kept when the lip was reshaped. The blend distances, rounded edge and duct length are `reconstructed`.
 
+### The exhaust
+
+Drawn from 761-898 Figs. 41 and 54 for what joins what, and from `1000292206` for where. In that photograph, with its camera solved from the engine, positions are good to about 25 mm.
+
+- **Two mufflers** (85477-002 front, 85477-005 rear) lie side by side across the aircraft under one flat shroud (99568-004 top, 65543-002 bottom). An earlier version of this dossier said one muffler; it had one fore-and-aft collector in the model.
+- **Each takes one stack from either side**: 62230-003 (cylinder 1) and 35300-002 (cylinder 2) the front one, 62232-004 (3) and 62231-005 (4) the rear one.
+- **Outlets** leave the starboard ends, join, and meet the tailpipe 85477-011 at a flange with three sprung bolts (690-091). A clamp (24791-006) and strap (24793-004) hang the pipe from the mount's lower tube. The catalogue lists two straps; one is drawn.
+- **Heater hoses**: 63633-207 brings air from the port flank's larger screened inlet to the shroud. 63633-208 takes hot air to the valve box on the firewall. That the first one starts at the screened inlet is `reconstructed`: the catalogue calls it the air inlet, and the inlet's stub is the only open end near it.
+- **Moved from what was measured**: the front muffler 26 mm forward, the sprung joint 31 mm up and the pipe's end 25 mm up, so that all of it fits between the modelled sump, nose and lower cowling.
+- **Sizes** of mufflers, shroud and stacks are `reconstructed`.
+
 ## 5. Interfaces
 
-- Firewall edge at X -920: the half-width is Piper's. The crown is at 275 (Piper's figure: 324.9) and the belly at -598 (figure: -514), so the 65845-05 sheet is drawn to the Archer III's own outline. The mount's five bolts keep their places and stay inside it.
+- Firewall edge: leaning, upper edge at X -950 ([01](01_pa28_181_powerplant_dossier.md) section 3): the half-width is Piper's. The crown is at 275 (Piper's figure: 324.9) and the belly at -598 (figure: -514), so the 65845-05 sheet is drawn to the Archer III's own outline. The mount's five bolts keep their places and stay inside it.
 - Tailpipe: leaves through the starboard one of two arches in the aft edge of the lower cowling. The nose strut has its own round-ended slot between them.
 - Firewall sheet: a gap for the tailpipe, and the upper beam trimmed to the lower crown.
 - Induction hose: comes off the lower cowling's filter housing, runs inboard above cylinder 4's stack, then down to the airbox's port side.
@@ -75,9 +86,9 @@ The clear diameter was measured (27.5 px at 5.0 mm/px), so it was kept when the 
 ## 6. Unresolved
 
 1. Fig. 41A of 761-678 (section 2).
-2. Two round screened inlets on the port flank: drawn where they are seen. They are 85481-002 and 85238-019 with screens 85481-009 and 85238-021 (Fig. 43, items 19 and 20). Fig. 40 lists an alternator cooling hose, 63633-198, which may be what the hose stub carries; the catalogue does not show it joined, so no hose is drawn.
-3. **Heater ducts: now known, not yet modelled.** Two hoses join the muffler's top shroud (Figs. 41 and 54). 63633-207, listed as the air inlet, brings air in; 63633-208, listed as cabin heat, runs to the heat valve on the firewall. `1000292341` shows hoses there. Neither figure shows how carburettor heat is taken, so that stays open.
-4. **The muffler: known, and the model is wrong.** Fig. 41 shows a muffler (85477-002 and -005) lying across the aircraft under the engine, wrapped by a top shroud 99568-004 and a bottom shroud 65543-002. The four stacks (35300-002, 62231-005, 62230-003, 62232-004) run into its ends. One tailpipe, 85477-011, leaves on the starboard side. The model has a single fore-and-aft collector instead.
+2. Two round screened inlets on the port flank: drawn where they are seen. They are 85481-002 and 85238-019 with screens 85481-009 and 85238-021 (Fig. 43, items 19 and 20). The larger one now feeds the heater hose 63633-207 (section 4). Fig. 40 also lists an alternator cooling hose, 63633-198, which could be what one of them carries instead.
+3. How carburettor heat is taken: no source here shows it, so no hose is drawn.
+4. Length and diameter of the two mufflers, and the second tailpipe strap.
 5. Part numbers now known, not yet in the solids' names: spinner 83349-015, bulkheads 83349-004 (rear) and 83349-014 (front); upper cowling 83350-004 or -018, lower 83350-003 or -017 (before and from 2843082); inlets 85475-008 and -009; baffles 85485, 85486 and 85487; oil cooler 85472-010 or -012; airbox 85474-019; air filter 460-632.
 6. Depth of the flank inlet's ramp, inside of the filter housing, and the depth of the hollows: `reconstructed`.
 7. Firewall section. Piper prints the crown at WL 52.79, 324.9 mm above the thrust line if that line is level at WL 40. The photographs put it about 50 mm lower relative to the propeller's axis, and the belly 84 mm lower than Fig. 6-1's small front view. **A drooping propeller was suspected and is not the explanation** (28 December 2026). The fit was repeated with the axis held at angles from 3 degrees up to 6 degrees down:
@@ -87,17 +98,21 @@ The clear diameter was measured (27.5 px at 5.0 mm/px), so it was kept when the 
    | Misfit, whole fit (lower is better) | 59.7 | 55.1 | 53.1 | 54.5 | 54.8 | 56.2 | 59.2 | 61.8 | 65.0 |
    | Crown against Piper's, mm | -66 | -61 | -52 | -51 | -48 | -50 | -49 | -51 | -57 |
 
-   The best angles are 0 to 1.5 degrees, and the crown stays about 50 mm low at every one. The fit's level line can be trusted: it finds the parked aircraft 5.3 to 5.5 degrees nose-up at those angles, and the Cadet manual's Fig. 2-1 draws the static ground line 5.3 degrees from the waterlines. The seam comes out within about 0.5 degrees of level. The firewall does lean, about 7 degrees: see [01](01_pa28_181_powerplant_dossier.md) section 3. The aircraft photographs cannot show that by themselves (misfit 53.0 upright, 54.8 at 7.2 degrees). The crown and belly heights stay unresolved.
+   The best angles are 0 to 1.5 degrees, and the crown stays about 50 mm low at every one. The fit's level line can be trusted: it finds the parked aircraft 5.3 to 5.5 degrees nose-up at those angles, and the Cadet manual's Fig. 2-1 draws the static ground line 5.3 degrees from the waterlines. The seam comes out within about 0.5 degrees of level. The firewall does lean, and is drawn so: see [01](01_pa28_181_powerplant_dossier.md) section 3. The aircraft photographs cannot show that by themselves (misfit 53.0 upright, 54.8 at 7.2 degrees). The crown and belly heights stay unresolved.
 8. The photographed aircraft's national flag and registration are left off on purpose.
 9. Oil door: photographed at about X -665 with its hinge inboard, while the engine model's filler stands at X -475. One of the two is wrong; the door was drawn where it was measured.
+10. Seen when the finished model was rendered from the solved camera of `1000292206` and set beside it, not yet changed:
+    - The real side baffles are cut out round the rocker covers, which stand through them. The model's are plain sheets.
+    - The heater hoses loop down past the tailpipe with the cowling off, and one is wrapped in foil. The model's take a shorter way above it.
+    - The heat valve box looks lower on the firewall than the model's.
+    - The mount's firewall feet stand nearer the corners ([01](01_pa28_181_powerplant_dossier.md) section 3).
 
-## 7. Checks of 27 December 2026
+## 7. Checks of 28 December 2026
 
-| Check | Result |
-|---|---|
-| Overlaps at rest, cowling against everything | 1,460 nearby pairs, none unintended (over 1 mm³) |
-| Overlaps at rest, airframe parts against each other and the engine | 782 nearby pairs, none unintended |
-| Takedown sweep (`check_explode_paths.py`) | 4,362 pairs: no path, end or rest overlaps; 91 flexible lines pulled past, 8 accepted contacts |
-| Archer II against `main` | All 143 airframe solids identical |
-| Room under the skin | Outer skin to exhaust 12.2 mm at stack 1, to the nearest ignition lead 6.5 mm. The skin itself takes part of that, so the lead is tight |
-| Drive renders | Folder `1N0UDV77hvj0x38q-TU7gK7U2zqVn-9Ln`, the `_v2` files: bare cowling, aircraft and reopened GLB |
+Both Archers, after the firewall was leaned and the Archer III's exhaust rebuilt.
+
+| Check | Archer II | Archer III |
+|---|---|---|
+| Overlaps at rest over 1 mm³, airframe parts against each other and the engine | 2,011 nearby pairs, none unintended | 2,298 nearby pairs; the one found (hose stub against its screen) is fixed and was checked again on its own |
+| Takedown sweep (`check_explode_paths.py`) | Running when this was written | Running when this was written |
+| Reopened GLB | 12 views, 6 close-ups | The same, and one from the solved camera beside `1000292206` |

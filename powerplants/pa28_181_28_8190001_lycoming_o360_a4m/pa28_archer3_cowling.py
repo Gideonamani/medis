@@ -174,6 +174,12 @@ def filter_spigot() -> tuple[bd.Vector, bd.Vector]:
     return end, out
 
 
+def cold_air_stub() -> tuple[bd.Vector, bd.Vector]:
+    """Inner end of the hose stub behind the larger screened inlet, and the direction out of it."""
+    plane = _skin_plane(_v("plug_aft_x"), _v("plug_aft_z"), 1.0)
+    return plane.origin - plane.z_dir * _v("stub_len"), plane.z_dir * -1.0
+
+
 def filter_housing_components() -> list[bd.Solid]:
     """The round housing behind the flush inlet, part of the lower half: it reaches out to the skin round the inlet's
     opening and is closed inboard by a plate with the hose's spigot."""
@@ -215,9 +221,10 @@ def _shell() -> bd.Solid:
     end = _v("exit_x_max") - half
     slot = _box(AFT - 10.0, end, -half, half, -640.0, -380.0).fuse(C.cyl_z(-640.0, -380.0, 2.0 * half, end, 0.0)).solid()
     y0, y1, top = _v("arch_y_in"), _v("arch_y_out"), _v("arch_x")
+    lip = H.firewall_x_at(SHAPE.station(top).bottom_z)  # the skin's lower edge
     arches = []
     for side in (1.0, -1.0):
-        run = [(AFT - 10.0, side * y0), (AFT, side * y0), (top - 45.0, side * (y0 + 32.0)), (top, side * 0.5 * (y0 + y1)), (top - 45.0, side * (y1 - 32.0)), (AFT, side * y1), (AFT - 10.0, side * y1)]
+        run = [(AFT - 10.0, side * y0), (lip, side * y0), (top - 45.0, side * (y0 + 32.0)), (top, side * 0.5 * (y0 + y1)), (top - 45.0, side * (y1 - 32.0)), (lip, side * y1), (AFT - 10.0, side * y1)]
         edge = bd.Edge.make_spline([bd.Vector(*p) for p in run[1:-1]])
         lines = [bd.Edge.make_line(run[0], run[1]), edge, bd.Edge.make_line(run[-2], run[-1]), bd.Edge.make_line(run[-1], run[0])]
         plan = bd.make_face(bd.Wire(lines))
@@ -241,7 +248,10 @@ def pa28_archer3_cowling_components() -> list[bd.Solid]:
     """Build both halves of the Archer III cowling with everything that comes off with them."""
     shell = _shell()
     door = oil_door_parts(_skin, SHAPE.upper_z, OIL_DOOR)
-    trim = (H.FIREWALL_X, FWD + 40.0)
+    trim = (AFT, FWD + 40.0)
+    ahead = H.firewall_slab(0.0, 1300.0)  # both halves end on the leaning firewall
+    shell = _meet(shell, ahead)
+    seam_aft = H.firewall_x_at(H.COWL_SPLIT_Z) + 30.0
     upper = _meet(shell.cut(_oil_door_outline(1.2, OIL_DOOR)), _strip(*trim, 0.0, 700.0))
     upper = upper.fuse(_duct(1.0), _duct(-1.0), *_ribs(True))
     lower = _meet(shell, _strip(*trim, -700.0, -1.0))
@@ -249,8 +259,8 @@ def pa28_archer3_cowling_components() -> list[bd.Solid]:
     # the seam's inner strip, fixed to the lower half, that the upper half's fasteners turn into
     strips = []
     for side in (1.0, -1.0):
-        strip = _meet(_strip(H.FIREWALL_X + 30.0, -40.0, -26.0, 24.0), _box(H.FIREWALL_X, 0.0, *sorted((side * 330.0, side * 700.0)), -300.0, 200.0))
-        strip = _band(strip, -SKIN - 2.6, -SKIN - 0.1).fuse(_band(_meet(strip, _strip(H.FIREWALL_X + 30.0, -40.0, -26.0, -5.0)), -SKIN - 2.6, -SKIN + 0.4))
+        strip = _meet(_strip(seam_aft, -40.0, -26.0, 24.0), _box(AFT, 0.0, *sorted((side * 330.0, side * 700.0)), -300.0, 200.0))
+        strip = _band(strip, -SKIN - 2.6, -SKIN - 0.1).fuse(_band(_meet(strip, _strip(seam_aft, -40.0, -26.0, -5.0)), -SKIN - 2.6, -SKIN + 0.4))
         strips.append(strip.cut(_inlet(side)[0]))
     lower = lower.fuse(*strips, *_ribs(False))
 
@@ -268,10 +278,10 @@ def pa28_archer3_cowling_components() -> list[bd.Solid]:
         outline = [(x, z + base) for x, z in rows] + [(x - (height if i == 0 else 0.0), z + base + height) for i, (x, z) in reversed(list(enumerate(rows)))]
         for i, (tag, side) in enumerate((("LH", 1.0), ("RH", -1.0))):
             stripe = _across(outline, *sorted((side * 300.0, side * 700.0)))
-            stripe = _meet(stripe, _strip(H.FIREWALL_X, 0.0, -300.0, -1.2))
+            stripe = _meet(_meet(stripe, _strip(AFT, 0.0, -300.0, -1.2)), ahead)
             band = _band(stripe, -1.6, 0.3)
             creams[i] = creams[i].cut(band)
-            band = band.cut(*[_prism(_skin_plane(H.FIREWALL_X + 13.0, z, side), bd.Circle(9.0), -0.5, 14.0) for z in A3.ARCHER3_FIREWALL_SCREWS_Z[:1]])
+            band = band.cut(*[_prism(_skin_plane(H.firewall_x_at(z) + 13.0, z, side), bd.Circle(9.0), -0.5, 14.0) for z in A3.ARCHER3_FIREWALL_SCREWS_Z[:1]])
             parts.append(with_role(styled(_panelled(band), f"Livery_{name}_Stripe_{tag}", STRIPE_COLORS[name]), "cowl_lower"))
     plugs = []
     for k in ("fwd", "aft"):
@@ -281,8 +291,10 @@ def pa28_archer3_cowling_components() -> list[bd.Solid]:
         screen = _band(disc, -SKIN, 0.4)
         if k == "aft":  # its hose stub, inside, clear of the screen
             r_in = 0.5 * _v("plug_aft_dia")
-            stub = _prism(plane, bd.Circle(r_in + 6.0), -SKIN - 5.0, -SKIN + 0.4).fuse(_prism(plane, bd.Circle(r_in), -_v("stub_len"), -SKIN))
-            lower = lower.fuse(stub.cut(_prism(plane, bd.Circle(r_in - 2.5), -80.0, 14.0)).cut(screen))
+            # a collar round the screen's rim, and the tube that starts just behind it
+            collar = _prism(plane, bd.Circle(r_in + 6.0) - bd.Circle(r_in), -SKIN - 11.0, -SKIN + 0.4)
+            tube = _prism(plane, bd.Circle(r_in + 0.5) - bd.Circle(r_in - 2.5), -_v("stub_len"), -SKIN - 8.0)  # the skin curves over the screen
+            lower = lower.fuse(collar.fuse(tube))
         plugs.append(with_role(styled(screen, f"Port_Flank_Screened_Inlet_{k.title()}", SCREEN_BROWN), "cowl_lower"))
 
     parts = [
@@ -299,7 +311,7 @@ def pa28_archer3_cowling_components() -> list[bd.Solid]:
             head = _fastener(_skin_plane(x, SHAPE.split_z(x) + 11.0, side))
             parts.append(with_role(styled(head, f"Cowl_Seam_Fastener_{tag}_{k}", LATCH_STEEL), "cowl_upper"))
         for k, z in enumerate(A3.ARCHER3_FIREWALL_SCREWS_Z, 1):
-            head = _fastener(_skin_plane(H.FIREWALL_X + 13.0, z, side), r=8.0)
+            head = _fastener(_skin_plane(H.firewall_x_at(z) + 13.0, z, side), r=8.0)
             parts.append(with_role(styled(head, f"Cowl_Firewall_Fastener_{tag}_{k}", LATCH_STEEL), "cowl_lower"))
     return [*parts, *filter_housing_components()]
 

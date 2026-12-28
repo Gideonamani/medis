@@ -367,7 +367,25 @@
     },
     {
       "a": "Exhaust__Archer_III_Cyl",
-      "b": "Exhaust__Archer_III_Exhaust_Stack_",
+      "b": "Exhaust__62230_003_Exhaust_Stack",
+      "max_mm3": 400,
+      "reason": "Archer III: stacks welded into their port flanges"
+    },
+    {
+      "a": "Exhaust__Archer_III_Cyl",
+      "b": "Exhaust__35300_002_Exhaust_Stack",
+      "max_mm3": 400,
+      "reason": "Archer III: stacks welded into their port flanges"
+    },
+    {
+      "a": "Exhaust__Archer_III_Cyl",
+      "b": "Exhaust__62232_004_Exhaust_Stack",
+      "max_mm3": 400,
+      "reason": "Archer III: stacks welded into their port flanges"
+    },
+    {
+      "a": "Exhaust__Archer_III_Cyl",
+      "b": "Exhaust__62231_005_Exhaust_Stack",
       "max_mm3": 400,
       "reason": "Archer III: stacks welded into their port flanges"
     },
@@ -378,7 +396,25 @@
       "reason": "Archer III: exhaust port studs through the unbored holes of the flanges"
     },
     {
-      "a": "Exhaust__Archer_III_Exhaust_Stack_",
+      "a": "Exhaust__62230_003_Exhaust_Stack",
+      "b": "Cylinder_",
+      "max_mm3": 15,
+      "reason": "Archer III: the same studs graze the weld end of the stacks"
+    },
+    {
+      "a": "Exhaust__35300_002_Exhaust_Stack",
+      "b": "Cylinder_",
+      "max_mm3": 15,
+      "reason": "Archer III: the same studs graze the weld end of the stacks"
+    },
+    {
+      "a": "Exhaust__62232_004_Exhaust_Stack",
+      "b": "Cylinder_",
+      "max_mm3": 15,
+      "reason": "Archer III: the same studs graze the weld end of the stacks"
+    },
+    {
+      "a": "Exhaust__62231_005_Exhaust_Stack",
       "b": "Cylinder_",
       "max_mm3": 15,
       "reason": "Archer III: the same studs graze the weld end of the stacks"

@@ -45,25 +45,27 @@ All CAD geometry is built in the **Lycoming O-360-A4M engine world frame** (mill
 The **Piper PA-28-181 airframe frame** uses Fuselage Station (`STA`, inches aft of datum `78.4 in` ahead of wing leading-edge break), Butt Line (`BL`, inches from centerline), and Water Line (`WL`, inches above datum `20.5 in` below cabin floor at rear wing spar; MM Fig. 6-3, 1B22–1B23):
 
 - **Thrust line**: `WL 40.00`, `BL 0.00` (`documented`, MM Fig. 6-3 p. 2, 1B23) -> **`Z_engine = 0.0 mm`, `Y_engine = 0.0 mm`**.
-- **Longitudinal registration**: Anchoring Piper `STA 48.60` (firewall plane) at **`FIREWALL_X = -920.0 mm`** (`derived`) produces:
-  `X_engine(STA) = -920.0 + (48.60 - STA) * 25.4`
-  Check against five independent documented Piper datums:
-  1. **Propeller blade plane (`STA 7.00`, MM Fig. 6-3)**: `X(7.00) = +136.64 mm`. Independent axial stack from `O-360-A4M` `X_PROP_FLANGE_FRONT (+56.00)` + `LW-16064` land (`+7.08`) + `SPM8S5` spacer (`+31.75`) + `65803-03` aft bulkhead (`+2.40`) + half `76EM8S5` hub (`+44.45`) = **`+141.68 mm`**, 5.0 mm ahead. It was +134.68 mm until the four-cylinder engines' flange and ring support were corrected ([#602](https://github.com/Gideonamani/medis/issues/602)). `FIREWALL_X` had been chosen with the old stack in view, so it is good to about 5 mm; it was not moved.
-  2. **Oil sump 8 qt CG (`STA 27.50`, TCDS 2A13 p. 21)**: `X(27.50) = -384.06 mm` — sits cleanly inside the `78915` sump oil reservoir well (`X ∈ [-506, -60] mm`).
-  3. **Nose wheel axle (`STA 30.99`, MM Fig. 6-3)**: `X(30.99) = -472.71 mm` — with the integral oleo barrel mounted aft of the lower dynafocal ears (`X ≈ -560 mm`) and raked slightly forward down to ground level.
-  4. **Lower cowling aft edge (`STA 44.50`, MM Fig. 6-3)**: `X(44.50) = -815.86 mm` — the firewall seam leans, so the lower cowling ends there while the upper one runs to the firewall. Only cooling air leaves here: the Archer II's tailpipes leave just behind the nose (section 5). A single pipe at the firewall is the Archer III (IPC Fig. 41A).
-  5. **Engine mount length (`66662-14`)**: Dynafocal ears (`X = -486.5 mm`) to firewall (`X = -920.0 mm`) = `433.5 mm` (`17.07 in`), leaving `~200 mm` of firewall-forward bay aft of the Slick magnetos/vacuum pump for the remote oil cooler (`18622-00`), SCAT ducts, heater valve box, fuel strainer, and electric boost pump.
+- **The firewall leans, bottom edge forward.** Its upper edge (`STA 48.60`) stands at `X = -950 mm`, it crosses the propeller axis at `-910 mm`, and its lower edge (`STA 44.50`) is at `-846 mm`:
+  `X_engine(STA) = -950.0 + (48.60 - STA) * 25.4`
 
-**Open question on the first check.** In Fig. 6-3 the arrow of `STA 7.00` points to the cowling's lip and the spinner's aft edge, not to the blades. Read that way (lip at `X = +71 mm`, spinner's aft edge at `+81 mm`) the firewall would be at about `X = -976` to `-986 mm`, some 60 mm further aft, and the oil arm (`STA 27.50`) would fall at about `X = -440` to `-450 mm`, the middle of the sump instead of its front. The mount and firewall hang on this, so it is left as it was here. #602 moved the propeller flange but does not settle this.
+### How the firewall was placed (28 December 2026)
 
-**The firewall leans; the propeller axis is close to level (28 December 2026).** Not yet in the model, which has an upright firewall at `X = -920 mm`.
+- **Lean, 7.1 degrees (`derived`).** The Cadet and Dakota manuals (761-829 section 2; 761-681 Chapter 6) both say in words that station 0 is 44.5 in ahead of the *lower* edge of the firewall. Their figures draw one straight seam from there up to the foot of the windshield. The Archer's Fig. 6-3 lists the same `STA 44.50` and puts the top at `STA 48.60`, `WL 52.79`, so the bottom edge is 4.1 in (104 mm) ahead of the top. The small drawings measure 5.6 and 5.9 degrees (Cadet) and 8.1 (Dakota). A bare Archer III upper cowling standing on its firewall edge (`1000292348`, `1000292349`) gives 5.5 to 7.5.
+- **Position, `X = -950 mm` at the top (`measured`).** The owner's photograph `1000292206` shows an Archer III's engine bay from starboard. Its camera was solved from the engine itself, which stands at known coordinates, and the firewall was then read in that frame. It crosses the propeller axis at X -910, and between -896 and -921 when each point is left out in turn. The two Archers share the mount's family, engine and airframe stations, so both use it.
+- **Two readings of the drawing disagree with it by about 35 mm.** `STA 7.00` in Fig. 6-3 points to the cowling's lip and the spinner's aft edge. Set on the lip (`X = +71`) it puts the firewall's top at -986 and the axis crossing at -945. The photograph rules that out by more than its scatter, so `STA 7.00` now falls at `X = +107`, between the lip and the blades. **Unresolved:** either the drawing's arrow is loose or the cowling's nose is drawn short. A tape measurement from the propeller flange to the firewall settles it.
+- **The photograph alone would like more lean.** With the lean free it fits best at 10 to 12.6 degrees. The documented 7.1 was kept, because the photograph sees the firewall at a shallow angle.
+- **Before this**, the model had an upright firewall at X -920.
+- **Propeller axis.** Level, `reconstructed`. The spinner outlines in the drawings slope 1.5 to 3.6 degrees down but are only a few millimetres long on the page; the photograph fit gives 0 to 1.5. `WL 40.00` points to the spinner's tip, so it fixes the height there and not the direction.
 
-- **Lean, about 7 degrees, bottom forward (`derived`).** The Cadet and Dakota manuals (761-829 section 2; 761-681 Chapter 6) both say in words that station 0 is 44.5 in ahead of the *lower* edge of the firewall. Their figures draw one straight seam from there up to the foot of the windshield. The Archer's Fig. 6-3 lists the same `STA 44.50` and puts the top at `STA 48.60`, `WL 52.79`, so the bottom edge is 4.1 in (104 mm) ahead of the top. Over the model's 839 mm firewall that is 7.1 degrees. The small drawings measure 5.6 and 5.9 (Cadet) and 8.1 (Dakota).
-- **The same on a real Archer III (`measured`).** A bare upper cowling stands on its firewall edge in the owner's photographs `1000292348` and `1000292349`. Its seam is 5.0 to 7.1 degrees off square with that edge, depending on the lens assumed. The seam itself is within about 0.5 degrees of level ([03](03_archer_iii_firewall_forward.md) section 6), so the lean is 5.5 to 7.5 degrees.
-- **Propeller axis.** The spinner outlines in the drawings slope 1.5 to 3.6 degrees down, but each spinner is only a few millimetres long on the page. The photograph fit gives 0 to 1.5 degrees. No Piper text read here states an angle. The level axis stays, `reconstructed`.
-- **`WL 40.00`** points to the spinner's tip, so it fixes the height there, not the direction of the axis.
-- **`STA 7.00` is the cowling's lip.** The Dakota and Cadet plan views point to the cowling's front edge, and the Cadet's side view gives `STA 7.08` there. That supports the reading in the open question above. With the lip at `X = +71 mm`, a leaning firewall would stand at about `X = -986 mm` at the top, `-945 mm` at the propeller axis and `-881 mm` at the bottom. Today's upright plane at `-920 mm` lies between them.
-- **To change together:** the firewall, the engine mount's five firewall feet, both cowlings' aft edges and everything fixed to the firewall.
+Other stations with this registration:
+
+| Datum | Falls at X | Against the model |
+|---|---|---|
+| Oil, `STA 27.50` (TCDS 2A13 p. 21) | -414 | Inside the sump (-557 to -309) |
+| Nose wheel axle, `STA 30.99` (Fig. 6-3) | -503 | Below the raked strut |
+| Lower cowling's aft edge, `STA 44.50` | -846 | The leaning firewall's lower edge |
+
+**The mount's feet are probably too close together (open).** The same photograph puts the upper ones at about Y ±450, Z 115 and the lower at about Y ±360, Z -480 to -548. The model has ±342 / 198 and ±296 / -388, read from a photograph of the bare mount. The heights are uncertain, so nothing was moved.
 
 ## 4. Evidence-Tagged Key Dimensions
 
@@ -75,7 +77,7 @@ The **Piper PA-28-181 airframe frame** uses Fuselage Station (`STA`, inches aft 
 | Propeller bolt diameter & BCD | 0.500 / 4.750 | 12.70 / 120.65 | `documented` | Lycoming `SI-1098Q` Table 1 & 2 (O-360-A4M) | Solid crank `13B47134`, `LW-18818-S`/`18819-S` |
 | Spinner base diameter (`65805-00`) | 14.30 | 363.2 | `measured` | Piper MM Fig. 6-1 3-view (300 dpi, 6.05 mm/px) | 60 px centered stroke |
 | Spinner dome length (`65805-00`) | 14.30 | 363.2 | `measured` | Piper MM Fig. 6-1 side view (6.49 mm/px) | 56 px tip-to-base |
-| Fuselage firewall station | STA 48.60 | X = -920.0 | `derived` | MM Fig. 6-3 (1B23) registered to prop stack | Upper/vertical firewall plane |
+| Firewall upper edge | STA 48.60 | X = -950.0 | `measured` | `1000292206`, camera solved from the engine; MM Fig. 6-3 (1B23) for the station | Leans 7.1° (`derived`), lower edge `STA 44.50` at X = -846 |
 | Cowling top crown at firewall | WL 52.79 (+12.79) | Z = +324.9 | `documented` | MM Fig. 6-3 (`WL 52.79 - WL 40.00`) | Confirmed on 3-view (`+324 mm`) |
 | Cowling half-width at firewall | 21.30 | 541.0 | `measured` | MM Fig. 6-1 front view & Fig. 6-3 (`BL 19.73–22.25`) | Flat-sided Cherokee fuselage cross-section |
 | Cowling nosebowl half-width | 16.60 | 421.6 | `documented` | MM Fig. 6-3 top view (`BL 16.60`) | Confirmed on 3-view front (`433 mm` outer) |
@@ -106,7 +108,7 @@ The **Piper PA-28-181 airframe frame** uses Fuselage Station (`STA`, inches aft 
 
 ## 6. Unresolved / Open Measurements
 
-1. Exact internal jig coordinates of the five `66662-14` firewall mounting bolts (Piper drawing `66662` is not public; firewall bolt pattern is `reconstructed` from IPC Fig. 8, Fig. 20, and the `66662-14` hardware photo).
+1. Distance from the propeller flange to the firewall, and exact internal jig coordinates of the five `66662-14` firewall mounting bolts (Piper drawing `66662` is not public; firewall bolt pattern is `reconstructed` from IPC Fig. 8, Fig. 20, and the `66662-14` hardware photo).
 2. Exact Sensenich `76EM8S5-0-62` blade chord/thickness loft table (pitch angle at 30 in station derived from 62 in geometric pitch; planform and airfoil thickness are `reconstructed`).
 3. Exact Piper `65805-00` spinner bulkhead flange radii and `62922-02`/`62988-05` fiberglass mold loft stations (calibrated from Piper MM Fig. 6-1 300 dpi three-view and Fig. 6-3 station/butt-line/waterline references).
 4. The cowling's chin is up to 30 mm deeper than Piper's side view and the light stands further out of the jaw than in the photographs, because the mufflers behind them are `reconstructed`: a square-on view of the `65540-02` exhaust would settle all three.

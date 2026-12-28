@@ -1,6 +1,6 @@
 """Piper PA-28-181 Archer II (28-8190001) Stainless Steel Firewall (65845-05) & Firewall Hardware.
 
-Models the vertical stainless-steel firewall at `X = -920.0 mm` (Piper STA 48.60, IPC Fig. 8-2
+Models the stainless-steel firewall, leaning 7.1 degrees with its lower edge forward (Piper STA 48.60 at the top, 44.50 at the bottom, IPC Fig. 8-2
 `65845-05`), perimeter cowl flange, five engine-mount bolt doubler pads (four corners + top-center
 5th bolt per MM 32-20-00 p. 6 and IPC Fig. 20), structural stiffener channels, and the key
 firewall-mounted airframe accessories documented in MM Ch. 12, 21, and 28:
@@ -33,33 +33,31 @@ GASCOLATOR_ALUM = "#8f98a2"
 BOOST_PUMP_BODY = "#37414d"
 RESERVOIR_ALUM = "#c7cfd6"
 
-FIREWALL_FWD_X: float = FW["firewall_x"].value
-FIREWALL_AFT_X: float = FIREWALL_FWD_X - FW["sheet_t"].value
+
+
+# (name, Y, height up the firewall) of the five engine-mount bolts
+_MOUNT_POINTS: tuple[tuple[str, float, float], ...] = (
+    ("upper_left", FW["pad_upper_y"].value, FW["pad_upper_z"].value),
+    ("upper_right", -FW["pad_upper_y"].value, FW["pad_upper_z"].value),
+    ("upper_center", 0.0, FW["pad_center_z"].value),
+    ("lower_left", FW["pad_lower_y"].value, FW["pad_lower_z"].value),
+    ("lower_right", -FW["pad_lower_y"].value, FW["pad_lower_z"].value),
+)
 
 
 def firewall_mount_points() -> dict[str, tuple[float, float, float]]:
     """The five 66662-14 engine-mount attachment bolt points on the forward firewall face."""
-    x = FIREWALL_FWD_X
-    uy, uz = FW["pad_upper_y"].value, FW["pad_upper_z"].value
-    ly, lz = FW["pad_lower_y"].value, FW["pad_lower_z"].value
-    cz = FW["pad_center_z"].value
-    return {
-        "upper_left": (x, uy, uz),
-        "upper_right": (x, -uy, uz),
-        "upper_center": (x, 0.0, cz),
-        "lower_left": (x, ly, lz),
-        "lower_right": (x, -ly, lz),
-    }
+    return {name: H.on_firewall(0.0, y, z) for name, y, z in _MOUNT_POINTS}
 
 
 def heater_box_inlet_port() -> tuple[float, float, float]:
     """Forward inlet collar center of the 65545-00 cabin-heat valve box on the starboard lower firewall."""
-    return (FIREWALL_FWD_X + 76.0, FW["heater_box_y"].value, FW["heater_box_z"].value)
+    return H.on_firewall(76.0, FW["heater_box_y"].value, FW["heater_box_z"].value)
 
 
 def boost_pump_outlet_port() -> tuple[float, float, float]:
     """Forward outlet fitting center of the firewall-mounted electric boost pump (port lower-mid)."""
-    return (FIREWALL_FWD_X + 95.0, FW["boost_pump_y"].value, FW["boost_pump_z"].value)
+    return H.on_firewall(95.0, FW["boost_pump_y"].value, FW["boost_pump_z"].value)
 
 
 def _box(x0: float, x1: float, y0: float, y1: float, z0: float, z1: float) -> bd.Solid:
@@ -72,7 +70,7 @@ def _tailpipe_gap() -> bd.Solid:
     half = 0.5 * A3E["tailpipe_od"].value + A3E["firewall_gap"].value
     # the pipe still falls and moves outboard between the firewall and its end
     y0, y1, z1 = y - half, y + half + 6.0, z + half + 24.0
-    gap = _box(FIREWALL_AFT_X - 60.0, FIREWALL_FWD_X + 10.0, y0, y1, z - 80.0, z1)
+    gap = _box(H.AFT_X, H.firewall_x_at(z - 80.0) + 10.0, y0, y1, z - 80.0, z1)
     return bd.fillet(gap.edges().filter_by(bd.Axis.X).sort_by(bd.Axis.Z)[-2:], 0.8 * half).solid()
 
 
@@ -80,79 +78,58 @@ def _tailpipe_gap() -> bd.Solid:
 def pa28_firewall_components(variant: str = "archer2") -> list[bd.Solid]:
     """Build the Piper 65845-05 stainless firewall, mount doublers, and firewall-mounted units."""
     parts: list[bd.Solid] = []
-    st_fw = H.SHAPES[variant].station(FIREWALL_FWD_X)
+    skin = H.SHAPES[variant].loft
+    sheet_t = FW["sheet_t"].value
+    frame = H.firewall_frame()  # the units below are drawn on an upright firewall at X = 0, then leaned with it
 
-    # 1. Main stainless firewall bulkhead plate matching cowling inner profile at STA 48.60
+    def add(part: bd.Shape, label: str, color) -> None:
+        parts.append(with_role(styled(single_solid(part, label), label, color), "firewall"))
+
+    # 1. Main stainless bulkhead sheet: the cowling's inside, cut on the firewall plane
     past_pipe = _tailpipe_gap() if variant == "archer3" else None
-    face_fw = H.cowl_section_face(st_fw, inset=H.COWL_SKIN_T + 1.0, samples=48)
-    sheet = single_solid(
-        bd.Solid.extrude(face_fw, bd.Vector(-FW["sheet_t"].value, 0.0, 0.0)),
-        "65845-05 sheet",
-    )
-    if past_pipe:
-        sheet = single_solid(sheet.cut(past_pipe), "firewall sheet past the tailpipe")
-    parts.append(with_role(styled(sheet, "65845_05_Firewall_Stainless_Plate", FIREWALL_STAINLESS), "firewall"))
+    trim = lambda part: part.cut(past_pipe) if past_pipe else part  # noqa: E731
+    sheet = single_solid(skin(H.COWL_SKIN_T + 1.0, 48).intersect(H.firewall_slab(-sheet_t, 0.0)), "firewall sheet")
+    add(trim(sheet), "65845_05_Firewall_Stainless_Plate", FIREWALL_STAINLESS)
 
     # 2. Perimeter cowl attachment flange seated flush against aft face of stainless plate
-    face_outer = H.cowl_section_face(st_fw, inset=H.COWL_SKIN_T + 0.5, samples=48)
-    face_inner = H.cowl_section_face(st_fw, inset=H.COWL_SKIN_T + 16.0, samples=48)
-    sheet_t = FW["sheet_t"].value
-    flange_outer = bd.Solid.extrude(face_outer, bd.Vector(-FW["flange_depth"].value, 0.0, 0.0)).moved(
-        bd.Location((-sheet_t, 0.0, 0.0))
-    )
-    flange_shift = 2.0 - sheet_t
-    flange_inner = bd.Solid.extrude(face_inner, bd.Vector(-FW["flange_depth"].value - 4.0, 0.0, 0.0)).moved(
-        bd.Location((flange_shift, 0.0, 0.0))
-    )
-    flange = single_solid(flange_outer.cut(flange_inner), "65845-05 perimeter flange")
-    if past_pipe:
-        flange = single_solid(flange.cut(past_pipe), "perimeter flange past the tailpipe")
-    parts.append(with_role(styled(flange, "65845_05_Firewall_Perimeter_Flange", FIREWALL_DOUBLER), "firewall"))
+    inside = skin(H.COWL_SKIN_T + 16.0, 48)
+    rim = skin(H.COWL_SKIN_T + 0.5, 48).intersect(H.firewall_slab(-sheet_t - FW["flange_depth"].value, -sheet_t))
+    flange = single_solid(rim, "firewall rim").cut(inside)
+    add(trim(flange), "65845_05_Firewall_Perimeter_Flange", FIREWALL_DOUBLER)
 
-    # 3. Structural horizontal stiffener beam across upper firewall (IPC Fig. 8-5 `67266-02`)
-    beam = _box(FIREWALL_AFT_X - 18.0, FIREWALL_AFT_X, -380.0, 380.0, 175.0, 240.0)
-    if variant == "archer3":  # its corners follow the lower crown
-        beam = single_solid(beam.intersect(bd.Solid.extrude(face_inner, bd.Axis.X.direction * -60.0)), "upper beam")
-    parts.append(with_role(styled(beam, "67266_02_Firewall_Upper_Beam", FIREWALL_DOUBLER), "firewall"))
+    # 3. Structural horizontal stiffener beam across upper firewall (IPC Fig. 8-5 `67266-02`); its corners follow the crown
+    beam = _box(-sheet_t - 18.0, -sheet_t, -380.0, 380.0, 175.0, 240.0).moved(frame)
+    add(beam.intersect(inside), "67266_02_Firewall_Upper_Beam", FIREWALL_DOUBLER)
 
     # 4. Five engine mount firewall attach doubler pads (forward face) & AN6 bolts
     bolt_d = FW["mount_bolt_dia"].value
-    for name, (px, py, pz) in firewall_mount_points().items():
-        pad = C.cyl_x(px, px + 4.0, 44.0, py, pz)
-        parts.append(with_role(styled(pad, f"65845_Mount_Pad_{name}", FIREWALL_DOUBLER), "firewall"))
-        bolt = C.cyl_x(px - sheet_t - 12.0, px + 30.0, bolt_d, py, pz)
-        parts.append(with_role(styled(bolt, f"AN6_Firewall_Mount_Bolt_{name}", Palette.FASTENER_CADMIUM), "firewall"))
+    for name, py, pz in _MOUNT_POINTS:
+        add(C.cyl_x(0.0, 4.0, 44.0, py, pz).moved(frame), f"65845_Mount_Pad_{name}", FIREWALL_DOUBLER)
+        bolt = C.cyl_x(-sheet_t - 12.0, 30.0, bolt_d, py, pz).moved(frame)
+        add(bolt, f"AN6_Firewall_Mount_Bolt_{name}", Palette.FASTENER_CADMIUM)
 
     # 5. Starboard-lower 65545-00 cabin-heat distributor valve box (IPC Fig. 54-5)
     hy, hz = FW["heater_box_y"].value, FW["heater_box_z"].value
-    hbox = _box(FIREWALL_FWD_X, FIREWALL_FWD_X + 58.0, hy - 55.0, hy + 55.0, hz - 48.0, hz + 48.0)
-    hcollar = C.cyl_x(FIREWALL_FWD_X + 55.0, FIREWALL_FWD_X + 86.0, 76.2, hy, hz)
-    heater = single_solid(hbox.fuse(hcollar), "65545-00 heater box")
-    parts.append(with_role(styled(heater, "65545_00_Cabin_Heat_Valve_Box", HEATER_BOX_ALUM), "firewall"))
+    heater = _box(0.0, 58.0, hy - 55.0, hy + 55.0, hz - 48.0, hz + 48.0).fuse(C.cyl_x(55.0, 86.0, 76.2, hy, hz))
+    add(heater.moved(frame), "65545_00_Cabin_Heat_Valve_Box", HEATER_BOX_ALUM)
 
-    # 6. Port-lower fuel strainer / gascolator bowl (MM Ch. 28)
+    # 6. Port-lower fuel strainer / gascolator (MM Ch. 28): its bowl hangs plumb from a head square to the firewall
     gy, gz = FW["gascolator_y"].value, FW["gascolator_z"].value
-    gx = FIREWALL_FWD_X + 54.0
-    g_head = _box(FIREWALL_FWD_X, gx + 28.0, gy - 32.0, gy + 32.0, gz + 12.0, gz + 48.0)
-    g_bowl = C.cyl_z(gz - 54.0, gz + 16.0, 58.0, gx, gy)
-    gasc = single_solid(g_head.fuse(g_bowl), "fuel strainer")
-    parts.append(with_role(styled(gasc, "PA28_Fuel_Strainer_Gascolator", GASCOLATOR_ALUM), "firewall"))
+    gx, _, g0 = H.on_firewall(54.0, gy, gz)
+    head = _box(0.0, 82.0, gy - 32.0, gy + 32.0, gz + 12.0, gz + 48.0).moved(frame)
+    add(head.fuse(C.cyl_z(g0 - 54.0, g0 + 24.0, 58.0, gx, gy)), "PA28_Fuel_Strainer_Gascolator", GASCOLATOR_ALUM)
 
     # 7. Port lower-mid electric auxiliary fuel boost pump (MM Ch. 28)
     by, bz = FW["boost_pump_y"].value, FW["boost_pump_z"].value
-    pump_mount = _box(FIREWALL_FWD_X, FIREWALL_FWD_X + 26.0, by - 28.0, by + 28.0, bz - 24.0, bz + 24.0)
-    pump_body = C.cyl_x(FIREWALL_FWD_X + 22.0, FIREWALL_FWD_X + 102.0, 56.0, by, bz)
-    pump = single_solid(pump_mount.fuse(pump_body), "electric boost pump")
-    parts.append(with_role(styled(pump, "PA28_Electric_Fuel_Boost_Pump", BOOST_PUMP_BODY), "firewall"))
+    pump = _box(0.0, 26.0, by - 28.0, by + 28.0, bz - 24.0, bz + 24.0).fuse(C.cyl_x(22.0, 102.0, 56.0, by, bz))
+    add(pump.moved(frame), "PA28_Electric_Fuel_Boost_Pump", BOOST_PUMP_BODY)
 
-    # 8. Port-upper hydraulic brake fluid reservoir (MM Ch. 12)
+    # 8. Port-upper hydraulic brake fluid reservoir (MM Ch. 12), plumb on its bracket
     ry, rz = FW["brake_res_y"].value, FW["brake_res_z"].value
-    rx = FIREWALL_FWD_X + 46.0
-    res_body = C.cyl_z(rz - 52.0, rz + 52.0, 62.0, rx, ry)
-    res_cap = C.cyl_z(rz + 50.0, rz + 66.0, 26.0, rx, ry)
-    res_brkt = _box(FIREWALL_FWD_X, rx - 18.0, ry - 26.0, ry + 26.0, rz - 28.0, rz + 28.0)
-    res = single_solid(res_body.fuse(res_cap).fuse(res_brkt), "brake reservoir")
-    parts.append(with_role(styled(res, "PA28_Brake_Fluid_Reservoir", RESERVOIR_ALUM), "firewall"))
+    rx, _, r0 = H.on_firewall(46.0, ry, rz)
+    bracket = _box(0.0, 28.0, ry - 26.0, ry + 26.0, rz - 28.0, rz + 28.0).moved(frame)
+    res = C.cyl_z(r0 - 52.0, r0 + 52.0, 62.0, rx, ry).fuse(C.cyl_z(r0 + 50.0, r0 + 66.0, 26.0, rx, ry)).fuse(bracket)
+    add(res, "PA28_Brake_Fluid_Reservoir", RESERVOIR_ALUM)
 
     return parts
 

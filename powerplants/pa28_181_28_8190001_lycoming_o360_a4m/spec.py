@@ -40,7 +40,7 @@ _SI1098 = "Lycoming SI-1098Q Tables 1 & 2 (O-360-A4M solid crank 1/2 in prop fla
 
 PA28_AIRFRAME_DATUMS: dict[str, Claim] = {
     "firewall_sta_in": scalar_claim("firewall_sta_in", 48.60, "in", D, f"{_MM6} Fig. 6-3 p. 2 (1B23): vertical firewall seam STA 48.60"),
-    "lower_cowl_exit_sta_in": scalar_claim("lower_cowl_exit_sta_in", 44.50, "in", D, f"{_MM6} Fig. 6-3 p. 2 (1B23): lower cowl aft lip STA 44.50"),
+    "lower_cowl_exit_sta_in": scalar_claim("lower_cowl_exit_sta_in", 44.50, "in", D, f"{_MM6} Fig. 6-3 p. 2 (1B23): lower cowl aft lip STA 44.50; in 761-829 and 761-681, the lower edge of the firewall"),
     "nose_gear_sta_in": scalar_claim("nose_gear_sta_in", 30.99, "in", D, f"{_MM6} Fig. 6-3 p. 2 (1B23): nose wheel axle STA 30.99"),
     "oil_sump_arm_sta_in": scalar_claim("oil_sump_arm_sta_in", 27.50, "in", D, f"{_TCDS}: oil capacity 8 qt at STA +27.5"),
     "prop_plane_sta_in": scalar_claim("prop_plane_sta_in", 7.00, "in", D, f"{_MM6} Fig. 6-3 p. 1-2 (1B22-1B23): forward nose/prop station STA 7.00"),
@@ -49,9 +49,9 @@ PA28_AIRFRAME_DATUMS: dict[str, Claim] = {
     "nose_half_width_bl_in": scalar_claim("nose_half_width_bl_in", 16.60, "in", D, f"{_MM6} Fig. 6-3 p. 1 (1B22): forward cowl cheek BL 16.60"),
     "firewall_x": mm_claim(
         "firewall_x",
-        -920.0,
-        DRV,
-        "Registers Piper STA 48.60 so STA 7.00 (+136.6 mm) stands within 6 mm of Sensenich 76EM8S5 blade center (+141.7 mm, issue #602) and STA 27.5 (-384.1 mm) sits in the O-360-A4M oil sump",
+        -950.0,
+        M,
+        "Upper edge of the leaning firewall (STA 48.60). Its edge crosses the propeller axis at X -910 (-900 to -920) in the owner's photograph 1000292206, its camera solved from the engine; Piper's STA 7.00 on the cowling's lip would put it 35 mm further aft (dossier 01 section 3)",
     ),
 }
 
@@ -163,8 +163,8 @@ PA28_COWLING: dict[str, Claim] = {
 #     100 mm, so that the reconstructed mufflers and airbox fit, and by 12 mm at 34 mm, where the starter's nose stands (#602).
 #   n_upper, n_lower (superellipse exponents) and the hood's crease: fitted by eye to MM Fig. 6-1 and the photographs.
 PA28_COWL_CURVES: dict[str, tuple[tuple[float, float], ...]] = {
-    "half_width": ((0.0, 408.0), (70.0, 420.0), (224.0, 456.0), (424.0, 488.0), (624.0, 510.0), (824.0, 527.0), (991.0, 535.0)),
-    "crown_z": ((0.0, 210.0), (84.0, 224.0), (224.0, 243.0), (424.0, 267.0), (624.0, 289.0), (824.0, 309.0), (991.0, 324.9)),
+    "half_width": ((0.0, 408.0), (70.0, 420.0), (224.0, 456.0), (424.0, 488.0), (624.0, 510.0), (824.0, 527.0), (1021.0, 535.0)),
+    "crown_z": ((0.0, 210.0), (84.0, 224.0), (224.0, 243.0), (424.0, 267.0), (624.0, 289.0), (824.0, 309.0), (1021.0, 324.9)),
     "chin_z": ((0.0, -100.0), (12.0, -146.0), (34.0, -198.0), (73.0, -266.0), (137.0, -350.0), (196.0, -408.0), (243.0, -450.0),
                (302.0, -476.0), (413.0, -496.0), (560.0, -501.0), (991.0, -514.0)),
     "n_upper": ((0.0, 2.3), (125.0, 3.1), (250.0, 3.4), (991.0, 3.05)),
@@ -174,7 +174,7 @@ PA28_COWL_CURVES: dict[str, tuple[tuple[float, float], ...]] = {
 }
 # Where the lofted skin is sectioned: close together round the nose radius, then every 100 to 160 mm.
 PA28_COWL_LOFT_D: tuple[float, ...] = (0.0, 3.0, 8.0, 16.0, 28.0, 44.0, 64.0, 88.0, 116.0, 148.0, 178.0, 206.0, 232.0, 262.0, 300.0, 350.0,
-                                       413.0, 490.0, 580.0, 690.0, 820.0, 930.0, 991.0)
+                                       413.0, 490.0, 580.0, 690.0, 820.0, 930.0, 991.0, 1021.0)
 
 PA28_FIREWALL: dict[str, Claim] = {
     "firewall_x": PA28_AIRFRAME_DATUMS["firewall_x"],

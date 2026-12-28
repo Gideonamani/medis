@@ -42,9 +42,9 @@ SEAL_BLACK = "#22262b"
 
 SKIN = H.COWL_SKIN_T
 STRIPE = (-2.4, 0.4)  # the stripes are inlaid: mm in and out from the outer skin
-PANEL_X = (-830.0, -740.0, -650.0, -560.0, -480.0, -400.0, -330.0, -270.0, -220.0, -180.0, -145.0, -110.0, -80.0, -50.0, -20.0,
+PANEL_X = (-905.0, -830.0, -740.0, -650.0, -560.0, -480.0, -400.0, -330.0, -270.0, -220.0, -180.0, -145.0, -110.0, -80.0, -50.0, -20.0,
            5.0, 30.0, 50.0)
-AFT = H.FIREWALL_X - 20.0
+AFT = H.AFT_X - 20.0
 FWD = H.NOSE_X + 30.0
 
 
@@ -343,16 +343,16 @@ def pa28_cowling_components() -> list[bd.Solid]:
     lower = _meet(shell, _box(AFT, FWD, -700.0, 700.0, -650.0, split - 1.2))
     # everything on the flanks is built on the starboard side and mirrored
     both = lambda solid: (("RH", solid), ("LH", solid.mirror(bd.Plane.XZ)))  # noqa: E731
+    ahead = H.firewall_slab(0.0, 1300.0)  # both halves end on the leaning firewall
     stripes, trim_parts = [], []
     for name, z0, z1, color in (("Blue", split + 18.0, split + 64.0, TRIM_BLUE), ("Gold", split + 6.0, split + 15.0, TRIM_GOLD)):
-        stripes.append(_band(_box(H.FIREWALL_X, H.NOSE_X - 92.0, -620.0, -220.0, z0, z1), *STRIPE))
+        stripes.append(_band(_meet(_box(AFT, H.NOSE_X - 92.0, -620.0, -220.0, z0, z1), ahead), *STRIPE))
         for side, strip in both(stripes[-1]):
             trim_parts.append(with_role(styled(_panelled(strip), f"Livery_{name}_Stripe_{side}", color), "cowl_upper"))
     upper = upper.cut(*stripes, *[s.mirror(bd.Plane.XZ) for s in stripes])
-    trim = _box(H.FIREWALL_X, FWD, -700.0, 700.0, -650.0, 600.0)
     parts = [
-        with_role(styled(_panelled(single_solid(upper.intersect(trim), "62922-02 upper cowl")), "62922_02_Upper_Cowling", COWL_WHITE), "cowl_upper"),
-        with_role(styled(_panelled(single_solid(lower.intersect(trim), "62988-05 lower cowl")), "62988_05_Lower_Cowling", COWL_WHITE), "cowl_lower"),
+        with_role(styled(_panelled(single_solid(upper.intersect(ahead), "62922-02 upper cowl")), "62922_02_Upper_Cowling", COWL_WHITE), "cowl_upper"),
+        with_role(styled(_panelled(single_solid(lower.intersect(ahead), "62988-05 lower cowl")), "62988_05_Lower_Cowling", COWL_WHITE), "cowl_lower"),
         *trim_parts,
     ]
 
@@ -365,8 +365,8 @@ def pa28_cowling_components() -> list[bd.Solid]:
                 parts.append(with_role(styled(copy, f"{label}_{side}_{pos.title()}", LATCH_STEEL), role))
     for side, panel in both(louver):
         parts.append(with_role(styled(panel, f"65151_00_Lower_Cowl_Louver_{side}", COWL_WHITE), "cowl_lower"))
-    for k, z in enumerate((-150.0, -225.0, -300.0, -372.0, -432.0), 1):
-        head = _band(_prism(_skin_plane(H.FIREWALL_X + 13.0, z, -1.0), bd.Circle(6.5), -20.0, 20.0), 0.0, 2.4)
+    for k, z in enumerate((-176.0, -240.0, -306.0, -372.0, -432.0), 1):
+        head = _band(_prism(_skin_plane(H.firewall_x_at(z) + 13.0, z, -1.0), bd.Circle(6.5), -20.0, 20.0), 0.0, 2.4)
         for side, screw in both(head):
             parts.append(with_role(styled(screw, f"MS35207_264_Cowl_Screw_{side}_{k}", LATCH_STEEL), "cowl_lower"))
     x1 = _v("belly_exit_x_max") + 24.0

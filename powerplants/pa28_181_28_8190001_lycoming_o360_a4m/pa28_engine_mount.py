@@ -24,8 +24,8 @@ from core.materials import Palette
 from core.part_roles import with_role
 from engines.lycoming_o360_a4m import interfaces as A4M_I
 from powerplants.geometry import single_solid, styled, sweep
+from powerplants.pa28_181_28_8190001_lycoming_o360_a4m import pa28_housing_datums as H
 from powerplants.pa28_181_28_8190001_lycoming_o360_a4m.pa28_firewall import (
-    FIREWALL_FWD_X,
     firewall_mount_points,
 )
 from powerplants.pa28_181_28_8190001_lycoming_o360_a4m.spec import PA28_ENGINE_MOUNT as EM
@@ -88,14 +88,13 @@ def pa28_engine_mount_components() -> list[bd.Solid]:
         cup_centers[name] = _aft_pt(ear, s_cup)
 
     # 2. Five firewall attach sleeves (stand proud forward of firewall plane)
+    off = bd.Vector(*H.on_firewall(1.0, 0.0, 0.0)) - bd.Vector(*H.on_firewall(0.0, 0.0, 0.0))  # square off the firewall
     sleeves: list[bd.Solid] = []
     fw_anchors: dict[str, bd.Vector] = {}
     for name, pt in fw_pts.items():
-        slv = C.cyl_x(FIREWALL_FWD_X + 4.0, FIREWALL_FWD_X + 26.0, 32.0, pt.Y, pt.Z).cut(
-            C.cyl_x(FIREWALL_FWD_X + 2.0, FIREWALL_FWD_X + 28.0, 10.5, pt.Y, pt.Z)
-        )
+        slv = C.cyl_along(pt + off * 4.0, pt + off * 26.0, 32.0).cut(C.cyl_along(pt + off * 2.0, pt + off * 28.0, 10.5))
         sleeves.append(single_solid(slv, f"fw_sleeve_{name}"))
-        fw_anchors[name] = bd.Vector(FIREWALL_FWD_X + 18.0, pt.Y, pt.Z)
+        fw_anchors[name] = pt + off * 18.0
 
     # 3. Integral raked nose landing gear oleo barrel (IPC Fig. 20 & 66662-14 photo)
     oleo_top = bd.Vector(EM["oleo_barrel_x_top"].value, 0.0, EM["oleo_barrel_z_top"].value)

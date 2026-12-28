@@ -255,7 +255,7 @@ def pa28_plumbing_components() -> list[bd.Solid]:
 
     # 6. 62980-00 / 63913-42 Engine crankcase breather tube routing aft & down clear of mount struts
     br_start = bd.Vector(A4M_I.X_ACCESSORY_BACK - 18.0, 128.0, 92.0)
-    br_x_aft = br_start.X - 245.0
+    br_x_aft = br_start.X - 170.0  # ahead of the fuel strainer
     br_wire = filleted_wire(
         [
             br_start,

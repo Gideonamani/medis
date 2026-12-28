@@ -232,7 +232,8 @@ def pa28_oil_cooler_components() -> list[bd.Solid]:
 
     # 3. Two 62938-00 oil cooler mounting brackets tying cooler back toward firewall/mount zone
     for tag, dz in (("Upper", 0.35 * ch), ("Lower", -0.35 * ch)):
-        brkt = _box(H.FIREWALL_X + 4.0, cx - 0.5 * cd, cy - 0.5 * cw - 12.0, cy - 0.5 * cw + 6.0, cz + dz - 10.0, cz + dz + 10.0)
+        brkt = _box(H.AFT_X, cx - 0.5 * cd, cy - 0.5 * cw - 12.0, cy - 0.5 * cw + 6.0, cz + dz - 10.0, cz + dz + 10.0)
+        brkt = single_solid(brkt.intersect(H.firewall_slab(4.0, 600.0)), "oil cooler bracket")
         parts.append(with_role(styled(brkt, f"62938_00_Oil_Cooler_Bracket_{tag}", SHROUD_ALUM), "baffles", "right"))
 
     # 4. Two AN823-8D anodized blue elbow fittings on the inboard (+Y) side tank
