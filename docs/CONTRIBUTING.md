@@ -228,6 +228,14 @@ A family has dozens of engines made of mostly the same parts. A check that costs
 
 A new gate over parts or pairs takes a `remember` argument and does the same. Test it as `scripts/test_proofs.py` does: a planted fault must be found with a warm store.
 
+
+## A part that fails only now and then
+
+The CAD versions are the same here and on GitHub (`requirements.lock`), and the runners' system is pinned in the workflows. A part that is a valid solid in one run
+and not in the next is drawn too close to the edge: faces that lie on one another, or miss by a tenth of a millimetre, leave the result to the rounding. Do not just
+run it again. Nudge its sizes by 1e-6 to 1e-3 mm a few dozen times, and if some builds break, redraw it so that parts overlap clearly: turn stacked rings as one
+profile, and end a boss well inside a face or well outside it. `scripts/test_plane_power_frames.py` is an example; the old drawing broke 7 times in 60 (#658).
+
 ## Long-running jobs
 
 Geometry work here is slow: the C172P installation takes about 8 minutes to build and a routing study can take an hour. An agent's foreground command that outlives the tool's time limit is moved to a tracked background task, and that task is killed after 30 minutes. A job killed that way loses everything it held in memory, and a pipe such as `| grep` holds back all its output until the job ends. The #71 muffler study lost a 40-minute run like this.

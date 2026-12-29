@@ -10,7 +10,7 @@ import itertools
 import math
 import re
 
-from web_system_flows import _sphere_triangles, _tube_mesh_data
+from web_meshes import _sphere_triangles, _tube_mesh_data
 
 CLIP = "operating-cycle"
 FPS = 8

@@ -14,8 +14,7 @@ ALTERNATOR = Accessory(
     title="Plane-Power 10-1051 alternator",
     issue=107,
     build="accessories.plane_power_10_1051.geometry:build_alternator",
-    sources=("accessories/plane_power_10_1051/geometry.py",
-             "engines/lycoming_io320_b1a/subassemblies/rsa_5ad1.py"),
+    sources=("accessories/plane_power_10_1051/geometry.py",),
     groups=(
         (_PP_ROTOR, "rotor", "Rotor, fans and pulley"),
         (r"^(laminated_stator_core|stator_winding_packet_)", "stator", "Stator"),

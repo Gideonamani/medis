@@ -374,6 +374,8 @@ class Freshness(unittest.TestCase):
         paths = fresh.watched_paths("lycoming-o320-d2j", {})
         self.assertIn("engines/lycoming_o320_d2j/", paths)
         self.assertIn("scripts/bake_engine_web_release.py", paths)
+        self.assertIn("core/part_roles.py", paths)
+        self.assertNotIn("core/vbelt.py", paths, "a shared file it does not import")
         self.assertNotIn("scripts/bake_c172p_installation_story.py", paths)
         self.assertIn("powerplants/c172p_17274010_lycoming_o320_d2j/",
                       fresh.watched_paths("c172p-o320-d2j-installation", {}))
@@ -406,6 +408,36 @@ class Freshness(unittest.TestCase):
             self.assertEqual(count(), 0)
             commit("part.py", "a = 2\n")
             self.assertEqual(count(), 1)
+
+    def test_an_accessory_does_not_watch_the_engines(self):
+        """The accessory bake once drew its flow marks through the engines' script, and so watched two whole engines."""
+        for accessory in ("champion-rem38e-spark-plug", "plane-power-10-1051-alternator"):
+            paths = fresh.watched_paths(accessory, {})
+            self.assertEqual([p for p in paths if p.startswith(("engines/", "powerplants/", "families/"))], [], accessory)
+
+    def test_a_new_module_nobody_imports_leaves_a_model_current(self):
+        with TemporaryDirectory() as tmp:
+            run = lambda *a: subprocess.run(["git", "-C", tmp, *a], check=True, capture_output=True, text=True).stdout.strip()
+            run("init", "-q")
+            run("config", "user.email", "test@example.invalid")
+            run("config", "user.name", "test")
+            Path(tmp, "core").mkdir()
+
+            def commit(name, text):
+                Path(tmp, "core", name).write_text(text)
+                run("add", "-A")
+                run("commit", "-q", "-m", name)
+
+            commit("part.py", "a = 1\n")
+            base = run("rev-parse", "HEAD")
+            with patch.object(fresh, "ROOT", Path(tmp)):
+                behind = lambda: len(fresh.commits_behind(["core/", "core/part.py"], base, "HEAD"))
+                commit("belt.py", "b = 1\n")
+                self.assertEqual(behind(), 0)
+                commit("sizes.json", "{}\n")
+                self.assertEqual(behind(), 1, "a data file any module there may read")
+                commit("part.py", "a = 2\n")
+                self.assertEqual(behind(), 2)
 
     def test_a_model_with_no_bake_watches_its_source_path(self):
         self.assertEqual(fresh.watched_paths("x", {"sourcePath": "engines/lycoming_io320_b1a/"}),

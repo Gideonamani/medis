@@ -337,7 +337,7 @@ def bake(accessory: Accessory, name: str, out: Path, check_path: bool = True) ->
     import build123d as bd
 
     sys.path.insert(0, str(ROOT / "scripts"))
-    from bake_web_motion import Bake, digest, pack_glb
+    from web_glb_writer import GlbBake, digest, pack_glb
     from accessory_story import story_contract, story_tracks
     from export_web import optimize
     from verify_4212_export import verify
@@ -367,7 +367,7 @@ def bake(accessory: Accessory, name: str, out: Path, check_path: bool = True) ->
     doc = {"asset": {"version": "2.0", "generator": "MEDIS scripts/bake_accessory.py"}, "buffers": [{}],
            "scenes": [{"nodes": []}], "scene": 0, "nodes": [], "meshes": [], "bufferViews": [], "accessors": [],
            "animations": []}
-    model = Bake.for_existing_document(doc, bytearray(), [])
+    model = GlbBake.for_existing_document(doc, bytearray(), [])
     group_ids = []
     for part_name, shape, rgb in parts:
         linear = [c ** 2.2 for c in rgb]

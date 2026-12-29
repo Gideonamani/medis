@@ -10,9 +10,9 @@ A model's published commit is its `sourceCommit` in preview-lab/registry/models.
 short hash at the end of its `revision` (`rev-2026.12.13-882710c`). The files it depends on are:
 
 - for a model `scripts/bake_preview_model.py` can bake: the static import closure of its bake
-  (`ci_checks.check_closure`), widened to the project folder of every module in it
-  (`engines/<engine>`, `powerplants/<installation>`, ...) because those modules read data files
-  beside them;
+  (`ci_checks.check_closure`), file by file, and the data files (all but `.py`) of the project folder
+  or package each module sits in (`engines/<engine>/`, `core/`, ...), because modules read those
+  beside them. A new module in a folder makes no model stale until something the model runs imports it;
   for an engine baked into a family part library, also the files that build the library (`LIBRARY_BAKE`);
 - for any other model: its `sourcePath`.
 
@@ -43,7 +43,9 @@ PROJECT_ROOTS = ("engines", "powerplants", "families", "components", "accessorie
 # Files under watched paths that no bake reads: Markdown, and the Drive manifests that record where earlier bakes
 # were archived (ci_checks.NO_CAD skips both too). Without the manifests here, recording a bake's Drive IDs makes
 # the model look behind and starts a rebake of unchanged models, which would need recording again.
-NOT_BAKE_INPUTS = (":(exclude)*.md", ":(exclude)*drive_manifest.json")
+# The catalogue figures (`ipc/`) are drawn by the Preview Lab, from the published model.
+NOT_BAKE_INPUTS = (":(exclude)*.md", ":(exclude)*drive_manifest.json", ":(exclude,glob)engines/*/ipc/**")
+DATA_ONLY = (":(exclude)*.py",)
 # What turns the members of a family part library into its published files. bake_preview_model.py imports these only
 # inside its functions, so the import closure misses them, and a change to them alone left the library as it was.
 LIBRARY_BAKE = ("scripts/family_library.py", "scripts/glb_instancing.py", "scripts/web_finishes.py",
@@ -65,6 +67,7 @@ def published_commit(entry: dict) -> str | None:
 
 
 def watched_paths(model_id: str, entry: dict) -> list[str]:
+    """The files a model's bake reads. For a model baked here, an entry that ends in / stands for that folder's data files."""
     baker = BAKERS.get(model_id)
     if baker is None:
         return [entry["sourcePath"]] if entry.get("sourcePath") else []
@@ -73,16 +76,25 @@ def watched_paths(model_id: str, entry: dict) -> list[str]:
     paths: set[str] = set()
     for file in ci_checks.check_closure(check):
         rel = file.relative_to(ROOT)
-        if rel.parts[0] in PROJECT_ROOTS:
-            # A project folder whole (its modules read data files beside them); a top-level __init__ alone.
-            paths.add(str(Path(*rel.parts[:2])) + "/" if len(rel.parts) > 2 else str(rel))
-        elif rel.parts[0] == "scripts":
-            paths.add(str(rel))
-        else:
+        paths.add(str(rel))
+        if rel.parts[0] in PROJECT_ROOTS and len(rel.parts) > 2:
+            paths.add(str(Path(*rel.parts[:2])) + "/")
+        elif rel.parts[0] not in (*PROJECT_ROOTS, "scripts"):
             paths.add(rel.parts[0] + "/")
     if library_of(model_id):
         paths.update(LIBRARY_BAKE)
     return sorted(paths)
+
+
+def commits_behind(paths: list[str], commit: str, head: str, baked: bool = True) -> list[str]:
+    """The commits on `head`'s first-parent line since `commit` that touch these files, newest first."""
+    folders = [p for p in paths if p.endswith("/")]
+    groups = [([p for p in paths if p not in folders], ()), (folders, DATA_ONLY if baked else ())]
+    found: set[str] = set()
+    for specs, but in groups:
+        if specs:
+            found.update(git("rev-list", "--first-parent", f"{commit}..{head}", "--", *specs, *NOT_BAKE_INPUTS, *but).stdout.split())
+    return [c for c in git("rev-list", "--first-parent", f"{commit}..{head}").stdout.split() if c in found] if found else []
 
 
 def report(registry: dict, head: str = "HEAD") -> list[dict]:
@@ -96,9 +108,9 @@ def report(registry: dict, head: str = "HEAD") -> list[dict]:
         if commit is None or not paths:
             row.update(state="unknown", behind=None, latest=None)
         else:
-            spec = [*paths, *NOT_BAKE_INPUTS]
-            behind = int(git("rev-list", "--count", "--first-parent", f"{commit}..{head}", "--", *spec).stdout.strip() or 0)
-            latest = git("log", "-1", "--first-parent", "--format=%h %cs %s", f"{commit}..{head}", "--", *spec).stdout.strip() or None
+            commits = commits_behind(paths, commit, head, baked=model_id in BAKERS)
+            behind = len(commits)
+            latest = git("log", "-1", "--format=%h %cs %s", commits[0]).stdout.strip() if commits else None
             row.update(state="behind" if behind else "current", behind=behind, latest=latest)
         rows.append(row)
     return rows

@@ -24,6 +24,7 @@ LUGS = ((-70, -16, 12), (69, 24, 9))
 CLOSING_AXES = tuple((60 * x / math.hypot(x, y), 60 * y / math.hypot(x, y)) for x, y, _ in LUGS)
 CLOSING_STUD_OD = 6
 CLOSING_CLEARANCE = 6.5
+BOSS_SET_IN = 0.8     # illustrative: a closing stud's boss ends this far inside the frame's faces
 
 
 def profile(points):
@@ -56,29 +57,32 @@ def mounting_ear(x, y, z, boss_diameter, front):
 
 
 def frame(front):
+    """One end frame. The wall, end face and bearing boss are turned as one shape, and nothing joined to it shares a face with it: drawn as
+    stacked rings with bosses 0.15 mm under the end face, it was now and then not a valid solid (issue #658)."""
     z = 45 if front else 8
-    body = ring(CASE_OD, 109, z, 34)
-    end_z = z + 31 if front else z
-    end = ring(CASE_OD, 23, end_z, 3)
-    for angle in range(0, 360, 24):
+    outer, wall, bore = CASE_OD / 2, 109 / 2, 23 / 2
+    if front:      # open to the rear; the boss stands on the end face
+        end_z = z + 31
+        cup = [(wall, z), (outer, z), (outer, z + 34), (21, z + 34), (21, z + 40), (17.5, z + 40), (17.5, z + 34), (bore, z + 34), (bore, end_z), (wall, end_z)]
+    else:
+        end_z = z
+        cup = [(wall, z + 34), (outer, z + 34), (outer, z), (21, z), (21, z - 5), (17.5, z - 5), (17.5, z), (bore, z), (bore, z + 3), (wall, z + 3)]
+    body = profile(cup)
+    for angle in range(0, 360, 24):      # before the ears and bosses, which stay whole
         placement = bd.Rot(Z=angle)
-        body -= placement * (bd.Pos(60, 0, z + 16) * bd.Box(21, 10, 18))
-        end -= placement * (bd.Pos(46, 0, end_z + 1.5) * bd.Box(17, 8, 5))
-    body += end
-    boss = ring(42, 35, end_z + 3 if front else end_z - 5, 6)
-    body += boss
+        window, vent = bd.Pos(60, 0, z + 16) * bd.Box(21, 10, 18), bd.Pos(46, 0, end_z + 1.5) * bd.Box(17, 8, 5)
+        body -= placement * window
+        body -= placement * vent
     for index, (x, y, _) in enumerate(LUGS):
         # Share the lug axis but use separate cast ears at each end frame.
         ear_z = z + (22 if front else 6)
         boss_dia = 25 if index == 0 else 23
         body += mounting_ear(x, y, ear_z, boss_dia, front)
     for x, y in CLOSING_AXES:
-        location = bd.Pos(x, y)
-        clearance = cylinder(CLOSING_CLEARANCE, z - 2, 38)
-        body -= location * clearance
-        boss = cylinder(21, z + 0.15, 33.7)
-        boss = bd.fillet(boss.edges().filter_by(bd.GeomType.CIRCLE), radius=1.4)
-        body += location * (boss - clearance)
+        boss = cylinder(21, z + BOSS_SET_IN, 34 - 2 * BOSS_SET_IN)
+        body += bd.Pos(x, y) * bd.fillet(boss.edges().filter_by(bd.GeomType.CIRCLE), radius=1.4)
+    for x, y in CLOSING_AXES:
+        body -= bd.Pos(x, y) * cylinder(CLOSING_CLEARANCE, z - 8, 50)
     for x, y, hole in LUGS:
         body -= bd.Pos(x, y) * cylinder(hole, z - 1, 40)
     return body

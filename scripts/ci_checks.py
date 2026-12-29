@@ -233,7 +233,7 @@ CHECKS: tuple[Check, ...] = (
     Check("pa30-part-roles", (PY, "scripts/check_installation_roles.py", "pa30-io320-b1a-left"), "cad", shard="c172p-livery"),
     Check("c172p-cowl-shape", (PY, "scripts/check_c172p_cowl_shape.py", "--out", "{out}/c172p_cowl_shape"), "cad", shard="c172p-part2"),
     Check("c172p-livery", (PY, "scripts/check_c172p_livery.py", "{out}/c172p_livery.json"), "cad", shard="c172p-livery"),
-    Check("web-export-smoke", (PY, "scripts/export_web.py", "smoke", "--out", "{out}/web_export"), "node"),
+    Check("web-export-smoke", (PY, "scripts/export_web_smoke.py", "--out", "{out}/web_export"), "node"),
     Check("motion-inspector", (PY, "scripts/check_motion_inspector.py"), "node"),
     Check("tappet-pushrod-fit", (PY, "scripts/check_tappet_pushrod_fit.py", "--output", "{out}/tappet_pushrod_fit.json"), "cad"),
     Check(
