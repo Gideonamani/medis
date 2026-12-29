@@ -4312,7 +4312,7 @@
         "landing_url": null,
         "download_url": null,
         "retrieved": "2026-12-29",
-        "provenance": "Written by the owner's research agent"
+        "provenance": "Written by the owner's research agent and uploaded by the owner; a source address is not recorded"
       },
       "file": {
         "name": "MEDIS_Hartzell_ALX-8521LS_Research_Dossier.pdf",
@@ -4476,7 +4476,7 @@
       ],
       "source": {
         "landing_url": null,
-        "download_url": null,
+        "download_url": "https://hartzell.aero/wp-content/uploads/2014/10/ES_016_RevA.pdf",
         "retrieved": "2026-12-29",
         "provenance": "Fetched by the owner's research agent; the title page and contents match the publication named"
       },
@@ -4509,7 +4509,7 @@
       ],
       "source": {
         "landing_url": null,
-        "download_url": null,
+        "download_url": "https://hartzell.aero/wp-content/uploads/2014/10/ES_017_RevA.pdf",
         "retrieved": "2026-12-29",
         "provenance": "Fetched by the owner's research agent; the title page and contents match the publication named"
       },
@@ -4536,13 +4536,13 @@
       "kind": "service-bulletin",
       "edition": "Revision A, 28 April 2003",
       "applicability": "ALE, ALT, ALU, ALX, ALY, ALZ and ANG series, ES-4032, ES-4039",
-      "purpose": "Which older alternator numbers the ALX-8521LS replaces.",
+      "purpose": "Which older alternator part numbers the ALX-8521LS replaces on this engine.",
       "supports": [
         "lycoming_o540_a4e5"
       ],
       "source": {
         "landing_url": null,
-        "download_url": null,
+        "download_url": "https://hartzell.aero/wp-content/uploads/2014/10/ES_018_RevA.pdf",
         "retrieved": "2026-12-29",
         "provenance": "Fetched by the owner's research agent; the title page and contents match the publication named"
       },

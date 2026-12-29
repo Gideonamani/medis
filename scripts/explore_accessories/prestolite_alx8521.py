@@ -213,7 +213,7 @@ def _story() -> Story:
     whole = (r"rotor_shaft|slip_ring_[12]|drive_bearing_ball_\d|rear_bearing_needle_\d\d|phase_lead_\w|neutral_lead|positive_diode_\w|negative_diode_\w|eyelet_\w+|"
              r"rectifier_plate|(output|aux)_(stud|nut|washer)|field_(terminal|nut)_\d|brush_\d|brush_spring_\d")
     return Story(
-        system_id="charging",
+        system_id="electrical",
         label="How it works",
         description="A small current makes the rotor a magnet, the belt spins it inside three windings, and six diodes turn what they make into one-way current.",
         solid=rf"^({whole}|{_ROTOR}|stator_\w+|brush_holder|fan_\w+|pulley_36B19484)$",
