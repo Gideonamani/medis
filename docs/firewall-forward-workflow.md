@@ -7,6 +7,8 @@
 
 ## Installation workflow
 
+Before step 1, open a copy of [the groundwork checklist](installation-groundwork.md). It holds the configuration sheet, the evidence each part needs and where it is filed.
+
 1. **Lock configuration before tracing.** Record engine dash model, actual airframe serial, configuration effectivity, rotation and physical options or STCs. Anchor component variations in the OEM IPC, installation dimensions in service/shop drawings, and the inspection sequence in the aircraft maintenance manual. Use the [research protocol](../skills/engine-component-research/SKILL.md) to retrieve and verify the applicable editions. A registry record identifies the aircraft and helps choose effectivity.
 2. **Use two coordinate frames.** Preserve the engine prop axis and case datum. Establish the aircraft firewall, forward cowl plane and thrust-line orientation independently. Register the engine through its mount-hole or isolator coordinates. Store interface faces, axes, hardware datum offsets and tolerances with evidence. A photographed firewall alone cannot give its position along the thrust line.
 3. **Share interfaces first.** Carry over a converged cylinder station, prop flange, gasket, fastener or other common component only after checking its evidence and mating surfaces. Refactor parametrically on dimensions demonstrated to be common. Tag exterior meshes reused for study, and keep unlike part identities and stock options visible.

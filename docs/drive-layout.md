@@ -8,6 +8,21 @@ The rule for choosing a folder: **file by the source of the evidence and the sco
 - A single accessory or part variant goes under `Component_Library/`.
 - A study that compares designs across engines (mount types, propeller attachments, pistons) goes under `Studies/<Topic>/`, matching `studies/<topic>/` in the repository.
 
+### Which reference folder
+
+Evidence goes in `Reference/`. What we make from it (renders, exports, comparisons) goes in the other folders. Inside `Reference/`, ask **what the fact depends on**, in this order:
+
+| Ask | Folder | Example |
+|---|---|---|
+| 1. Does the maker of one accessory publish it? | `Accessory makers/` | Hartzell's propeller manual, a magneto parts list |
+| 2. Does it carry an aircraft part number, or change with the airframe or its serial number? | `Airframe/<aircraft>/` | Piper's parts catalogue, the aircraft's type certificate, engine mount, cowling, exhaust, oil cooler brackets, a photo of the engine bay |
+| 3. Is it true of the engine on any aircraft? | `Lycoming/`, or the engine maker's folder | Lycoming's parts catalogue, a bare crankcase, a cylinder hold-down plate, even when the photo came from a Comanche |
+
+- **One home for each file.** If two folders could use it, file it once and let the other side's checklist or register entry point to it. A copy kept in the owner's wider manuals library is named under `also_at`.
+- **Extracts sit beside the book they came from**, stay under 8 MB, and carry the document number and subject in the name: `PA24_752-464_Powerplant.pdf`.
+- **New photographs go in one labelled file per subject**, with the source, the aircraft and the limits of each photo. The older `Research_Photos` folders stay as they are.
+- What an installation needs, and which file answers it, is in its [groundwork checklist](installation-groundwork.md).
+
 ```text
 MEDIS/                                           1GrCqNphvxalx5ckXIOEJApEjdh9tuZ5_
   Reference/                                            1o-Nyqmr86STIdSe8VASCbqCYnyPBfS1e  publications, each in references/register.json
@@ -16,6 +31,7 @@ MEDIS/                                           1GrCqNphvxalx5ckXIOEJApEjdh9tuZ
       Piper PA-30/                                      1KUQabRw_c0zAhmhNMfF6wZ3ojXNmE0q2
       Cessna 172P/                                      1ev3Eb63VmFelmnwxwQY9QOSkf2YdKrX7
       Piper PA-28-181/                                  1iJO7mjpNZJhK-9ZhXIBYZGUNvGk2LQG9
+      Piper PA-24/                                      1zt_kU5nACYHlIu61Ej4f9VYU05c2ueAw
     Accessory makers/                                   1f7fvz0PmyntA7WGQmNLb6GNi7tTOrUqc  Precision Airmotive, Slick, Bendix, Parker LORD …
     Handbooks/                                          1nTiVG4JJLKzHGnI7z66K6FJzlKrsgvci  FAA handbooks and other general texts
   Engines/                                              1RH9sNamcNvHFQJoTixBCJqHEOq0KIrlz
