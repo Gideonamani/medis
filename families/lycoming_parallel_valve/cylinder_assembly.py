@@ -156,8 +156,8 @@ def cover_screw_seat(index):
 
 @memo
 def _barrel(head_lift=0.0):
-    """The barrel up to a head `head_lift` further out. The taller barrel is another drawing, with more fins."""
-    top = CHAMBER_START + head_lift
+    """The barrel up to a head `head_lift` further out. The taller barrel is another drawing, with more fins and a shorter skirt."""
+    top, skirt = CHAMBER_START + head_lift, S.tall_barrel_pilot_length if head_lift else S.cylinder_pilot_length
     if head_lift:
         lowest = S.tall_barrel_lowest_fin - S.barrel_fin_thickness / 2
         fins = [lowest + S.tall_barrel_fin_pitch * n for n in range(int(S.tall_barrel_fin_count))]
@@ -173,11 +173,11 @@ def _barrel(head_lift=0.0):
         align=None,
     )
     flange = bd.extrude(bd.fillet(outline.vertices(), radius=4), amount=flange_end)
-    barrel = flange.fuse(_cylinder(PILOT_RADIUS, -S.cylinder_pilot_length, top))
+    barrel = flange.fuse(_cylinder(PILOT_RADIUS, -skirt, top))
     for index, z in enumerate(fins):
         radius = S.barrel_fin_radius - (1 if index == 0 else 0)
         barrel = barrel.fuse(_cylinder(radius, z, z + S.barrel_fin_thickness))
-    barrel = barrel - _cylinder(BORE_RADIUS, -S.cylinder_pilot_length - 1, top + 1)
+    barrel = barrel - _cylinder(BORE_RADIUS, -skirt - 1, top + 1)
     for x, y, diameter in I.WIDE_DECK_STUD_PATTERN:
         barrel = barrel - _cylinder(diameter / 2 + S.cylinder_fit_clearance, -1, flange_end + 1, x, y)
     # Installed seal visualization uses a stretched radial location and nominal cross-section.

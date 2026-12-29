@@ -20,7 +20,7 @@ The intercylinder baffles `75339` are not built.
 
 ## What putting it together found
 
-Each subassembly had passed its own check. Together they showed eight faults, all corrected here:
+Each subassembly had passed its own check. Together they showed nine faults, all corrected here:
 
 | Fault | Cause | Correction |
 | --- | --- | --- |
@@ -32,6 +32,7 @@ Each subassembly had passed its own check. Together they showed eight faults, al
 | Cylinder 1's tappets in the camshaft gear's dome | As above | The bores pass through it |
 | The dipstick touched cylinder 5's head | The boss was 1.6 mm too far forward | Moved |
 | The upper mount brackets were left out | Nobody's group held them | Added to the crankcase's |
+| At the bottom of the stroke each rod's cap cut 7 mm into the skirt of the barrel opposite (697 mm³) | The skirt's 23 mm was provisional and drawn for a shorter stroke | The taller barrel has a 15 mm skirt; the O-360-A4M's too |
 
 ## Conventions to know
 
@@ -73,5 +74,8 @@ Pictures, Drive folder `1xp_jXg4pyBHxGQ0rUbEJWre3oOFwyY3D`:
 - `o540-whole-engine.png`, `17-mhybSpjrzxMzhqGAHQ2uUK7tD90ccw`, SHA-256 `543346dd964b20f66fd279f69f0c6c215084f85c7efaeaef0974ef9737d2a9e5`
 - `o540-exploded.png`, `18DGKhx4Wz3N-nIWsA1NCjtyhkriO-EiD`, SHA-256 `0e3903e912fa21ca6c39ca05485e3362e12bfe335dea62b17b7b6946ae057239`
 - `o540-sump-inside.png`, `1hQK9o5CbHFPcejNV2IgDrX7RJfdI_e-c`, SHA-256 `ae2146e3f9c7831c71efca0147c5a7bac3294897d0c3b42701b849e4bb7ac039`
+
+**The running engine** was measured from the baked model itself: posed at 11 moments of the operating clip, every moving part against its neighbours. That is how the barrel skirts were found.
+It is not yet one of the repository's checks.
 
 **Takeaway:** compare every part with every other as soon as there are two subassemblies. On closed meshes it takes under half a minute for 1,769 parts, and most of the faults above were there for days.
