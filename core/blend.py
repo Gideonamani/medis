@@ -17,10 +17,10 @@ from core.castings import fuse_all
 PROBES, REACH = 12, 0.25  # points on a small circle round the middle of an edge
 
 
-def concave_edges(solid: bd.Shape) -> list[bd.Edge]:
-    """Inside corners: more metal than air round them."""
+def concave_edges(solid: bd.Shape, among: list[bd.Edge] | None = None) -> list[bd.Edge]:
+    """Inside corners, more metal than air round them: all of the solid's, or those `among` some of its edges."""
     inside, out = BRepClass3d_SolidClassifier(solid.wrapped), []
-    for edge in solid.edges():
+    for edge in solid.edges() if among is None else among:
         if edge.length < 0.3:
             continue
         plane, metal = bd.Plane(origin=edge @ 0.5, z_dir=edge % 0.5), 0

@@ -86,7 +86,6 @@ What the check found on the way, and was put right: washers 1 mm into the case's
 
 - **Two plugs `STD-2229`** (1/2 NPT, hexagon socket) are in Fig. 14's list and are not modelled. The figure draws one in the pan's floor and one near the front left corner. The photograph of the same part number shows no hole at either place.
 - **The accessory housing's bottom flange** has to follow the six rear bolts and the oil's way up.
-- **The carburetor** below it: a real MA-4-5 is still to be made.
 - The mount blocks are solid. Whether the real ones are hollow above cannot be seen.
 
 Takeaway: a photograph can be measured when one size on it is published. The published size also tests the other assumptions: a square that does not come out square means one of them is wrong.

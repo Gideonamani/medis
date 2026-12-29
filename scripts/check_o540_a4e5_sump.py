@@ -7,16 +7,18 @@
 - The mixture's way from the carburetor to the six pipes is closed off from the oil, and each pipe is reached.
 - The published oil fits, standing no more than `LEVEL_MM` up in the case's open bottom.
 - The flange carries the studs, bolts and nuts that PC-515-A4E5 Fig. 14 counts.
-- No part of the sump or of its lower mounts stands in another part or in the case, by more than `OVERLAP_MM3`.
+- The carburetor's flange meets the sump through its gasket, its bore under the sump's.
+- No part of the sump, of its lower mounts or of the carburetor stands in another part or in the case, by more than `OVERLAP_MM3`.
 
-Measured on meshes 0.1 mm true to the solids. Not covered: the accessory housing, carburetor and intake pipes, which are
-not modelled for this engine yet, and what turns inside the case (`check_o540_a4e5_case.py`; the sump lies below it).
+Measured on meshes 0.1 mm true to the solids. Not covered: the accessory housing (`check_o540_a4e5_housing.py`), the intake
+pipes, which are not modelled for this engine yet, the carburetor's own insides (`check_marvel_schebler_ma45.py`), and what turns inside the case (`check_o540_a4e5_case.py`; the sump lies below it).
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
@@ -28,10 +30,12 @@ sys.path[:0] = [str(ROOT)]
 
 import manifold3d as m3  # noqa: E402
 
+from accessories.marvel_schebler_ma45 import geometry as MA45  # noqa: E402
+from accessories.marvel_schebler_ma45.spec import dim  # noqa: E402
 from core import castings as C  # noqa: E402
 from core.shared_parts import sharing  # noqa: E402
 from engines.lycoming_o540_a4e5 import interfaces as I  # noqa: E402
-from engines.lycoming_o540_a4e5.subassemblies import oil_sump as O  # noqa: E402
+from engines.lycoming_o540_a4e5.subassemblies import carburetor, oil_sump as O  # noqa: E402
 from scripts.check_o540_a4e5_case import MESH_MM, arrays, as_arrays, mesh  # noqa: E402
 from scripts.part_store import once  # noqa: E402
 
@@ -52,6 +56,22 @@ def sump() -> tuple[list[tuple[str, list]], list[str]]:
         parts = [*once(O.sump_parts), *once(O.mount_parts)]
     faults = [f"{p.label}: not one valid solid" for p in parts if len(p.solids()) != 1 or not p.is_valid]
     return [(p.label, as_arrays(p.solids())) for p in parts], faults
+
+
+def hung() -> tuple[list[tuple[str, list]], list[str], dict]:
+    """The carburetor with its gasket and nuts, and how it meets the sump."""
+    with sharing(once):
+        parts = once(carburetor.carburetor_parts)
+    faults = [f"{p.label}: not one valid solid" for p in parts if len(p.solids()) != 1 or not p.is_valid]
+    boxes = {p.label: p.bounding_box() for p in parts}
+    gasket, body = boxes["66224_Carburetor_Gasket"], boxes["carburetor_throttle_body"]
+    measured = {"gasket_off_pad_mm": round(O.FLOOR_Z - gasket.max.Z, 3), "flange_off_gasket_mm": round(gasket.min.Z - body.max.Z, 3),
+                "studs_off_holes_mm": round(max(math.dist(a, (b[0] + O.carb_mount_plane()[0].X, b[1])) for a, b in zip(sorted(O.carb_studs()), sorted(MA45.STUDS))), 3),
+                "bore_step_mm": round((O.CARB_BORE - dim("throttle_bore")) / 2, 3), "lowest_z": round(min(b.min.Z for b in boxes.values()), 1)}
+    faults += [f"carburetor: {name} is {measured[name]}" for name in ("gasket_off_pad_mm", "flange_off_gasket_mm", "studs_off_holes_mm") if abs(measured[name]) > 0.05]
+    if not 0 <= measured["bore_step_mm"] <= 1.0:
+        faults.append(f"the carburetor's bore steps {measured['bore_step_mm']} mm at the sump")
+    return [(p.label, as_arrays(p.solids())) for p in parts], faults, measured
 
 
 def rooms(casting: m3.Manifold, lids: list[m3.Manifold]) -> list[m3.Manifold]:
@@ -75,9 +95,11 @@ def main() -> int:
     args = parser.parse_args()
 
     with ProcessPoolExecutor(4, mp_context=get_context("spawn")) as pool:
-        whole, made = pool.submit(sound), pool.submit(sump)
+        whole, made, below = pool.submit(sound), pool.submit(sump), pool.submit(hung)
         halves = [pool.submit(arrays, "half", side) for side in (1, -1)]
         parts, faults = made.result()
+        more, wrong, meets = below.result()
+        parts, faults = parts + more, faults + wrong
         case = [mesh(h.result()[0]) for h in halves]
         faults += whole.result()
     solids = {label: mesh(data) for label, data in parts}
@@ -127,7 +149,7 @@ def main() -> int:
                 overlaps[f"{a} / {everything[j][0]}"] = round(volume, 1)
     faults += [f"{pair}: {volume} mm3 in one another" for pair, volume in overlaps.items()]
     result = {"engine": "lycoming_o540_a4e5", "mesh_mm": MESH_MM, "parts": len(parts), "pairs": pairs, "oil_room_l": room, "oil_above_flange_mm": level,
-              "spaces_l": litres, "fasteners": dict(counted), "faults": faults}
+              "spaces_l": litres, "fasteners": dict(counted), "carburetor": meets, "faults": faults}
     print(json.dumps(result, indent=1))
     if args.json:
         args.json.parent.mkdir(parents=True, exist_ok=True)

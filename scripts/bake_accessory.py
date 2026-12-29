@@ -346,7 +346,9 @@ def bake(accessory: Accessory, name: str, out: Path, check_path: bool = True) ->
     parts = build_parts(accessory)
 
     if check_path:
-        path = explode_path_report(accessory, parts)
+        from check_accessory import apart_along, fine_mesh
+
+        path = explode_path_report(accessory, parts, clear=apart_along(accessory, {n: fine_mesh(s) for n, s, _ in parts}))
         (out / f"{name}.explode-path.json").write_text(json.dumps(path, indent=2) + "\n", encoding="utf-8")
         if not path["clear"]:
             raise ValueError(f"{accessory.model_id}: the exploded path is not clear, so reverse playback cannot stand "
