@@ -3,7 +3,7 @@
 
     python scripts/export_web.py optimize model.glb --out build/web --name io320_oil_sump
     python scripts/export_web.py check build/web/io320_oil_sump.report.json
-    python scripts/export_web.py smoke --out build/ci/web_export     # build, export and optimize one real model
+    python scripts/export_web_smoke.py --out build/ci/web_export     # build, export and optimize one real model
 
 ``optimize`` runs 4212PistonEngine's verified optimizer (vendored unmodified in ``tools/web-export``; see its ``provenance.json``):
 lossless welding and sharing, bounded-error rounding, meshopt packing, and a round-trip comparison. It writes
@@ -99,27 +99,6 @@ def cmd_check(args: argparse.Namespace) -> int:
     return 1 if failed else 0
 
 
-def cmd_smoke(args: argparse.Namespace) -> int:
-    """Build the oil sump with cad, export it as a GLB, optimize it, and require a real reduction. Needs the cad server."""
-    sys.path.insert(0, str(ROOT))
-    from engines.lycoming_io320_b1a.subassemblies import oil_sump_accessory
-
-    args.out.mkdir(parents=True, exist_ok=True)
-    source = args.out / "oil_sump.source.glb"
-    written = oil_sump_accessory.build_oil_sump().export(str(source))
-    if not written or not source.is_file():
-        print("cad did not write the GLB")
-        return 1
-    report = optimize(source, args.out, "oil_sump")
-    print(summary("oil_sump", report))
-    if report["budget_violations"]:
-        return 1
-    if report["optimizedBytes"] >= report["sourceBytes"]:
-        print("the optimizer did not reduce the file")
-        return 1
-    return 0
-
-
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -131,9 +110,6 @@ def main() -> int:
     p = sub.add_parser("check", help="apply the budget to existing report.json files")
     p.add_argument("reports", type=Path, nargs="+")
     p.set_defaults(func=cmd_check)
-    p = sub.add_parser("smoke", help="build, export and optimize the oil sump end to end")
-    p.add_argument("--out", type=Path, required=True)
-    p.set_defaults(func=cmd_smoke)
     args = parser.parse_args()
     return args.func(args)
 

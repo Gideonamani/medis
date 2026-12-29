@@ -25,7 +25,7 @@ jobs:
   # On a pull request and a push, a check that already passed on the same inputs is skipped too: `verify` keeps the
   # hash of what each check read when it passed (`--passed`), so a second push runs only what it changed.
   scope:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
     outputs:
       cad: ${{ steps.plan.outputs.cad }}
@@ -94,7 +94,7 @@ jobs:
 
   # Registry, spec invariants, unit tests, compile, status page. Standard library only: no CAD runtime, no installs.
   fast:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -129,7 +129,7 @@ jobs:
       fail-fast: false
       matrix:
         shard: ${{ fromJSON(needs.scope.outputs.shards) }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     # Safety net: the same check has run 1.4x slower on one runner than on another.
     timeout-minutes: 90  # with an empty store the job of a family builds and measures every engine; later runs look it up
     steps:
@@ -215,7 +215,7 @@ jobs:
   verify:
     needs: [scope, fast, cad]
     if: always()
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4

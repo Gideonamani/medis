@@ -48,7 +48,7 @@ jobs:
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     permissions:
       contents: read
@@ -83,7 +83,10 @@ jobs:
           # The open bake pull request's registry: its other models are kept when this run rebakes only some,
           # and a model it already has from a commit main hasn't changed since is not baked again.
           mkdir -p build/registry
-          selection=preview-lab/registry/models.json
+          # What is published now, not what this commit knew: a bake that waited for another must see what that one published.
+          git fetch origin main
+          git show origin/main:preview-lab/registry/models.json > build/registry/main.json
+          selection=build/registry/main.json
           open_pr=$(gh pr list --base main --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
           if [ -n "$open_pr" ] && git fetch origin "$BRANCH"; then
             git show "origin/$BRANCH:preview-lab/registry/models.json" > build/registry/earlier.json
@@ -95,8 +98,6 @@ jobs:
             *) models="$CHOICE" ;;
           esac
           # Never let an older bake replace a newer one: stop if main or the open bake publishes a later commit.
-          git fetch origin main
-          git show origin/main:preview-lab/registry/models.json > build/registry/main.json
           newer=$(python3 scripts/preview_freshness.py --newer-than "$SHA" build/registry/main.json build/registry/earlier.json)
           if [ -n "$newer" ]; then echo "$newer"; echo "Nothing to bake."; models=""; fi
           echo "Models to bake: ${models:-none}"
@@ -121,7 +122,7 @@ jobs:
     name: bake (${{ matrix.job.name }})
     needs: choose
     if: needs.choose.outputs.jobs != '[]'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 150
     strategy:
       fail-fast: false
@@ -241,7 +242,7 @@ jobs:
     needs: [choose, bake]
     # Also when a bake job failed: what did bake is published.
     if: ${{ !cancelled() && needs.choose.result == 'success' && needs.choose.outputs.jobs != '[]' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 70
     permissions:
       contents: write       # upload to the preview-latest release, push the preview-bake/latest branch
@@ -443,7 +444,7 @@ jobs:
   pictures:
     needs: choose
     if: needs.choose.outputs.pictures == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 45
     permissions:
       contents: write       # upload to the preview-latest release, push the pictures branch

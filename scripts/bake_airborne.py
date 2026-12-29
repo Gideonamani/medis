@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from bake_web_motion import Bake, pack_glb, digest
+from web_glb_writer import GlbBake as Bake, digest, pack_glb
 from export_web import optimize
 from accessories.airborne_211cc.kinematics import vane_radius
 from accessories.airborne_211cc.spec import DRIVE_RATIO, VANES
