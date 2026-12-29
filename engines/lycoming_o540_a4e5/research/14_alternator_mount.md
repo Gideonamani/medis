@@ -67,10 +67,11 @@ starter's record has it. A photograph of an O-540 with an E-Drive starter from b
 
 ## Checks
 
-`scripts/check_o540_a4e5_front.py` now has these parts in it: their count against Fig. 1, no overlap with each other, the case, starter, ring gear, crankshaft or sump, and nothing near
-the turning ring gear. Result, 2026-12-29: 62 parts, no faults.
+`scripts/check_o540_a4e5_front.py` has these parts and the alternator in it: their count against Fig. 1, the drive ratio, no overlap with each other, the case, starter, ring gear,
+crankshaft, sump, carburetor or cylinders 1 and 2, and nothing near what turns. Result, 2026-12-29: 299 pairs, no faults. The nearest things to the alternator, its mounting and belt apart,
+are cylinder 1's barrel at 13.3 mm, the ring gear at 17.7 and the case at 18.8. The baffles, leads and hose are not modelled for this engine yet.
 
-It found three mistakes on the way. One of the lockplate's tabs was turned towards the pad instead of the bolt's head, the hinge bolts had no holes for their cotter pins, and the
+It found three mistakes in the mounting on the way. One of the lockplate's tabs was turned towards the pad instead of the bolt's head, the hinge bolts had no holes for their cotter pins, and the
 side pad, which the six adds after the drilling, filled the end of the link boss's hole. The hole is now drilled again after the pad.
 
 ## Open
