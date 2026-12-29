@@ -73,6 +73,8 @@ RAMP = (18.5, 13.0)              # the aft end leaves the pad early and slopes t
 PIVOT_BORE = 9.9
 SPACING = 25.4                   # documented: "5/16 bolt x 1.00 spacing"
 LOCK_T = 1.0
+SHIM_T = 0.127
+LINK_UPPER, LINK_LOWER, LINK_BEND = 116.4, 65.0, 28.0   # from the boss to the bend, from there to the far end of the slot, and the bend
 LINK_W, LINK_T, LINK_SLOT, LINK_SLOT_W = 20.0, 4.0, 43.0, 8.6
 STRUT_T, STRUT_CENTRES, STRUT_W = 0.19 * 25.4, 57.2, 22.3
 PIN_AT = 8.4                     # above the nut's seat
@@ -133,19 +135,22 @@ def _plate(x: float, thickness: float, legs, holes) -> bd.Solid:
     return single_solid(C.cut_all(body, cuts))
 
 
-def link(x: float, boss: tuple[float, float], lug: tuple[float, float], lower: float = 65.0, bend: float = 28.0) -> bd.Solid:
-    """From the boss down to the alternator's lug, both (y, z). Its lower part, which holds the slot, turns out by `bend` degrees."""
+def link(x: float, boss: tuple[float, float], lug: tuple[float, float]) -> bd.Solid:
+    """From the boss down to the alternator's lug, both (y, z). Its lower part, which holds the slot, turns out by `LINK_BEND` degrees. The lug
+    may stand anywhere in the slot: the belt's length says where."""
     dy, dz = boss[0] - lug[0], boss[1] - lug[1]
-    span = hypot(dy, dz)
-    # the bend's place: `lower` from the lug, where the two parts meet at `bend`
-    c = cos(radians(bend))
-    upper = -lower * c + (span * span - lower * lower * (1 - c * c)) ** 0.5
-    at = degrees(atan2(dz, dy)) + degrees(atan2(upper * sin(radians(bend)), lower + upper * c))
+    c, s = cos(radians(LINK_BEND)), sin(radians(LINK_BEND))
+    left = (dy * dy + dz * dz - (LINK_UPPER * s) ** 2) ** 0.5 - LINK_UPPER * c      # from the lug to the knee
+    along, travel = LINK_LOWER - left, LINK_SLOT - LINK_SLOT_W
+    if not 0.0 <= along <= travel:
+        raise ValueError(f"the lug stands {along:.1f} mm along a slot of {travel:.1f}")
+    at = degrees(atan2(dz, dy)) + degrees(atan2(LINK_UPPER * s, left + LINK_UPPER * c))
     way = cos(radians(at)), sin(radians(at))
-    knee = lug[0] + lower * way[0], lug[1] + lower * way[1]
-    end = LINK_SLOT / 2 - LINK_SLOT_W / 2
-    middle = lug[0] + end * way[0], lug[1] + end * way[1]          # the slot starts at the lug, the belt at its slackest
-    return _plate(x, LINK_T, [lug, knee, boss], [(*boss, 8.6, 0, 0), (*middle, LINK_SLOT_W, LINK_SLOT - LINK_SLOT_W, at)])
+
+    def on(d: float) -> tuple[float, float]:
+        return lug[0] + d * way[0], lug[1] + d * way[1]
+
+    return _plate(x, LINK_T, [on(-along), on(left), boss], [(*boss, 8.6, 0, 0), (*on(travel / 2 - along), LINK_SLOT_W, travel, at)])
 
 
 def strut(x: float, pivot: tuple[float, float], ear: tuple[float, float]) -> bd.Solid:
@@ -206,17 +211,17 @@ def mount_parts(pad: CasePad, boss: LinkBoss, lug: tuple[float, float], lugs: tu
         out.append(M.style(strut(front + stand, (y, z), (ey, ez)), "07F23268_Alternator_Support_Strut", steel))
         out.append(M.style(_bolt(BOLT_D, 19.05, 12.7, 5.2, (front + stand + STRUT_T, ey, ez), ahead), "LW-31H0.75_Bolt_Strut", plated))
         stand += STRUT_T
-    # the front hinge bolt, its nut behind the front lug; then the rear one, its nut behind the bracket
-    for name, head, length, washers, nut_at in (
-            ("Front", front + stand, 46.4, ((front + stand, ahead), (front - PLATE - lugs[0], aft)), front - PLATE - lugs[0] - WASHER_690[2]),
-            ("Rear", rear + PLATE + lugs[1], 40.5, ((rear - 0.127, aft),), rear - 0.127 - WASHER_690[2])):
+    # Front: strut or washer, leg, lug behind it, washer, nut. Rear: the bolt's head inside the bracket, leg, shims, lug behind them, washer, nut.
+    behind = rear - SHIM_T - lugs[1]
+    for name, seat_x, length, washers, nut_at in (
+            ("Front", front + stand + WASHER_690[2], 46.4, ((front + stand, ahead), (front - PLATE - lugs[0], aft)), front - PLATE - lugs[0] - WASHER_690[2]),
+            ("Rear", rear + PLATE, 40.5, ((behind, aft),), behind - WASHER_690[2])):
         for n, (at, way) in enumerate(washers, 1):
             out.append(M.style(_washer(WASHER_690, (at, y, z), way), f"STD-690_Washer_Hinge_{name}_{n}", steel))
-        shift = WASHER_690[2] if name == "Front" else 0.0
-        seat_x = head + shift + 0.01
+        seat_x += 0.01
         out.append(M.style(_bolt(PIVOT_D, length, 14.3, 6.0, (seat_x, y, z), ahead, seat_x - nut_at + 0.01 + PIN_AT), f"AN6-{16 if name == 'Front' else 14}_Bolt_Hinge_{name}", plated))
         nut, pin = _pinned_nut((nut_at - 0.01, y, z), aft)
         out += [M.style(nut, f"STD-872_Slotted_Nut_Hinge_{name}", plated), M.style(pin, f"STD-713_Cotter_Pin_Hinge_{name}", steel)]
-    shim = C.cyl_x(rear - 0.117, rear - 0.01, 28.6, y, z) - C.cyl_x(rear - 1, rear + 1, 10.3, y, z)
+    shim = C.cyl_x(rear - SHIM_T + 0.01, rear - 0.01, 28.6, y, z) - C.cyl_x(rear - 1, rear + 1, 10.3, y, z)
     out.append(M.style(shim, "76534_Shim_Hinge_Rear", steel))
     return with_role(out, "generator")

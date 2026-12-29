@@ -1,18 +1,21 @@
 """Lycoming O-540-A4E5: oil level gage, oil filler, lifting straps, the starter ring gear on its support (PC-515-A4E5 Figs. 5, 7
-and 13), the starter and the alternator's mounting (Fig. 1). See dossiers 10, 12 and 14."""
+and 13), the starter, and the alternator with its mounting and belt (Fig. 1). See dossiers 10, 12 and 14."""
 
 from __future__ import annotations
 
-from math import cos, radians, sin
+from math import atan2, cos, degrees, radians, sin
 
 import build123d as bd
 from cad import model
 from cad.build123d import memo
 
 from accessories.kelly_erz_8011 import geometry as starter
-from core import castings as C, materials as M
+from accessories.prestolite_alx8521 import geometry as alternator
+from core import castings as C, materials as M, vbelt
+from core.part_motion import with_motion
 from core.part_roles import with_role
 from core.primitives import hex_head
+from core.shape_ops import single_solid
 from engines.lycoming_o540_a4e5 import interfaces as I
 from engines.lycoming_o540_a4e5.spec import S
 from families.lycoming_parallel_valve import alternator_mount, placement, six_case
@@ -51,20 +54,49 @@ def starter_parts(travel: float = 0.0) -> list[bd.Shape]:
     return with_role([M.style(p.moved(pose), p.label, M.finish_of(p) or "machined_steel") for p in parts], "starter")
 
 
-ALTERNATOR_LUG_YZ = (-210.0, -145.2)      # the slotted lug, from 60297-43 Fig. 1 at the scale of the ring gear
-ALTERNATOR_HINGE_LUGS = (24.0, 23.0)      # how long the front and rear hinge lugs are: what the two hinge bolts' lengths leave
+BELT_LENGTH = 955.0                       # 37A19773-376: 37.6 in round the outside
+BELT_CLEAR = 0.2                          # drawn off each flank of the groove, so that a mesh of it stays out of the pulleys
+
+
+@memo
+def alternator_pose() -> tuple[float, float, float, float]:
+    """(X of its ears' front, Y and Z of its shaft, degrees from +Y to its hinge ear): hung on the bracket and swung out until the belt is tight."""
+    pad = I.ALT_PADS[0]
+    _, y, z = alternator_mount.pivot(pad)
+    far = vbelt.distance_for(BELT_LENGTH, six_starter_ring.groove_radius(alternator.BELT_TOP), alternator.BELT_R)
+    cy, cz = vbelt.swung_to(far, (y, z), alternator.EAR_R, -1)
+    return I.ALT_LINK_BOSS.x, cy, cz, degrees(atan2(z - cz, y - cy))
+
+
+@memo
+def alternator_parts() -> list[bd.Shape]:
+    """The ALX-8521LS on its bracket, turning with belt 37A19773-376 round the starter ring's pulley."""
+    x, y, z, turn = alternator_pose()
+    at = bd.Location((x, y, z), (turn, 0, 0))
+    parts = []
+    for p in alternator.build_alternator_parts():
+        moved = M.style(p.moved(at), p.label, M.finish_of(p) or "machined_steel")
+        parts.append(with_motion(moved, "belt", "alternator") if p.label.removeprefix("alternator_").startswith(alternator.TURNS) else moved)
+    middle, half = x + alternator.GROOVE_X, alternator.BELT_TOP / 2 - BELT_CLEAR
+    loop = vbelt.shape((middle - half, middle + half), six_starter_ring.groove_radius(alternator.BELT_TOP), (y, z), alternator.BELT_R, alternator.BELT_DEEP,
+                       alternator.BELT_DEEP * alternator.SLOPE / 2)
+    parts.append(M.style(single_solid(loop, "belt"), "37A19773-376_Alternator_Belt", "rubber_seal"))
+    return with_role(parts, "generator")
 
 
 @memo
 def alternator_mount_parts() -> list[bd.Shape]:
-    """No strut: it goes to an ear on the starter, and the ERB-8011's are 50 mm behind the bracket's front leg (dossier 14)."""
-    return alternator_mount.mount_parts(I.ALT_PADS[0], I.ALT_LINK_BOSS, ALTERNATOR_LUG_YZ, ALTERNATOR_HINGE_LUGS)
+    """No strut: it goes to an ear on the starter, and the ERB-8011's are about 45 mm behind the bracket's front leg (dossier 14)."""
+    _, y, z, turn = alternator_pose()
+    at = radians(turn + alternator.EAR_AT[1])
+    lug = y + alternator.EAR_R * cos(at), z + alternator.EAR_R * sin(at)
+    return alternator_mount.mount_parts(I.ALT_PADS[0], I.ALT_LINK_BOSS, lug, (alternator.EAR_LONG, alternator.EAR_LONG))
 
 
 @model
 def fittings() -> bd.Compound:
-    return bd.Compound(label="O-540-A4E5 oil gage, filler, lifting straps, starter ring, starter and alternator bracket",
-                       children=[*case_fittings(), *starter_ring_parts(), *starter_parts(), *alternator_mount_parts()])
+    return bd.Compound(label="O-540-A4E5 oil gage, filler, lifting straps, starter ring, starter and alternator",
+                       children=[*case_fittings(), *starter_ring_parts(), *starter_parts(), *alternator_mount_parts(), *alternator_parts()])
 
 
 if __name__ == "__main__":

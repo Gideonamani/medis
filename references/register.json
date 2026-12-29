@@ -2442,14 +2442,15 @@
       },
       "integrity_check": "2026-12-26: Hash computed from a copy downloaded from lycoming.com; the owner's Drive copy has the same byte count.",
       "cited_by": [
+        "accessories/prestolite_alx8521/research/01_alx8521ls.md",
         "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md",
         "engines/lycoming_o540_a4e5/research/02_engine_mount_brackets.md",
         "engines/lycoming_o540_a4e5/research/03_case_pads_and_openings.md",
-        "engines/lycoming_o540_a4e5/spec.py",
-        "families/lycoming_parallel_valve/wide_deck/six_interfaces.py",
         "engines/lycoming_o540_a4e5/research/04_sizes_and_stations.md",
         "engines/lycoming_o540_a4e5/research/10_governor_drive_and_front_end.md",
+        "engines/lycoming_o540_a4e5/spec.py",
         "families/lycoming_parallel_valve/wide_deck/six_gear_train.py",
+        "families/lycoming_parallel_valve/wide_deck/six_interfaces.py",
         "families/lycoming_parallel_valve/wide_deck/six_starter_ring.py"
       ]
     },
@@ -4293,6 +4294,304 @@
       "integrity_check": "2026-12-29: Hash computed from the copy uploaded; Drive reports the same byte count.",
       "cited_by": [
         "engines/lycoming_o540_a4e5/research/14_alternator_mount.md"
+      ]
+    },
+    {
+      "id": "medis-alx-8521ls-dossier",
+      "doc_no": "MEDIS ALX-8521LS",
+      "title": "Hartzell / Plane-Power ALX-8521LS alternator research dossier",
+      "publisher": "Repository owner",
+      "kind": "research-dossier",
+      "edition": "December 2026",
+      "applicability": "ALX-8521LS, Lycoming LW-14318",
+      "purpose": "The alternator's identity, part numbers, ratings, belt and pulley, and which bulletins apply.",
+      "supports": [
+        "lycoming_o540_a4e5"
+      ],
+      "source": {
+        "landing_url": null,
+        "download_url": null,
+        "retrieved": "2026-12-29",
+        "provenance": "Written by the owner's research agent and uploaded by the owner; a source address is not recorded"
+      },
+      "file": {
+        "name": "MEDIS_Hartzell_ALX-8521LS_Research_Dossier.pdf",
+        "bytes": 2013267,
+        "pages": 6,
+        "sha256": "4e9ed5870242136b00b4810884abac4c97b320c5184f6b87b0b639db66b7063a"
+      },
+      "drive": {
+        "id": "1noDkNBfQgyAw54YCWNiCNvHXTBiZwPK0",
+        "path": "MEDIS/Reference/Accessory makers/MEDIS_Hartzell_ALX-8521LS_Research_Dossier.pdf"
+      },
+      "integrity_check": "2026-12-29: Hash computed from the owner's copy in Drive.",
+      "cited_by": [
+        "accessories/prestolite_alx8521/research/01_alx8521ls.md"
+      ]
+    },
+    {
+      "id": "prestolite-oe-a1-alx",
+      "doc_no": "OE-A1 (Lycoming SSP-1471-3)",
+      "title": "Prestolite alternator and starter manual: ALX series pages",
+      "publisher": "Prestolite Electric",
+      "kind": "accessory-manual",
+      "edition": "ALX pages dated 1 April 1983, in a set Lycoming issued as SSP-1471-3 in 1985",
+      "applicability": "ALX-8421LS and its ALX sisters",
+      "purpose": "The exploded view the model's parts follow, the rotor and brush photographs, weight, ratings, torques and wear limits.",
+      "supports": [
+        "lycoming_o540_a4e5"
+      ],
+      "source": {
+        "landing_url": null,
+        "download_url": "https://www.csobeech.com/files/PrestoliteStarterAlternatorManual.pdf",
+        "retrieved": "2026-12-29",
+        "provenance": "Fetched by the owner's research agent; the title page and contents match the publication named"
+      },
+      "file": {
+        "name": "Prestolite_OE-A1_1983_ALX_Series_Excerpt.pdf",
+        "bytes": 866522,
+        "pages": 16,
+        "sha256": "b6e96d34e001a4f7a486ed564b03a63047b10ab0ece869fae22823d0926fa4e8"
+      },
+      "drive": {
+        "id": "1VLYUW0HrL1y0Djv73iLg8rMwFOYjV7He",
+        "path": "MEDIS/Reference/Accessory makers/Prestolite_OE-A1_1983_ALX_Series_Excerpt.pdf"
+      },
+      "integrity_check": "2026-12-29: Hash computed from the owner's copy in Drive.",
+      "cited_by": [
+        "accessories/prestolite_alx8521/research/01_alx8521ls.md"
+      ]
+    },
+    {
+      "id": "hartzell-es1031",
+      "doc_no": "ES1031",
+      "title": "Aircraft Alternator Owner's Manual",
+      "publisher": "Hartzell Engine Technologies LLC",
+      "kind": "accessory-manual",
+      "edition": "Revision New",
+      "applicability": "ES-10024, ES-6024 and ALV-9610 series: 24 V sister models, not the ALX-8521LS",
+      "purpose": "The brush holder's build and how the current runs (Figs. 2.1 to 2.3, 6.3); shape only.",
+      "supports": [
+        "lycoming_o540_a4e5"
+      ],
+      "source": {
+        "landing_url": null,
+        "download_url": "https://hartzell.aero/wp-content/uploads/2014/12/ES1031-Alt-Owners-Man-Rev-New.pdf",
+        "retrieved": "2026-12-29",
+        "provenance": "Fetched by the owner's research agent; the title page and contents match the publication named"
+      },
+      "file": {
+        "name": "Hartzell_ES1031_RevNew_Alternator_Owners_Manual.pdf",
+        "bytes": 1514975,
+        "pages": 68,
+        "sha256": "8b8a8d412d78effa7ad310a9265c78fc6a1da31e70aec62e87f88c5b53619542"
+      },
+      "drive": {
+        "id": "1LYVMZVFwE1mWcMkNkr3QFhiBdmPIifke",
+        "path": "MEDIS/Reference/Accessory makers/Hartzell_ES1031_RevNew_Alternator_Owners_Manual.pdf"
+      },
+      "integrity_check": "2026-12-29: Hash computed from the owner's copy in Drive.",
+      "cited_by": [
+        "accessories/prestolite_alx8521/research/01_alx8521ls.md"
+      ]
+    },
+    {
+      "id": "lyc-si-1129e",
+      "doc_no": "SI 1129E",
+      "title": "Methods of Checking DC Alternator and Generator Belt Tension",
+      "publisher": "Lycoming Engines",
+      "kind": "service-instruction",
+      "edition": "Revision E",
+      "applicability": "Lycoming engines with belt-driven alternators or generators",
+      "purpose": "How belt 37A19773-376 is set, for the maintenance notes.",
+      "supports": [
+        "lycoming_o540_a4e5"
+      ],
+      "source": {
+        "landing_url": null,
+        "download_url": "https://www.lycoming.com/sites/default/files/file/2025-09/SI1129E%20Methods%20of%20Checking%20DC%20Alternator%20and%20Generator%20Belt%20Tension.pdf",
+        "retrieved": "2026-12-29",
+        "provenance": "Fetched by the owner's research agent; the title page and contents match the publication named"
+      },
+      "file": {
+        "name": "Lycoming_SI1129E_RevE_Alternator_Belt_Tension.pdf",
+        "bytes": 283723,
+        "pages": 2,
+        "sha256": "0f9b61951773210f83fcf7ae4a1775eeb4d9ce9eed6c1ce7c1805ad2651327cb"
+      },
+      "drive": {
+        "id": "1a4wJ0EnATyS5sXIB8QC3JNDC03Rf-h2_",
+        "path": "MEDIS/Reference/Accessory makers/Lycoming_SI1129E_RevE_Alternator_Belt_Tension.pdf"
+      },
+      "integrity_check": "2026-12-29: Hash computed from the owner's copy in Drive.",
+      "cited_by": [
+        "accessories/prestolite_alx8521/research/01_alx8521ls.md",
+        "engines/lycoming_o540_a4e5/research/14_alternator_mount.md"
+      ]
+    },
+    {
+      "id": "plane-power-12-1001",
+      "doc_no": "12-1001",
+      "title": "R1224 voltage regulator installation instructions",
+      "publisher": "Plane-Power",
+      "kind": "accessory-manual",
+      "edition": "Revision M",
+      "applicability": "Aircraft with a field-controlled 12 V or 24 V alternator",
+      "purpose": "How the regulator that feeds the alternator's field is wired, for the lesson and later wiring.",
+      "supports": [
+        "lycoming_o540_a4e5"
+      ],
+      "source": {
+        "landing_url": null,
+        "download_url": "https://planepower.aero/wp-content/uploads/2021/12/12-1001_M.pdf",
+        "retrieved": "2026-12-29",
+        "provenance": "Fetched by the owner's research agent; the title page and contents match the publication named"
+      },
+      "file": {
+        "name": "PlanePower_12-1001_RevM_R1224_Regulator_Install.pdf",
+        "bytes": 3033004,
+        "pages": 39,
+        "sha256": "8fe1d3931e2433f48f0238330dc5a1c39aebc6c28c01341061d760fcc3c12fff"
+      },
+      "drive": {
+        "id": "1qOAGZie8HyKw1UM6u-sG9v7wymTV-HqZ",
+        "path": "MEDIS/Reference/Accessory makers/PlanePower_12-1001_RevM_R1224_Regulator_Install.pdf"
+      },
+      "integrity_check": "2026-12-29: Hash computed from the owner's copy in Drive.",
+      "cited_by": [
+        "accessories/prestolite_alx8521/research/01_alx8521ls.md"
+      ]
+    },
+    {
+      "id": "hartzell-sb-016",
+      "doc_no": "SB 016",
+      "title": "Part number supersedure: alternators with the improved slip ring end bearing",
+      "publisher": "Kelly Aerospace, now Hartzell Engine Technologies",
+      "kind": "service-bulletin",
+      "edition": "Revision A, 28 April 2003",
+      "applicability": "ALE, ALT, ALU, ALX, ALY, ALZ and ANG series, ES-4032, ES-4039",
+      "purpose": "That the ALX-8521LS is the ALX-8421LS with a needle bearing, so OE-A1 describes the rest of it.",
+      "supports": [
+        "lycoming_o540_a4e5"
+      ],
+      "source": {
+        "landing_url": null,
+        "download_url": "https://hartzell.aero/wp-content/uploads/2014/10/ES_016_RevA.pdf",
+        "retrieved": "2026-12-29",
+        "provenance": "Fetched by the owner's research agent; the title page and contents match the publication named"
+      },
+      "file": {
+        "name": "Hartzell_SB016_RevA_ALX_Supersedure.pdf",
+        "bytes": 53841,
+        "pages": 2,
+        "sha256": "468c9f6f97ea6d1fa451fb8ddbc67d3ed3a1a21538287ff44803fc57a09a5c18"
+      },
+      "drive": {
+        "id": "1HdRUWJR0D407_4sQxBbens13R4WDr_ZE",
+        "path": "MEDIS/Reference/Accessory makers/Hartzell_SB016_RevA_ALX_Supersedure.pdf"
+      },
+      "integrity_check": "2026-12-29: Hash computed from the owner's copy in Drive.",
+      "cited_by": [
+        "accessories/prestolite_alx8521/research/01_alx8521ls.md"
+      ]
+    },
+    {
+      "id": "hartzell-sb-017",
+      "doc_no": "SB 017",
+      "title": "Replacement of slip ring end bearing",
+      "publisher": "Kelly Aerospace, now Hartzell Engine Technologies",
+      "kind": "service-bulletin",
+      "edition": "Revision A, 28 April 2003",
+      "applicability": "ALE, ALT, ALU, ALX, ALY, ALZ and ANG series, ES-4032, ES-4039",
+      "purpose": "The needle bearing drawn in the slip ring end head, and why it replaced the roller bearing.",
+      "supports": [
+        "lycoming_o540_a4e5"
+      ],
+      "source": {
+        "landing_url": null,
+        "download_url": "https://hartzell.aero/wp-content/uploads/2014/10/ES_017_RevA.pdf",
+        "retrieved": "2026-12-29",
+        "provenance": "Fetched by the owner's research agent; the title page and contents match the publication named"
+      },
+      "file": {
+        "name": "Hartzell_SB017_RevA_SRE_Needle_Bearing_Kit_90-2508.pdf",
+        "bytes": 54193,
+        "pages": 3,
+        "sha256": "795cd53eb849b4ec7280ab55be93a2cdb70edc5cf59e4db70770328809a7dc45"
+      },
+      "drive": {
+        "id": "1mVyf7JHoOkiMuaX9Un7hkYO9VP5sXymv",
+        "path": "MEDIS/Reference/Accessory makers/Hartzell_SB017_RevA_SRE_Needle_Bearing_Kit_90-2508.pdf"
+      },
+      "integrity_check": "2026-12-29: Hash computed from the owner's copy in Drive.",
+      "cited_by": [
+        "accessories/prestolite_alx8521/research/01_alx8521ls.md"
+      ]
+    },
+    {
+      "id": "hartzell-sb-018",
+      "doc_no": "SB 018",
+      "title": "Part number supersedure for Kelly Aerospace alternators",
+      "publisher": "Kelly Aerospace, now Hartzell Engine Technologies",
+      "kind": "service-bulletin",
+      "edition": "Revision A, 28 April 2003",
+      "applicability": "ALE, ALT, ALU, ALX, ALY, ALZ and ANG series, ES-4032, ES-4039",
+      "purpose": "Which older alternator part numbers the ALX-8521LS replaces on this engine.",
+      "supports": [
+        "lycoming_o540_a4e5"
+      ],
+      "source": {
+        "landing_url": null,
+        "download_url": "https://hartzell.aero/wp-content/uploads/2014/10/ES_018_RevA.pdf",
+        "retrieved": "2026-12-29",
+        "provenance": "Fetched by the owner's research agent; the title page and contents match the publication named"
+      },
+      "file": {
+        "name": "Hartzell_SB018_RevA_Part_Number_Supersedure.pdf",
+        "bytes": 56119,
+        "pages": 3,
+        "sha256": "1ecf1cffd359bc3f3480f7b4044e4e19fed2f6a146860f0a03e714fa7d9179c7"
+      },
+      "drive": {
+        "id": "1NPV2QTe--09eVQKwJkJ3fN6Mi2MWiyOc",
+        "path": "MEDIS/Reference/Accessory makers/Hartzell_SB018_RevA_Part_Number_Supersedure.pdf"
+      },
+      "integrity_check": "2026-12-29: Hash computed from the owner's copy in Drive.",
+      "cited_by": [
+        "accessories/prestolite_alx8521/research/01_alx8521ls.md"
+      ]
+    },
+    {
+      "id": "lyc-sb-623",
+      "doc_no": "SB 623",
+      "title": "Reprint of Hartzell Engine Technologies Service Bulletin SB-062 (alternator through bolts)",
+      "publisher": "Lycoming Engines",
+      "kind": "service-bulletin",
+      "edition": "3 February 2016, with SB-062 of 13 July 2015",
+      "applicability": "Lycoming engines with alternator LW-14326 or LW-14338; the reprinted SB-062 also covers the ALX-8521LS, by serial number",
+      "purpose": "The four through bolts with their pan heads and safety wire, and the fault they are known for.",
+      "supports": [
+        "lycoming_o540_a4e5"
+      ],
+      "source": {
+        "landing_url": null,
+        "download_url": "https://www.lycoming.com/sites/default/files/attachments/SB623%2520for%2520internet%2520A.pdf",
+        "retrieved": "2026-12-29",
+        "provenance": "Fetched by the owner's research agent; the title page and contents match the publication named"
+      },
+      "file": {
+        "name": "Lycoming_SB623_HET_SB062_RevA_Through_Bolt_Inspection.pdf",
+        "bytes": 325374,
+        "pages": 14,
+        "sha256": "09bd8afe10218241eda2f731ef59f2e21e2284aa26aeb9b188e116bbcdad342e"
+      },
+      "drive": {
+        "id": "1u_dFpTmDyopBEP_9_Id4s_b-wXt_0_pM",
+        "path": "MEDIS/Reference/Accessory makers/Lycoming_SB623_HET_SB062_RevA_Through_Bolt_Inspection.pdf"
+      },
+      "integrity_check": "2026-12-29: Hash computed from the owner's copy in Drive.",
+      "cited_by": [
+        "accessories/prestolite_alx8521/research/01_alx8521ls.md"
       ]
     }
   ]

@@ -34,6 +34,7 @@ MEDIS/                                           1GrCqNphvxalx5ckXIOEJApEjdh9tuZ
       Piper PA-24/                                      1zt_kU5nACYHlIu61Ej4f9VYU05c2ueAw
     Accessory makers/                                   1f7fvz0PmyntA7WGQmNLb6GNi7tTOrUqc  Precision Airmotive, Slick, Bendix, Parker LORD …
       Starting system/                                  1AT9dNSpxVaqJtpN6IBtL3oQsQKHyf7jZ  starters and ring gear drives
+      Charging system/                                  1luATerngFb8f2XkP2xofSU34AVcVZ6x8  alternators, generators, belts and regulators
       Propeller and governor/                           1VYVrMkYoPnu4imKzXaSZZkNsqtTNW83-
       Fuel metering/                                    1cNVg6G_ux2OY-PqKWe_r6wGharKuYObX
         Marvel-Schebler/                                1rcz9Sytx6YiFEWOFpWsQflTH_AesFJ_P  float carburetors

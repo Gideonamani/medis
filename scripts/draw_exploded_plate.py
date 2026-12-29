@@ -116,6 +116,8 @@ def main() -> int:
         end = placed[index].center()
         pts = [tuple(end - bd.Vector(*explode_offset(move, 1.0)) + bd.Vector(*explode_offset(move, f / 20)))
                for f in range(21)]
+        if sum(math.dist(p, q) for p, q in zip(pts, pts[1:])) > 1.3 * math.dist(pts[0], pts[-1]):
+            continue  # it doubled back or was moved to another row to fit the sheet, so the line would not show how it fits
         flat = [screen(*project(p)) for p in pts]
         phase = 0.0
         for (x0, y0), (x1, y1) in zip(flat, flat[1:]):
