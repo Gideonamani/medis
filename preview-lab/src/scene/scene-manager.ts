@@ -24,6 +24,25 @@ import { BATCH_SOURCE_LAYER, DrawBatcher } from './draw-batcher.ts';
 import { capQuad, cullCaps } from './section-caps.ts';
 import { HELD_LAYER, partPicture, visibleShare } from './part-pass.ts';
 import { reduceMotion } from '../ui/preferences.ts';
+import {
+  FLOW_PATTERN_CODE,
+  flowStyleKey,
+  parseFlowStyle,
+  parseStageIndices,
+  stageEmphasisTarget,
+} from './flow-helpers.ts';
+
+interface FlowHelperTrack {
+  clip: string;
+  stageIndices: number[] | null;
+  emphasisUniform: { value: number } | null;
+  material: THREE.MeshBasicMaterial;
+  baseOpacity: number;
+  baseTransparent: boolean;
+  baseDepthWrite: boolean;
+  current: number;
+  target: number;
+}
 
 export interface SceneManagerOptions {
   container: HTMLElement;
@@ -134,6 +153,9 @@ export class SceneManager {
   private lastSceneCalls = 0;
   private benchActive = false;
   private readonly flowTimeUniform = { value: 0 };
+  private flowHelpers: FlowHelperTrack[] = [];
+  private clipsWithStageTags = new Set<string>();
+  private activeMotionStage: number | null = null;
   private readonly loop = new FrameLoop(
     (now) => this.tick(now),
     // Do not mix clocks: rAF timestamps can be earlier than performance.now() taken on waking,
@@ -841,45 +863,209 @@ export class SceneManager {
     });
   }
 
-  /** Upgrade UV-mapped motion_helper flow ribbons with subtle luminous directional streaks synced to uFlowTime. */
+  /**
+   * Upgrade UV-mapped motion_helper flow ribbons/canopies with medis-flow-ribbon-v2 (Fresnel rim glow +
+   * medium-aware animated waves) and register stage-tagged helpers for active-stage spotlighting.
+   */
   private enhanceFlowRibbons(root: THREE.Object3D): void {
+    this.flowHelpers = [];
+    this.clipsWithStageTags ??= new Set();
+    this.clipsWithStageTags.clear();
+    this.activeMotionStage = null;
     const uFlowTime = this.flowTimeUniform;
-    const upgraded = new Map<THREE.Material, THREE.Material>();
-    root.traverse((node) => {
-      if (typeof node.userData?.motion_helper !== 'string') return;
-      if (!(node instanceof THREE.Mesh)) return;
-      if (!node.geometry?.attributes?.uv) return;
-      const base = node.material;
-      if (!(base instanceof THREE.MeshBasicMaterial) || !base.transparent) return;
-      let mat = upgraded.get(base);
-      if (!mat) {
-        const cloned = base.clone();
-        cloned.depthWrite = false;
-        cloned.onBeforeCompile = (shader) => {
-          shader.uniforms.uFlowTime = uFlowTime;
-          shader.vertexShader = shader.vertexShader
-            .replace('#include <common>', '#include <common>\nvarying vec2 vFlowUv;')
-            .replace('#include <uv_vertex>', '#include <uv_vertex>\nvFlowUv = uv;');
-          shader.fragmentShader = shader.fragmentShader
-            .replace('#include <common>', '#include <common>\nuniform float uFlowTime;\nvarying vec2 vFlowUv;')
-            .replace(
-              '#include <dithering_fragment>',
-              `
-              float flowPhase = fract(vFlowUv.y * 5.0 - uFlowTime * 0.75);
-              float streak = smoothstep(0.05, 0.72, flowPhase) * smoothstep(1.0, 0.80, flowPhase);
-              float edgeFade = smoothstep(0.0, 0.06, vFlowUv.y) * smoothstep(1.0, 0.94, vFlowUv.y);
-              gl_FragColor.rgb = mix(gl_FragColor.rgb, min(vec3(1.0), gl_FragColor.rgb * 1.45 + 0.14), streak * 0.75);
-              gl_FragColor.a = clamp(gl_FragColor.a * (0.62 + 0.85 * streak) * edgeFade, 0.0, 0.92);
-              #include <dithering_fragment>
-              `
-            );
-        };
-        cloned.customProgramCacheKey = () => 'medis-flow-ribbon-v1';
-        upgraded.set(base, cloned);
-        mat = cloned;
+    const upgraded = new Map<THREE.Material, Map<string, THREE.MeshBasicMaterial>>();
+
+    const cacheFor = (base: THREE.Material) => {
+      let bucket = upgraded.get(base);
+      if (!bucket) {
+        bucket = new Map();
+        upgraded.set(base, bucket);
       }
-      node.material = mat;
+      return bucket;
+    };
+
+    root.traverse((node) => {
+      const clip = node.userData?.motion_helper;
+      if (typeof clip !== 'string') return;
+      if (!(node instanceof THREE.Mesh)) return;
+      const base = node.material;
+      if (!(base instanceof THREE.MeshBasicMaterial)) return;
+
+      const stageIndices = parseStageIndices(node.userData?.stage_indices);
+      if (stageIndices) this.clipsWithStageTags.add(clip);
+
+      const isFlowSurface = Boolean(node.geometry?.attributes?.uv) && base.transparent;
+      if (isFlowSurface) {
+        if (!node.geometry.attributes.normal) {
+          node.geometry.computeVertexNormals();
+        }
+        const style = parseFlowStyle(node.userData?.flow_style);
+        const key = `${clip}|ribbon|${flowStyleKey(style, stageIndices)}`;
+        const bucket = cacheFor(base);
+        let mat = bucket.get(key);
+        if (!mat) {
+          const cloned = base.clone();
+          cloned.depthWrite = false;
+          const uStageEmphasis = { value: 1.0 };
+          const uFlowSpeed = { value: style.speed };
+          const uFlowDensity = { value: style.density };
+          const uFlowPattern = { value: FLOW_PATTERN_CODE[style.pattern] };
+          const uFresnelStrength = { value: style.fresnel };
+          cloned.onBeforeCompile = (shader) => {
+            shader.uniforms.uFlowTime = uFlowTime;
+            shader.uniforms.uFlowSpeed = uFlowSpeed;
+            shader.uniforms.uFlowDensity = uFlowDensity;
+            shader.uniforms.uFlowPattern = uFlowPattern;
+            shader.uniforms.uFresnelStrength = uFresnelStrength;
+            shader.uniforms.uStageEmphasis = uStageEmphasis;
+            shader.vertexShader = shader.vertexShader
+              .replace(
+                '#include <common>',
+                `#include <common>
+                varying vec2 vFlowUv;
+                varying vec3 vFlowNormal;
+                varying vec3 vFlowViewDir;`
+              )
+              .replace('#include <uv_vertex>', '#include <uv_vertex>\nvFlowUv = uv;')
+              .replace(
+                '#include <project_vertex>',
+                `#include <project_vertex>
+                vFlowNormal = normalize(normalMatrix * normal);
+                vFlowViewDir = isOrthographic ? vec3(0.0, 0.0, 1.0) : normalize(-mvPosition.xyz);`
+              );
+            shader.fragmentShader = shader.fragmentShader
+              .replace(
+                '#include <common>',
+                `#include <common>
+                uniform float uFlowTime;
+                uniform float uFlowSpeed;
+                uniform float uFlowDensity;
+                uniform float uFlowPattern;
+                uniform float uFresnelStrength;
+                uniform float uStageEmphasis;
+                varying vec2 vFlowUv;
+                varying vec3 vFlowNormal;
+                varying vec3 vFlowViewDir;`
+              )
+              .replace(
+                '#include <dithering_fragment>',
+                `
+                float ndv = abs(dot(normalize(vFlowNormal), normalize(vFlowViewDir)));
+                float fresnel = pow(clamp(1.0 - ndv, 0.0, 1.0), 1.75) * uFresnelStrength;
+                float flowWave = 0.0;
+                float edgeFade = 1.0;
+                if (uFlowPattern < 0.5) {
+                  float phase = fract(vFlowUv.y * uFlowDensity - uFlowTime * uFlowSpeed);
+                  float streak = smoothstep(0.04, 0.70, phase) * smoothstep(1.0, 0.78, phase);
+                  float wisp = 0.5 + 0.5 * sin(vFlowUv.x * 12.56637 + vFlowUv.y * 6.28318 - uFlowTime * uFlowSpeed * 2.0);
+                  flowWave = clamp(streak * (0.82 + 0.28 * wisp), 0.0, 1.0);
+                  edgeFade = smoothstep(0.0, 0.06, vFlowUv.y) * smoothstep(1.0, 0.94, vFlowUv.y);
+                } else if (uFlowPattern < 1.5) {
+                  float wave = 0.5 + 0.5 * sin((vFlowUv.y * uFlowDensity - uFlowTime * uFlowSpeed) * 6.28318);
+                  flowWave = smoothstep(0.20, 0.95, wave) * 0.85;
+                  edgeFade = smoothstep(0.0, 0.04, vFlowUv.y) * smoothstep(1.0, 0.96, vFlowUv.y);
+                } else if (uFlowPattern < 2.5) {
+                  float phase = fract(vFlowUv.y * uFlowDensity - uFlowTime * uFlowSpeed);
+                  flowWave = smoothstep(0.35, 0.80, phase) * smoothstep(1.0, 0.86, phase);
+                  edgeFade = smoothstep(0.0, 0.03, vFlowUv.y) * smoothstep(1.0, 0.97, vFlowUv.y);
+                } else if (uFlowPattern < 3.5) {
+                  float phase = fract(vFlowUv.x * 2.0 + vFlowUv.y * uFlowDensity - uFlowTime * uFlowSpeed);
+                  flowWave = smoothstep(0.15, 0.50, phase) * smoothstep(0.85, 0.50, phase);
+                  edgeFade = smoothstep(0.0, 0.05, vFlowUv.y) * smoothstep(1.0, 0.95, vFlowUv.y);
+                } else {
+                  float drift = 0.5 + 0.5 * sin((vFlowUv.y * uFlowDensity - uFlowTime * uFlowSpeed) * 6.28318);
+                  flowWave = 0.25 + 0.35 * drift;
+                  edgeFade = 0.65 + 0.85 * fresnel;
+                }
+                vec3 highlight = min(vec3(1.0), gl_FragColor.rgb * 1.24 + 0.05);
+                float rimLift = clamp(fresnel * 0.65 + flowWave * 0.60, 0.0, 1.0);
+                gl_FragColor.rgb = mix(gl_FragColor.rgb, highlight, rimLift);
+                float baseAlpha = gl_FragColor.a * (0.62 + 0.72 * flowWave + 0.85 * fresnel) * edgeFade;
+                gl_FragColor.a = clamp(baseAlpha * uStageEmphasis, 0.0, 0.94);
+                #include <dithering_fragment>
+                `
+              );
+          };
+          cloned.customProgramCacheKey = () => 'medis-flow-ribbon-v2';
+          bucket.set(key, cloned);
+          this.flowHelpers.push({
+            clip,
+            stageIndices,
+            emphasisUniform: uStageEmphasis,
+            material: cloned,
+            baseOpacity: cloned.opacity,
+            baseTransparent: cloned.transparent,
+            baseDepthWrite: false,
+            current: 1.0,
+            target: 1.0,
+          });
+          mat = cloned;
+        }
+        node.material = mat;
+      } else if (stageIndices) {
+        const key = `${clip}|solid|s:${stageIndices.join(',')}`;
+        const bucket = cacheFor(base);
+        let mat = bucket.get(key);
+        if (!mat) {
+          const cloned = base.clone();
+          bucket.set(key, cloned);
+          this.flowHelpers.push({
+            clip,
+            stageIndices,
+            emphasisUniform: null,
+            material: cloned,
+            baseOpacity: cloned.opacity,
+            baseTransparent: cloned.transparent,
+            baseDepthWrite: cloned.depthWrite,
+            current: 1.0,
+            target: 1.0,
+          });
+          mat = cloned;
+        }
+        node.material = mat;
+      }
     });
+  }
+
+  private applyHelperEmphasis(helper: FlowHelperTrack, value: number): void {
+    helper.current = value;
+    if (helper.emphasisUniform) {
+      helper.emphasisUniform.value = value;
+      return;
+    }
+    const dimmed = value < 0.99;
+    helper.material.opacity = helper.baseOpacity * value;
+    const nextTransparent = dimmed ? true : helper.baseTransparent;
+    const nextDepthWrite = dimmed ? false : helper.baseDepthWrite;
+    if (helper.material.transparent !== nextTransparent || helper.material.depthWrite !== nextDepthWrite) {
+      helper.material.transparent = nextTransparent;
+      helper.material.depthWrite = nextDepthWrite;
+      helper.material.needsUpdate = true;
+    }
+  }
+
+  /** Spotlight stage-tagged flow helpers belonging to `stageIndex` while softly dimming background stages. */
+  setActiveMotionStage(stageIndex: number | null, immediate = false): void {
+    const clip = this.activeClipName;
+    if (!clip) {
+      this.activeMotionStage = null;
+      return;
+    }
+    const hasTags = this.clipsWithStageTags?.has(clip) ?? false;
+    if (this.activeMotionStage === stageIndex && !immediate) return;
+    this.activeMotionStage = stageIndex;
+    let changed = false;
+    const snap = immediate || !this.isPlayingAnimation || reduceMotion();
+    for (const helper of this.flowHelpers ?? []) {
+      if (helper.clip !== clip) continue;
+      const next = stageEmphasisTarget(helper.stageIndices, stageIndex, hasTags);
+      if (Math.abs(helper.target - next) > 1e-4 || (snap && Math.abs(helper.current - next) > 1e-4)) {
+        helper.target = next;
+        if (snap) this.applyHelperEmphasis(helper, next);
+        changed = true;
+      }
+    }
+    if (changed) this.requestRender();
   }
 
   /** Helper overlays belong to a single baked clip, never to the physical part tree. */
@@ -912,7 +1098,14 @@ export class SceneManager {
     this.stageLoop = null;
     this.activeAction = action;
     this.activeClipName = clipName;
+    this.activeMotionStage = null;
     this.setMotionHelpers(clipName);
+    for (const helper of this.flowHelpers ?? []) {
+      if (helper.clip === clipName) {
+        helper.target = 1.0;
+        this.applyHelperEmphasis(helper, 1.0);
+      }
+    }
     this.isReversedAnimation = reversed;
     this.flowTimeUniform.value = action.time;
 
@@ -964,6 +1157,7 @@ export class SceneManager {
       this.activeAction = null;
     }
     this.activeClipName = null;
+    this.activeMotionStage = null;
     this.flowTimeUniform.value = 0;
     this.setMotionHelpers(null);
     this.requestRender();
@@ -1293,6 +1487,19 @@ export class SceneManager {
       this.options.onAnimationTime?.(this.activeAction.time, dur);
       keepGoing = true;
       this.needsRender = true;
+    }
+
+    if (this.activeClipName && this.flowHelpers.length) {
+      const alpha = Math.min(1, 1 - Math.exp(-Math.max(dt, 0.001) * 10));
+      for (const helper of this.flowHelpers) {
+        if (helper.clip !== this.activeClipName) continue;
+        const diff = helper.target - helper.current;
+        if (Math.abs(diff) > 1e-3) {
+          this.applyHelperEmphasis(helper, Math.abs(diff) < 0.01 ? helper.target : helper.current + diff * alpha);
+          keepGoing = true;
+          this.needsRender = true;
+        }
+      }
     }
 
     if (this.pings.size) {

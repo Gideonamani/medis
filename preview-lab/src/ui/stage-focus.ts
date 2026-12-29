@@ -92,7 +92,7 @@ function approach(clip: string, label: string, cylinder?: string): Stage['camera
     switch (label) {
       case 'Ram air inlets': return [1, 0.15, 0.2];
       case 'Upper high-pressure plenum': return [0.25, 1, 0.2];
-      case 'Cylinder cooling fins': return [0.4, 0.4, 1];
+      case 'Cylinder cooling fins': return [0.55, 0.16, 1];
       case '8406R oil cooler branch': return [-0.5, 0.4, 1];
       case 'Lower cowl exit': return [-0.35, -1, 0.4];
     }
