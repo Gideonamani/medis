@@ -3866,6 +3866,229 @@
         "engines/lycoming_o540_a1d5/research/02_comanche_installation_groundwork.md",
         "engines/lycoming_o540_a1d5/research/01_differences_from_a4e5.md"
       ]
+    },
+    {
+      "id": "pa-24-250-loose-part-photos",
+      "doc_no": "PA-24-250 loose part photos",
+      "title": "Piper PA-24-250 Comanche, fourteen labelled photographs of loose cowling, firewall, exhaust and spinner parts",
+      "publisher": "Sellers' listings on eBay",
+      "kind": "photo-set",
+      "edition": "Collected 29 December 2026",
+      "applicability": "Top cowl SK928-11 with both doors (donor not stated); firewall of an aircraft sold as a 1959 PA-24-250; tail pipe, shrouds and spinner from N8107P, serial 24-3357; one scoop stamped 21947",
+      "purpose": "Shape of the top cowl and its doors, firewall openings, tail pipe, muffler shroud, stack shroud and spinner. No sizes; part numbers are checked against 752-464.",
+      "supports": [
+        "lycoming_o540_a1d5"
+      ],
+      "source": {
+        "landing_url": null,
+        "retrieved": "2026-12-29",
+        "provenance": "Screen copies taken 29 December 2026 by an agent from public listings. Third-party photographs, kept for private reference only; each page of the file names its listing. One landing address is not recorded here because there are several."
+      },
+      "file": {
+        "name": "PA-24-250_Loose_Part_Reference_Photos_2026-12-29.pdf",
+        "bytes": 2217574,
+        "pages": 15,
+        "sha256": "b703d5df220a7bff39c431e4e206eea01eb6044d4d45f23eb8e6f8e49cec6189"
+      },
+      "drive": {
+        "id": "1WW6hFII-C3yrKeMRS9LKt0QNLB4OzvDi",
+        "path": "MEDIS/Reference/Airframe/Piper PA-24/PA-24-250_Loose_Part_Reference_Photos_2026-12-29.pdf"
+      },
+      "integrity_check": "2026-12-29: hash computed from the file as read; Drive reports the same byte count.",
+      "cited_by": [
+        "engines/lycoming_o540_a1d5/research/02_comanche_installation_groundwork.md"
+      ]
+    },
+    {
+      "id": "pa-24-3357-cowling-photos",
+      "doc_no": "PA-24 24-3357 cowling photos",
+      "title": "Piper PA-24-250 serial 24-3357, twenty-six photographs of the detached upper and lower cowling",
+      "publisher": "Safe Skies Aviation, collected by Codex",
+      "kind": "photo-set",
+      "edition": "Collected 28 December 2026",
+      "applicability": "N8107P, serial 24-3357, 1962. By 752-464 its main cowl parts are also those of 24-3081 to 24-3321",
+      "purpose": "Shape of all five main cowling pieces, inside and outside, with doors, latches, hinges and flanges. No sizes, and the scoop 23134-00 is not shown.",
+      "supports": [
+        "lycoming_o540_a1d5"
+      ],
+      "source": {
+        "landing_url": null,
+        "retrieved": "2026-12-28",
+        "provenance": "Assembled by Codex from two pages of one seller, linked inside the file; the addresses are not recorded here. Third-party photographs, kept for private reference only."
+      },
+      "file": {
+        "name": "PA24_3357_Cowling_References.pdf",
+        "bytes": 5536759,
+        "pages": 7,
+        "sha256": "3b28576d15c36e98761c177869977bdd4489e285423fa1d93450be9416401dcc"
+      },
+      "drive": {
+        "id": "19mq6ageu1eLCB_eS8lXfHEJlZkUJn3Do",
+        "path": "MEDIS/Reference/Airframe/Piper PA-24/PA24_3357_Cowling_References.pdf"
+      },
+      "integrity_check": "2026-12-29: hash computed from the file as read; Drive reports the same byte count.",
+      "cited_by": [
+        "engines/lycoming_o540_a1d5/research/02_comanche_installation_groundwork.md"
+      ]
+    },
+    {
+      "id": "awi-21497-38-photo",
+      "doc_no": "AWI 21497-38",
+      "title": "Engine mount 21497-38, one square-on photograph",
+      "publisher": "AWI",
+      "kind": "photo-set",
+      "edition": "Not stated",
+      "applicability": "Engine mount 21497-38, Piper PA-24-250",
+      "purpose": "Tube layout of the mount number chosen for the Comanche 250. Small picture, no scale, so shape only.",
+      "supports": [
+        "lycoming_o540_a1d5"
+      ],
+      "source": {
+        "landing_url": null,
+        "retrieved": "2026-12-28",
+        "provenance": "Collected by Codex and saved to Drive on 28 December 2026. Source address not recorded with the file. Third-party photograph, kept for private reference only."
+      },
+      "file": {
+        "name": "AWI_21497-38.jpg",
+        "bytes": 18832,
+        "sha256": "ba33a529e86a8891c4ccb80125a32ec530208b6f13edb9a44753cd942e0fdd7a"
+      },
+      "drive": {
+        "id": "1lC67Im2lYIPSFNQKaABs1KA3huuqu8aW",
+        "path": "MEDIS/Reference/Airframe/Piper PA-24/AWI_21497-38.jpg"
+      },
+      "integrity_check": "2026-12-29: hash computed from the file as read; Drive reports the same byte count.",
+      "cited_by": [
+        "engines/lycoming_o540_a1d5/research/02_comanche_installation_groundwork.md"
+      ]
+    },
+    {
+      "id": "piper-sl414",
+      "doc_no": "SL 414",
+      "title": "Piper Service Letter 414, exhaust stacks",
+      "publisher": "Piper Aircraft",
+      "kind": "service-letter",
+      "edition": "November 1963",
+      "applicability": "PA-24-250; serials as the letter lists them",
+      "purpose": "Which exhaust stacks were fitted as built, the replacement right stack 24543-00, and which shroud kit goes with which serial.",
+      "supports": [
+        "lycoming_o540_a1d5"
+      ],
+      "source": {
+        "landing_url": null,
+        "retrieved": "2026-12-28",
+        "provenance": "Collected by Codex and saved to Drive on 28 December 2026. Source address not recorded with the file."
+      },
+      "file": {
+        "name": "Piper_SL414.pdf",
+        "bytes": 193780,
+        "pages": 3,
+        "sha256": "2ecef849024fdcd9810cde619469e92b49909be427441de4eeb10b2666298066"
+      },
+      "drive": {
+        "id": "1hihh4kmWNtlzs2cC7BbVaAwtlsGT10Kp",
+        "path": "MEDIS/Reference/Airframe/Piper PA-24/Piper_SL414.pdf"
+      },
+      "integrity_check": "2026-12-29: hash computed from the file as read; Drive reports the same byte count.",
+      "cited_by": [
+        "engines/lycoming_o540_a1d5/research/02_comanche_installation_groundwork.md"
+      ]
+    },
+    {
+      "id": "piper-sl431",
+      "doc_no": "SL 431",
+      "title": "Piper Service Letter 431, exhaust muffler",
+      "publisher": "Piper Aircraft",
+      "kind": "service-letter",
+      "edition": "As filed",
+      "applicability": "PA-24 series; serials as the letter lists them",
+      "purpose": "Shows that the hollow muffler 26385-00 is a service replacement on our serial block, not the part fitted when built.",
+      "supports": [
+        "lycoming_o540_a1d5"
+      ],
+      "source": {
+        "landing_url": null,
+        "retrieved": "2026-12-28",
+        "provenance": "Collected by Codex and saved to Drive on 28 December 2026. Source address not recorded with the file."
+      },
+      "file": {
+        "name": "Piper_SL431.pdf",
+        "bytes": 150893,
+        "pages": 2,
+        "sha256": "10469ae691190bdb72be648f7634ba2307494a1fb7e9730f865ffc48b9dd01bb"
+      },
+      "drive": {
+        "id": "1xif-VFBrvdfll_7d4Dx8nVXA63Ig--4o",
+        "path": "MEDIS/Reference/Airframe/Piper PA-24/Piper_SL431.pdf"
+      },
+      "integrity_check": "2026-12-29: hash computed from the file as read; Drive reports the same byte count.",
+      "cited_by": [
+        "engines/lycoming_o540_a1d5/research/02_comanche_installation_groundwork.md"
+      ]
+    },
+    {
+      "id": "piper-sb210",
+      "doc_no": "SB 210",
+      "title": "Piper Service Bulletin 210, exhaust muffler",
+      "publisher": "Piper Aircraft",
+      "kind": "service-bulletin",
+      "edition": "As filed",
+      "applicability": "PA-24 series; serials as the bulletin lists them",
+      "purpose": "The muffler replacement and the heat blankets it brings on two engine mount tubes, left out of the as-built model.",
+      "supports": [
+        "lycoming_o540_a1d5"
+      ],
+      "source": {
+        "landing_url": null,
+        "retrieved": "2026-12-28",
+        "provenance": "Collected by Codex and saved to Drive on 28 December 2026. Source address not recorded with the file."
+      },
+      "file": {
+        "name": "Piper_SB210.pdf",
+        "bytes": 420535,
+        "pages": 5,
+        "sha256": "4235a0ddec6b5fdec6deb32d5d52beeee78fd38dd028b758c6e731bc33b102e0"
+      },
+      "drive": {
+        "id": "1zGAVGrMQaR-hmlLCianRwxEArt3mmF_7",
+        "path": "MEDIS/Reference/Airframe/Piper PA-24/Piper_SB210.pdf"
+      },
+      "integrity_check": "2026-12-29: hash computed from the file as read; Drive reports the same byte count.",
+      "cited_by": [
+        "engines/lycoming_o540_a1d5/research/02_comanche_installation_groundwork.md"
+      ]
+    },
+    {
+      "id": "acorn-pa24-250-exhaust",
+      "doc_no": "Acorn PA24-250 exhaust sheet",
+      "title": "PA24-250 exhaust parts sheet",
+      "publisher": "Acorn Welding",
+      "kind": "product-brochure",
+      "edition": "As filed",
+      "applicability": "PA-24-250",
+      "purpose": "Layout of the stacks, muffler and tail pipe in one picture. It has Piper's shroud kits 756 777 and 756 778 the wrong way round, so take the numbers from Piper.",
+      "supports": [
+        "lycoming_o540_a1d5"
+      ],
+      "source": {
+        "landing_url": null,
+        "retrieved": "2026-12-28",
+        "provenance": "Collected by Codex and saved to Drive on 28 December 2026. Source address not recorded with the file."
+      },
+      "file": {
+        "name": "Acorn_PA24-250_Exhaust.pdf",
+        "bytes": 152318,
+        "pages": 1,
+        "sha256": "ef1b9ba75e25df3f9886a4b78b1711cca82fc516a7a1a8d2de08c927be4bef47"
+      },
+      "drive": {
+        "id": "1Wj-o8sB07bt9yWN2eHlUpYgqbVCfIQPZ",
+        "path": "MEDIS/Reference/Airframe/Piper PA-24/Acorn_PA24-250_Exhaust.pdf"
+      },
+      "integrity_check": "2026-12-29: hash computed from the file as read; Drive reports the same byte count.",
+      "cited_by": [
+        "engines/lycoming_o540_a1d5/research/02_comanche_installation_groundwork.md"
+      ]
     }
   ]
 }

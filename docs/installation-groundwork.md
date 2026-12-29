@@ -23,6 +23,17 @@ A row's state is one of:
 | **Missing** | Nothing usable yet; a job card is out |
 | **Owner** | Waits on a choice only the owner makes |
 
+## What to model from
+
+The maker's drawings are the guide: they give part numbers, order of assembly and which serials a part fits. Photographs of real aircraft and of loose parts are better evidence for shape, so they lead where we have them. Use one aircraft or several.
+
+- **Match by part number and serial.** A photograph counts for our model when its part number, or its serial's row in the catalogue, is the same as in the configuration sheet.
+- **Loose parts count.** A seller's page often shows a part inside and out. Record the listing, the donor aircraft and serial, and the number stamped on the part.
+- **Separate original from changed.** Name repairs, wear and approved modifications, and leave them out of the model.
+- **When a photograph and a drawing disagree,** look for a second aircraft. If it agrees with the first, follow the photographs and write the difference down.
+- **Do not name a mixed model after one registration.** Say which serials it stands for, and which aircraft each shape came from.
+- **A photograph without a ruler gives shape, not size.** Sizes come from a drawing, a ruler in the picture or a measurement.
+
 ## Configuration sheet
 
 One line for each choice that changes a part number. Use the aircraft's own documents, and give the serial range each answer holds for. Where a catalogue breaks by serial number, pick a serial block that crosses no break.
@@ -55,7 +66,7 @@ One line for each choice that changes a part number. Use the aircraft's own docu
 | 8 | Aircraft service manual: engine removal and installation | How it fits together, and in which order | Airframe | | | |
 | 9 | Exterior photographs: front, both quarters, side, top, underside | Cowling shape | Airframe | | | |
 | 10 | Cowling-off photographs: both sides, top, underside | Routing and clearances | Airframe | | | |
-| 11 | Detached cowling, inside and outside of each piece | Edges, joints and stiffeners | Airframe | | | |
+| 11 | Detached cowling, inside and outside of each piece. Sellers' pages for loose parts are a good source | Edges, joints and stiffeners | Airframe | | | |
 | 12 | Firewall and engine mount with the engine out | Tube layout, mount feet, firewall openings | Airframe | | | |
 | 13 | One known length between firewall and propeller flange | Fixes the engine in the aircraft; photographs cannot | Airframe | | | |
 
@@ -87,4 +98,5 @@ Write a line the day it happens, with the change that would have prevented it. B
 - **Collect before modelling the shape.** The Archer III catalogue reached Drive after its first version was merged, and the exhaust was rebuilt the same day (Archer, 28 December 2026).
 - **The type certificate says what is approved; the aircraft's parts catalogue says what was fitted, by serial number.** Read them side by side, with their notes. Our dossier offered a starter approved only on another model, and left a propeller open that the catalogue settles (Comanche, 28 December 2026).
 - **A seller's part number is a lead.** Two sellers gave different mount numbers for one aircraft; the catalogue's serial column decided it (Comanche, 28 December 2026).
+- **A real part shows joints that a parts figure simplifies.** Piper draws the Comanche's nose bowl as one ring; two real cowls show it split between top and bottom (Comanche, 29 December 2026).
 - **Check whether a site allows its photographs to be copied.** Where it does not, record the address and what the photo shows, and take nothing (Comanche, 28 December 2026).
