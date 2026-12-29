@@ -12,8 +12,8 @@ export function readFigures() {
     if (!fs.existsSync(dir)) return [];
     return fs.readdirSync(dir).filter((file) => file.endsWith('.json')).sort().map((file) => {
       const text = fs.readFileSync(path.join(dir, file), 'utf8');
-      const { engineId, figureId, title, viewType } = JSON.parse(text);
-      return { engineId, figureId, title, viewType, sha256: crypto.createHash('sha256').update(text).digest('hex') };
+      const { engineId, figureId, title, viewType, visibleParts = [], contextParts = [] } = JSON.parse(text);
+      return { engineId, figureId, title, viewType, parts: [...visibleParts, ...contextParts], sha256: crypto.createHash('sha256').update(text).digest('hex') };
     });
   });
 }

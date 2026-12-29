@@ -137,6 +137,8 @@ export interface PreviewModelEntry {
   contract?: ContractAssetSource;
   /** Set when `asset` is a family part library that this engine shares with others. */
   familyVariant?: FamilyVariantSource;
+  /** Keys that stay the same while the model looks the same, for its pictures (scripts/carry-looks.mjs). */
+  look?: { files: string; model: string; clips?: Record<string, string>; figures?: Record<string, string> };
   /** Previous revisions and Google Drive download archives for students/reviewers. */
   archives?: ArchiveDownloadEntry[];
   metrics: ModelMetrics;

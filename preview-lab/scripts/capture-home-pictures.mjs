@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Retakes the pictures on Home and on the share cards (registry/home-pictures.json) whose models or recipe have changed (issue #490).
+ * Retakes the pictures on Home and on the share cards (registry/home-pictures.json) whose recipe changed or whose models look different (issues #490, #658).
  *
  *   node scripts/fetch-assets.mjs            # the models, first
  *   node scripts/capture-home-pictures.mjs --out ../build/home-pictures [--release-base URL] [--write] [--only id,id]
