@@ -1,6 +1,6 @@
 {
   "schema": "medis.preview-registry/v1",
-  "generatedAt": "2026-12-29T20:31:36Z",
+  "generatedAt": "2026-12-29T21:03:11Z",
   "repository": "Gideonamani/medis",
   "releaseTag": "preview-latest",
   "assetBaseUrl": "./assets/models/",
@@ -1771,35 +1771,35 @@
         "elevationDeg": 22,
         "distanceScale": 2.2
       },
-      "revision": "rev-2026.12.29-fb9fc3a",
-      "sourceCommit": "fb9fc3a6d6447c2d84dce34bbf935ad9d0205793",
+      "revision": "rev-2026.12.29-5931841",
+      "sourceCommit": "593184114729c7708692f0ad2e425adff59a2bdf",
       "lastUpdated": "2026-12-29",
       "asset": {
-        "file": "plane-power-10-1051-alternator-fb9fc3a.glb.gz",
-        "transferBytes": 161997,
-        "decodedBytes": 277560,
-        "sha256": "0c45d1f9b00577cb786bbe04d8e758c59e8ba89484c8c7576f70294a0961b986",
-        "decodedSha256": "06952a2aeff8957bdfd90c21e2a312a5dfcf96ce17735c9d9d318b31753b9d77",
+        "file": "plane-power-10-1051-alternator-5931841.glb.gz",
+        "transferBytes": 159071,
+        "decodedBytes": 273060,
+        "sha256": "5c4c6a24c409cb51d709f182d7c26c7a899682999c69acc5138296f29a8ef956",
+        "decodedSha256": "85bed4f971141bf7edbe44fc77fff8372929870fde5848384ce76ea183d9a811",
         "encoding": "gzip",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/plane-power-10-1051-alternator-fb9fc3a.glb.gz"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/plane-power-10-1051-alternator-5931841.glb.gz"
       },
       "contract": {
-        "file": "plane-power-10-1051-alternator-fb9fc3a-contract.json",
+        "file": "plane-power-10-1051-alternator-5931841-contract.json",
         "bytes": 10780,
-        "sha256": "93167441349e7df0729aac9901594fb32ebb8e6f9e39aa22cf9363bc5c059774",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/plane-power-10-1051-alternator-fb9fc3a-contract.json"
+        "sha256": "26effca35d819000bc0c16942c7eab44c9a82534516208a2c16b88e14303ca2f",
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/plane-power-10-1051-alternator-5931841-contract.json"
       },
-      "thumbnail": "./thumbnails/plane-power-10-1051-alternator-fb9fc3a.png",
+      "thumbnail": "./thumbnails/plane-power-10-1051-alternator-5931841.png",
       "thumbnailAsset": {
-        "file": "plane-power-10-1051-alternator-fb9fc3a.png",
-        "bytes": 99410,
-        "sha256": "2b015fda33027f60da948e5f11c9c73ce84314832d0954ce31712e4b2bf5aeee",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/plane-power-10-1051-alternator-fb9fc3a.png"
+        "file": "plane-power-10-1051-alternator-5931841.png",
+        "bytes": 99505,
+        "sha256": "ab52483c16d7eeae9a92689579548ea203a2dbb7eaa9959634d91f86f3846993",
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/plane-power-10-1051-alternator-5931841.png"
       },
       "metrics": {
         "nodeCount": 47,
         "meshCount": 47,
-        "triangleCount": 49238,
+        "triangleCount": 48438,
         "materialCount": 6,
         "textureCount": 0,
         "partsCount": 47
@@ -1832,24 +1832,24 @@
       },
       "archives": [
         {
-          "revision": "rev-2026.12.29-fb9fc3a",
-          "label": "Web model (47 parts, fb9fc3a)",
+          "revision": "rev-2026.12.29-5931841",
+          "label": "Web model (47 parts, 5931841)",
           "format": "GLB.gz",
-          "bytes": 161997,
-          "sha256": "0c45d1f9b00577cb786bbe04d8e758c59e8ba89484c8c7576f70294a0961b986",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/plane-power-10-1051-alternator-fb9fc3a.glb.gz",
+          "bytes": 159071,
+          "sha256": "5c4c6a24c409cb51d709f182d7c26c7a899682999c69acc5138296f29a8ef956",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/plane-power-10-1051-alternator-5931841.glb.gz",
           "publicAccess": true,
-          "note": "Baked from main fb9fc3a by the Preview Lab bake workflow: 47 parts, clips operating-cycle, exploded, reassembly (reverse)."
+          "note": "Baked from main 5931841 by the Preview Lab bake workflow: 47 parts, clips operating-cycle, exploded, reassembly (reverse)."
         },
         {
-          "revision": "rev-2026.12.29-fb9fc3a",
+          "revision": "rev-2026.12.29-5931841",
           "label": "Animated study contract",
           "format": "Contract JSON",
           "bytes": 10780,
-          "sha256": "93167441349e7df0729aac9901594fb32ebb8e6f9e39aa22cf9363bc5c059774",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/plane-power-10-1051-alternator-fb9fc3a-contract.json",
+          "sha256": "26effca35d819000bc0c16942c7eab44c9a82534516208a2c16b88e14303ca2f",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/plane-power-10-1051-alternator-5931841-contract.json",
           "publicAccess": true,
-          "note": "4212.animated-study/v1 contract hash-bound to the fb9fc3a GLB."
+          "note": "4212.animated-study/v1 contract hash-bound to the 5931841 GLB."
         },
         {
           "revision": "rev-2026.12.22-62073c4",
@@ -1917,7 +1917,16 @@
           "publicAccess": true,
           "note": "4212.animated-study/v1 contract hash-bound to the 33969c7 GLB."
         }
-      ]
+      ],
+      "look": {
+        "files": "5c4c6a24c409",
+        "model": "5c4c6a24c409",
+        "clips": {
+          "operating-cycle": "0c45d1f9b005",
+          "exploded": "0c45d1f9b005",
+          "reassembly (reverse)": "0c45d1f9b005"
+        }
+      }
     },
     {
       "id": "slick-4373-magneto",
