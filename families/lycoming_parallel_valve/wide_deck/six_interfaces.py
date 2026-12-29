@@ -17,6 +17,7 @@ bolted brackets, `mount_bracket`), the four's oil filler, its gear teeth, and it
 from __future__ import annotations
 
 from core.engine_interface import CylinderStation, TappetGuide, flat_engine_cylinders
+from families.lycoming_parallel_valve.alternator_datums import CasePad, LinkBoss
 from families.lycoming_parallel_valve.wide_deck import interfaces as FOUR, six_gear_train
 from families.lycoming_parallel_valve.wide_deck.spec import S
 
@@ -74,6 +75,11 @@ X_FRONT_MAIN_START = X_OIL_SLINGER_AFT
 # 10 degrees, outer edge up. The bolts' spacing is the ERB-8011's (accessories/kelly_erz_8011). The fours are still to be read this way.
 STARTER_PAD_Y_RANGE, STARTER_PAD_Z_INNER, STARTER_PAD_TILT_DEG = (18.0, 112.0), -107.2, 10.0
 STARTER_PAD_BOLTS = (71.4, 78.2)  # along the engine, and across it as seen from below
+
+# reconstructed (dossier 14 of the O-540-A4E5): PC-515-A4E5 Fig. 1 draws two pads in line under the right half, with two and three holes
+# 1.00 in apart, their outer edges tipped up. Stations at the scale of the cylinders and the lockplate; height from the hinge in 60297-43 Fig. 1.
+ALT_PADS = (CasePad(-16.4, -133.6, (-67.3, -92.7), 41.0, 28.0, 25.0, -72.0), CasePad(-16.4, -131.0, (-157.6, -183.0, -208.4), 67.0, 24.0, 25.0, -80.0, 6.0))
+ALT_LINK_BOSS = LinkBoss(-50.0, -80.0, -26.0)
 
 X_CRANKCASE_REAR = X_CYL6 - REAR_FACE_BEHIND_LAST
 X_REAR_WALL = FOUR.X_CRANKCASE_REAR - PITCH  # where a four's rear face would be, which the bosses round the bearing are placed from

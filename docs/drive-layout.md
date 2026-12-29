@@ -33,6 +33,10 @@ MEDIS/                                           1GrCqNphvxalx5ckXIOEJApEjdh9tuZ
       Piper PA-28-181/                                  1iJO7mjpNZJhK-9ZhXIBYZGUNvGk2LQG9
       Piper PA-24/                                      1zt_kU5nACYHlIu61Ej4f9VYU05c2ueAw
     Accessory makers/                                   1f7fvz0PmyntA7WGQmNLb6GNi7tTOrUqc  Precision Airmotive, Slick, Bendix, Parker LORD …
+      Starting system/                                  1AT9dNSpxVaqJtpN6IBtL3oQsQKHyf7jZ  starters and ring gear drives
+      Propeller and governor/                           1VYVrMkYoPnu4imKzXaSZZkNsqtTNW83-
+      Fuel metering/                                    1cNVg6G_ux2OY-PqKWe_r6wGharKuYObX
+        Marvel-Schebler/                                1rcz9Sytx6YiFEWOFpWsQflTH_AesFJ_P  float carburetors
     Handbooks/                                          1nTiVG4JJLKzHGnI7z66K6FJzlKrsgvci  FAA handbooks and other general texts
   Engines/                                              1RH9sNamcNvHFQJoTixBCJqHEOq0KIrlz
     Lycoming IO-320-B1A/                                1K8xogSl_TKnyWAmK7f7vLVBAU8TNmAW0

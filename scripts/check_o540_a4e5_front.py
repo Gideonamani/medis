@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Check the O-540-A4E5's governor drive, starter and its ring, oil gage, oil filler and lifting straps on its case (issues #566, #640).
+"""Check the O-540-A4E5's governor drive, starter and its ring, oil gage, oil filler, lifting straps and alternator mounting on its case (issues #566, #640, #646).
 
     python scripts/check_o540_a4e5_front.py [--json OUT.json]
 
 - The governor turns at the ratio Lycoming 60297-43 App. A prints.
-- Every part is one sound solid, and the parts are the ones PC-515-A4E5 Figs. 2, 3, 5, 7 and 13 count.
+- Every part is one sound solid, and the parts are the ones PC-515-A4E5 Figs. 1, 2, 3, 5, 7 and 13 count.
 - Turned through one tooth, the camshaft's front gear and the idler, and the two bevel gears, never cut each other and never
   come further apart than `BACKLASH`.
 - What turns stays, all the way round, `CLEAR_MM` from everything it does not touch on purpose.
@@ -13,7 +13,7 @@
   teeth stand in the ring gear's without touching, over at least `FACE_MM`.
 - The dome over the camshaft's front gear is nowhere thinner than `LEAST_WALL`.
 
-Measured on meshes 0.1 mm true to the solids. Not covered: the governor, which is not modelled for this engine.
+Measured on meshes 0.1 mm true to the solids. Not covered: the governor and the alternator, which are not modelled for this engine.
 """
 
 from __future__ import annotations
@@ -55,7 +55,9 @@ RATIO = 0.947
 COUNTS = {"LW-10442": 1, "LW-14021": 1, "LW-10541": 1, "77872": 2, "STD-19": 1, "STD-798": 1, "73249": 1, "72158": 1, "AN565B1032H5": 1, "70455": 1,
           "LW-13896": 1, "LW-16471": 1, "72566": 1, "60803": 2, "LW-25-1.75": 2, "STD-8": 2, "STD-1411": 2,
           "LW-18481": 1, "LW-18482": 1, "STD-28": 3, "STD-251": 3, "STD-63": 3, "72059": 1, "75735": 1, "74068": 1, "LW-16783-5": 1, "10-8": 3,
-          "70457": 1, "Oil": 2}   # the filler and its cap have no number in the catalogue
+          "70457": 1, "Oil": 2,
+          "07A19474": 1, "73383": 1, "LW-31-0.94": 2, "75380": 1, "STD-35": 1, "LW-31H0.75": 2, "STD-1727": 1, "STD-690": 3, "AN6-14": 1, "AN6-16": 1,
+          "STD-872": 2, "STD-713": 2, "76534": 1}   # the filler and its cap have no number in the catalogue
 CAM, IDLER, DRIVEN = "camshaft", "LW-10541_Governor_Idler_Gear", "LW-10442_Governor_Drive_Gear"
 BUSHES = tuple(f"77872_Governor_Idler_Bushing_{n}" for n in (1, 2))
 DOWELS = ("STD-798_Dowel_Governor_Idler", "STD-19_Dowel_Governor_Idler")
@@ -69,7 +71,7 @@ THREADS = {frozenset(p) for p in (("72158_Bushing_Governor_Idler_Shaft", CASE[0]
 
 def parts() -> tuple[list[tuple[str, str, list]], list[str]]:
     with sharing(once):
-        made = [*once(R.governor_drive_parts), *once(F.starter_ring_parts), *once(F.case_fittings)]
+        made = [*once(R.governor_drive_parts), *once(F.starter_ring_parts), *once(F.case_fittings), *once(F.alternator_mount_parts)]
     faults = [f"{p.label}: not one sound solid" for p in made if len(p.solids()) != 1 or not C.is_sound(p)]
     return [(p.label, str(stated_motion(p) or ""), as_arrays(p.solids())) for p in made], faults
 

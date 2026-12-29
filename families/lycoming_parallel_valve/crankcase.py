@@ -35,7 +35,7 @@ from core.materials import paint_faces, style
 from core.part_roles import with_role
 from core.shape_ops import single_solid
 from core.shared_parts import Datums, shared
-from families.lycoming_parallel_valve import mount_flange
+from families.lycoming_parallel_valve import alternator_mount, mount_flange
 from families.lycoming_parallel_valve.datums import REAR_JOINT_DOWELS_YZ
 from families.lycoming_parallel_valve.pushrod_line import SHROUD, shroud_line
 from families.lycoming_parallel_valve.reference_spec import R as CYLINDER
@@ -931,6 +931,10 @@ def _build_decks_tappets_and_side_bosses(v: Variant, side: int, *, legacy_filler
         for bz in (+I.THRU_STUD_Z, -I.THRU_STUD_Z):
             pieces.append(_cone_y(rx, bz, side * 80.0, side * deck_u, 36.0, 28.0))
 
+        own_pads = getattr(I, "ALT_PADS", None)
+        if own_pads:
+            pieces += [alternator_mount.pad_block(p) for p in own_pads] + [alternator_mount.link_boss(I.ALT_LINK_BOSS)]
+
         # b) Calibrated Stepped Right-Front Alternator Mounting Pedestals 
         af0, af1 = I.ALT_FWD_PAD_X_RANGE
         aa0, aa1 = I.ALT_AFT_PAD_X_RANGE
@@ -952,11 +956,12 @@ def _build_decks_tappets_and_side_bosses(v: Variant, side: int, *, legacy_filler
             outer = [e for e in block.edges() if min(side * (e @ 0).Y, side * (e @ 1).Y) > u_alt - 1.0 and abs((e @ 0).Z - (e @ 1).Z) > 1.0]
             return bd.fillet(outer, r).solid()
 
-        pieces.append(alternator_pad((af0, af1), z_af, -68.0, (12.0, 0.0), 18.0, 4.0, 4.0))
-        pieces.append(alternator_pad((aa0, aa1), I.ALT_AFT_PAD_Z, -80.0, (6.0, 6.0), 8.0, 5.0, 4.5))
+        if not own_pads:
+            pieces.append(alternator_pad((af0, af1), z_af, -68.0, (12.0, 0.0), 18.0, 4.0, 4.0))
+            pieces.append(alternator_pad((aa0, aa1), I.ALT_AFT_PAD_Z, -80.0, (6.0, 6.0), 8.0, 5.0, 4.5))
 
-        # c) Front-Right Alternator Adjusting-Link Boss — cleanly proud of nose dome (u=96 mm!)
-        pieces.append(_cone_y(-75.0, -36.0, side * 48.0, side * 96.0, 26.0, 20.0))
+            # c) Front-Right Alternator Adjusting-Link Boss — cleanly proud of nose dome (u=96 mm!)
+            pieces.append(_cone_y(-75.0, -36.0, side * 48.0, side * 96.0, 26.0, 20.0))
 
         # d) Front-Right Prop-Governor Oil Boss (CMI SIL011 Fig 2, 28 deg up) — cleanly proud past nose dome!
         g_dir = bd.Vector(0.0, -math.cos(math.radians(28.0)), math.sin(math.radians(28.0))).normalized()
@@ -1274,7 +1279,7 @@ def _build_internal_cavities(v: Variant, side: int, joint_land: bd.Solid | None 
                 p_c = pl_pad.from_local_coords((dx_c, dy_c, -6.0))
                 corner_prots.append(C.cyl_along(p_c, p_c - n_pad * 44.0, 20.0))
         cavities.append(C.cut_all(pk_solid, corner_prots))
-    else:
+    elif not getattr(I, "ALT_PADS", None):
         # Compact sculpted cast lightening pocket in the forward alternator pedestal
         keel_pk_xz = [
             (I.ALT_FWD_PAD_X_RANGE[0] - 7.0, I.ALT_FWD_PAD_Z + 11.0),
@@ -1455,13 +1460,16 @@ def _build_precision_bores(
                 holes.append(C.cyl_along(p + n_pad * 4.0, p - n_pad * 24.0, 8.0))
         holes.append(_cyl_y(I.THRU_STUD_BULKHEAD_XS[0] - 18.0, -66.0, +86.0, +110.0, 7.5))
     else:
-        pad_bolts = getattr(I, "ALT_PAD_BOLT_XS", ((-73.0, -93.0), (-170.0, -198.0)))
-        pad_y = getattr(I, "ALT_PAD_BOLT_Y", -18.0)
-        for bolt_xs, pad_z in zip(pad_bolts, (I.ALT_FWD_PAD_Z, I.ALT_AFT_PAD_Z), strict=True):
-            for ax in bolt_xs:
-                holes.append(C.cyl_z(pad_z - 4.0, pad_z + 20.0, 8.2, ax, pad_y))
-        # Alternator adjusting-link boss tapped bore (extends cleanly past u=96 face!)
-        holes.append(_cyl_y(-75.0, -36.0, -54.0, -102.0, 8.2))
+        if getattr(I, "ALT_PADS", None):
+            holes += [hole for p in I.ALT_PADS for hole in alternator_mount.pad_holes(p)] + [alternator_mount.link_boss_hole(I.ALT_LINK_BOSS)]
+        else:
+            pad_bolts = getattr(I, "ALT_PAD_BOLT_XS", ((-73.0, -93.0), (-170.0, -198.0)))
+            pad_y = getattr(I, "ALT_PAD_BOLT_Y", -18.0)
+            for bolt_xs, pad_z in zip(pad_bolts, (I.ALT_FWD_PAD_Z, I.ALT_AFT_PAD_Z), strict=True):
+                for ax in bolt_xs:
+                    holes.append(C.cyl_z(pad_z - 4.0, pad_z + 20.0, 8.2, ax, pad_y))
+            # Alternator adjusting-link boss tapped bore (extends cleanly past u=96 face!)
+            holes.append(_cyl_y(-75.0, -36.0, -54.0, -102.0, 8.2))
         # Front-right prop-gov oil passage bore (extends cleanly past extended 62 mm boss face!)
         g_dir = bd.Vector(0.0, -math.cos(math.radians(28.0)), math.sin(math.radians(28.0))).normalized()
         p_g0 = bd.Vector(-78.0, -34.0, +10.0)
@@ -1568,6 +1576,9 @@ def _classify_machined_faces(v: Variant, part: bd.Shape, side: int) -> list[bd.F
                 if abs((c - p_starter).dot(n_starter)) < 0.5:
                     machined.append(f)
                     continue
+            if side < 0 and any(alternator_mount.is_pad_face(p, c, n) for p in getattr(I, "ALT_PADS", None) or ()):
+                machined.append(f)
+                continue
             if side < 0 and abs(abs(n.Z) - 1.0) < 0.02:
                 if abs(c.Z - I.ALT_FWD_PAD_Z) < 0.35 or abs(c.Z - I.ALT_AFT_PAD_Z) < 0.35:
                     machined.append(f)
@@ -2204,7 +2215,7 @@ def build_crankcase_hardware(v: Variant) -> list[bd.Solid]:
 # read another one fails until it is added here, and two engines share a half only when all of these agree.
 HALF_DATUMS = (
     "ACCESSORY_CASE_BOLT_YZ", "ALT_AFT_PAD_X_RANGE", "ALT_AFT_PAD_Z", "ALT_FWD_PAD_X_RANGE", "ALT_FWD_PAD_Z",
-    "ALT_PAD_BOLT_XS", "ALT_PAD_BOLT_Y", "ALT_PAD_Y_OUTER", "CENTER_MAINS", "CLOSED_BELLY_BOLT_XZS", "CYLINDERS",
+    "ALT_LINK_BOSS", "ALT_PADS", "ALT_PAD_BOLT_XS", "ALT_PAD_BOLT_Y", "ALT_PAD_Y_OUTER", "CENTER_MAINS", "CLOSED_BELLY_BOLT_XZS", "CYLINDERS",
     "DYNAFOCAL_BARREL_AFT", "DYNAFOCAL_BARREL_FWD", "DYNAFOCAL_BORE_LAND",
     "DYNAFOCAL_COUNTERBORE", "FILLER", "FRONT_MAIN_CLAMP_BOLT_XZS", "IDLER_GEAR_CENTERS_YZ",
     "NOSE_SLOPE_BOLT_XZS", "OIL_FILLER_AXIS", "OIL_FILLER_BOSS_PROFILE", "OIL_FILLER_BOSS_XYZ",

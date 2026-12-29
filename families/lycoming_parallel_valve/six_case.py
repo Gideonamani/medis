@@ -27,7 +27,7 @@ import build123d as bd
 
 from core import castings as C
 from core.shape_ops import single_solid, styled
-from families.lycoming_parallel_valve import crankcase
+from families.lycoming_parallel_valve import alternator_mount, crankcase
 from families.lycoming_parallel_valve import hardware as H
 from families.lycoming_parallel_valve.wide_deck.spec import S
 from families.lycoming_parallel_valve.wide_deck.six_gear_train import CAM_YZ, GOVERNOR_XZ, GOV_IDLER_YZ, IDLER_LEFT_YZ, IDLER_RIGHT_YZ, MAGNETO_YZ
@@ -335,7 +335,7 @@ def dress(v: crankcase.Variant, half: bd.Solid, side: int) -> bd.Solid:
         body = _without_oil_boss(half, crankcase._build_main_barrel_and_nose(v, side))
         dip = datums.CYLINDERS[5].x - DIP_BEHIND_CYL
         add = [_ridge(side), _side_pad(side), _dipstick_pad(dip, datums.SUMP_FLANGE_Z)]
-        cuts = _dipstick_cuts(dip)
+        cuts = [*_dipstick_cuts(dip), alternator_mount.link_boss_hole(datums.ALT_LINK_BOSS)]   # the side pad runs into the end of that hole
     metal, pockets = _sump_nuts(datums, side)
     skin, room = _blister(datums, side)
     bosses, bores = _magneto_bosses(datums, side)
