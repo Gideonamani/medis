@@ -23,7 +23,7 @@ from core import castings as C
 from core.materials import Palette
 from core.part_roles import with_role
 from core.shape_ops import single_solid, styled
-from engines.lycoming_o540_a4e5 import interfaces as I
+from engines.lycoming_o540_a4e5 import harness_routes as HR, interfaces as I
 from engines.lycoming_o540_a4e5.spec import S
 from families.lycoming_parallel_valve import hardware as H
 from families.lycoming_parallel_valve import mount_bracket
@@ -262,11 +262,17 @@ def gasket() -> bd.Solid:
     return with_role(styled(single_solid(body, "06B21326"), "06B21326_Oil_Sump_Gasket", H.GASKET_TAN), "sump_gasket")
 
 
+def flange_nut_seat(n: int) -> bd.Vector:
+    """Where the washer under nut `n` sits on the case's flange."""
+    x, y, _ = fasteners()[n - 1]
+    return bd.Vector(x, y, I.SUMP_FLANGE_Z + SUMP_RIM_T + 0.02)
+
+
 def _flange_hardware() -> list[bd.Shape]:
     """14 studs, 7 bolts with nuts and 6 bolts into the housing, with the washers Fig. 14 counts for them."""
     d, af, head, nut, w_od, l_od, l_t = H.SIZE["1/4"]
     out: list[bd.Shape] = []
-    seat, under = I.SUMP_FLANGE_Z + SUMP_RIM_T + 0.02, TOP - RIM_T - 0.8
+    flange, under = I.SUMP_FLANGE_Z + SUMP_RIM_T + 0.02, TOP - RIM_T - 0.8
     flat, lock = H.one_solid(H.ring_solid(w_od, d + 0.4, H.WASHER_T)), H.one_solid(H.toothed_washer(l_od, d + 0.4, l_t))
     hexagon = H.one_solid(H.hex_solid(af, 0, nut) - H.cyl(d, -1.0, 20.0))
     for n, (x, y, kind) in enumerate(fasteners(), 1):
@@ -276,6 +282,7 @@ def _flange_hardware() -> list[bd.Shape]:
             out.append(styled(at * copy.copy(H.one_solid(shape)), f"{name}_Sump_{n}", color))
 
         if kind != "housing":
+            seat = flange + (HR.CLIP_T if n in HR.SUMP_NUTS.values() else 0.0)
             add(on * bd.Pos(0, 0, seat), flat, "STD-8_Washer")
             add(on * bd.Pos(0, 0, seat + H.WASHER_T), lock, "STD-160_Lock_Washer")
             add(on * bd.Pos(0, 0, seat + H.WASHER_T + l_t), hexagon, "STD-1411_Nut")

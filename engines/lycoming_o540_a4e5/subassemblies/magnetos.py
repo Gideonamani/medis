@@ -1,5 +1,5 @@
 """Lycoming O-540-A4E5: two Slick 6351 magnetos on their adapters, with the gears, bearings and cushions that drive them
-(PC-515-A4E5 Fig. 21). The harnesses and spark plugs are not here yet. See dossier 09."""
+(PC-515-A4E5 Fig. 21). Their harnesses and the spark plugs are in `ignition.py`. See dossier 09."""
 
 from __future__ import annotations
 
@@ -18,11 +18,16 @@ from families.lycoming_parallel_valve.wide_deck import housing_stations_six as H
 PAD_X = A.FACE_X - H.MAGNETO_PAD_DEPTH
 
 
+def magneto_plane(side: int) -> bd.Plane:
+    """A magneto's own frame on its adapter: 1 is the left (port) magneto, -1 the right."""
+    return bd.Plane((PAD_X - D.MAGNETO_FACE - 0.02, side * H.MAGNETO_YZ[0], H.MAGNETO_YZ[1]), x_dir=(0, side, 0), z_dir=(-1, 0, 0))
+
+
 @memo
 def magneto_parts() -> list[bd.Shape]:
     out = D.drives(PAD_X, (SLICK.BLADE_T, SLICK.HUB_D), (SLICK.FLANGE_R, SLICK.FLANGE_T))
     for side, (name, key, *_) in D.SIDES.items():
-        at = bd.Plane((PAD_X - D.MAGNETO_FACE - 0.02, side * H.MAGNETO_YZ[0], H.MAGNETO_YZ[1]), x_dir=(0, side, 0), z_dir=(-1, 0, 0))
+        at = magneto_plane(side)
         for parts, turns in ((SLICK.case_parts(), False), (SLICK.drive_parts(), True)):
             for part in parts:
                 placed = copy.copy(part).moved(at.location)

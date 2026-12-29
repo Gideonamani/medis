@@ -246,19 +246,41 @@ def injector_connector():
             bd.Vector(0, 1, 0))
 
 
-def _port_pad(x, start, thickness):
+@dataclass(frozen=True)
+class IntakePort:
+    """The intake port's two bolts and its mouth. The family's own is too narrow for gasket 71973, 1-13/16 in inside, and the 1-3/4 in pipe
+    that goes through its flange (O-320-H2AD dossier 06): the published engines keep it until they are drawn again."""
+
+    bolt_radius: float = 23.5
+    mouth_radius: float | None = None      # the port's own where None
+    gasket_radius: float | None = None
+    bolt_depth: float = 9.0                # its two holes, from the port's face
+
+
+BASELINE_INTAKE = IntakePort()
+WIDE_INTAKE = IntakePort(31.0, 20.7, 23.02, 23.0)
+
+
+def _port_pad(x, start, thickness, port=BASELINE_INTAKE):
     _, mouth = _port_endpoints(x)
     plane = bd.Plane(origin=(mouth[0], mouth[1] + start, mouth[2]), x_dir=(1, 0, 0), z_dir=(0, -1, 0))
     angle = 68 if x < 0 else -68
-    profile = bd.Circle(S.head_port_radius + 4.5) + bd.SlotCenterToCenter(47, 16, rotation=angle)
+    if port.mouth_radius and x < 0:
+        profile = bd.Circle(port.mouth_radius + 6.0) + bd.SlotCenterToCenter(2 * port.bolt_radius, 16, rotation=angle)
+    else:
+        profile = bd.Circle(S.head_port_radius + 4.5) + bd.SlotCenterToCenter(47, 16, rotation=angle)
     return bd.extrude(plane * profile, amount=thickness)
 
 
-def _port_bolt_centers(x):
+def port_bolt_centers(x, port=BASELINE_INTAKE):
     _, mouth = _port_endpoints(x)
     angle = radians(68 if x < 0 else -68)
-    return [(mouth[0] + sign * 23.5 * cos(angle), mouth[2] + sign * 23.5 * sin(angle))
+    r = port.bolt_radius if x < 0 else BASELINE_INTAKE.bolt_radius
+    return [(mouth[0] + sign * r * cos(angle), mouth[2] + sign * r * sin(angle))
             for sign in (-1, 1)]
+
+
+_port_bolt_centers = port_bolt_centers
 
 
 def _plug_path(side):
@@ -366,7 +388,7 @@ def _head_core(top):
 
 
 @memo
-def _head(layout=BASELINE_ROCKER_BOX, head_lift=0.0):
+def _head(layout=BASELINE_ROCKER_BOX, head_lift=0.0, port=BASELINE_INTAKE):
     """The head in its own frame; `head_lift` only turns the pushrod tubes' seats toward the case."""
     start = S.head_joint_station
     upper_start = start + int(S.head_lower_fin_count) * S.head_lower_fin_pitch
@@ -408,14 +430,21 @@ def _head(layout=BASELINE_ROCKER_BOX, head_lift=0.0):
         head = head - _cylinder(seat_clearance, SPRING_SEAT_Z - 2,
                                 ROCKER_FACE - ROCKER_CAVITY_DEPTH + 1, x, VALVE_Y)
         first, last = _port_endpoints(x)
-        head = head.fuse(_port_pad(x, start=15, thickness=15))
+        head = head.fuse(_port_pad(x, start=15, thickness=15, port=port))
+        depth = port.bolt_depth if x < 0 else BASELINE_INTAKE.bolt_depth
+        if depth > 12:      # deeper than the pad: a boss behind it for each bolt
+            head = head.fuse(*(_between(7.0, (bolt_x, last[1] + 14, bolt_z), (bolt_x, last[1] + depth + 3, bolt_z)) for bolt_x, bolt_z in port_bolt_centers(x, port)))
         outer = (last[0], last[1] - 12, last[2])
         # Normal mouth at the pad turns into an oblique runner toward the valve bowl.
         shoulder = (last[0], last[1] + 13, last[2])
-        head = head - _between(S.head_port_radius, shoulder, outer)
+        if port.mouth_radius and x < 0:
+            head = head - bd.Solid.make_cone(S.head_port_radius, port.mouth_radius, 13.0, bd.Plane(origin=shoulder, z_dir=(0, -1, 0)))
+            head = head - _between(port.mouth_radius, last, outer)
+        else:
+            head = head - _between(S.head_port_radius, shoulder, outer)
         head = head - _between(S.head_port_radius, first, shoulder)
-        for bolt_x, bolt_z in _port_bolt_centers(x):
-            head = head - _between(3.3, (bolt_x, last[1] + 9, bolt_z), (bolt_x, last[1] - 1, bolt_z))
+        for bolt_x, bolt_z in port_bolt_centers(x, port):
+            head = head - _between(3.3, (bolt_x, last[1] + depth, bolt_z), (bolt_x, last[1] - 1, bolt_z))
 
     for side in (-1, 1):
         boss, recess, hole = _plug_seat(side)
@@ -776,7 +805,7 @@ def _review_drain_elbow(layout=CLEARANCE_REVIEW_ROCKER_BOX):
     return pilot.fuse(hex_body, bend_body, outlet_body).cut(inlet_cut, outlet_cut)
 
 
-def _head_dress(layout=BASELINE_ROCKER_BOX):
+def _head_dress(layout=BASELINE_ROCKER_BOX, port=BASELINE_INTAKE):
     for side in (-1, 1):
         inner, mouth = (bd.Vector(p) for p in _plug_path(side))
         axis = (mouth - inner).normalized()
@@ -785,10 +814,10 @@ def _head_dress(layout=BASELINE_ROCKER_BOX):
         yield label_shape(insert, f"spark_plug_insert_{side}_66796", Palette.MACHINED_STEEL)
     for x in VALVE_X:
         _, mouth = _port_endpoints(x)
-        gasket = _port_pad(x, start=0, thickness=S.head_port_gasket_thickness)
-        gasket = gasket - _between(S.head_port_radius, (mouth[0], mouth[1] + 1, mouth[2]),
+        gasket = _port_pad(x, start=0, thickness=S.head_port_gasket_thickness, port=port)
+        gasket = gasket - _between(port.gasket_radius if port.gasket_radius and x < 0 else S.head_port_radius, (mouth[0], mouth[1] + 1, mouth[2]),
                                    (mouth[0], mouth[1] - 2, mouth[2]))
-        for bolt_x, bolt_z in _port_bolt_centers(x):
+        for bolt_x, bolt_z in port_bolt_centers(x, port):
             gasket = gasket - _between(3.3, (bolt_x, mouth[1] + 1, bolt_z), (bolt_x, mouth[1] - 2, bolt_z))
         yield _named_solid(gasket, f"{'intake' if x < 0 else 'exhaust'}_port_gasket", Palette.COPPER_GASKET)
         if x > 0:
@@ -811,7 +840,7 @@ def _named_solid(shape, name, color):
 
 
 def build_cylinder_assembly(cyl_number=None, *, cover=True, piston=True, crank_deg=0.0,
-                            hardware=True, rocker_layout=BASELINE_ROCKER_BOX, head_lift=0.0):
+                            hardware=True, rocker_layout=BASELINE_ROCKER_BOX, head_lift=0.0, port=BASELINE_INTAKE):
     """Return a local cylinder or place it at a numbered station in engine coordinates.
 
     `head_lift` is the engine's `CylinderStation.head_lift`. The piston here is the O-320s', so an engine with another
@@ -824,14 +853,14 @@ def build_cylinder_assembly(cyl_number=None, *, cover=True, piston=True, crank_d
 
     children = [
         _named_solid(_barrel(head_lift), "nitrided_barrel", Palette.NITRIDED_BARREL),
-        *on_head([_named_solid(_head(rocker_layout, head_lift), "cast_head_LW-12416", Palette.CAST_ALUMINUM)]),
+        *on_head([_named_solid(_head(rocker_layout, head_lift, port), "cast_head_LW-12416", Palette.CAST_ALUMINUM)]),
     ]
     if hardware:
         children += [label_shape(_torus(PILOT_RADIUS, S.cylinder_base_seal_section / 2, 0, 0, -2.4),
                                  "installed_base_seal_71481", Palette.RUBBER_HOSE)]
         for index in range(len(VALVE_X)):
             children += on_head(_valve_hardware(index, rocker_layout))
-        children += on_head(_rocker_gear(rocker_layout, cyl_number or 1, crank_deg, head_lift)) + on_head(_head_dress(rocker_layout))
+        children += on_head(_rocker_gear(rocker_layout, cyl_number or 1, crank_deg, head_lift)) + on_head(_head_dress(rocker_layout, port))
         if cover:
             gasket_inset = S.review_rocker_gasket_inset if rocker_layout.clearance_review else 0
             children += on_head(part.moved(BOX) for part in _cover(rocker_layout.cover_depth, gasket_inset))

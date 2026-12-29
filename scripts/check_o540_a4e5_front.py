@@ -99,7 +99,7 @@ def alternator_parts() -> tuple[list[tuple[str, str, list]], list[str]]:
 def cylinders() -> list[tuple[str, list]]:
     """The front two, whose heads stand over the starter and the alternator."""
     lift = I.CYLINDERS[1].head_lift
-    parts = placed_leaves(cylinder_assembly.build_cylinder_assembly(piston=False, head_lift=lift))
+    parts = placed_leaves(cylinder_assembly.build_cylinder_assembly(piston=False, head_lift=lift, port=cylinder_assembly.WIDE_INTAKE))
     return [(f"cylinder {n} {p.label}", as_arrays([s.moved(cylinder_assembly.cylinder_mount_pose(I.CYLINDERS[n])) for s in p.solids()])) for n in (1, 2) for p in parts]
 
 
