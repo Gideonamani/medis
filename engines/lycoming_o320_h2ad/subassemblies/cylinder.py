@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import functools
 import math
+from dataclasses import replace
 
 import build123d as bd
 from cad import model
@@ -36,6 +37,8 @@ from families.lycoming_parallel_valve import cylinder_assembly as PV
 VM = I.VALVE_MECHANISM
 BOX_Y, BOX_Z = I.ROCKER_BOX
 BOX = bd.Location((0, BOX_Y, BOX_Z))
+DRAIN_BOX = replace(PV.CLEARANCE_REVIEW_ROCKER_BOX, drain_on_intake=False)  # this box drains beside the exhaust port: dossier 07
+PLUG_BORE = PV.S.head_plug_thread_dia / 2 + 0.02  # the thread insert takes the plug's 18 mm thread
 PORTS = bd.Location((0, 0, PV.CHAMBER_ROOF + 22.0 - PV.S.head_port_station))  # ports: from the borrowed head's place to about half way up this one
 SIDE_X = {"intake": -VM.valve_x, "exhaust": VM.valve_x}
 PILOT_R = S.crankcase_cyl_spigot_bore / 2 - 0.2
@@ -174,9 +177,9 @@ def head_parts() -> list[bd.Shape]:
         inner, mouth = plug_path(side)
         axis = (mouth - inner).normalized()
         adds.append(PV._between(12, mouth - axis * 24, mouth))
-        cuts += [PV._between(9.0, inner, mouth + axis * 8)]
+        cuts += [PV._between(PLUG_BORE + PV.PLUG_INSERT_WALL, inner, mouth + axis * 8)]
     box_cuts += [C.cyl_z(FACE - PV.COVER_SCREW_SHANK_LENGTH, FACE + 1, 6.6, x, y) for x, y in PV._cover_hole_centers()]
-    face, axis = PV._review_drain_seat()
+    face, axis = PV._review_drain_seat(DRAIN_BOX)
     box_adds.append(PV._between(8, face - axis * 16, face))
     box_cuts += [PV._between(5.35, face - axis * 7.5, face + axis * 1.2), PV._between(2.6, face - axis * 24, face + axis * 2),
                  C.cyl_z(196.0, 211.0, 6.4, 0, 41.0), PV._round_plate(46, 11, 2, 210.0, 214.0, y=41.0)]
@@ -216,17 +219,17 @@ def shroud_parts(side: str) -> list[bd.Shape]:
 
 def _turn_elbow() -> bd.Location:
     """The borrowed elbow lets oil out away from the crankcase; Fig. 11's tube leaves along the head instead."""
-    face, _ = PV._review_drain_seat()
+    face, _ = PV._review_drain_seat(DRAIN_BOX)
     return bd.Location(tuple(face)) * bd.Rot(Y=-90) * bd.Location(tuple(-face))
 
 
 def drain_elbow() -> bd.Shape:
-    return PV._review_drain_elbow().moved(_turn_elbow())
+    return PV._review_drain_elbow(DRAIN_BOX).moved(_turn_elbow())
 
 
 def drain_outlet() -> tuple[bd.Vector, bd.Vector]:
     """Tip of the drain elbow and the way it points, in the cylinder's frame."""
-    face, axis = PV._review_drain_seat()
+    face, axis = PV._review_drain_seat(DRAIN_BOX)
     way = (axis + bd.Vector(-1, 0, 0)).normalized()
     return face + axis * 5 + way * 13 + bd.Vector(0, BOX_Y, BOX_Z), way
 
@@ -245,7 +248,7 @@ def head_dress_parts() -> list[bd.Shape]:
     for side in (-1, 1):
         inner, mouth = plug_path(side)
         axis = (mouth - inner).normalized()
-        out.append(M.style(PV._between(8.95, mouth - axis * 12, mouth, 7.8), f"spark_plug_insert_{'upper' if side > 0 else 'lower'}_66796", "polished_steel"))
+        out.append(M.style(PV._between(PLUG_BORE + PV.PLUG_INSERT_WALL, mouth - axis * 12, mouth - axis * 0.3, PLUG_BORE), f"spark_plug_insert_{'upper' if side > 0 else 'lower'}_66796", "polished_steel"))
     ports = []
     for port, (x, label) in enumerate(zip(PV.VALVE_X, ("intake_port_gasket_71973", "exhaust_port_gasket_77611"))):
         _, mouth = PV._port_endpoints(x)

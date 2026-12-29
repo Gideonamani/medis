@@ -4,13 +4,13 @@ Issue [#450](https://github.com/Gideonamani/medis/issues/450), slice 8. Parts li
 
 ## What the sources give, and what they do not
 
-The catalogue gives which parts there are, how many, and how they go together. Of sizes it gives only the threads, the hose (1/2 I.D. x 1-7/8 in) and the O-ring (13/16 I.D. x 1/16 in). A search found no dimensions for the magneto or the starter: sellers list weight and ring gear pitch only.
+The catalogue gives which parts there are, how many, and how they go together. Of sizes it gives only the threads, the hose (1/2 I.D. x 1-7/8 in) and the O-ring (13/16 I.D. x 1/16 in). A search found no dimensions for the magneto: sellers list weight and ring gear pitch only. The starter was first drawn without any too, and is now scaled from its maker's manual.
 
 | Item | From a source | Assumed |
 |---|---|---|
 | Dual magneto 10-682555-14, on two clamps 66M19385 | Fig. 18 for its shape and parts | **Every size.** It fills the room between the filter, the oil pump and the sump |
 | Magneto gear LW-15659, 21T | 1:1 ratio (60294-9 Fig. 2-2) | Cup, slot and hub. The hub runs in bushing LW-15045, put in a boss on the front wall of the gear chamber, behind the rear through stud |
-| Starter 31A26041 (Kelly ERZ-8011) | Fig. 19 for its shape; three studs and a bolt LW-31-1.16 | Every size, and 10 pinion teeth |
+| Starter 31A26041 (Kelly ERZ-8011) | Fig. 19 for its shape; three studs and a bolt LW-31-1.16; Hartzell ES1033 for its inside and 9 pinion teeth ([starter record](../../../accessories/kelly_erz_8011/research/01_erb8011.md)) | Sizes scaled from the maker's section; the pad's tilt, drawn flat |
 | Ring gear 72566 on support 76628 | The same ring gear as the other 320 engines, 149 teeth | The support is the 74414 model |
 | Alternator bracket 07A21516, link LW-15351, strut 76908 | Fig. 1 for shape and which way the bolts go | Lengths, and the three bosses on the case |
 | Alternator | None: the airframe supplies it | A Prestolite ALX-8403 in the O-320-D2J's place. Sellers list a 28 V, 60 A Cessna 9910591-11 for the 172N; it is not modelled |
@@ -25,7 +25,7 @@ The catalogue gives which parts there are, how many, and how they go together. O
 
 **The drain elbow is turned.** Slice 6 borrowed the parallel-valve elbow, which points away from the engine. Here the tube leaves along the head towards the plug, comes under it between the exhaust port and the plug, and passes the plug on the exhaust side.
 
-**The starter is not the MZ-6222.** The other 320 models carry that starter; this catalogue lists the Kelly and a Sky-Tec, and Fig. 19 draws the Kelly's long motor. The pinion stands 168.3 mm from the crankshaft, where ten teeth of 12 pitch mesh with the ring gear.
+**The starter is not the MZ-6222.** The other 320 models carry that starter; this catalogue lists the Kelly and a Sky-Tec, and Fig. 19 draws the Kelly's long motor. The pinion stands 168.5 mm from the crankshaft, where its nine long teeth of 12 pitch mesh with the ring gear. The first model had ten teeth and a pad 7.4 mm lower; both came from a guess at the starter's size.
 
 **The magneto fit is still open.** The Cessna manual and the 1977 overhaul manual name a D-2000, SSP-110-3 and the parts catalogue a D-3000 ([dossier 01](01_architecture_and_sources.md)). The catalogue's part is modelled.
 

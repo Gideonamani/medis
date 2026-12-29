@@ -2589,6 +2589,40 @@
       ]
     },
     {
+      "id": "precision-msahbk-1",
+      "doc_no": "MSAHBK-1",
+      "title": "MSA Float Carburetor Handbook and Troubleshooting Techniques",
+      "publisher": "Precision Airmotive",
+      "kind": "accessory-manual",
+      "edition": "Revision 1, 10 September 2002",
+      "applicability": "Marvel-Schebler float carburetors, the MA-4-5 among them; its figures show one setting, not 10-4404-1",
+      "purpose": "The MA-4-5's sections, outline and linkage (MA-4-5 Figs. 1 to 9), how each system works, float level and idle adjustment. Almost no sizes are printed; the model scales the figures.",
+      "supports": [
+        "lycoming_o540_a4e5",
+        "lycoming_o360_a4m"
+      ],
+      "source": {
+        "landing_url": null,
+        "download_url": "https://www.insightavionics.com/pdf%20files/MA-4%20Carb%20Manual.pdf",
+        "retrieved": "2026-12-29",
+        "provenance": "A copy on an instrument maker's site"
+      },
+      "file": {
+        "name": "Precision_MSAHBK-1_Marvel-Schebler_Carburetor_Handbook_2002.pdf",
+        "bytes": 1567113,
+        "pages": 34,
+        "sha256": "ddf2e13ddcf91aacde258088452d4b9f7aa4dce0c14f9f493cef9db89a6c253d"
+      },
+      "drive": {
+        "id": "1TBI5O1cHHQMKXr6YRYfrRef-OPtW8qx3",
+        "path": "MEDIS/Reference/Accessory makers/Precision_MSAHBK-1_Marvel-Schebler_Carburetor_Handbook_2002.pdf"
+      },
+      "integrity_check": "2026-12-29: Hash computed from the copy uploaded; Drive reports the same byte count.",
+      "cited_by": [
+        "accessories/marvel_schebler_ma45/research/01_ma45.md"
+      ]
+    },
+    {
       "id": "medis-ma-4-5-dossier",
       "doc_no": "MA-4-5 research dossier",
       "title": "Component Research Dossier: Marvel-Schebler MA-4-5 Carburetor",
@@ -2618,7 +2652,9 @@
       },
       "integrity_check": "2026-12-26: Hash computed from the copy uploaded; Drive reports the same byte count.",
       "cited_by": [
-        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md"
+        "accessories/marvel_schebler_ma45/research/01_ma45.md",
+        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md",
+        "engines/lycoming_o540_a4e5/research/13_carburetor.md"
       ]
     },
     {
@@ -2655,6 +2691,40 @@
       ]
     },
     {
+      "id": "hartzell-es1033",
+      "doc_no": "ES1033",
+      "title": "Aircraft Starter: E & X Series Owner's Manual",
+      "publisher": "Hartzell Engine Technologies LLC",
+      "kind": "accessory-manual",
+      "edition": "Revision New, 23 April 2019",
+      "applicability": "Hartzell E-Drive starters, ERB-8011 and ERZ-8011 among them, and X-Drive starters",
+      "purpose": "The starter's section (Fig. 2.5b) and outline (Figs. 2.3a and b), weight, reduction, duty cycle and faults. No sizes are printed; the model scales the section.",
+      "supports": [
+        "lycoming_o540_a4e5",
+        "lycoming_o320_h2ad"
+      ],
+      "source": {
+        "landing_url": null,
+        "download_url": "https://hartzellaviation.com/wp-content/uploads/ES1033-Rev.-1.pdf",
+        "retrieved": "2026-12-28",
+        "provenance": "The maker's own site"
+      },
+      "file": {
+        "name": "Hartzell_ES1033_E-Drive_Starter_Maintenance_Rev_New_2019-04-23.pdf",
+        "bytes": 2123398,
+        "pages": 52,
+        "sha256": "2d0edc1bb0ed51ad38c2de94daa12d68fbd5e0624bd7154749cb791f702c29cc"
+      },
+      "drive": {
+        "id": "1wNvFwvwOsHrM0RRkr7RX-A32C7Y4bxNL",
+        "path": "MEDIS/Reference/Accessory makers/Hartzell_ES1033_E-Drive_Starter_Maintenance_Rev_New_2019-04-23.pdf"
+      },
+      "integrity_check": "2026-12-28: Hash computed from the copy uploaded; Drive reports the same byte count.",
+      "cited_by": [
+        "accessories/kelly_erz_8011/research/01_erb8011.md"
+      ]
+    },
+    {
       "id": "medis-erb-8011-dossier",
       "doc_no": "ERB-8011 research dossier",
       "title": "Component Research Dossier: Hartzell ERB-8011 Starter (24 V)",
@@ -2662,7 +2732,7 @@
       "kind": "research-dossier",
       "edition": "Compiled 27 December 2026",
       "applicability": "Hartzell ERB-8011 (`31B26040`), the starter of the O-540-A4E5",
-      "purpose": "A compiled guide, not a primary source: the starter's identity, pinion, inner parts, motions and the addresses of the maker's documents. It calls the 12 V ERZ-8011 the same outside. Its outside sizes, mounting pattern and inner ratio are open. Check a value at its source before a model relies on it.",
+      "purpose": "A compiled guide, not a primary source: the starter's identity, pinion, inner parts, motions and the addresses of the maker's documents. It calls the 12 V ERZ-8011 the same outside. Its outside sizes, mounting pattern and inner ratio are open. Its photographs of solenoid 50138, coil 50629 and shift lever 50141 show the maker's lever-drive starter, not the E-Drive of ES1033. Check a value at its source before a model relies on it.",
       "supports": [
         "lycoming_o540_a4e5"
       ],
@@ -3201,7 +3271,7 @@
       "kind": "operator-manual",
       "edition": "revision B, February 2007",
       "applicability": "similar-family (Vantage O-360 class engines on the same crankcase)",
-      "purpose": "Dimensioned view of the crankcase's rear face (Fig. 3-4, PDF page 48), used to check the rear joint's bolt positions and the magneto openings.",
+      "purpose": "Dimensioned view of the crankcase's rear face (Fig. 3-4, PDF page 48), used to check the rear joint's bolt positions and the magneto openings. Carburetor installation drawing (Appendix A, Fig. 6): lever travels, fuel inlet, and with Fig. 1-2 which way round it hangs.",
       "supports": [
         "lycoming_o320_d2j",
         "lycoming_o320_d2g",
@@ -3228,7 +3298,9 @@
       },
       "integrity_check": "2026-12-26: hash, bytes and pages computed from the Drive copy.",
       "cited_by": [
-        "engines/lycoming_o320_d2j/research/08_rear_joint_and_housing_casting.md"
+        "accessories/marvel_schebler_ma45/research/01_ma45.md",
+        "engines/lycoming_o320_d2j/research/08_rear_joint_and_housing_casting.md",
+        "engines/lycoming_o540_a4e5/research/13_carburetor.md"
       ]
     },
     {

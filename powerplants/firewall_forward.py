@@ -146,13 +146,12 @@ HARNESS_CROSSING_LIFT = 16.0
 HARNESS_RUN_OUT_SPLIT = 8.0
 HARNESS_LOWER_CORRIDOR_DROP = 62.0  # under the rear stacks' tails on the way to the clamp
 HARNESS_TOWER_LEAD_OUT = 14.0  # straight run out of the distributor tower
-HARNESS_PLUG_LEAD_IN = 30.0  # straight run into the plug terminal elbow
-HARNESS_ELBOW_DROP = 6.5  # lower terminal elbow, plug face to bend
-HARNESS_ELBOW_LEAD_IN = 24.0
-HARNESS_ELBOW_OD = 7.0
-HARNESS_LOWER_RISE = 20.0
-HARNESS_LOWER_RUN_OUT_X = 40.0
-HARNESS_LOWER_RUN_OUT = 75.0  # outboard of the plug
+HARNESS_PLUG_LEAD_IN = 30.0  # straight run into the plug, along its axis
+HARNESS_LOWER_LEAD_IN = 20.0  # the same, where the PA-30 cowl is close
+HARNESS_LOWER_DROP = 18.0  # the front lower lead runs this far under the rear one
+HARNESS_LOWER_RISE = 30.0
+HARNESS_LOWER_RUN_OUT_X = 60.0
+HARNESS_LOWER_RUN_OUT = 30.0  # outboard of the plug
 # Two leads side by side in the loop clamp, 0.3 mm inside its cushion bore.
 HARNESS_LEAD_HALF_PITCH = S.nacelle_harness_clamp_id / 2 - HARNESS_LEAD_OD / 2 - 0.3
 
@@ -185,29 +184,13 @@ def harness_clamps():
 def harness_routes(d2j_harness=False, c172_heat_clearance=False):
     """(cylinder, upper, path) for the eight clamped leads, magneto tower to plug terminal.
 
-    Upper leads end on the plug terminal. Lower leads end at a rigid 90 degree terminal
-    elbow (`harness_plug_elbows`): the plugs face down with an induction runner or a
-    rear stack close beneath, so the lead arrives level and the elbow drops into the plug.
+    Every lead arrives straight down its plug's own axis.
     """
-    return _harness(d2j_harness, c172_heat_clearance)[0]
-
-
-def harness_plug_elbows(d2j_harness=False, c172_heat_clearance=False):
-    """Rigid lower-plug terminal elbows as (cylinder, solid)."""
-    elbows = []
-    for number, end, corner, level in _harness(d2j_harness, c172_heat_clearance)[1]:
-        # One swept bend: straight pieces fused round a ball lost a side at some lengths.
-        turn = HARNESS_ELBOW_OD / 2 + .5
-        a, b = corner + (end - corner).normalized() * turn, corner - level * turn
-        path = bd.Wire([bd.Edge.make_line(end, a), bd.Edge.make_tangent_arc(a, corner - end, b),
-                        bd.Edge.make_line(b, corner - level * HARNESS_ELBOW_OD)])
-        body = bd.Solid.sweep(bd.Wire.make_circle(HARNESS_ELBOW_OD / 2, bd.Plane(end, z_dir=corner - end)), path)
-        elbows.append((number, styled(body, f"Harness_elbow_cyl_{number}_lower", "#3c4148")))
-    return elbows
+    return _harness(d2j_harness, c172_heat_clearance)
 
 
 def _harness(d2j_harness, c172_heat_clearance):
-    routes, elbows = [], []
+    routes = []
     for bank in (-1, 1):
         for upper in (True, False):
             hold = _wire_hold(bank, upper)
@@ -247,28 +230,18 @@ def _harness(d2j_harness, c172_heat_clearance):
                     run_out = (264 if upper else abs(end.Y) + HARNESS_LOWER_RUN_OUT) + (2 * j - 1) * HARNESS_RUN_OUT_SPLIT
                     # The front lead (j = 0) runs on past the rear lead's plug turn-off,
                     # a little below it (below the PA-30 raw-air duct on the upper run).
-                    run_z = hold.Z - HARNESS_RUN_OUT_SPLIT * (1 - j)
+                    run_z = hold.Z - (HARNESS_RUN_OUT_SPLIT if upper else HARNESS_LOWER_DROP) * (1 - j)
                     if not upper:
-                        # Induction runners and a rear stack pass close under the lower
-                        # plugs: both lower leads come in level, just under the cylinders.
+                        # Both lower leads run outside the induction runners, inside the cowl.
                         run_z += HARNESS_LOWER_RISE
                     if j == 0:
                         points.append(anchor + bd.Vector(62, 0, run_z - hold.Z))
                     # The front lead's run-out waypoint lies well forward of that point.
                     run_x = max(end.X - (40 if upper else HARNESS_LOWER_RUN_OUT_X), anchor.X + 60)
                     points.append(bd.Vector(run_x, bank * run_out, run_z))
-                if upper:
-                    points.extend((end + approach * HARNESS_PLUG_LEAD_IN, end))
-                    arrival = -approach
-                else:
-                    corner = end + approach * HARNESS_ELBOW_DROP
-                    level = corner - points[-1]
-                    level = bd.Vector(level.X, level.Y, 0).normalized()
-                    points.extend((corner - level * HARNESS_ELBOW_LEAD_IN, corner))
-                    arrival = level
-                    elbows.append((number, end, corner, level))
-                routes.append((number, upper, _smooth_wire(points, -FRONT, arrival)))
-    return routes, elbows
+                points.extend((end + approach * (HARNESS_PLUG_LEAD_IN if upper else HARNESS_LOWER_LEAD_IN), end))
+                routes.append((number, upper, _smooth_wire(points, -FRONT, -approach)))
+    return routes
 
 
 def harness_and_clamps(d2j_harness=False, c172_heat_clearance=False):
@@ -276,7 +249,6 @@ def harness_and_clamps(d2j_harness=False, c172_heat_clearance=False):
         sweep(f"Harness_lead_cyl_{number}_{'upper' if upper else 'lower'}", path, HARNESS_LEAD_OD, 0, "#303338")
         for number, upper, path in harness_routes(d2j_harness, c172_heat_clearance)
     ]
-    wires += [elbow for _, elbow in harness_plug_elbows(d2j_harness, c172_heat_clearance)]
     return wires, harness_clamps()
 
 

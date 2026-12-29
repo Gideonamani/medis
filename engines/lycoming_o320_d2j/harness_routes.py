@@ -9,9 +9,9 @@ Routes (issue #116): each lead runs clamp to clamp through its hardware stations
 through each one for `RUNS[kind]`, and from one station to the next along a span that `scripts/route_d2j_harness.py`
 found in the C172P (17274010) engine bay, the D2J's only installation in this repository (`derived`). The spans are
 stored relative to their two stations (`harness_spans.py`, written by that script), so a lead follows its stations
-when an engine part moves; the harness audit says when a station has moved since the spans were made. The lower
-leads of one bank share a trunk between the rear crossover clamp and their rail clamp, side by side in the clamps'
-slots (`TRUNKS`). Every corner is an arc of exactly `BEND_R` (`core.routing.harness.fillet`), the curve the router
+when an engine part moves; the harness audit says when a station has moved since the spans were made. The two
+lower leads of the right bank share a trunk between the rear crossover clamp and the clip on the rear intake pipe, side
+by side in the clamps' slots (`TRUNKS`). Every corner is an arc of exactly `BEND_R` (`core.routing.harness.fillet`), the curve the router
 checked. The real leads are flexible and are clipped where the line drawing in the 01P19762-1-43 attaching bag says
 (PC-O-320-D2J Fig. 21); that drawing is not available, so the stations are `reconstructed`.
 """
@@ -26,21 +26,8 @@ LEAD_OD = S.harness_lead_od  # spec.py, `illustrative`
 SOCKET_STUB = 16.0  # straight lead aft of a socket that is not where the stored routes start: past a Bendix cap tower
 # (12 mm above its base) before the lead bends, mm (`illustrative`)
 TOWER_LEAD_OUT = 37.0  # allow for ferrules and tangent setback at first bend, mm (`derived`)
-PLUG_LEAD_IN = 30.0  # straight run into the upper plug terminal, mm (`illustrative`)
-ELBOW_DROP = 9.0  # lower terminal elbow: plug face to bend, mm (`illustrative`)
-ELBOW_LEAD_IN = 24.0  # straight lead into the lower elbow, mm (`illustrative`)
-ELBOW_OD = 7.0  # lower terminal elbow OD, mm (`illustrative`)
-# Direction the lead leaves each lower terminal elbow, degrees from +X toward +Y in the horizontal plane.
-# `derived`: the clearest of 16 directions at each plug in the C172P bay (the 2026-12-08 router study);
-# each is inboard, under the case, where the lower leads run.
-ELBOW_AXIS_DEG = {1: 135.0, 2: 270.0, 3: 45.0, 4: 292.5}
-
-
-def elbow_axis(number: int) -> tuple[float, float, float]:
-    import math
-
-    a = math.radians(ELBOW_AXIS_DEG[number])
-    return (math.cos(a), math.sin(a), 0.0)
+PLUG_LEAD_IN = 20.0  # straight run into a plug: its nut's ferrule, which ends 19.8 mm past the barrel
+# (`placement.lead_end`), mm (`illustrative`)
 BEND_R = S.harness_bend_r  # centreline bend radius of the swept leads (spec.py, `illustrative`)
 
 # Top clips on the rocker covers (#56 follow-up, 2026-12-12). PC-O-320-D2J Fig. 21 (p. 41) lists the
@@ -49,15 +36,15 @@ BEND_R = S.harness_bend_r  # centreline bend radius of the swept leads (spec.py,
 # screws, zip straps and 2 x LW-M-2375 cable plate sets, and no bracket or stay (`documented`). The clips therefore
 # bolt straight to 1/4-in screw holes, the rocker box cover screws among them. Which screws is on the bag's
 # engine line drawing, not available (`unresolved`); 60294-7-13 para 4-8 also says attaching points vary by
-# installation. Each top clip here takes the top cover screw (hole 6, cover-local (0, +55)) of its bank's rear
-# cylinder, with that cylinder's upper lead through it (`reconstructed`). The STD-1874 replaces the STD-1925 at
-# that hole, lifted by the clip's tab.
-# tag -> (cylinder, cover hole index, 1-based as in cylinder_assembly._cover_hole_centers)
-ROCKER_CLIPS = {"R_top": (3, 6), "L_top": (4, 6)}
+# installation. Each top clip here takes the upper forward cover screw of its bank's rear cylinder and holds the long lead
+# to the front one (`reconstructed`): the plug's own end stands beside the top screw. The STD-1874 replaces the STD-1925
+# at that hole, lifted by the clip's tab.
+# tag -> (cylinder, cover hole index, cylinder whose lead it holds; 1-based as in cylinder_assembly._cover_hole_centers)
+ROCKER_CLIPS = {"R_top": (3, 4, 1), "L_top": (4, 3, 2)}  # xyz-ok: cylinder and hole numbers, not points
 CLIP_TAB_T = 1.6  # two 0.8 mm strap layers in the tab (`illustrative`)
 CLIP_TAB_W = 9.5  # strap and tab width (`illustrative`)
 CLIP_HOLE_D = 6.6  # tab hole for the 1/4-20 screw (`illustrative`)
-CLIP_REACH = 20.0  # screw hole centre up to loop centre, mm (`derived`: the loop clears the rocker box and the head's fins)
+CLIP_REACH = 47.0  # screw hole centre up to loop centre, mm (`derived`: the lead passes over the pushrod side of the head)
 CLIP_SET_BACK = 35.0  # screw hole inboard to loop centre, mm (`derived`: 5 mm inside the C172P side baffle)
 CLIP_RUN = 9.0  # straight lead each side of the loop centre, mm (`illustrative`: past the cushion ends)
 CLIP_LEAD_OUT = 10.0  # further straight run out of the clip before the router takes over, mm (`illustrative`)
@@ -76,7 +63,7 @@ def rocker_clip(tag: str, head_lift: float = 0.0):
     from engines.lycoming_o320_d2j import interfaces as I
     import build123d as bd
 
-    cyl, hole_index = ROCKER_CLIPS[tag]
+    cyl, hole_index, _ = ROCKER_CLIPS[tag]
     seat = CA.cover_screw_seat(hole_index - 1)
     st = with_head_lift(I.CYLINDERS, head_lift)[cyl]
     hole, out = _connector(st, (seat, bd.Vector(0, 0, 1)))  # xyz-ok: unit axis in the cylinder frame, not a point
@@ -127,12 +114,10 @@ RUNS = {
     "grommet": (GROMMET_RUN, GROMMET_RUN),
     "clip": (CLIP_RUN, CLIP_RUN),
     "terminal": (PLUG_LEAD_IN, 0.0),
-    "elbow": (ELBOW_LEAD_IN, 0.0),
 }
 # Trunks: leads that share both stations of a span run side by side in their slots (issue #116, section 2).
 TRUNKS = {
-    "RH_lower": {"leads": ("1L", "3L"), "from": "rear_crossover_clamp", "to": "rail_clamp_R"},
-    "LH_lower": {"leads": ("2L", "4L"), "from": "rear_crossover_clamp", "to": "rail_clamp_L"},
+    "RH_lower": {"leads": ("1L", "3L"), "from": "rear_crossover_clamp", "to": "runner_clip_R"},
 }
 # A trunk's centreline bends at BEND_R plus half the slot pitch, so its leads, whose bends run concentric with it
 # (`lead_path`), bend at BEND_R or more on the inside; and 2 mm more for the legs the leads lose where their slot
@@ -256,10 +241,11 @@ def lead_path(number: int, upper: bool, socket_forward: float = 0.0, head_lift: 
     runs = station_runs(number, upper, head_lift)
     ends = span_ends(number, upper, head_lift)
     spans = route_data()["leads"][t]
-    # When the heads stand further out, an upper lead's first span is stretched and turns its first corner a little more
-    # than it was routed for, and the routed straight before it is only just long enough: half a millimetre more keeps
-    # the bend at BEND_R.
-    slack = 0.5 if head_lift and upper else 0.0
+    # When the heads stand further out, the span that spans the stretch (an upper lead's first, a lower lead's last)
+    # turns its first corner a little more than it was routed for, and the routed straight before it is only just long
+    # enough: half a millimetre more keeps the bend at BEND_R.
+    slack = 0.5 if head_lift else 0.0
+    stretched = 0 if upper else len(spans) - 1
     shift = np.asarray(socket_forward if isinstance(socket_forward, (tuple, list)) else (socket_forward, 0.0, 0.0),
                        float)
     start = runs[0][0] + shift
@@ -279,7 +265,7 @@ def lead_path(number: int, upper: bool, socket_forward: float = 0.0, head_lift: 
             seg = offset_lead(trunk, oa, ob)
             rad = offset_radii(trunk, seg, TRUNK_BEND_R)
         else:
-            seg = span_points(ends[k][0], ends[k][1], span["lead_out"] + (slack if k == 0 else 0.0), span["lead_in"], span["points"])
+            seg = span_points(ends[k][0], ends[k][1], span["lead_out"] + (slack if k == stretched else 0.0), span["lead_in"], span["points"])
             rad = [BEND_R] * len(seg)
         pts.extend(seg[1:-1])
         radii.extend(rad[1:-1])

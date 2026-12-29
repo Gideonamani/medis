@@ -30,6 +30,7 @@ from cad.build123d import memo
 from core import castings as C
 from core.materials import Palette
 from core.part_roles import with_role
+from families.lycoming_parallel_valve import cylinder_assembly as CA
 from engines.lycoming_o320_d2j import harness_routes as HR, interfaces as D2J_I
 from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_housing_datums as H, c172p_ports as CP
 from powerplants.c172p_17274010_lycoming_o320_d2j.spec import C172P_BAFFLES as B
@@ -258,6 +259,9 @@ def _build_fwd_center_adapter() -> list[bd.Solid]:
 # ---------------------------------------------------------------------------
 # 2. Four Rocker-Cover Side Baffles (0555213-5, 0555318-1, 0555214-7, 0555215-4)
 # ---------------------------------------------------------------------------
+BOX_WIDEST_Z = 40.0  # the rocker box narrows above this height, mm
+
+
 def _build_side_baffle(
     cyl_no: int,
     part_no: str,
@@ -293,18 +297,16 @@ def _build_side_baffle(
     poly = [(x_fwd, z_bot), (x_aft, z_bot), *top_pts]
     sheet = _extrude_xz_polygon(y_ext_start, t, poly)
 
-    # Subtract deep rounded U-cutout for rocker cover & raised rocker box rim (Z from -105 up)
-    u_plane = bd.Plane((xc, y_ext_start - 4.0, (rc_top_z - 105.0) / 2.0), x_dir=(1.0, 0.0, 0.0), z_dir=(0.0, 1.0, 0.0))
-    u_cut = bd.extrude(
-        u_plane * bd.RectangleRounded(2.0 * rc_half_x, rc_top_z + 105.0, 26.0),
-        amount=t + 8.0,
-    )
-    sheet = sheet.cut(u_cut)
-    clip = next((c for c, (cyl, _) in HR.ROCKER_CLIPS.items() if cyl == cyl_no), None)
-    if clip:  # a slot over the cutout for the arm of the ignition lead's clip
+    # The sheet is cut to the outline of the rocker box, and open below it
+    rim = CA._rocker_plate(CA.BOX_FACE - 30.0, CA.BOX_FACE + 30.0, inset=-3.0).moved(CA.head_mount_pose(st) * CA.BOX)
+    below = bd.Box(2.0 * rc_half_x, 60.0, 105.0 + BOX_WIDEST_Z, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)).moved(
+        bd.Location((xc, y_inner, -105.0)))
+    sheet = sheet.cut(rim, below)
+    clip = next((c for c, (cyl, *_) in HR.ROCKER_CLIPS.items() if cyl == cyl_no), None)
+    if clip:  # a slot up from the cutout for the arm of the ignition lead's clip
         hole = HR.rocker_clip(clip)[0]
         slot_top = hole.Z + HR.clip_arm_height() + 5.0
-        slot = bd.Box(HR.CLIP_TAB_W + 5.0, t + 8.0, slot_top - rc_top_z + 10.0, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MAX))
+        slot = bd.Box(HR.CLIP_TAB_W + 5.0, t + 8.0, slot_top - hole.Z, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MAX))
         sheet = sheet.cut(slot.moved(bd.Location((hole.X, y_inner, slot_top))))
 
     # Add upper-edge seal tracking the analytic cowling inner skin at the seal's outboard face

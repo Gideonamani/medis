@@ -107,8 +107,6 @@
     "Harness_lead_cyl_3_upper",
     "Harness_lead_cyl_1_lower",
     "Harness_lead_cyl_3_lower",
-    "Harness_elbow_cyl_1_lower",
-    "Harness_elbow_cyl_3_lower",
     "Harness_bnut_cyl_1_lower",
     "Harness_bnut_cyl_1_upper",
     "Harness_bnut_cyl_3_lower",
@@ -117,24 +115,22 @@
     "Harness_lead_cyl_4_upper",
     "Harness_lead_cyl_2_lower",
     "Harness_lead_cyl_4_lower",
-    "Harness_elbow_cyl_2_lower",
-    "Harness_elbow_cyl_4_lower",
     "Harness_bnut_cyl_2_lower",
     "Harness_bnut_cyl_2_upper",
     "Harness_bnut_cyl_4_lower",
     "Harness_bnut_cyl_4_upper",
     "Support_R_top_rocker_box_screw_STD-1874",
-    "Support_rail_clamp_R_clamp_stay",
+    "Support_runner_clip_R_clamp_stay",
     "Support_R_top_Harness_loop_clamp_cushion",
     "Support_R_top_Harness_loop_clamp_strap",
-    "Support_rail_clamp_R_Harness_clamp_cushion",
-    "Support_rail_clamp_R_Harness_clamp_strap",
+    "Support_runner_clip_R_Harness_clamp_cushion",
+    "Support_runner_clip_R_Harness_clamp_strap",
     "Support_L_top_rocker_box_screw_STD-1874",
-    "Support_rail_clamp_L_clamp_stay",
+    "Support_runner_clip_L_clamp_stay",
     "Support_L_top_Harness_loop_clamp_cushion",
     "Support_L_top_Harness_loop_clamp_strap",
-    "Support_rail_clamp_L_Harness_clamp_cushion",
-    "Support_rail_clamp_L_Harness_clamp_strap",
+    "Support_runner_clip_L_Harness_clamp_cushion",
+    "Support_runner_clip_L_Harness_clamp_strap",
     "Support_rear_crossover_clamp_clamp_stay",
     "Support_rear_crossover_clamp_Harness_clamp_cushion",
     "Support_rear_crossover_clamp_Harness_clamp_strap",
@@ -471,16 +467,6 @@
       0.03,
       0.055
     ],
-    "Harness_elbow_cyl_1_lower": [
-      0,
-      0.03,
-      0.055
-    ],
-    "Harness_elbow_cyl_3_lower": [
-      0,
-      0.03,
-      0.055
-    ],
     "Harness_bnut_cyl_1_lower": [
       0,
       0.03,
@@ -521,16 +507,6 @@
       0.03,
       -0.055
     ],
-    "Harness_elbow_cyl_2_lower": [
-      0,
-      0.03,
-      -0.055
-    ],
-    "Harness_elbow_cyl_4_lower": [
-      0,
-      0.03,
-      -0.055
-    ],
     "Harness_bnut_cyl_2_lower": [
       0,
       0.03,
@@ -556,7 +532,7 @@
       0.05,
       0.075
     ],
-    "Support_rail_clamp_R_clamp_stay": [
+    "Support_runner_clip_R_clamp_stay": [
       0,
       0.05,
       0.075
@@ -571,12 +547,12 @@
       0.05,
       0.075
     ],
-    "Support_rail_clamp_R_Harness_clamp_cushion": [
+    "Support_runner_clip_R_Harness_clamp_cushion": [
       0,
       0.05,
       0.075
     ],
-    "Support_rail_clamp_R_Harness_clamp_strap": [
+    "Support_runner_clip_R_Harness_clamp_strap": [
       0,
       0.05,
       0.075
@@ -586,7 +562,7 @@
       0.05,
       -0.075
     ],
-    "Support_rail_clamp_L_clamp_stay": [
+    "Support_runner_clip_L_clamp_stay": [
       0,
       0.05,
       -0.075
@@ -601,12 +577,12 @@
       0.05,
       -0.075
     ],
-    "Support_rail_clamp_L_Harness_clamp_cushion": [
+    "Support_runner_clip_L_Harness_clamp_cushion": [
       0,
       0.05,
       -0.075
     ],
-    "Support_rail_clamp_L_Harness_clamp_strap": [
+    "Support_runner_clip_L_Harness_clamp_strap": [
       0,
       0.05,
       -0.075
@@ -977,8 +953,6 @@
         "Harness_lead_cyl_3_upper",
         "Harness_lead_cyl_1_lower",
         "Harness_lead_cyl_3_lower",
-        "Harness_elbow_cyl_1_lower",
-        "Harness_elbow_cyl_3_lower",
         "Harness_bnut_cyl_1_lower",
         "Harness_bnut_cyl_1_upper",
         "Harness_bnut_cyl_3_lower",
@@ -1003,8 +977,6 @@
         "Harness_lead_cyl_4_upper",
         "Harness_lead_cyl_2_lower",
         "Harness_lead_cyl_4_lower",
-        "Harness_elbow_cyl_2_lower",
-        "Harness_elbow_cyl_4_lower",
         "Harness_bnut_cyl_2_lower",
         "Harness_bnut_cyl_2_upper",
         "Harness_bnut_cyl_4_lower",
@@ -1116,17 +1088,17 @@
       "explodeSeparated": true,
       "glbNodeIds": [
         "Support_R_top_rocker_box_screw_STD-1874",
-        "Support_rail_clamp_R_clamp_stay",
+        "Support_runner_clip_R_clamp_stay",
         "Support_R_top_Harness_loop_clamp_cushion",
         "Support_R_top_Harness_loop_clamp_strap",
-        "Support_rail_clamp_R_Harness_clamp_cushion",
-        "Support_rail_clamp_R_Harness_clamp_strap",
+        "Support_runner_clip_R_Harness_clamp_cushion",
+        "Support_runner_clip_R_Harness_clamp_strap",
         "Support_L_top_rocker_box_screw_STD-1874",
-        "Support_rail_clamp_L_clamp_stay",
+        "Support_runner_clip_L_clamp_stay",
         "Support_L_top_Harness_loop_clamp_cushion",
         "Support_L_top_Harness_loop_clamp_strap",
-        "Support_rail_clamp_L_Harness_clamp_cushion",
-        "Support_rail_clamp_L_Harness_clamp_strap",
+        "Support_runner_clip_L_Harness_clamp_cushion",
+        "Support_runner_clip_L_Harness_clamp_strap",
         "Support_rear_crossover_clamp_clamp_stay",
         "Support_rear_crossover_clamp_Harness_clamp_cushion",
         "Support_rear_crossover_clamp_Harness_clamp_strap"

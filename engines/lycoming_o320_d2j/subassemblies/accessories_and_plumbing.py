@@ -508,14 +508,10 @@ DrainRoutes = tuple[tuple[int, tuple[float, ...], tuple[float, ...], tuple[tuple
 
 
 def drain_plan(n: int, routes: DrainRoutes = ()):
-    """(rocker box layout, nipple face, nipple axis, waypoints) of drain tube `n`: the engine's own routes, whose heads
-    drain on the intake side, or the D2J's."""
-    from engines.lycoming_o320_d2j.drain_routes import DRAIN_ROUTES, SUMP_NIPPLES
+    """(nipple face, nipple axis, waypoints) of drain tube `n`: the engine's own routes, or the D2J's."""
+    from engines.lycoming_o320_d2j.drain_routes import DRAIN_ROUTES
 
-    for number, face, axis, mid in routes:
-        if number == n:
-            return cylinder_assembly.INTAKE_DRAIN_ROCKER_BOX, face, axis, mid
-    return ROCKER_LAYOUT, *SUMP_NIPPLES[n], DRAIN_ROUTES[n]
+    return next(plan for number, *plan in routes or DRAIN_ROUTES if number == n)
 
 
 def drain_tube_ends(n: int, head_lift: float = 0.0, routes: DrainRoutes = ()):
@@ -523,10 +519,10 @@ def drain_tube_ends(n: int, head_lift: float = 0.0, routes: DrainRoutes = ()):
 
     The head start is 4 mm inside the elbow tip (solid contact with the fitting). The sump end is the tube's end
     inside its STD-2180 hose, `DRAIN_HOSE_INSERT` mm out from the STD-684 nipple's casting face
-    (`drain_routes.SUMP_NIPPLES`); the tube enters along the nipple axis, which points out of the casting.
+    (`drain_routes.DRAIN_ROUTES`); the tube enters along the nipple axis, which points out of the casting.
     """
-    layout, face, axis, _ = drain_plan(n, routes)
-    head_tip, head_out = placement.connector(with_head_lift(I.CYLINDERS, head_lift)[n], cylinder_assembly.drain_connector(layout))
+    face, axis, _ = drain_plan(n, routes)
+    head_tip, head_out = placement.connector(with_head_lift(I.CYLINDERS, head_lift)[n], cylinder_assembly.drain_connector(ROCKER_LAYOUT))
     face, axis = bd.Vector(*face), bd.Vector(*axis)
     return head_tip - head_out * 4.0, head_out, face + axis * DRAIN_HOSE_INSERT, axis
 
@@ -534,10 +530,8 @@ def drain_tube_ends(n: int, head_lift: float = 0.0, routes: DrainRoutes = ()):
 def drain_tube_path(n: int, head_lift: float = 0.0, routes: DrainRoutes = ()) -> bd.Wire:
     """Centreline of drain tube `n`, head end to sump end, world mm: the tube's sweep path and the oil-flow cue's."""
     head_start, head_out, sump_end, axis = drain_tube_ends(n, head_lift, routes)
-    mid = [bd.Vector(*p) for p in drain_plan(n, routes)[3]]
-    # An engine's own route states its straight leg out of the elbow as its first waypoint.
-    leg = [] if routes else [head_start + head_out * DRAIN_HEAD_LEG]
-    pts = [head_start, *leg, *mid, sump_end + axis * DRAIN_SUMP_LEG, sump_end]
+    mid = [bd.Vector(*p) for p in drain_plan(n, routes)[2]]  # the first is straight out of the elbow
+    pts = [head_start, *mid, sump_end + axis * DRAIN_SUMP_LEG, sump_end]
     return filleted_wire(pts, bend_r=DRAIN_BEND_R)
 
 
@@ -615,22 +609,6 @@ def harness_lead_routes(plain_sides: tuple[str, ...] = (), socket_shifts: dict |
     return out
 
 
-def harness_plug_elbows_d2j(head_lift: float = 0.0) -> list[bd.Solid]:
-    """Rigid 90 degree terminal elbows on the four lower plugs; the lead arrives level along `elbow_axis`."""
-    elbows = []
-    for number, station in with_head_lift(I.CYLINDERS, head_lift).items():
-        target, approach = placement.connector(station, cylinder_assembly.spark_connector(-1))
-        end = target + approach * 0.18
-        corner = end + approach * HR.ELBOW_DROP
-        level = -bd.Vector(*HR.elbow_axis(number))
-        body = C.cyl_along(end, corner, HR.ELBOW_OD).fuse(
-            bd.Solid.make_sphere(HR.ELBOW_OD / 2, bd.Plane(corner)),
-            C.cyl_along(corner, corner - level * HR.ELBOW_OD, HR.ELBOW_OD),
-        )
-        elbows.append(styled(body, f"Harness_elbow_cyl_{number}_lower", "#3c4148"))
-    return elbows
-
-
 def _ring(center: bd.Vector, axis: bd.Vector, length: float, od: float, id_: float) -> bd.Solid:
     u = axis.normalized()
     return round_tube(center - u * (length / 2), center + u * (length / 2), od, (od - id_) / 2)
@@ -651,7 +629,7 @@ def rocker_clip_screw(tag: str, head_lift: float = 0.0) -> bd.Solid:
     """STD-1874 rocker box screw (01P19762-1-43 bag) holding a top clip: the STD-1925 lifted by the clip's tab."""
     from families.lycoming_parallel_valve import cylinder_assembly as CA
 
-    cyl, hole_index = HR.ROCKER_CLIPS[tag]
+    cyl, hole_index, _ = HR.ROCKER_CLIPS[tag]
     seat = CA.cover_screw_seat(hole_index - 1)
     local = CA._cover_screw(seat.X, seat.Y, seat.Z + HR.CLIP_TAB_T)
     return styled(local.moved(CA.head_mount_pose(with_head_lift(I.CYLINDERS, head_lift)[cyl])), f"Support_{tag}_rocker_box_screw_STD-1874",
@@ -665,9 +643,9 @@ CLAMP_BORE_CLEAR = 0.4  # cushion bore over the lead OD, mm (`illustrative`)
 CLAMP_STAY_D = 5.0  # stay rod to the anchor foot, mm (`illustrative`)
 
 
-def harness_clamp(station) -> list[bd.Solid]:
+def harness_clamp(station, foot) -> list[bd.Solid]:
     """A multi-wire clamp (LW-16266-25-50, LW-14060) at a harness station: a rubber cushion with a bore at each
-    slot, a metal strap round it and a stay to its anchor foot on the engine part (`ports.harness_clamp_anchor`)."""
+    slot, a metal strap round it and a stay to its foot on the engine part."""
     t, n, b = (bd.Vector(*v) for v in (station.tangent, station.normal, station.binormal))
     c = bd.Vector(*station.origin)
     offs = sorted(station.slots.values())
@@ -682,8 +660,7 @@ def harness_clamp(station) -> list[bd.Solid]:
                                                    bd.Plane(origin=p - t * (CLAMP_LEN / 2 + 1), z_dir=t))
     strap = (plane * bd.Box(CLAMP_STRAP_LEN, height + 1.6, width + 1.6)) - (plane * bd.Box(CLAMP_STRAP_LEN + 1, height, width))
     name = station.name
-    anchor = P.harness_clamp_anchor("crossover" if name == "rear_crossover_clamp" else f"rail_{name[-1]}")
-    foot = bd.Vector(*anchor.point)
+    foot = bd.Vector(*foot)
     # The stay leaves the middle of the cushion's face toward the foot, between the slots, clear of the leads.
     side = b if (foot - mid).dot(b) >= 0 else -b
     start = mid + side * (width / 2)
@@ -697,15 +674,15 @@ def harness_clips(head_lift: float = 0.0) -> list[bd.Solid]:
     """The harness clips of the 01P19762-1-43 bag: two top clips (LW-16266-25-25) and the three lower clamps.
 
     The top clips bolt under a rocker cover screw of their bank's rear cylinder (`HR.ROCKER_CLIPS`): the strap's
-    two ends form a flat tab under the STD-1874 screw, and the loop holds that cylinder's upper lead. The lower
-    leads cross the engine in the four-wire rear crossover clamp on the accessory housing and run forward in a
-    two-wire rail clamp on each crankcase half (`harness_stations`, issue #116).
+    two ends form a flat tab under the STD-1874 screw, and the loop holds the upper lead to the front cylinder. The lower
+    leads cross the engine in the four-wire rear crossover clamp on the accessory housing and run forward outside the
+    intake pipes, held by a clip on each rear pipe (`harness_stations`, issues #116 and #609).
     """
     wires = {(n, up): w for n, up, w in harness_lead_routes(head_lift=head_lift)}
     parts = []
-    for tag, (cyl, _) in HR.ROCKER_CLIPS.items():
+    for tag, (cyl, _, lead) in HR.ROCKER_CLIPS.items():
         hole, out, up, along, centre = HR.rocker_clip(tag, head_lift)
-        c, t, cushion_id, cushion, strap = _clip_loop(wires[(cyl, True)], centre, tag)
+        c, t, cushion_id, cushion, strap = _clip_loop(wires[(lead, True)], centre, tag)
         # Both strap ends lie flat on the cover flange, from past the screw hole up off the flange's edge, then turn
         # inboard as one arm that carries the loop.
         top = HR.clip_arm_height() + HR.CLIP_TAB_T / 2
@@ -721,15 +698,16 @@ def harness_clips(head_lift: float = 0.0) -> list[bd.Solid]:
         parts.append(cushion)
         parts.append(styled(strap, f"Support_{tag}_Harness_loop_clamp_strap", CLAMP_METAL))
         parts.append(with_role(rocker_clip_screw(tag, head_lift), "cylinder", str(cyl)))  # screwed into its rocker box
-    for station in (HS.rear_crossover_clamp(), HS.rail_clamp("R"), HS.rail_clamp("L")):
-        parts.extend(harness_clamp(station))
+    parts.extend(harness_clamp(HS.rear_crossover_clamp(), P.harness_clamp_anchor("crossover").point))
+    for bank in ("R", "L"):
+        parts.extend(harness_clamp(HS.runner_clip(bank, head_lift), HS.runner_clip_foot(bank, head_lift)[0]))
     return parts
 
 
 @memo
 def build_o320_standalone_harness(plain_sides: tuple[str, ...] = (),
                                   socket_shifts: tuple | None = None, head_lift: float = 0.0) -> list[bd.Solid]:
-    """O-320-D2J ignition harness (#70): 8 leads, lower terminal elbows, 5/8"-24 B-nuts and clips.
+    """O-320-D2J ignition harness (#70): 8 leads, 5/8"-24 B-nuts and clips.
 
     Standard Lycoming wiring (60297-30 Fig. 5-1): upper leads on the magneto's own bank, lower leads crossed
     behind the magnetos. Routes from `harness_routes.py`, derived in the C172P (17274010) bay.
@@ -748,22 +726,14 @@ def build_o320_standalone_harness(plain_sides: tuple[str, ...] = (),
             )
         )
 
-    # 2. Rigid lower spark-plug elbows
-    parts.extend(harness_plug_elbows_d2j(head_lift))
-
-    # 3. 5/8"-24 hex coupling B-nuts bridging every upper & lower harness boot onto the REM38E barrel
+    # 2. 5/8"-24 hex coupling B-nuts bridging every upper & lower harness boot onto the REM38E barrel
     for n, station in with_head_lift(I.CYLINDERS, head_lift).items():
         for side in (-1, 1):
             term, axis = placement.connector(station, cylinder_assembly.spark_connector(side))
-            bnut_cyl = C.cyl_along(term - axis * 12.0, term + axis * 4.0, 19.0)
-            bnut_hex = bd.extrude(
-                bd.Plane(origin=term - axis * 8.0, z_dir=axis) * bd.RegularPolygon(11.2, 6),
-                amount=9.0,
-            )
             level = "upper" if side > 0 else "lower"
-            parts.append(styled(bnut_cyl.fuse(bnut_hex), f"Harness_bnut_cyl_{n}_{level}", Palette.MACHINED_STEEL))
+            parts.append(placement.lead_end(term, axis, HR.LEAD_OD, f"Harness_bnut_cyl_{n}_{level}"))
 
-    # 4. Top clips on the rocker covers, and the clamps the lower leads cross and run under the case in (#116).
+    # 3. Top clips on the rocker covers, and the clamps the lower leads cross and run under the case in (#116).
     # The upper leads pass the rear baffles through their MS35489-18 grommets (C172P baffles, #40).
     parts.extend(harness_clips(head_lift))
 

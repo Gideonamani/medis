@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the O-540-A4E5's governor drive, starter ring, oil gage, oil filler and lifting straps on its case (issue #566).
+"""Check the O-540-A4E5's governor drive, starter and its ring, oil gage, oil filler and lifting straps on its case (issues #566, #640).
 
     python scripts/check_o540_a4e5_front.py [--json OUT.json]
 
@@ -9,9 +9,11 @@
   come further apart than `BACKLASH`.
 - What turns stays, all the way round, `CLEAR_MM` from everything it does not touch on purpose.
 - At rest, no part stands in another, in the case, the crankshaft or the sump by more than `OVERLAP_MM3`.
+- The starter's pinion stands at its working distance from the crankshaft. At rest it is clear of the turning ring gear; pushed out, its
+  teeth stand in the ring gear's without touching, over at least `FACE_MM`.
 - The dome over the camshaft's front gear is nowhere thinner than `LEAST_WALL`.
 
-Measured on meshes 0.1 mm true to the solids. Not covered: the governor and starter, which are not modelled for this engine.
+Measured on meshes 0.1 mm true to the solids. Not covered: the governor, which is not modelled for this engine.
 """
 
 from __future__ import annotations
@@ -30,6 +32,7 @@ sys.path[:0] = [str(ROOT)]
 
 import manifold3d as m3  # noqa: E402
 
+from accessories.kelly_erz_8011 import geometry as starter  # noqa: E402
 from core import castings as C  # noqa: E402
 from core.part_motion import stated_motion  # noqa: E402
 from core.shared_parts import sharing  # noqa: E402
@@ -42,6 +45,7 @@ from scripts.check_o540_a4e5_sump import sump  # noqa: E402
 from scripts.part_store import once  # noqa: E402
 
 OVERLAP_MM3, BEARING_MM3 = 1.0, 300.0  # a bearing: two round faces in a running fit, each up to 0.1 mm off as a mesh
+FACE_MM, TOOTH_GAP = 8.0, (0.02, 0.6)
 PRESS_FIT_MM3 = 600.0  # the ring gear on its 300 mm seat, the same way
 CLEAR_MM, LEAST_WALL = 0.7, 4.0
 BACKLASH = (0.02, 0.6)
@@ -70,6 +74,29 @@ def parts() -> tuple[list[tuple[str, str, list]], list[str]]:
     return [(p.label, str(stated_motion(p) or ""), as_arrays(p.solids())) for p in made], faults
 
 
+def starter_parts() -> tuple[list[tuple[str, list]], list[str]]:
+    """The starter with its pinion home, and the pinion again, pushed out."""
+    home, out = once(F.starter_parts), once(F.starter_parts, starter.PINION_TRAVEL)
+    faults = [f"{p.label}: not one sound solid" for p in home if len(p.solids()) != 1 or not C.is_sound(p)]
+    return [*((p.label, as_arrays(p.solids())) for p in home), *(("engaged", as_arrays(p.solids())) for p in out if p.label == "starter_pinion_9T")], faults
+
+
+def check_mesh(pinion: m3.Manifold, ring: m3.Manifold, faults: list[str]) -> dict:
+    """The pinion pushed out into the ring gear, at the angle that suits its teeth best."""
+    box, rim = pinion.bounding_box(), ring.bounding_box()
+    tilt = math.radians(I.STARTER_PAD_TILT_DEG)
+    y, z = sum(I.STARTER_PAD_Y_RANGE) / 2, I.STARTER_PAD_Z_INNER + (I.STARTER_PAD_Y_RANGE[1] - I.STARTER_PAD_Y_RANGE[0]) / 2 * math.sin(tilt)
+    shaft = (y + starter.PAD_Z * math.sin(tilt), z - starter.PAD_Z * math.cos(tilt))
+    miss, face = math.hypot(*shaft) - starter.MESH, min(box[3], rim[3]) - max(box[0], rim[0])
+    gaps = []
+    for k in range(40):
+        q = about(pinion, 360.0 / starter.PINION_TEETH * k / 40, (0.0, *shaft), (1, 0, 0))
+        gaps.append(0.0 if (q ^ ring).volume() > 1e-3 else q.min_gap(ring, 3.0))
+    if abs(miss) > 0.15 or face < FACE_MM or not TOOTH_GAP[0] < max(gaps) < TOOTH_GAP[1]:
+        faults.append(f"starter pinion: {miss:.2f} mm off its distance, {face:.1f} mm of face in mesh, teeth {max(gaps):.3f} mm apart at best")
+    return {"off_distance_mm": round(miss, 3), "face_mm": round(face, 1), "teeth_apart_mm": round(max(gaps), 3)}
+
+
 def about(q: m3.Manifold, degrees: float, point, rotation) -> m3.Manifold:
     return q.translate([-c for c in point]).rotate([degrees * r for r in rotation]).translate(list(point))
 
@@ -88,7 +115,7 @@ def main() -> int:
     args = parser.parse_args()
 
     with ProcessPoolExecutor(4, mp_context=get_context("spawn")) as pool:
-        made, below = pool.submit(parts), pool.submit(sump)
+        made, below, cranker = pool.submit(parts), pool.submit(sump), pool.submit(starter_parts)
         halves = [pool.submit(arrays, "half", side) for side in (1, -1)]
         shaft, camshaft = pool.submit(arrays, "crank"), pool.submit(arrays, "cam")
         built, faults = made.result()
@@ -96,6 +123,9 @@ def main() -> int:
         still["crankshaft"] = mesh(shaft.result()[0])
         still.update({label: mesh(data) for label, data in below.result()[0]})
         cam = mesh(camshaft.result()[0])
+        placed, wrong = cranker.result()
+    faults += wrong
+    engaged = mesh(placed.pop()[1])
 
     got = abs(TRAIN.speed("gov_idler"))
     if abs(got - RATIO) > 6e-4:
@@ -105,6 +135,8 @@ def main() -> int:
 
     new = {CAM: cam, **{label: mesh(data) for label, _, data in built}}
     motions = {CAM: "gear:cam", **{label: motion for label, motion, _ in built if motion}}
+    meshing = check_mesh(engaged, new[RING[1]], faults)
+    new.update({label: mesh(data) for label, data in placed})
     everything = {**new, **still}
     boxes = {n: q.bounding_box() for n, q in everything.items()}
     names, overlaps = list(everything), 0
@@ -112,6 +144,8 @@ def main() -> int:
         for b in names[i + 1:]:
             if any(boxes[a][k] > boxes[b][k + 3] or boxes[b][k] > boxes[a][k + 3] for k in range(3)):
                 continue
+            if a.startswith("starter_") and b.startswith("starter_"):
+                continue  # scripts/check_kelly_erz_8011.py compares its parts with each other
             overlaps += 1
             both = everything[a] ^ everything[b]
             pair = frozenset((a, b))
@@ -164,7 +198,7 @@ def main() -> int:
                 if metal < LEAST_WALL:
                     faults.append(f"{metal:.1f} mm of metal over the camshaft's front gear at X {x:.0f}, {degrees} degrees up on side {side}")
     result = {"engine": "lycoming_o540_a4e5", "mesh_mm": MESH_MM, "parts": len(built), "pairs_at_rest": overlaps, "governor_ratio": round(got, 4),
-              "backlash_mm": backlash, "thinnest_dome_mm": round(thinnest, 1), "nearest_mm": dict(sorted(nearest.items(), key=lambda kv: kv[1])[:8]), "faults": faults}
+              "backlash_mm": backlash, "starter": meshing, "thinnest_dome_mm": round(thinnest, 1), "nearest_mm": dict(sorted(nearest.items(), key=lambda kv: kv[1])[:8]), "faults": faults}
     print(json.dumps(result, indent=1))
     if args.json:
         args.json.parent.mkdir(parents=True, exist_ok=True)

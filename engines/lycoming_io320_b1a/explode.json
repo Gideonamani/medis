@@ -1,5 +1,35 @@
 {
   "schema": "medis.explode-exceptions/v1",
+  "keep_together": [
+    {
+      "as": "intake_pipes:1",
+      "roles": [
+        "drain_tubes:1"
+      ],
+      "reason": "As on the O-320: the drain tube leaves the rocker box on the intake side and passes inside the pipe, so neither can leave sideways without the other."
+    },
+    {
+      "as": "intake_pipes:2",
+      "roles": [
+        "drain_tubes:2"
+      ],
+      "reason": "As cylinder 1."
+    },
+    {
+      "as": "intake_pipes:3",
+      "roles": [
+        "drain_tubes:3"
+      ],
+      "reason": "As cylinder 1."
+    },
+    {
+      "as": "intake_pipes:4",
+      "roles": [
+        "drain_tubes:4"
+      ],
+      "reason": "As cylinder 1."
+    }
+  ],
   "roles": [
     {
       "parts": "Harness_clamp_[LR]_(top|lower)_bracket_stay$",

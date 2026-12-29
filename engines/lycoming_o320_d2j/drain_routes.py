@@ -13,26 +13,32 @@ and its front wall at X -313..-325), and ran each tube outboard under the exhaus
 
 from __future__ import annotations
 
-# cylinder -> ((x, y, z) of the nipple's centre on the casting face, outward nipple axis), world mm. `reconstructed`:
-# a point on the outer face of the LW-10828 casting (measured on the modelled solid) where the hose and the tube's
-# straight end have >= 8.3 mm and >= 5.5 mm grid clearance (`scripts/study_c172p_drain_ka12.py` station search).
-# The front-bank tubes reach the casting's front wall, the rear-bank tubes its side walls; the rubber hoses also keep
-# >= 10 mm more than that from the exhaust risers.
-SUMP_NIPPLES = {
-    1: ((-313.5, -144.0, -196.0), (1.0, 0.0, 0.0)),
-    2: ((-313.5, 144.0, -196.0), (1.0, 0.0, 0.0)),
-    3: ((-426.0, -164.5, -178.0), (0.0, -1.0, 0.0)),
-    # On the flank's aft chamfer (the left flank steps in from |Y| 163 at X -468 to 119 at X -500), its axis normal to
-    # it: aft and outboard, away from riser 4, which passes forward of it. A station on the straight flank at X -460
-    # left the rubber hose 2.6 mm from riser 4.
-    4: ((-480.0, 147.0, -180.0), (-0.808, 0.589, 0.0)),
-}
-
-# cylinder -> free waypoints between the elbow leg and the hose leg, world mm. `derived`: MEDIS passage router in
-# the C172P (17274010) bay, the D2J's only installation (scripts/study_c172p_drain_ka12.py).
-DRAIN_ROUTES: dict[int, tuple[tuple[float, float, float], ...]] = {
-    1: ((-268.0, -228.0, -196.0),),
-    2: ((-252.0, 340.0, -92.0), (-268.0, 228.0, -168.0)),
-    3: ((-378.0, -308.0, -130.0),),
-    4: ((-502.0, 316.0, -124.0), (-502.0, 220.0, -136.0)),
-}
+# (cylinder, nipple's centre on the LW-10828 sump, its outward axis, waypoints of the drain tube), world mm. The first
+# waypoint is straight out of the elbow, which stands on the intake side of the head
+# (families/lycoming_parallel_valve/research/spark_plug_seats.md). `derived`: searched for in the C172P (17274010) bay,
+# 3.7 mm or more clear of everything in it. The nipples are the O-360-A4M's, on the same sump; their stations are
+# `reconstructed`.
+DRAIN_ROUTES = (
+    (1, (-313.5, -144.0, -196.0), (1.0, 0.0, 0.0), (  # xyz-ok: derived, above
+        (-241.8, -359.5, -56.8),  # xyz-ok: derived, above
+        (-264.3, -345.2, -77.6),  # xyz-ok: derived, above
+        (-288.1, -172.9, -176.8),  # xyz-ok: derived, above
+    )),
+    (2, (-313.5, 100.0, -180.0), (1.0, 0.0, 0.0), (  # xyz-ok: derived, above
+        (-176.2, 359.5, -56.8),  # xyz-ok: derived, above
+        (-156.0, 333.9, -142.3),  # xyz-ok: derived, above
+        (-176.9, 275.6, -149.6),  # xyz-ok: derived, above
+        (-217.7, 202.0, -162.2),  # xyz-ok: derived, above
+    )),
+    (3, (-426.0, -164.5, -178.0), (0.0, -1.0, 0.0), (  # xyz-ok: derived, above
+        (-423.0, -359.5, -56.8),  # xyz-ok: derived, above
+        (-444.7, -339.1, -115.8),  # xyz-ok: derived, above
+        (-454.3, -294.3, -127.9),  # xyz-ok: derived, above
+    )),
+    (4, (-375.0, 164.5, -178.0), (0.0, 1.0, 0.0), (  # xyz-ok: derived, above
+        (-357.3, 359.5, -56.8),  # xyz-ok: derived, above
+        (-342.7, 352.4, -73.2),  # xyz-ok: derived, above
+        (-331.8, 326.3, -99.1),  # xyz-ok: derived, above
+        (-347.7, 287.9, -123.6),  # xyz-ok: derived, above
+    )),
+)

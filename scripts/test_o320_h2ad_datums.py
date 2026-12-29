@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 import unittest
 
+from accessories.kelly_erz_8011.spec import dim
 from core.evidence import EvidenceStatus
 from engines.lycoming_o320_h2ad import interfaces as I
 from engines.lycoming_o320_h2ad.spec import SPEC, S
@@ -229,9 +230,11 @@ class SumpTests(unittest.TestCase):
 class ElectricalTests(unittest.TestCase):
     """Starter pad, alternator mount, magneto drive and drain seats (PC-122-H Figs. 1, 11, 18 and 19)."""
 
-    def test_the_starter_has_a_square_of_three_studs_and_a_bolt(self):
-        places = {*I.STARTER_STUDS_XY, I.STARTER_BOLT_XY}
-        self.assertEqual(places, {(x, y) for x in (-56.0, -136.0) for y in (32.0, 106.0)})
+    def test_three_studs_and_a_bolt_stand_where_the_starters_holes_are(self):
+        places = [*I.STARTER_STUDS_XY, I.STARTER_BOLT_XY]
+        xs, ys = (sorted({p[k] for p in places}) for k in (0, 1))
+        self.assertEqual(set(places), {(x, y) for x in xs for y in ys})
+        self.assertEqual([round(v[1] - v[0], 6) for v in (xs, ys)], [dim("bolts_along"), dim("bolts_across")])
 
     def test_the_magneto_turns_at_crank_speed(self):
         self.assertEqual(I.GEAR_TRAIN.speed("magneto"), -I.GEAR_TRAIN.speed("crank"))

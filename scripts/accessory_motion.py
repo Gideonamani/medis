@@ -18,13 +18,15 @@ class Spin:
     """Parts matching `pattern` turn about the axis through `point` (CAD mm) along `axis`, `turns` per cycle.
     `speed` gives (cycle fraction, share of full speed) keyframes; the angle is its integral.
     A part that swings out and back (a throttle) gives `angles` instead: (cycle fraction, degrees) keyframes from the
-    assembled position, and `turns` is ignored."""
+    assembled position, and `turns` is ignored. A part that also rides round another axis (a planet gear on its carrier)
+    names that motion as `carrier`; its own turn is then the one relative to the carrier."""
     pattern: str
     point: Vec
     axis: Vec
     turns: float
     speed: tuple[tuple[float, float], ...] = ((0.0, 1.0), (1.0, 1.0))
     angles: tuple[tuple[float, float], ...] = ()
+    carrier: Spin | None = None
 
 
 @dataclass(frozen=True)
@@ -38,12 +40,16 @@ class Slide:
 @dataclass(frozen=True)
 class Move:
     """In the exploded clip, parts matching `pattern` travel `vector` (CAD mm) between clip fractions start and end.
-    A path with corners gives `via`: (fraction, offset) keys after `start`, the last one being `end` and `vector`."""
+    A path with corners gives `via`: (fraction, offset) keys after `start`, the last one being `end` and `vector`.
+    A part that unscrews along the CAD X axis gives its `lead`, mm per turn (+: it turns right-handed about +X as it moves
+    along +X), and turns for the first `free` mm."""
     pattern: str
     vector: Vec
     start: float = 0.0
     end: float = 1.0
     via: tuple[tuple[float, Vec], ...] = ()
+    lead: float = 0.0
+    free: float = 0.0
 
     def keys(self) -> list[tuple[float, Vec]]:
         keys = [(self.start, (0.0, 0.0, 0.0)), *self.via, (self.end, tuple(self.vector))]

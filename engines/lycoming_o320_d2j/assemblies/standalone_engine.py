@@ -24,6 +24,7 @@ from __future__ import annotations
 import build123d as bd
 from cad import model
 
+from accessories.champion_rem38e import geometry as rem38e
 from accessories.airborne_211cc import geometry as pump_geo
 from core.engine_interface import PropFlangeBushingSpec, with_head_lift
 from core.leaves import moved_leaf
@@ -35,7 +36,6 @@ from families.lycoming_parallel_valve.valvetrain.camshaft import build_valvetrai
 from families.lycoming_parallel_valve.cranktrain.crankshaft import build_crankshaft
 from families.lycoming_parallel_valve.cylinder_assembly import (
     CLEARANCE_REVIEW_ROCKER_BOX,
-    INTAKE_DRAIN_ROCKER_BOX,
     build_cylinder_assembly,
     cylinder_mount_pose,
 )
@@ -61,7 +61,6 @@ from engines.lycoming_o320_d2j.subassemblies import (
 # geometry cache keys each group on it.
 D2J_ID = "lycoming_o320_d2j"
 # REM38E packaging reach above the cylinder's plug port; the D2J's spec does not claim its own.
-_SPARK_TERMINAL_REACH = S_B1A.spark_terminal_reach
 
 
 def flatten_compound_preserving_transforms(
@@ -172,12 +171,12 @@ def group_valvetrain(crank_deg: float = 30.0) -> list[bd.Shape]:
     return _flat([build_valvetrain(crank_deg)], "Valvetrain")
 
 
-def cylinder_parts(crank_deg: float, head_lift: float = 0.0, drain_on_intake: bool = False) -> list[bd.Shape]:
+def cylinder_parts(crank_deg: float, head_lift: float = 0.0) -> list[bd.Shape]:
     """One cylinder assembly's solids at its own origin, with their own labels: an engine has the same four, and so have
     all engines whose heads stand as far out (`CylinderStation.head_lift`)."""
     base = build_cylinder_assembly(
         None, cover=True, piston=False, crank_deg=crank_deg, hardware=True, head_lift=head_lift,
-        rocker_layout=INTAKE_DRAIN_ROCKER_BOX if drain_on_intake else CLEARANCE_REVIEW_ROCKER_BOX,
+        rocker_layout=CLEARANCE_REVIEW_ROCKER_BOX,
     )
     return _leaves(base, bd.Location())
 
@@ -195,12 +194,11 @@ def group_pistons_and_cylinders(crank_deg: float = 30.0, engine_id: str = D2J_ID
                                 numbers: PartNumbers = ()) -> list[bd.Shape]:
     """Each bank's piston and rod, then its cylinder, in cylinder order (pistons from the engine's spec)."""
     stations = variant(engine_id).interfaces.CYLINDERS
-    drain = (True,) if getattr(variant(engine_id).interfaces, "ROCKER_DRAIN_ON_INTAKE", False) else ()
-    base_cyl = bd.Compound(children=shared(cylinder_parts, crank_deg, stations[1].head_lift, *drain))
+    base_cyl = bd.Compound(children=shared(cylinder_parts, crank_deg, stations[1].head_lift))
     from engines.lycoming_o320_d2j import harness_routes as HR
 
     # A top harness clip's STD-1874 replaces the STD-1925 at its cover hole; the harness group carries it.
-    clip_screws = {f"Cylinder_{cyl}__cover_screw_{hole}_STD-1925" for cyl, hole in HR.ROCKER_CLIPS.values()}
+    clip_screws = {f"Cylinder_{cyl}__cover_screw_{hole}_STD-1925" for cyl, hole, _ in HR.ROCKER_CLIPS.values()}
     out: list[bd.Shape] = []
     for n in (1, 2, 3, 4):
         out.extend(_flat([build_piston_rod_at_cylinder(n, crank_deg, variant=variant(engine_id))], f"PistonRod_Cyl{n}"))
@@ -212,7 +210,7 @@ def group_pistons_and_cylinders(crank_deg: float = 30.0, engine_id: str = D2J_ID
 # The groups below are the same parts on every engine but for a few plain values: how far out its heads stand
 # (`CylinderStation.head_lift`), its flange bushings, its carburetor's depth and its own part numbers.
 def group_spark_plugs(head_lift: float = 0.0) -> list[bd.Shape]:
-    return _flat(placement.spark_plugs(with_head_lift(I_D2J.CYLINDERS, head_lift), _SPARK_TERMINAL_REACH), "SparkPlug")
+    return _flat(placement.spark_plugs(with_head_lift(I_D2J.CYLINDERS, head_lift), rem38e.installed_parts()), "SparkPlug")
 
 
 def group_starter_ring(crank_deg: float = 30.0, bushings: tuple[PropFlangeBushingSpec, ...] = I_D2J.PROP_FLANGE_BUSHINGS,

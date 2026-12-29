@@ -1,21 +1,4 @@
 {
   "schema": "medis.explode-exceptions/v1",
-  "extends": "../lycoming_o320_e2d/explode.json",
-  "keep_together": [
-    {
-      "as": "intake_pipes:1",
-      "roles": ["drain_tubes:1"],
-      "reason": "This engine's drain tubes turn inboard between the head and the intake pipe (interfaces.DRAIN_ROUTES): tube and pipe come away together, as the O-320-D2J's do on cylinder 2."
-    },
-    {
-      "as": "intake_pipes:3",
-      "roles": ["drain_tubes:3"],
-      "reason": "As cylinder 1."
-    },
-    {
-      "as": "intake_pipes:4",
-      "roles": ["drain_tubes:4"],
-      "reason": "As cylinder 1."
-    }
-  ]
+  "extends": "../lycoming_o320_e2d/explode.json"
 }

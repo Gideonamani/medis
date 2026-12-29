@@ -11,7 +11,7 @@ Visual inspection of the prior IO-320-B1A GLB identified missing conduits and un
 | **Air / Induction (Filter to Cylinders)** | PA-30 `23883` airbox shell, service cover, annular pleated paper filter element, nose inlet collar, dirty-air duct, filtered-air duct, and alternate-air plenum mating to `RSA-5AD1` throttle body (`pa30_airbox.py`, `powerplants/firewall_forward.py`) | Reconstructed / illustrative packaging from Piper 753-645 & dossier 12–13 |
 | **Exhaust (Cylinders to Ambient)** | Four 2-bolt exhaust flanges & formed stainless stacks (`23850-008` Cyl 1, `23850-010` Cyl 2, `23850-011` Cyl 3, `23850-012` Cyl 4) from `pa30_exhaust_baffles.py` | Reconstructed / illustrative packaging from Piper 753-645 & dossier 12–13 |
 | **Fuel Injection Plumbing** | Four `2524864-2` style air-bleed injector nozzles at each cylinder intake-port boss; four Ø3.175 mm (`1/8"`) stainless injector lines from `divider_2524232_2_divider_outlet_1..4` to each nozzle; four cushioned line support clamps; Ø10.5 mm braided fuel pump→servo supply hose and servo→flow-divider metered fuel hose | Precision Airmotive 15-338E, Lycoming 60297-31 Fig. 7-2 & PC-303 Fig. 43 (reconstructed routing, illustrative clamp positions) |
-| **Ignition Harness & Retainers** | Replaces the 8 wide-arc floating leads (`Ignition_lead_cyl_1..4_upper/lower`) with engine-hugging leads routed through 4 bank-mounted cushioned loop clamps (`build_harness_clamp()`), bracket stays and 4 rigid lower-plug terminal elbows | Lycoming PC-303 & PA-30 harness clamp study (`pa30_exhaust_baffles.py`, `firewall_forward.py`; illustrative clamp brackets) |
+| **Ignition Harness & Retainers** | Replaces the 8 wide-arc floating leads (`Ignition_lead_cyl_1..4_upper/lower`) with engine-hugging leads routed through 4 bank-mounted cushioned loop clamps (`build_harness_clamp()`), bracket stays and straight lead ends at the plugs | Lycoming PC-303 & PA-30 harness clamp study (`pa30_exhaust_baffles.py`, `firewall_forward.py`; illustrative clamp brackets) |
 | **Lubrication Drainback** | Four Ø12.7 mm (`1/2"`) oil drainback tubes with end hose clamps connecting each `Cylinder N · rocker_oil_drain_elbow_MS20823-6D` into return points on the `74513` oil sump side walls | Lycoming 60297-31 & PC-303 wet-sump rocker drain circuit (reconstructed routing) |
 
 ## 2. System Operation, Phasing & Component Mapping
@@ -67,7 +67,7 @@ Scope: IO-320-B1A (PA-30 9525) web-export plumbing, the shared PA-30 builders, a
 | Pump hose started inside the LW-15473 body | measured: start point on the pump axis | Endpoints from part connector functions only (engine-cad-module) | `pa30_accessories.fuel_pump_ports()` and siblings |
 | Rear stack No. 3 crossed runner No. 3 in the shared PA-30 study | measured; packaging is illustrative | Recheck inherited geometry when new hardware enters the bay | Stack No. 3 now clears runner 1 by 1.3 mm and runner 3 by >12 mm; tightest margin in the bay, revisit with a real 23850-011 drawing |
 | Harness leads swapped sides inside their clamps and crossed behind the magnetos | measured | Leads keep their order through clamps; crossings separated vertically | Lead pairs ≥5.0 mm on centre (OD 4.6) |
-| Lower plugs face down with a runner or stack ~20 mm below | measured | Model the rigid 90° terminal elbow; the lead arrives level | `Ignition_elbow_cyl_N_lower`; leads bend ≥0.79 OD |
+| Lower plugs face down with a runner or stack ~20 mm below | measured | The lead leaves the plug straight along its axis, then turns beside the runner (issue #609; the rigid 90° elbows were a guess and are gone) | `Harness_bnut_cyl_N_lower`; leads bend ≥0.79 OD |
 | Turn-angle gate passed creased tubes and failed smooth ones depending on sampling | measured | Gate bend radius (≥0.75 OD) as well as turn angle; sample by arc length | `min_bend_radius`, adaptive `sample_curve` |
 | Pump gears overlapped each other and the 78528 body; trapezoid teeth | measured; tooth data unresolved | Involute teeth from `core/gears.py`; pocket ends at the bearing seats | Mesh checked at 8 angles: 0 mm³; body gap 0.92 mm, shaft gap 0.25 mm |
 | Rocker gear and 76112 housing are `known_fail`, so unchecked | reconstructed; toolchain limit | Report blind spots; render-only fallback for pictures | Housing checked once with a render-only rim fallback: no plumbing overlap. Fix the two fillets. |
@@ -88,7 +88,7 @@ What changed:
 - **One source for shared hardware.** The induction ducts, stacks and clamped harness
   are built by the same functions for the installed review and the web export
   (`firewall_forward.pa30_air`, `pa30_air_paths`, `harness_routes`, `harness_clamps`,
-  `harness_plug_elbows`; `pa30_exhaust_baffles.PA30_STACKS`, `stack_path`, `build_stack`).
+  `placement.lead_end`; `pa30_exhaust_baffles.PA30_STACKS`, `stack_path`, `build_stack`).
   The plumbing module calls no private functions in other modules.
 - **Endpoints from part datums.** Each route starts and ends on a connector function of
   the part that owns the fitting: `rsa_5ad1.fuel_ports`, `lw_15473.fuel_ports`,
@@ -108,10 +108,12 @@ What changed:
   the clamp, the crossing leads met the near-bank leads behind the magneto, and both
   lower leads ran through an induction runner or a rear stack just under the lower plugs.
   The leads now keep their order through the clamps, the crossing leads step away from
-  the near-bank tower row before crossing, and the lower leads come in level to a rigid
-  90° terminal elbow (`Ignition_elbow_cyl_N_lower`) that drops into the plug. The lower
+  the near-bank tower row before crossing, and the lower leads come in level.
+  (They ended in rigid 90° elbows until issue #609 gave the plugs their real place and lean; now each runs straight
+  out of its plug.) The lower
   clamp stays now reach up toward the engine instead of down through the drain tubes.
-- **Drain tubes** leave each MS20823-6D elbow along its axis, run aft in an outboard
+- **Drain tubes** (since issue #609 from the intake side of each rocker box, where photographs show them) leave each
+  MS20823-6D elbow along its axis, run aft in an outboard
   corridor past the stacks and turn inboard to the sump wall, square to it, at stations
   between the 69602 sleeves and the induction runners.
 - **Oil pump gears** are stub 20° involute spur gears (`core/gears.py`; 0.72/0.95 module addendum/dedendum, illustrative). They sit in the part of the 78528 pocket that is clear of the bearing

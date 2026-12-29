@@ -1268,8 +1268,9 @@ def _build_internal_cavities(v: Variant, side: int, joint_land: bd.Solid | None 
             pass
         pk_solid = bd.extrude(pl_pad.offset(-4.0) * pk_f, amount=38.0)
         corner_prots = []
-        for dx_c in (-39.0, +39.0):
-            for dy_c in (-37.0, +37.0):
+        along, across = starter_bolts(I)
+        for dx_c in (1.0 - along / 2, along / 2 - 1.0):  # metal round each bolt, inside the pocket's corners
+            for dy_c in (-across / 2, across / 2):
                 p_c = pl_pad.from_local_coords((dx_c, dy_c, -6.0))
                 corner_prots.append(C.cyl_along(p_c, p_c - n_pad * 44.0, 20.0))
         cavities.append(C.cut_all(pk_solid, corner_prots))
@@ -1283,6 +1284,18 @@ def _build_internal_cavities(v: Variant, side: int, joint_land: bd.Solid | None 
         cavities.append(_extrude_xz_u(side, keel_pk_xz, 25.0, 60.0, corner_r=3.5))
 
     return cavities
+
+
+def starter_bolts(I) -> tuple[float, float]:
+    """How far apart the starter's bolts stand on the pad: along the engine, and across it."""
+    return getattr(I, "STARTER_PAD_BOLTS", (80.0, 74.0))
+
+
+def starter_bolt_insets(I) -> tuple[float, float]:
+    """From the pad's edges in to its bolts, in X and Y."""
+    along, across = starter_bolts(I)
+    (x_sf, x_sa), (y_si, y_so) = I.STARTER_PAD_X_RANGE, I.STARTER_PAD_Y_RANGE
+    return (x_sf - x_sa - along) / 2, (y_so - y_si - across) / 2
 
 
 def _build_precision_bores(
@@ -1434,8 +1447,9 @@ def _build_precision_bores(
         y_si, y_so = I.STARTER_PAD_Y_RANGE
         tilt = math.radians(I.STARTER_PAD_TILT_DEG)
         n_pad = bd.Vector(0.0, math.sin(tilt), -math.cos(tilt)).normalized()
-        for cx_s in (x_sf - 9.0, x_sa + 9.0):
-            for cy_s in (y_si + 10.0, y_so - 10.0):
+        in_x, in_y = starter_bolt_insets(I)
+        for cx_s in (x_sf - in_x, x_sa + in_x):
+            for cy_s in (y_si + in_y, y_so - in_y):
                 cz_s = I.STARTER_PAD_Z_INNER + (cy_s - y_si) * math.sin(tilt)
                 p = bd.Vector(cx_s, cy_s, cz_s)
                 holes.append(C.cyl_along(p + n_pad * 4.0, p - n_pad * 24.0, 8.0))
@@ -2027,15 +2041,16 @@ def build_crankcase_hardware(v: Variant) -> list[bd.Solid]:
                 hw.append(style(s, f"Stud_{side_tag}_Cyl{cyl_no}_{p_no}_{si + 1}", "fastener_black"))
 
         # --- 3. 3x Left-Front Starter Motor Pad Studs (PC-O-320-B1A Fig 2 items 6-7 & Fig 24) ---
-        # Front-Outboard corner (x_sf - 9, y_so - 10) is intentionally EMPTY TAPPED HOLE!
+        # The front outboard corner is intentionally EMPTY TAPPED HOLE!
         x_sf, x_sa = I.STARTER_PAD_X_RANGE
         y_si, y_so = I.STARTER_PAD_Y_RANGE
         tilt = math.radians(I.STARTER_PAD_TILT_DEG)
         n_pad = bd.Vector(0.0, math.sin(tilt), -math.cos(tilt)).normalized()
+        in_x, in_y = starter_bolt_insets(I)
         starter_specs = [
-            (x_sf - 9.0, y_si + 10.0, 22.0, "Starter_Stud_Left_31C13_FwdIn"),
-            (x_sa + 9.0, y_si + 10.0, 18.0, "Starter_Stud_Left_31C12_AftIn"),
-            (x_sa + 9.0, y_so - 10.0, 18.0, "Starter_Stud_Left_31C12_AftOut"),
+            (x_sf - in_x, y_si + in_y, 22.0, "Starter_Stud_Left_31C13_FwdIn"),
+            (x_sa + in_x, y_si + in_y, 18.0, "Starter_Stud_Left_31C12_AftIn"),
+            (x_sa + in_x, y_so - in_y, 18.0, "Starter_Stud_Left_31C12_AftOut"),
         ]
         for cx_s, cy_s, proud_s, lbl_s in starter_specs:
             cz_s = I.STARTER_PAD_Z_INNER + (cy_s - y_si) * math.sin(tilt)
@@ -2193,7 +2208,7 @@ HALF_DATUMS = (
     "DYNAFOCAL_BARREL_AFT", "DYNAFOCAL_BARREL_FWD", "DYNAFOCAL_BORE_LAND",
     "DYNAFOCAL_COUNTERBORE", "FILLER", "FRONT_MAIN_CLAMP_BOLT_XZS", "IDLER_GEAR_CENTERS_YZ",
     "NOSE_SLOPE_BOLT_XZS", "OIL_FILLER_AXIS", "OIL_FILLER_BOSS_PROFILE", "OIL_FILLER_BOSS_XYZ",
-    "REAR_CASTING_BOLT_CLEARANCE", "STARTER_PAD_TILT_DEG", "STARTER_PAD_X_RANGE", "STARTER_PAD_Y_RANGE",
+    "REAR_CASTING_BOLT_CLEARANCE", "STARTER_PAD_BOLTS", "STARTER_PAD_TILT_DEG", "STARTER_PAD_X_RANGE", "STARTER_PAD_Y_RANGE",
     "STARTER_PAD_Z_INNER", "SUMP_BAY_SPLIT_BOLT_XS", "SUMP_CASE_BOLTS", "SUMP_CASE_BOLT_XY", "SUMP_FLANGE_HALF_WIDTH_Y",
     "SUMP_FLANGE_INNER_HALF_Y", "SUMP_FLANGE_X_MAX", "SUMP_FLANGE_Z", "TAPPET_BOSS_DX", "TAPPET_BOSS_Z", "THRU_STUD_BULKHEAD_XS", "THRU_STUD_Z", "TOP_SPINE_BOLT_XS", "WIDE_DECK_STUD_PATTERN",
     "X_CENTER_MAIN_END", "X_CENTER_MAIN_START", "X_CRANKCASE_NOSE", "X_CRANKCASE_REAR", "X_FRONT_MAIN_END",

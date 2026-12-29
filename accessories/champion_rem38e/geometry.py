@@ -166,6 +166,27 @@ def plug_parts() -> list[tuple[str, bd.Solid, str]]:
     ]
 
 
+@memo
+def installed_parts() -> list[tuple[str, bd.Solid, str]]:
+    """The plug as an engine shows it, eight or twelve at a time: the same outline and size in two solids, the threads plain.
+
+    "shell" is the shell, its barrel, gasket and prongs; "terminal" the insulator, with the contact at the foot of its well and
+    the centre electrode at its nose."""
+    r = dim("mount_thread") / 2
+    outside = [(SHELL_END, r - 1.0), (SHELL_END + 1.0, r), (0, r), (0, dim("gasket_od") / 2), (SEAT, dim("gasket_od") / 2), (SEAT, 12.2),
+               (COLLAR, 12.2), (BODY, BODY_R), (NECK, BODY_R), (NECK, NECK_R), (HEX[0] + 0.5, NECK_R), (HEX[0] + 0.5, BODY_R - 0.4), (DOME, BODY_R - 0.4),
+               (DOME, BODY_R), (RIM - 2.2, BODY_R), (RIM, BODY_R - 2.2), (RIM, BARREL_R), (54.2, BARREL_R), (55.0, dim("barrel_thread") / 2), (TOP - 0.7, dim("barrel_thread") / 2),
+               (TOP, 7.2)]
+    inside = [(TOP, INS_R + SLACK), (BULGE[0], INS_R + SLACK), (4.2, CORE_R + SLACK), (0.0, CORE_R + SLACK), (-1.2, CAVITY_R), (SHELL_END, CAVITY_R)]
+    body = C.revolve_x(outside + inside).fuse(_hex(*HEX, dim("hex_af"), 1.5) - C.cyl_x(HEX[0] - 1, HEX[1] + 1, 2 * (BODY_R - 1.5)))
+    prong = (WIRE_R + dim("gap"), CAVITY_R + 1.0)
+    body = body.fuse(*(bd.Box(SHELL_END + 2.4 - TIP, 2.9, prong[1] - prong[0]).moved(bd.Location(((TIP + SHELL_END + 2.4) / 2, 0, side * sum(prong) / 2)))
+                       for side in (1, -1)))
+    core = C.revolve_x([(TIP, 0), (TIP, WIRE_R), (NOSE, WIRE_R), (NOSE, 2.5), (0.0, 3.9), (4.2, CORE_R), (BULGE[0] - 0.5, CORE_R), (BULGE[0], INS_R),
+                        (INS_TOP, INS_R), (INS_TOP, WELL_R), (STUD_TOP, WELL_R), (STUD_TOP, 0)])
+    return [("shell", single_solid(body), PAINT), ("terminal", single_solid(core), ALUMINA)]
+
+
 def build_parts() -> list[tuple[str, bd.Solid, str]]:
     """The plug and the end of its lead."""
     return [*plug_parts(), *lead_stand_in()]

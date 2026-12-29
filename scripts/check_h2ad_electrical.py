@@ -101,13 +101,13 @@ def check_mesh(fails: list[str]) -> dict:
         out[f"{deg:.1f}"] = round(measured("h2ad-gap", _distance, a, b), 3)
         if out[f"{deg:.1f}"] > 0.4:
             fails.append(f"magneto gear at {deg:.1f} deg: {out[f'{deg:.1f}']} mm from the crank gear")
-    # The pinion's angle is free, so its teeth are not compared: the pitch circles must touch and the faces must meet.
+    # The pinion's angle is free, so its teeth are not compared: the shafts must stand at their working distance and the faces must meet.
     pinion = next(p for p in cylinders._loose(E.build_starter(starter.PINION_TRAVEL)) if "pinion" in p.label).bounding_box()
     ring = next(p for p in cylinders._loose(E.build_starter_ring()) if "72566" in p.label).bounding_box()
     y, z = (pinion.min.Y + pinion.max.Y) / 2, (pinion.min.Z + pinion.max.Z) / 2
-    miss = (y * y + z * z) ** 0.5 - (starter.PINION_TEETH + starter.RING_TEETH) * 25.4 / starter.PITCH / 2
+    miss = (y * y + z * z) ** 0.5 - starter.MESH
     overlap = min(pinion.max.X, ring.max.X) - max(pinion.min.X, ring.min.X)
-    if abs(miss) > 0.3 or overlap < 11.0:
+    if abs(miss) > 0.3 or overlap < 8.0:  # it slides 11.5 mm, from a little behind the ring
         fails.append(f"starter pinion: {miss:.2f} mm off its pitch distance, {overlap:.1f} mm of face in mesh")
     return {"magneto_gear_gap_mm": out, "pinion_off_pitch_mm": round(miss, 3), "pinion_face_in_mesh_mm": round(overlap, 1)}
 

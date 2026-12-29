@@ -15,7 +15,7 @@ Web budget for published models: 16 MiB transfer (gzip), 40 MiB decoded (`releas
 | `lycoming_o320_e2h` | 0 | 0 | 0 | 0 | 1 |
 | `lycoming_o320_h2ad` | 7 | 1 | 8 | 7 | 0 |
 | `lycoming_o360_a4m` | 0 | 0 | 0 | 1 | 1 |
-| `lycoming_o540_a4e5` | 7 | 0 | 8 | 11 | 0 |
+| `lycoming_o540_a4e5` | 8 | 0 | 9 | 13 | 0 |
 
 ## Parts-list hardware
 
@@ -34,15 +34,15 @@ Fasteners, washers, gaskets and other small parts, each from the engine's own pa
 
 Every number in an engine's `spec.py` carries an evidence category. Only documented, derived and measured values rest directly on a source; reconstructed and illustrative values do not.
 
-### `lycoming_io320_b1a` (322 claims, 37% documented, derived or measured)
+### `lycoming_io320_b1a` (316 claims, 38% documented, derived or measured)
 
 | Category | Claims | Share |
 |---|---|---|
 | documented | 79 | 25% |
-| derived | 25 | 8% |
+| derived | 26 | 8% |
 | measured | 14 | 4% |
-| reconstructed | 93 | 29% |
-| illustrative | 110 | 34% |
+| reconstructed | 96 | 30% |
+| illustrative | 100 | 32% |
 | unresolved | 1 | 0% |
 
 Unresolved: `tappet_guide_elevation`
@@ -199,6 +199,7 @@ The nine characteristics are in `AGENTS.md` (What every model must have). For ea
 | `champion-ch48111-1-oil-filter` | yes | yes | no | no |
 | `champion-rem38e-spark-plug` | yes | yes | no | no |
 | `electro-mz-6222-starter` | yes | yes | Electro MZ-6222 starter | yes |
+| `hartzell-erb8011-starter` | yes | yes | no | no |
 | `lycoming-io320-b1a` | yes | yes | no | no |
 | `lycoming-lw15472-fuel-pump` | yes | yes | Lycoming LW-15472 fuel pump | yes |
 | `lycoming-o320-d2g` | yes | yes | no | no |

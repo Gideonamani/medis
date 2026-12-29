@@ -52,7 +52,7 @@
       "reason": "The drain tube is held by its nut on the head's elbow and goes outboard with the cylinder, out of its hose."
     },
     {
-      "parts": "Starting__starter_(?!ring_|stud_)",
+      "parts": "Starting__starter_(?!ring_|stud_\\d)",
       "role": "fuel_metering:starter",
       "reason": "The starter hangs from a pad under the nose with its own nose in front of the ring gear: it drops straight down, like the carburetor, and stays down so that the ring gear can come forward."
     }

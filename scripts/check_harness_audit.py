@@ -71,8 +71,6 @@ D2J_EXHAUST = ("_Exhaust_Riser_", "1754001-25_Transverse_Muffler", "0554001-9_Mu
                "Exhaust_", "Tailpipe")
 
 D2J_ALLOWANCES = (
-    Allowance("Harness_lead_cyl_*_lower", "Harness_elbow_cyl_{n}_lower", -1.0,
-              "a lower lead ends inside its own terminal elbow"),
     Allowance("Harness_lead_cyl_*", "Harness_bnut_cyl_{n}_{level}", -1.0, "a lead ends inside its own plug's B-nut"),
     Allowance("Harness_lead_cyl_*", "Cylinder_{n}__spark_plug_insert_{side}_*", -1.0,
               "a lead ends in the insert of its own plug"),
@@ -125,11 +123,7 @@ def _d2j_leads(engine_id: str = D2J_ID):
         start = Station("magneto socket", _vec(socket), (-1.0, 0.0, 0.0))
         target, approach = _connector(I.CYLINDERS[number], cylinder_assembly.spark_connector(1 if upper else -1))
         tip = target + approach * 0.18
-        if upper:
-            end = Station("plug terminal", _vec(tip), _vec(-approach))
-        else:
-            corner = tip + approach * HR.ELBOW_DROP
-            end = Station("lower terminal elbow", _vec(corner), _vec(-bd.Vector(*HR.elbow_axis(number))))
+        end = Station("plug terminal", _vec(tip), _vec(-approach))
         # Every station between the socket and the plug (engines/lycoming_o320_d2j/harness_stations.py), in this
         # lead's slot and along the direction it runs.
         t = HS.tag(number, upper)
@@ -194,7 +188,7 @@ D2J_ZONE_GAP = 0.5  # gap between two leads there, mm (in the hardware itself th
 
 
 def _d2j_zones() -> list[SharedZone]:
-    """Each station that holds several leads (grommets, crossover and rail clamps) is a zone where they converge."""
+    """Each station that holds several leads (grommets, the crossover clamp, the pipe clip) is a zone where they converge."""
     from engines.lycoming_o320_d2j import harness_stations as HS
 
     zones = []
@@ -226,8 +220,6 @@ def audit_d2j(limits: Limits, engine_id: str = D2J_ID):
 IO320_HOT_EXEMPT = 55.0
 IO320_EXHAUST = ("exhaust", "Exhaust", "stack", "Stack")
 IO320_ALLOWANCES = (
-    Allowance("Harness_lead_cyl_*_lower", "Harness_elbow_cyl_{n}_lower", -1.0,
-              "a lower lead ends inside its own terminal elbow"),
     Allowance("Harness_lead_cyl_*", "REM38E_cyl_{n}_{level}*", -1.0, "a lead ends on its own plug's terminal"),
     Allowance("Harness_lead_cyl_*", "Support_*_Harness_loop_clamp_cushion", 0.1,
               "two leads sit 0.3 mm inside each loop clamp's cushion bore"),
@@ -244,8 +236,6 @@ IO320_KNOWN: tuple[KnownFailure, ...] = (
                  "the lower leads pass the formed stacks closer than 25 mm (2L 2.5 mm)"),
     KnownFailure("lead-part", "Harness_lead_cyl_*_upper <-> Cowl_upper_panel_*", _116,
                  "1U cuts the upper cowl panel"),
-    KnownFailure("lead-part", "Harness_lead_cyl_*_upper <-> Install_baffle_*", _116,
-                 "upper leads cross the cowl seals and run under 1 mm from the baffle side sheets"),
     KnownFailure("lead-part", "Harness_lead_cyl_*_lower <-> Support_*_lower_Harness_loop_clamp_cushion", _116,
                  "3L and 4L press 0.06 mm3 into the lower loop clamp cushions"),
 )
@@ -262,8 +252,7 @@ def _io320_leads():
     from powerplants.geometry import sweep
 
     holds = {(bank, upper): centre for _, bank, upper, centre in FF.harness_clamp_holds()}
-    routes, elbows = FF._harness(False, False)  # the same call `harness_routes` and `harness_plug_elbows` make
-    arm = {number: level for number, _end, _corner, level in elbows}  # each lower elbow's horizontal arm direction
+    routes = FF.harness_routes()
     leads, zones = [], []
     for number, upper, wire in routes:
         label = f"Harness_lead_cyl_{number}_{'upper' if upper else 'lower'}"
@@ -271,13 +260,9 @@ def _io320_leads():
         start = Station("magneto takeoff", _vec(source), (-1.0, 0.0, 0.0))
         target, approach = _connector(I.CYLINDERS[number], cylinder_assembly.spark_connector(1 if upper else -1))
         tip = target + approach * 0.18
-        # The end station comes from the cylinder's plug port and the elbow's arm, never from the wire itself: a lead
-        # that stops short of its plug or elbow, or arrives crooked, must show as a miss.
-        if upper:
-            end = Station("plug terminal", _vec(tip), _vec(-approach))
-        else:
-            corner = tip + approach * FF.HARNESS_ELBOW_DROP
-            end = Station("lower terminal elbow", _vec(corner), _vec(arm[number]))
+        # The end station comes from the cylinder's plug port, never from the wire itself: a lead that stops short of its
+        # plug, or arrives crooked, must show as a miss.
+        end = Station("plug terminal", _vec(tip), _vec(-approach))
         bank = I.CYLINDERS[number].bank_sign
         hold = holds[(bank, upper)]
         # Two leads share each loop clamp, side by side at HARNESS_LEAD_HALF_PITCH either side of its centre.
@@ -314,7 +299,7 @@ def audit_io320(limits: Limits):
 
     leads, zones = _io320_leads()
     groups = _io320_context()
-    groups["harness"] = [*FF.harness_clamps(), *[e for _, e in FF.harness_plug_elbows()]]
+    groups["harness"] = FF.harness_clamps()
     parts, hot = split_context(groups, IO320_EXHAUST)  # exhaust is a part too: see `split_context`
     print(f"Context: {len(parts)} parts, {len(hot)} of them exhaust", flush=True)
     return audit("IO-320-B1A (PA-30)", leads, zones=zones, parts=parts, exhaust=hot, allowances=IO320_ALLOWANCES,

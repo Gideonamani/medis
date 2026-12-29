@@ -44,7 +44,7 @@ LEAD_COLOR = "#ff6d00"
 
 
 def _ref_color(label: str) -> str | None:
-    if label.startswith(("Harness_lead", "Harness_elbow", "Harness_bnut")):
+    if label.startswith(("Harness_lead", "Harness_bnut")):
         return LEAD_COLOR
     return None
 

@@ -2,11 +2,32 @@
   "schema": "medis.explode-exceptions/v1",
   "keep_together": [
     {
+      "as": "intake_pipes:1",
+      "roles": [
+        "drain_tubes:1"
+      ],
+      "reason": "The drain tube turns inboard between the head and the intake pipe (drain_routes.py): neither can leave sideways without the other."
+    },
+    {
       "as": "intake_pipes:2",
       "roles": [
         "drain_tubes:2"
       ],
-      "reason": "The drain tube sits in the bend of its intake pipe, under the cylinder: neither can leave sideways without the other."
+      "reason": "As cylinder 1."
+    },
+    {
+      "as": "intake_pipes:3",
+      "roles": [
+        "drain_tubes:3"
+      ],
+      "reason": "As cylinder 1."
+    },
+    {
+      "as": "intake_pipes:4",
+      "roles": [
+        "drain_tubes:4"
+      ],
+      "reason": "As cylinder 1."
     }
   ],
   "lead_mm": [
@@ -18,13 +39,6 @@
         "aft": 126
       },
       "reason": "This filler stands on the crankcase and leans aft: tube and dipstick come out along the dipstick's axis."
-    },
-    {
-      "role": "drain_tubes:3",
-      "move": {
-        "down": 60
-      },
-      "reason": "The tube passes under its intake pipe: it drops below the pipe first."
     },
     {
       "role": "generator:adjuster",
