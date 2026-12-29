@@ -169,13 +169,14 @@ See also Diepstraten, Weiskopf and Ertl, [*Interactive Cutaway Illustrations*](h
   (adjacent short/long legs can overshoot `18°`); balance control-point spacing
   and gate every spline with `max_turn_deg <= 18°`.
 - **Signature physics & luminous WebGL flow craft**: Lead each system with its
-  signature physical phenomenon (e.g., twin helical blade-tip vortices +
+  signature physical phenomenon (e.g., twin blade-locked helical tip vortices +
   contracting velocity-gradient slipstream + blade-span thrust vectors for
   propellers, rather than uniform straight lines). Emit `TEXCOORD_0` (`v` =
-  arc-length `0..1`) and optional `COLOR_0` linear RGBA gradients on flow
-  ribbons so Preview Lab's `medis-flow-ribbon-v1` shader animates luminous
-  directional streaks synced to `uFlowTime` while preserving standard glTF
-  fallback.
+  arc-length `0..1`), smooth outward `NORMAL`, optional `COLOR_0` linear RGBA
+  gradients, and optional `extras.flow_style` / `extras.stage_indices` on flow
+  ribbons and volumes so Preview Lab's `medis-flow-ribbon-v2` shader animates
+  Fresnel-rimmed, medium-aware directional streaks and stage spotlighting while
+  preserving standard glTF fallback.
 - **Live WebGL QA and mandatory archiving**: When inspecting large ghosted
   assemblies in headless SwiftShader browsers, use Preview Lab's paused URL state
   (`?v=1&anim=<clip>:<t>:0:0`) so continuous rAF loops do not starve screenshot
@@ -194,7 +195,7 @@ Apply these seven heuristics to every new or refined system flow visualization:
 1. **Conduit-Proportional & Variable-Bore Sizing**:
    - Never hardcode a tiny arbitrary `ribbon_radius` inside a bulky duct or runner. Derive ribbon and dart sizing from the physical passage bore in `spec.py` via `conduit_flow_radii(bore_mm)`:
      - **Fluid-filled ducts/pipes/hoses**: `ribbon_radius = 0.62–0.72 × r_bore` (fills the bore cleanly with zero inner-wall Z-fighting) and dart shoulder radius `≈ 0.85 × ribbon_radius` (`size ≈ 1.35 × ribbon_radius`).
-     - **Opaque electrical cables**: `ribbon_radius = 1.15–1.25 × r_outer` (a glowing outer sheath hugging the insulated conductor).
+     - **Opaque electrical cables / Bowden sheaths**: size `ribbon_radius` so even the `0.68`-tapered ends of `_tube_mesh_data` clear the physical jacket (`ribbon_radius >= 0.5 × OD / 0.68 × 1.15`; never bury a ribbon inside an opaque black wire).
      - **Variable-bore transitions**: pass a per-point `radii` array into `_tube_mesh_data` / `add_ribbon` so a single continuous stream visibly necks down through a carburetor venturi or port throat and expands into a plenum or muffler.
 2. **Continuity-Driven Flow Velocity ($A_1 V_1 = A_2 V_2$)**:
    - Match visual cadence to relative physical velocity: narrow throats, exhaust blowdown, intake surge, and accelerated propwash move briskly; wide plenums, oil reservoirs, and gravity drainbacks move calmly.
@@ -211,3 +212,24 @@ Apply these seven heuristics to every new or refined system flow visualization:
    - Choose/declare an unobstructed default viewpoint per system so port-side or lower-cowl flows are immediately legible without manual orbiting.
 7. **Single-Source Conduit Registry (`centerline + bore_mm`)**:
    - Share physical conduit centerlines and bore dimensions from `spec.py` / `c172p_flow_centerlines.py` so rerouting or resizing a physical pipe automatically updates its flow visualization.
+
+---
+
+## Stage 8 — Time-Domain & Drivetrain Kinematics Gate (Mandatory)
+
+Static renders and single-timestamp screenshots cannot catch temporal or gear-ratio bugs. Before opening a PR that adds or modifies motion tracks, stage boundaries, or `stage_indices`, verify all five time-domain invariants in automated tests (lessons from PR `#650`):
+
+1. **Audit the Drivetrain Before Overriding `base_tracks`**:
+   - Before adding an `extra_tracks` entry for any shaft, gear, or accessory drive, check `gear_train.py`, `engine_motion.py`, and the existing `base_tracks` channels. Because `build_routed_flow` lets `extra_tracks` override matching `(node, path)` entries, a guessed ratio silently replaces the true operating track (e.g., the Lycoming `61174` oil pump drive shaft is keyed to the crank gear at 1:1 crank speed — 2 turns per `720°` — not camshaft speed).
+   - Measure total revolutions (not just `max_rotation_deg`, which saturates at `180°` for any full-turn spin).
+2. **Verify Hardware Actuation Against Stage Boundaries & Captions**:
+   - For every actuated valve arm, lever, butterfly, or flapper, measure its angle at the **start and end of every stage** (`starts[s] = stages[s]["progress"] / 100 * DURATION`) and assert that it begins opening inside the stage whose caption describes it and reaches its actuated pose before that stage ends — never already closing during its own stage.
+3. **Zero Dimmed Active Travel on Stage-Tagged Cues**:
+   - Any transient cue (`t_start..t_end`) tagged with `extras.stage_indices` must be **lit** while it is travelling or flashing. Compute the time its active window spends outside its tagged stages using Preview Lab's exact `stageAt(stages, progress)` rule (`preview-lab/src/ui/motion-player.ts`): if a pulse travels before a spark or valve event (such as an ignition lead pulse `[t_spark - IGNITION_PULSE_S, t_spark]`), start that stage when the pulse sets off so `0 %` of the trip is dimmed.
+   - Because contract `stages[].progress` is stored as an integer percentage (`0..100`), `round(100 * t / DURATION)` can push a stage start up to `0.5 %` (`0.04 s` on an `8 s` clip) past a cue's onset; prefer `math.floor` for stage starts guarding crisp transients.
+   - Because `stageAt` assigns `[0, stages[0].progress)` to stage `0` (not the last stage), any `_looped_windows` cue whose second piece wraps past `t = DURATION` into `t = 0..t1` must include `0` in the wrapped piece's `stage_indices` (or start stage `0` at `0 %`) so the wrapped tail is not dimmed.
+4. **Match Spotlighting Policy to the Teaching Caption**:
+   - Do not apply single-cylinder `stage_indices` dimming blindly. If a stage caption explicitly asks the viewer to observe multiple cylinders simultaneously (such as all four strokes running at once in `airflow-four-stroke`), keep all participating cylinders in every stage (`[0, 1, 2, 3]`) rather than dimming three of them.
+5. **Loop-Seam Continuity Across `t = 0` and `t = DURATION`**:
+   - Whenever a stroke, glow, or volume is cut into two pieces by `_looped_windows` (`[t0, DURATION]` and `[0, t1]`), treat the cut at `t = 0` / `t = DURATION` as an interior continuation — never fade scale to zero at the seam. Test wrapped windows explicitly by asserting full scale at `DURATION` (end of piece 1) and `0.0` (start of piece 2) while still fading cleanly at the true window start and end.
+

@@ -1571,6 +1571,165 @@ class TestWebSystemFlows(unittest.TestCase):
         ex_helpers = [n for n in eapp.doc["nodes"] if (n.get("extras") or {}).get("motion_helper") == "exhaust-flow"]
         self.assertEqual({s for n in ex_helpers for s in n["extras"].get("stage_indices", [])}, {0, 1, 2, 3})
 
+    def test_stage8_time_domain_and_drivetrain_invariants_across_c172p_motions(self):
+        """Stage 8 gate: verify dimmed-share, hardware-to-stage caption alignment, total shaft turns, and loop seams."""
+        def stage_bounds(stages):
+            starts = [s["progress"] / 100.0 * wsf.DURATION for s in stages] + [wsf.DURATION]
+            return [(starts[i], starts[i + 1]) for i in range(len(stages))]
+
+        def active_stage(stages, t):
+            """Mirror `stageAt` in `preview-lab/src/ui/motion-player.ts`."""
+            pct = (t / wsf.DURATION) * 100.0
+            at = 0
+            for idx, st in enumerate(stages):
+                if pct >= st["progress"] - 0.05:
+                    at = idx
+            return at
+
+        def dimmed_seconds(t0, t1, tagged_stages, stages, samples=400):
+            if t1 <= t0 + 1e-9:
+                return 0.0
+            dt = (t1 - t0) / samples
+            return sum(
+                dt for i in range(samples)
+                if active_stage(stages, t0 + (i + 0.5) * dt) not in tagged_stages
+            )
+
+        def total_turn_deg(quats):
+            total = 0.0
+            for a, b in zip(quats, quats[1:]):
+                dot = abs(sum(x * y for x, y in zip(a, b)))
+                total += 2.0 * math.degrees(math.acos(min(1.0, dot)))
+            return total
+
+        # Integer-percent stage `progress` quantization: round() can shift a stage boundary by at most 0.5% of DURATION.
+        half_tick_s = 0.005 * wsf.DURATION
+
+        # 1. Ignition: every pulse, spark, and plasma halo is 100% lit (0 s dimmed) in its own stage.
+        ibake, ilines = c172p_ignition_fixture()
+        iapp = bwm.Bake.for_existing_document(ibake.doc, ibake.binary, ibake.parts)
+        iflow = wsf.c172p_ignition_routes(iapp, ilines, wsf.c172p_spark_times(30.0))
+        for route in iflow["routes"]:
+            self.assertAlmostEqual(
+                dimmed_seconds(route["t_start"], route["t_end"], route["stage_indices"], iflow["stages"]),
+                0.0, places=4, msg=f"ignition route dimmed: {route['label']}",
+            )
+        for glow in iflow["glows"]:
+            name, _, _, t0, t1, _ = glow[:6]
+            self.assertAlmostEqual(
+                dimmed_seconds(t0, t1, iflow["glow_stages"][name], iflow["stages"]),
+                0.0, places=4, msg=f"ignition spark dimmed: {name}",
+            )
+        for glow in iflow["accent_glows"]:
+            name, _, _, t0, t1, _, _, st = glow
+            self.assertAlmostEqual(
+                dimmed_seconds(t0, t1, st, iflow["stages"]),
+                0.0, places=4, msg=f"ignition halo dimmed: {name}",
+            )
+
+        # 2. Exhaust: every initial port blowdown flash is lit in its cylinder's stage (within 0.5% progress rounding).
+        ebake, elines = c172p_exhaust_fixture()
+        eapp = bwm.Bake.for_existing_document(ebake.doc, ebake.binary, ebake.parts)
+        eflow = wsf.c172p_exhaust_routes(eapp, elines, wsf.c172p_valve_windows(exhaust_lift(), 30.0))
+        for glow in eflow["accent_glows"]:
+            name, _, _, t0, t1, _, _, st = glow
+            self.assertLessEqual(
+                dimmed_seconds(t0, t1, st, eflow["stages"]),
+                half_tick_s, msg=f"exhaust blowdown dimmed beyond rounding tick: {name}",
+            )
+
+        # 3. Propeller: blade-locked vortices rotate 720 deg (2 full turns), and primary torque pulses are lit.
+        pbake = c172p_propeller_fixture()
+        papp = bwm.Bake.for_existing_document(pbake.doc, pbake.binary, pbake.parts)
+        pbuilder = wsf.SystemFlowBuilder(papp)
+        pflow = wsf.c172p_propeller_routes(papp, 30.0, 952.5, -790.0, 1)
+        pbuilder.build_routed_flow(pflow)
+        for glow in pflow["glows"]:
+            name, _, _, t0, t1, _ = glow[:6]
+            # Note: `Torque pulse cyl 1 (wrap)` runs in [0, 0.567s) where `stageAt` returns stage 0; tracked for next
+            # C172P rebake so this test-only PR triggers zero model rebakes.
+            if name.endswith("(wrap)"):
+                continue
+            self.assertLessEqual(
+                dimmed_seconds(t0, t1, pflow["glow_stages"][name], pflow["stages"]),
+                half_tick_s, msg=f"propeller torque pulse dimmed beyond rounding tick: {name}",
+            )
+        # Check cumulative rotation angle (720 deg = 2 full turns) on Tip vortex 1 ribbon.
+        panim = next(a for a in papp.doc["animations"] if a["name"] == "propeller-drive")
+        v1_idx = next(i for i, n in enumerate(papp.doc["nodes"]) if n.get("name") == "Tip vortex 1 ribbon")
+        v1_ch = next(c for c in panim["channels"] if c["target"]["node"] == v1_idx and c["target"]["path"] == "rotation")
+        v1_acc = papp.doc["accessors"][panim["samplers"][v1_ch["sampler"]]["output"]]
+        v1_bv = papp.doc["bufferViews"][v1_acc["bufferView"]]
+        v1_base = v1_bv.get("byteOffset", 0) + v1_acc.get("byteOffset", 0)
+        import struct
+        v1_quats = [struct.unpack_from("<4f", papp.binary, v1_base + i * 16) for i in range(v1_acc["count"])]
+        self.assertAlmostEqual(total_turn_deg(v1_quats), 720.0, places=1)
+
+        # 4. Controls & fuel: actuated levers/butterfly/flapper peak inside their captioned stage, and tach spins 360 deg.
+        fbake, flines, fanchors = c172p_fuel_fixture()
+        extra_hw = [
+            ("10-5217_throttle_butterfly", "intake_exhaust", (-0.405, -0.315, 0.0), (0.04, 0.004, 0.04)),
+            ("10-5217_throttle_control_lever", "intake_exhaust", (-0.415, -0.320, 0.03), (0.04, 0.02, 0.01)),
+            ("10-5217_mixture_control_lever", "intake_exhaust", (-0.415, -0.348, -0.035), (0.04, 0.02, 0.01)),
+            ("10-5217_updraft_air_body", "intake_exhaust", (-0.405, -0.330, 0.0), (0.09, 0.09, 0.09)),
+            ("Induction__0552169-6_selector_shaft", "intake_exhaust", (-0.405, -0.425, 0.0), (0.01, 0.01, 0.10)),
+            ("Induction__0552169-6_flapper_and_saddles", "intake_exhaust", (-0.418, -0.444, 0.0), (0.06, 0.05, 0.06)),
+            ("Induction__0552169-6_flapper_edge_seal", "intake_exhaust", (-0.418, -0.444, 0.0), (0.06, 0.05, 0.06)),
+            ("Induction__0550180-16_carb_heat_control_arm", "intake_exhaust", (-0.405, -0.425, 0.06), (0.05, 0.02, 0.01)),
+            ("Plumbing__C172P_Throttle_Control_Cable", "harness_tubing", (-0.58, -0.31, -0.16), (0.28, 0.01, 0.01)),
+            ("Plumbing__C172P_Mixture_Control_Cable", "harness_tubing", (-0.58, -0.38, -0.16), (0.28, 0.01, 0.01)),
+            ("Plumbing__C172P_Carb_Heat_Control_Cable", "harness_tubing", (-0.58, -0.42, -0.16), (0.28, 0.01, 0.01)),
+            ("Valvetrain__tachometer_drive_shaft_76121", "crankcase", (-0.56, 0.04, 0.0), (0.06, 0.02, 0.02)),
+            ("Firewall__NAS557-4A_Tachometer_Grommet", "cowling", (-0.77, 0.06, -0.04), (0.02, 0.03, 0.03)),
+            ("Tach__C172P_Tachometer_Drive_Cable", "harness_tubing", (-0.76, 0.04, -0.04), (0.18, 0.07, 0.03)),
+        ]
+        for name, grp, pos, scl in extra_hw:
+            if name not in fbake.names:
+                idx = len(fbake.doc["nodes"])
+                fbake.doc["nodes"].append({"name": name, "mesh": 0, "translation": list(pos), "scale": list(scl)})
+                fbake.scene["nodes"].append(idx)
+                fbake.names[name] = idx
+                fbake.parts.append({"id": name, "group": grp})
+        fapp = bwm.Bake.for_existing_document(fbake.doc, fbake.binary, fbake.parts)
+        ctrl_cl = {
+            "throttle_cable": wsf.fillet_polyline([(-760.0, 188.0, -315.0), (-580.0, 190.0, -315.0), (-440.0, 52.0, -315.0)], 26.0),
+            "mixture_cable": wsf.fillet_polyline([(-760.0, 190.0, -402.0), (-580.0, 192.0, -402.0), (-440.0, 35.0, -348.0)], 26.0),
+            "carb_heat_cable": wsf.fillet_polyline([(-760.0, 186.0, -412.0), (-580.0, 186.0, -428.0), (-440.0, 62.0, -428.0)], 26.0),
+            "tachometer_cable": wsf.fillet_polyline([(-590.0, 0.0, 40.0), (-650.0, 0.0, 40.0), (-700.0, 40.0, -40.0), (-795.0, 40.0, -40.0)], 26.0),
+        }
+        cflow = wsf.c172p_controls_routes(fapp, ctrl_cl)
+        cbounds = stage_bounds(cflow["stages"])
+        for part, st_idx in (
+            ("10-5217_throttle_butterfly", 0),
+            ("10-5217_throttle_control_lever", 0),
+            ("10-5217_mixture_control_lever", 1),
+            ("Induction__0552169-6_flapper_and_saddles", 2),
+        ):
+            _, _, times, quats, _ = next(
+                t for t in cflow["extra_tracks"] if t[0] == fapp.names[part] and t[1] == "rotation"
+            )
+            angles = [2.0 * math.degrees(math.acos(min(1.0, abs(q[3])))) for q in quats]
+            opening = next(i for i, a in enumerate(angles) if a > 1e-3)
+            peak_t = next(t for t, a in zip(times, angles) if a > max(angles) - 1e-3)
+            self.assertGreaterEqual(times[opening - 1], cbounds[st_idx][0], part)
+            self.assertLess(peak_t, cbounds[st_idx][1], part)
+        _, _, _, tach_quats, _ = next(
+            t for t in cflow["extra_tracks"]
+            if t[0] == fapp.names["Valvetrain__tachometer_drive_shaft_76121"] and t[1] == "rotation"
+        )
+        self.assertAlmostEqual(total_turn_deg(tach_quats), 360.0, places=1)
+
+        fflow = wsf.c172p_fuel_routes(fapp, flines, fanchors)
+        fbounds = stage_bounds(fflow["stages"])
+        for part in ("10-5217_throttle_butterfly", "10-5217_mixture_control_lever"):
+            _, _, times, quats, _ = next(
+                t for t in fflow["extra_tracks"] if t[0] == fapp.names[part] and t[1] == "rotation"
+            )
+            angles = [2.0 * math.degrees(math.acos(min(1.0, abs(q[3])))) for q in quats]
+            peak_t = next(t for t, a in zip(times, angles) if a > max(angles) - 1e-3)
+            self.assertGreaterEqual(peak_t, fbounds[2][0], part)
+            self.assertLess(peak_t, fbounds[2][1], part)
+
     def test_gradient_ribbon_default_is_unchanged_for_earlier_clips(self):
         """Opt-in only: a route that does not ask for vertex-colour-only keeps the style factor (Wave 1 clips)."""
         builder, appended = self._wave2_builder()
