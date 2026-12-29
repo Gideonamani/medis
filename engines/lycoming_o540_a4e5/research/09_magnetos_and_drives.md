@@ -50,7 +50,7 @@ Pictures, in Drive: the drive laid out `1NU_c0Vue3CE04RcsrKtydppi4EwhppaK`, sha2
 - **How each magneto is turned** about its axis: both are drawn with the tower outboard. Fig. 21 draws the two differently, and the timing that sets them is not modelled.
 - **Teeth.** Fig. 21 draws the gears with more teeth than 12. The 12 comes from the printed 1.5 to 1 and the 36 counted on a photograph; the figure looks like a stock drawing.
 - **Why two gear numbers.** What differs between `LW-19096` and `LW-19100` is not published; they are drawn alike.
-- Not built: harnesses `67U20638` and `67U20639`, spark plugs.
+- Harnesses `67U20638` and `67U20639` and the spark plugs: [dossier 15](15_ignition_harnesses_and_intake_pipes.md).
 
 ## Takeaway
 

@@ -30,7 +30,7 @@ import manifold3d as m3  # noqa: E402
 
 from core import castings as C  # noqa: E402
 from core.shared_parts import sharing  # noqa: E402
-from engines.lycoming_o540_a4e5 import interfaces as I  # noqa: E402
+from engines.lycoming_o540_a4e5 import harness_routes as HR, interfaces as I  # noqa: E402
 from engines.lycoming_o540_a4e5.subassemblies import accessory_housing as A, oil_sump as O  # noqa: E402
 from families.lycoming_parallel_valve import hardware as HW  # noqa: E402
 from families.lycoming_parallel_valve.wide_deck import housing_stations_six as H  # noqa: E402
@@ -111,7 +111,8 @@ def main() -> int:
 
     counted = Counter(name.split("_Housing_")[0].rstrip("0123456789").rstrip("_") for name in solids)
     faults += [f"{counted[name]} of {name}, the figures count {n}" for name, n in COUNTS.items() if counted[name] != n]
-    ends = {round(q.bounding_box()[3] - I.X_CRANKCASE_REAR, 1) for name, q in solids.items() if "_Bolt_Housing" in name}
+    bracketed = {str(n) for side in HR.HOUSING_BOLTS.values() for n in side}      # these stand higher by the harness bracket under them
+    ends = {round(q.bounding_box()[3] - I.X_CRANKCASE_REAR + (HR.CLIP_T if name.rsplit("_", 1)[1] in bracketed else 0.0), 1) for name, q in solids.items() if "_Bolt_Housing" in name}
     if max(ends) - min(ends) > 0.3:
         faults.append(f"the case bolts end at different depths: {sorted(ends)}")
 

@@ -19,7 +19,7 @@ from core.cast_part import CastPart, inset, turned
 from core.materials import Palette
 from core.part_roles import with_role
 from core.shape_ops import single_solid, styled
-from engines.lycoming_o540_a4e5 import interfaces as I
+from engines.lycoming_o540_a4e5 import harness_routes as HR, interfaces as I
 from engines.lycoming_o540_a4e5.subassemblies import oil_sump
 from families.lycoming_parallel_valve import hardware as HW
 from families.lycoming_parallel_valve.accessory_housing import PUMP_MOUNT_YZ
@@ -116,14 +116,27 @@ def case_bolts() -> list[bd.Shape]:
     d, af, head, _, w_od, l_od, l_t = HW.SIZE["1/4"]
     flat, lock = HW.one_solid(HW.ring_solid(w_od, d + 0.4, HW.WASHER_T)), HW.one_solid(HW.toothed_washer(l_od, d + 0.4, l_t))
     out = []
+    bracketed = {n for side in HR.HOUSING_BOLTS.values() for n in side}      # a bracket of the ignition harness goes under these
     for n, (yz, depth) in enumerate(rear_housing.lug_depths().items(), 1):
         inches = {1: 1.4375, 2: 1.4375, 3: 1.125}.get(n, 0.9375)
         number = {1: "1.44", 2: "1.44", 3: "1.13"}.get(n, "0.94")
+        depth += HR.CLIP_T if n in bracketed else 0.0
         stack = HW.WASHER_T + l_t
         bolt = HW.one_solid(HW.hex_solid(af, stack, head) + HW.cyl(d, stack - inches * INCH, inches * INCH + 0.5))
         for shape, lift, name in ((flat, 0.02, "STD-8_Washer"), (lock, HW.WASHER_T + 0.02, "STD-160_Lock_Washer"), (bolt, 0.02, f"LW-25-{number}_Bolt")):
             out.append(styled(HW.place(copy.copy(shape), K.point((*yz, depth + lift)), AFT), f"{name}_Housing_{n}", HW.CAD_STEEL))
     return out
+
+
+def bolt_seat(n: int) -> bd.Vector:
+    """Where case bolt `n`'s washer sits."""
+    yz, depth = list(rear_housing.lug_depths().items())[n - 1]
+    return K.point((*yz, depth + 0.02))
+
+
+def governor_nut_seat(n: int) -> bd.Vector:
+    """Where the washer of nut `n` sits on the governor pad's cover."""
+    return K.point((*turned(H.GOVERNOR_STUDS, H.GOVERNOR_YZ, H.GOVERNOR_TILT_DEG)[n - 1], H.GOVERNOR_DEPTH + 10.02))
 
 
 def _plate(name: str, outline, holes, d: float, d0: float, d1: float, color: str, opening: bd.Solid | None = None, edge: float = 0.0,
@@ -152,7 +165,7 @@ def covers() -> list[bd.Shape]:
     out += [_plate("69551_Governor_Pad_Gasket", H.GOVERNOR_PAD, governor, 8.4, d, d + gasket, HW.GASKET_TAN, K.bar(H.GOVERNOR_YZ, d - 1, d + 2, H.GOVERNOR_BORE_D)),
             _plate("69106_Governor_Pad_Cover", inset(H.GOVERNOR_PAD, 1.0), governor, 8.4, d + gasket, d + 8.0, Palette.MACHINED_ALUMINUM, edge=1.5, bosses=(d + 10.0, 15.0))]
     for n, yz in enumerate(governor, 1):
-        rings, top = _stack("5/16", ("STD-35_Washer", "STD-475_Lock_Washer"), yz, d + 10.0, n)
+        rings, top = _stack("5/16", ("STD-35_Washer", "STD-475_Lock_Washer"), yz, d + 10.0 + (HR.CLIP_T if n == HR.PAD_NUT else 0.0), n)
         out += [*rings, _nut("STD-1410_Nut", "5/16", yz, top, n)]
     d = H.VACUUM_DEPTH
     out += [_plate("61183_Vacuum_Pad_Gasket", H.VACUUM_PAD, H.VACUUM_STUDS_YZ, 6.9, d, d + gasket, HW.GASKET_TAN, K.bar(H.VACUUM_YZ, d - 1, d + 2, H.VACUUM_BORE_D)),
