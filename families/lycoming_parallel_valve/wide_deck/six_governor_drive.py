@@ -34,7 +34,8 @@ SPUR_X = (K.GEAR_ROOM[0][0] + 1.6, K.GEAR_ROOM[0][0] + 9.6)   # behind it, a thr
 CAM_SPUR_X = (SPUR_X[0] + 0.4, SPUR_X[1] - 0.4)
 HUB_END, HUB_D, BUSH_D, BUSH_T = -74.6, 20.0, 15.9, 9.5
 SHAFT_FACE = K.GEAR_ROOM[1]                    # the driven gear's back runs against the room's outer wall
-SHAFT_END, SHAFT_BORE = K.GOV_Y - K.GOV_PILOT - 1.0, 14.0
+SHAFT_END, SHAFT_BORE = K.GOV_Y - K.GOV_PILOT - 1.0, 14.6      # clear of the bottoms of the governor's splines
+SPLINE_T, SPLINE_OD, SPLINE_WIDTH = 12, 16.8, 2.2                # for a governor's 12 splines, 16.4 across (Jihostroj PCU5000 section)
 
 
 def _inv(a: float) -> float:
@@ -141,7 +142,8 @@ def driven_gear() -> bd.Shape:
     middle = (SHAFT_FACE + SHAFT_END) / 2
     groove = shaft(middle - 3.0, middle + 3.0, K.GOV_SHAFT_D + 2.0).cut(shaft(middle - 4.0, middle + 4.0, K.GOV_SHAFT_D - 1.6))
     body = body.cut(groove, shaft(Y0, SHAFT_END + 1.0, SHAFT_BORE))
-    keys = [bd.Rot(0, 30 * k, 0) * bd.Pos(SHAFT_BORE / 2 - 0.2, 0, 0) * bd.Box(2.0, 16.0, 1.6) for k in range(12)]
+    deep = (SPLINE_OD - SHAFT_BORE) / 2
+    keys = [bd.Rot(0, 360.0 / SPLINE_T * k, 0) * bd.Pos(SHAFT_BORE / 2 + deep / 2 - 0.2, 0, 0) * bd.Box(deep + 0.4, 16.0, SPLINE_WIDTH) for k in range(SPLINE_T)]
     body = body.cut(*(bd.Pos(K.GOV_X, SHAFT_END - 7.0, K.GOV_Z) * key for key in keys))
     return with_motion(styled(single_solid(body, "LW-10442"), "LW-10442_Governor_Drive_Gear", STEEL), "gear", "governor")
 

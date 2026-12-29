@@ -34,6 +34,8 @@ FUEL_PUMP_SCREWS_YZ = turned(H.FUEL_PUMP_SCREWS, H.FUEL_PUMP_YZ, H.FUEL_PUMP_TIL
 VACUUM_COVER = inset(tuple(H.VACUUM_STUDS_YZ[i] for i in (0, 1, 3, 2)), -6.5)
 INCH = 25.4
 PLUG_1102, PLUG_784, PLUG_IN = 10.2, 17.0, 9.0
+# Threaded holes for the oil cooler bypass's plug and the breather's bushing: place, depth of the boss's face, and size.
+FITTINGS = ((H.BYPASS_YZ, H.BYPASS_DEPTH, 16.0), (H.BREATHER_YZ, H.BREATHER_DEPTH, 21.0))
 THREAD = 0.1  # a threaded hole is drawn this much wider than what is screwed into it
 
 
@@ -67,6 +69,7 @@ def build_casting() -> bd.Solid:
         holes.append(C.cyl_along(p - n * (PLUG_IN + 0.3), p + n * 6.0, d + THREAD))
     holes += [K.bar(yz, H.FUEL_PUMP_DEPTH - 14.0, H.FUEL_PUMP_DEPTH + 2.0, HW.SIZE["3/8"][0] + THREAD) for yz in FUEL_PUMP_SCREWS_YZ]
     holes.append(K.block(inset(VACUUM_COVER, -1.0), H.VACUUM_DEPTH + 0.01, H.VACUUM_DEPTH + 8.0, corner=6.0, edge=0.0))  # room for the cover
+    holes += [K.bar(yz, depth - 16.0, depth + 2.0, across) for yz, depth, across in FITTINGS]
     # The bulges over the idlers and the block beside the starboard magneto stand further out than the magnetos' pads, so
     # they are cut back where the adapters sit.
     ring, wide, reach = (size + 1.5 for size in H.MAGNETO_ADAPTER)
@@ -87,17 +90,17 @@ def _shield() -> bd.Solid:
 
 
 def _elbow() -> bd.Solid:
-    """The 45 degree elbow in the big boss over the lower pads, for a 1/4 in tube: its body is `illustrative`."""
+    """The 90 degree elbow for the hose from the oil cooler's boss, a 1/2 in flared tube on 3/8 NPT (Fig. 18). Fig. 15 points its 1/4 in elbow
+    `02A21126` at the same hole, which takes one of them; this is the one that can carry the oil. Its body is `illustrative`."""
     y, z = H.COOLER_SUPPLY_YZ
     d = H.COOLER_SUPPLY_DEPTH
-    seat, bend = K.point((y, z, d)), K.point((y, z, d + 15.0))
-    way = bd.Vector(-1.0, 0.7, -0.7).normalized()
-    end = bend + way * 22.0
-    root = C.cyl_along(K.point((y, z, d - 11.0)), bend, H.COOLER_PORT_D - THREAD)
-    hexagon = HW.place(HW.hex_solid(17.0, 0.3, 8.0), seat, AFT)
-    body = root.fuse(HW.one_solid(hexagon), bd.Solid.make_sphere(6.4, bd.Plane(bend)), C.cyl_along(bend, end, 11.0), C.cyl_along(bend + way * 7.0, bend + way * 11.0, 13.5))
-    body = body.cut(C.cyl_along(K.point((y, z, d - 12.0)), bend, 5.0), C.cyl_along(bend, end + way, 5.0))
-    return styled(single_solid(body, "elbow"), "02A21126_Elbow", Palette.MACHINED_ALUMINUM)
+    bend, down = K.point((y, z, d + 16.0)), bd.Vector(0.0, 0.0, -1.0)
+    end = bend + down * 33.0
+    body = C.cyl_along(K.point((y, z, d - 11.0)), K.point((y, z, d + 3.0)), H.COOLER_PORT_D - THREAD).fuse(
+        C.cyl_along(K.point((y, z, d + 2.0)), bend, 19.0), bd.Solid.make_sphere(9.5, bd.Plane(bend)), C.cyl_along(bend, bend + down * 14.0, 19.0),
+        C.cyl_along(bend + down * 13.0, end - down * 6.0, 19.05), bd.Solid.make_cone(9.525, 6.8, 6.5, bd.Plane(end - down * 6.5, z_dir=down)))
+    body = body.cut(C.cyl_along(K.point((y, z, d - 12.0)), bend, 9.0), C.cyl_along(bend, end + down, 9.9), bd.Solid.make_sphere(4.5, bd.Plane(bend)))
+    return styled(single_solid(body, "elbow"), "MS20822-8_Elbow", Palette.MACHINED_ALUMINUM)
 
 
 def _studs_and_plugs() -> list[bd.Shape]:

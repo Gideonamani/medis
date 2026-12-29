@@ -87,6 +87,10 @@ SUMP_FLANGE_X_MIN = X_CRANKCASE_REAR
 
 IDLER_GEAR_CENTERS_YZ = (six_gear_train.IDLER_LEFT_YZ, six_gear_train.IDLER_RIGHT_YZ)
 
+# reconstructed: where the cylinders' oil comes back, (x, z) of one boss for each cylinder, front to rear. Read off photographs 08 and 18 of a
+# bare case at the scale of the cylinder spacing. Four of the tubes are one part, 68761, so those four stand 37 mm from their drain elbows.
+SKIRT_BOSSES = {1: ((-339.7, -111.0), (-400.0, -111.0), (-581.0, -111.0)), -1: ((-336.5, -111.0), (-380.0, -111.0), (-561.5, -111.0))}
+
 THRU_STUD_BULKHEAD_XS = (*FOUR.THRU_STUD_BULKHEAD_XS[:2], *(x - PITCH for x in FOUR.THRU_STUD_BULKHEAD_XS[1:]))
 
 # reconstructed: PC-515-A4E5 Fig. 7, at the scale of the main bearing spacing

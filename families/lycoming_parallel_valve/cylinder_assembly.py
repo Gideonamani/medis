@@ -255,10 +255,23 @@ class IntakePort:
     mouth_radius: float | None = None      # the port's own where None
     gasket_radius: float | None = None
     bolt_depth: float = 9.0                # its two holes, from the port's face
+    primer: bool = False                   # the tapped 1/8 NPT hole for a primer nozzle beside it (`primer_connector`)
 
 
 BASELINE_INTAKE = IntakePort()
-WIDE_INTAKE = IntakePort(31.0, 20.7, 23.02, 23.0)
+WIDE_INTAKE = IntakePort(31.0, 20.7, 23.02, 23.0, True)
+
+
+PRIMER_BOSS_D, PRIMER_HOLE_D, PRIMER_DEPTH = 15.0, 10.3, 15.0
+
+
+def primer_connector():
+    """Local face of the primer nozzle's boss under the head, and the way it points.
+
+    Placed from PC-515-A4E5 Fig. 20, which draws each nozzle outboard of the intake pipe's end and on the side away from the cylinder's
+    middle: `reconstructed`, moved out to clear the pipe's flange."""
+    seat, down = intake_connector()
+    return bd.Vector(seat.X - 14.0, -76.0, seat.Z + 34.0), down
 
 
 def _port_pad(x, start, thickness, port=BASELINE_INTAKE):
@@ -445,6 +458,10 @@ def _head(layout=BASELINE_ROCKER_BOX, head_lift=0.0, port=BASELINE_INTAKE):
         head = head - _between(S.head_port_radius, first, shoulder)
         for bolt_x, bolt_z in port_bolt_centers(x, port):
             head = head - _between(3.3, (bolt_x, last[1] + depth, bolt_z), (bolt_x, last[1] - 1, bolt_z))
+
+    if port.primer:
+        face, down = primer_connector()
+        head = head.fuse(_between(PRIMER_BOSS_D / 2, face - down * 24.0, face)) - _between(PRIMER_HOLE_D / 2, face - down * PRIMER_DEPTH, face + down)
 
     for side in (-1, 1):
         boss, recess, hole = _plug_seat(side)

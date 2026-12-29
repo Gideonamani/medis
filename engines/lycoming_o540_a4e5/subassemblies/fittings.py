@@ -1,5 +1,5 @@
 """Lycoming O-540-A4E5: oil level gage, oil filler, lifting straps, the starter ring gear on its support (PC-515-A4E5 Figs. 5, 7
-and 13), the starter, and the alternator with its mounting and belt (Fig. 1). See dossiers 10, 12 and 14."""
+and 13), the starter, the alternator with its mounting and belt (Fig. 1), and the propeller governor. See dossiers 10, 11, 12, 14 and 16."""
 
 from __future__ import annotations
 
@@ -9,6 +9,7 @@ import build123d as bd
 from cad import model
 from cad.build123d import memo
 
+from accessories.jihostroj_pcu5000 import geometry as governor
 from accessories.kelly_erz_8011 import geometry as starter
 from accessories.prestolite_alx8521 import geometry as alternator
 from core import castings as C, materials as M, vbelt
@@ -54,6 +55,19 @@ def starter_parts(travel: float = 0.0) -> list[bd.Shape]:
     return with_role([M.style(p.moved(pose), p.label, M.finish_of(p) or "machined_steel") for p in parts], "starter")
 
 
+GOVERNOR_POSE = bd.Location(bd.Plane((six_case.GOV_X, six_case.GOV_Y + six_case.GASKET_T, six_case.GOV_Z), x_dir=(0, 1, 0), z_dir=(0, 0, 1)))
+
+
+@memo
+def governor_parts() -> list[bd.Shape]:
+    """The PCU5000 on the nose's left pad with gasket `72053`, in place of the cover `72378` the engine is sold with (dossier 11)."""
+    parts = [six_case.governor_gasket(), *six_case.governor_fasteners(six_case.GOV_Y + six_case.GASKET_T + governor.NUT_SEAT)]
+    for p in governor.build_governor_parts():
+        moved = M.style(p.moved(GOVERNOR_POSE), p.label, M.finish_of(p) or "machined_steel")
+        parts.append(with_motion(moved, "gear", "governor") if p.label.removeprefix("governor_").startswith(governor.TURNS) else moved)
+    return with_role(parts, "governor")
+
+
 BELT_LENGTH = 955.0                       # 37A19773-376: 37.6 in round the outside
 BELT_CLEAR = 0.2                          # drawn off each flank of the groove, so that a mesh of it stays out of the pulleys
 
@@ -95,8 +109,8 @@ def alternator_mount_parts() -> list[bd.Shape]:
 
 @model
 def fittings() -> bd.Compound:
-    return bd.Compound(label="O-540-A4E5 oil gage, filler, lifting straps, starter ring, starter and alternator",
-                       children=[*case_fittings(), *starter_ring_parts(), *starter_parts(), *alternator_mount_parts(), *alternator_parts()])
+    return bd.Compound(label="O-540-A4E5 oil gage, filler, lifting straps, governor, starter ring, starter and alternator",
+                       children=[*case_fittings(), *governor_parts(), *starter_ring_parts(), *starter_parts(), *alternator_mount_parts(), *alternator_parts()])
 
 
 if __name__ == "__main__":

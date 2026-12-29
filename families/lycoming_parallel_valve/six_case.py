@@ -34,7 +34,7 @@ from families.lycoming_parallel_valve.wide_deck.six_gear_train import CAM_YZ, GO
 
 # --- governor pad: left side of the nose ---
 GOV_X, GOV_Z, GOV_Y = *GOVERNOR_XZ, 111.0     # the drive's axis, and the pad's face
-GOV_STUDS = (54.0, 53.0)                      # fore and aft, up and down
+GOV_STUDS, GOV_STUDS_UP = (54.0, 54.0), 3.1   # fore and aft, up and down; their middle, above the drive's axis (AND20010; Jihostroj PCU5000 data sheet)
 GOV_BORE, GOV_PILOT = 36.0, 8.0               # the governor's round seat in the pad, and its depth (illustrative)
 GOV_OUTLINE = ((-40.0, -38.5, 9.0), (40.0, -38.5, 9.0), (40.0, 39.0, 12.0), (0.0, 56.5, 30.0), (-40.0, 39.0, 12.0))  # x, z, corner radius
 GOV_RIM = 8.0                                 # straight behind the pad's face; from there the housing sweeps up to the ridge
@@ -52,7 +52,7 @@ IDLER_BUSHING_D = 16.0                             # `72158`, in the case behind
 IDLER_PLUG_D, IDLER_PLUG_DEPTH = 19.05, 8.5        # the 3/4-16 plug LW-13896 (documented thread), in the housing's front face
 IDLER_SCREW_X, IDLER_SCREW_D = -39.0, 4.83         # the No. 10-32 set screw that holds the shaft
 COVER_T, GASKET_T = 9.0, 1.6
-STUD_D, STUD_SET, STUD_LENGTH = 7.94, 17.0, 44.45     # 5/16 in; 1-3/4 in long (documented, Fig. 3 item 17)
+STUD_D, STUD_SET, STUD_LENGTH = 7.94, 12.7, 44.45     # 5/16 in; 1-3/4 in long (documented, Fig. 3 item 17), so that 1.25 in stands out, the least a governor needs
 
 # --- flat drilled pad, both sides ---
 SIDE_PAD_X, SIDE_PAD_Z = (-101.0, -58.0), (-70.0, 20.0)
@@ -124,7 +124,7 @@ def governor_outline(grow: float = 0.0):
 
 def governor_studs() -> list[tuple[float, float]]:
     dx, dz = GOV_STUDS
-    return [(GOV_X + a * dx / 2, GOV_Z + b * dz / 2) for a in (1, -1) for b in (1, -1)]
+    return [(GOV_X + a * dx / 2, GOV_Z + GOV_STUDS_UP + b * dz / 2) for a in (1, -1) for b in (1, -1)]
 
 
 def _governor_housing() -> bd.Solid:
@@ -147,17 +147,18 @@ def _governor_cuts() -> list[bd.Solid]:
             along(front - IDLER_PLUG_DEPTH, front + 10.0, IDLER_PLUG_D),
             _drill_y(IDLER_SCREW_X, GOV_IDLER_YZ[1], -5.0, GOV_IDLER_YZ[0], IDLER_SCREW_D)]
     cuts += [_drill_y(x, z, GOV_Y - STUD_SET, GOV_Y + 5.0, STUD_D) for x, z in governor_studs()]
-    return cuts + [_drill_y(GOV_X + dx, GOV_Z + dz, GOV_Y - 25.0, GOV_Y + 5.0, 8.0) for dx, dz in GOV_OIL_PORTS]
+    return cuts + [_drill_y(GOV_X + dx, GOV_Z + GOV_STUDS_UP + dz, GOV_Y - 25.0, GOV_Y + 5.0, 8.0) for dx, dz in GOV_OIL_PORTS]
 
 
-def governor_cover_parts() -> list[bd.Shape]:
-    """The gasket, the cover fitted when there is no governor, and its studs, washers and nuts."""
+def governor_gasket() -> bd.Shape:
     holes = [_drill_y(x, z, GOV_Y - 5.0, GOV_Y + 40.0, STUD_D + 0.7) for x, z in governor_studs()]
     gasket = _prism(governor_outline(-1.0), GOV_Y, GOV_Y + GASKET_T).cut(*holes, _drill_y(GOV_X, GOV_Z, GOV_Y - 5, GOV_Y + 5, GOV_BORE))
-    seat = GOV_Y + GASKET_T + COVER_T
-    cover = _prism(governor_outline(-1.0), GOV_Y + GASKET_T, seat).cut(*holes)
-    parts = [styled(single_solid(gasket, "governor gasket"), "72053_Gasket_Governor", "#8a7a5c"),
-             styled(single_solid(cover, "governor cover"), "72378_Governor_Drive_Cover", "#9aa1a6")]
+    return styled(single_solid(gasket, "governor gasket"), "72053_Gasket_Governor", "#8a7a5c")
+
+
+def governor_fasteners(seat: float) -> list[bd.Shape]:
+    """The pad's four studs, with the washers and nuts that hold down whatever ends at Y = `seat`."""
+    parts = []
     for n, (x, z) in enumerate(governor_studs(), 1):
         at = bd.Plane((x, 0, z), x_dir=(1, 0, 0), z_dir=(0, 1, 0))
         for what, shape, color in (
@@ -168,6 +169,13 @@ def governor_cover_parts() -> list[bd.Shape]:
         ):
             parts.append(styled(at * H.one_solid(shape), f"{what}_Governor_{n}", color))
     return parts
+
+
+def governor_cover_parts() -> list[bd.Shape]:
+    """The gasket, the cover fitted when there is no governor, and its studs, washers and nuts."""
+    seat = GOV_Y + GASKET_T + COVER_T
+    cover = _prism(governor_outline(-1.0), GOV_Y + GASKET_T, seat).cut(*(_drill_y(x, z, GOV_Y - 5.0, GOV_Y + 40.0, STUD_D + 0.7) for x, z in governor_studs()))
+    return [governor_gasket(), styled(single_solid(cover, "governor cover"), "72378_Governor_Drive_Cover", "#9aa1a6"), *governor_fasteners(seat)]
 
 
 def _cam_dome(side: int, bay_x: float) -> bd.Solid:
@@ -320,6 +328,37 @@ def _magneto_bosses(datums, side: int) -> tuple[list[bd.Solid], list[bd.Solid]]:
         disc(-12.0, 2.4, IDLER_ROOM_D, IDLER_LEFT_YZ if side > 0 else IDLER_RIGHT_YZ)]
 
 
+DRAIN_FACE_Y, DRAIN_THREAD = 150.0, 13.2     # the boss's face, and its 1/4 NPT hole
+
+
+def _drain_pads(datums, side: int) -> tuple[list[bd.Solid], list[bd.Solid]]:
+    """The upright flat each oil-return boss stands on, down to the sump's flange (photographs 08 and 18), and its thread."""
+    metal, cuts = [], []
+    for x, z in datums.SKIRT_BOSSES[side]:
+        foot, face = datums.SUMP_FLANGE_Z + 4.0, DRAIN_FACE_Y - 6.0
+        pad = _box((x - 14.0, x + 14.0), (side * 112.0, side * face), (foot, z)).fuse(C.cyl_along((x, side * 112.0, z), (x, side * face, z), 28.0))
+        metal.append(single_solid(pad, "oil-return pad"))
+        cuts.append(C.cyl_along((x, side * (DRAIN_FACE_Y - 16.0), z), (x, side * (DRAIN_FACE_Y + 6.0), z), DRAIN_THREAD))
+    return metal, cuts
+
+
+def _belly_threads(datums) -> list[bd.Solid]:
+    """The front three belly bolts are 5/16 in on a six, where the case builder drills all five for 1/4 in."""
+    out = []
+    for (x, z), side in zip(datums.CLOSED_BELLY_BOLT_XZS[:3], (-1, -1, 1)):
+        out.append(C.cyl_along((x, side * 32.0, z), (x, -side * 20.0, z), 8.2))
+    return out
+
+
+def _spot_faces(datums, side: int) -> list[bd.Solid]:
+    """Room for the washers and nuts that stand close to other metal: (x, z, side, distance of the seat from the split, diameter)."""
+    deck = S.crankcase_deck_half_width
+    spots = [(x, z, head, 22.0, 15.5) for (x, z), head in zip(datums.CLOSED_BELLY_BOLT_XZS[:3], (-1, -1, 1))]
+    spots.append((crankcase.rear_wall_x(datums) + 10.5, 141.0, 1, 12.0, 18.5))
+    spots += [(datums.THRU_STUD_BULKHEAD_XS[-1], z, -1, deck, 24.5) for z in (datums.THRU_STUD_Z, -datums.THRU_STUD_Z)]
+    return [C.cyl_along((x, side * seat, z), (x, side * (seat + 26.0), z), d) for x, z, on, seat, d in spots if on == side]
+
+
 def dress(v: crankcase.Variant, half: bd.Solid, side: int) -> bd.Solid:
     """Add the six's own pads and openings to one case half.
 
@@ -339,8 +378,10 @@ def dress(v: crankcase.Variant, half: bd.Solid, side: int) -> bd.Solid:
     metal, pockets = _sump_nuts(datums, side)
     skin, room = _blister(datums, side)
     bosses, bores = _magneto_bosses(datums, side)
+    pads, threads = _drain_pads(datums, side)
+    metal += pads
     for piece in [*add, *metal, skin, _cam_dome(side, datums.X_FRONT_MAIN_END + 2.5)]:
         body = single_solid(body.fuse(piece), "case half with the six's pads")
     body = single_solid(body.cut(room).fuse(*bosses), "case half with its magneto bosses")
-    cuts += pockets + bores + _cam_gear_cuts()
+    cuts += pockets + bores + _cam_gear_cuts() + threads + _belly_threads(datums) + _spot_faces(datums, side)
     return single_solid(body.cut(*cuts, *_side_pad_cuts(side), *_ridge_cuts(side)), "case half with the six's openings")
