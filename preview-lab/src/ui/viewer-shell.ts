@@ -87,7 +87,7 @@ import {
   selectionLevelLabels,
   visibilityLabel,
 } from './viewer-helpers.ts';
-import { clipProgress, clipTime, groupMotions, motionListMarkup, motionsFor, renderMotionList, type Motion } from './motions.ts';
+import { clipProgress, clipTime, groupMotions, motionListMarkup, motionsFor, renderMotionList, takesTurns, type Motion } from './motions.ts';
 import { motionStage } from './stage-focus.ts';
 import { LessonView, type MotionView } from './lesson-view.ts';
 import { motionView } from './lesson-contract.ts';
@@ -1249,7 +1249,7 @@ export class ViewerShell {
       return;
     }
     const progress = clipProgress(this.activeClipTime, this.activeClipDuration, this.activeClipReversed);
-    const active = this.stepIndex ?? stageAt(meta.stages, progress);
+    const active = this.stepIndex ?? stageAt(meta.stages, progress, takesTurns(this.activeClipName));
     this.sceneManager.setActiveMotionStage(active >= 0 ? active : null, immediate);
   }
 
@@ -1315,6 +1315,7 @@ export class ViewerShell {
       playing: this.activeClipPlaying,
       progress: clipProgress(this.activeClipTime, this.activeClipDuration, this.activeClipReversed),
       stages: meta?.stages ?? [],
+      turns: takesTurns(motion.clip),
       description: meta?.description ?? '',
       colors: meta?.colors ?? [],
     };
@@ -1388,7 +1389,7 @@ export class ViewerShell {
   private stepStage(direction: 1 | -1): void {
     const state = this.playerState(this.playerMode, false);
     if (!state?.stages.length) return;
-    const at = this.stepIndex ?? stageAt(state.stages, state.progress);
+    const at = this.stepIndex ?? stageAt(state.stages, state.progress, state.turns);
     this.seekStage(state.stages, Math.max(0, Math.min(state.stages.length - 1, at + direction)));
   }
 
@@ -1573,7 +1574,7 @@ export class ViewerShell {
           this.leaveStep();
           this.syncScrubber();
         } else if (this.stepIndex === null) {
-          this.seekStage(state.stages, stageAt(state.stages, state.progress), true);
+          this.seekStage(state.stages, stageAt(state.stages, state.progress, state.turns), true);
         }
         break;
       }

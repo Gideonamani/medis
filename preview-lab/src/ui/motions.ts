@@ -25,24 +25,30 @@ const WHOLE_ENGINE: Array<[MotionRole, string]> = [
   ['reassembly', 'Reassembly'],
 ];
 
-/** The system flows the viewer offers, by clip name, with the system each belongs to. */
-const FLOWS: Record<string, { label: string; system: string }> = {
-  'airflow-induction': { label: 'Induction airflow', system: 'induction' },
-  'exhaust-flow': { label: 'Exhaust flow', system: 'exhaust' },
-  'airflow-four-stroke': { label: 'Four-stroke gas exchange', system: 'induction' },
-  'valve-train': { label: 'Valve train', system: 'valve_mechanism' },
+/**
+ * The system flows the viewer offers, by clip name, with the system each belongs to. `turns` marks a clip
+ * whose stages are the cylinders' turns: the last turn runs on over the loop's start, into the first.
+ */
+const FLOWS: Record<string, { label: string; system: string; turns?: boolean }> = {
+  'airflow-induction': { label: 'Induction airflow', system: 'induction', turns: true },
+  'exhaust-flow': { label: 'Exhaust flow', system: 'exhaust', turns: true },
+  'airflow-four-stroke': { label: 'Four-stroke gas exchange', system: 'induction', turns: true },
+  'valve-train': { label: 'Valve train', system: 'valve_mechanism', turns: true },
   'fuel-flow': { label: 'Fuel flow', system: 'fuel_metering' },
   'oil-flow': { label: 'Oil flow', system: 'lubrication' },
-  'ignition-and-spark': { label: 'Ignition and spark', system: 'ignition' },
+  'ignition-and-spark': { label: 'Ignition and spark', system: 'ignition', turns: true },
   'electrical-system': { label: 'Starting and charging (legacy)', system: 'electrical' },
   'starting-system': { label: 'Starting', system: 'starting' },
   'electrical-charging': { label: 'Charging', system: 'electrical' },
   'cooling-airflow': { label: 'Cooling airflow', system: 'cooling' },
-  'propeller-drive': { label: 'Propeller thrust', system: 'propeller' },
+  'propeller-drive': { label: 'Propeller thrust', system: 'propeller', turns: true },
   'environmental-heat': { label: 'Cabin & carb heat', system: 'environmental_pneumatic' },
   'controls-indicating': { label: 'Controls & tach drive', system: 'controls_indicating' },
   'fire-protection': { label: 'Fire protection', system: 'fire_protection' },
 };
+
+/** Whether a clip's stages are the cylinders' turns, round and round, rather than steps told in order. */
+export const takesTurns = (clip: string): boolean => Object.hasOwn(FLOWS, clip) && Boolean(FLOWS[clip].turns);
 
 /** The motions a model really has. A reassembly may be another clip played backwards. */
 export function motionsFor(animations: readonly AnimationClipInfo[]): Motion[] {

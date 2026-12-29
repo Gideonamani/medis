@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { legendMarkup, playerSubtitle, stageAt, stageWords } from '../src/ui/motion-player.ts';
+import { takesTurns } from '../src/ui/motions.ts';
 import { BackLayers } from '../src/ui/back-layers.ts';
 
 const stages = [0, 20, 40].map((progress, i) => ({ progress, label: `Stage ${i + 1}`, note: '' }));
@@ -11,6 +12,17 @@ test('the stage showing follows the position, and a seek to its start lands in i
   assert.equal(stageAt(stages, 0.19), 0);
   assert.equal(stageAt(stages, 0.2 - 1e-9), 1);
   assert.equal(stageAt(stages, 1), 2);
+});
+
+test('before the first turn of a round the last cylinder is still running, but a told story opens on its first step', () => {
+  const fires = [21, 46, 71, 96].map((progress) => ({ progress, label: '', note: '' }));
+  assert.equal(stageAt(fires, 0, true), 3);
+  assert.equal(stageAt(fires, 0.2, true), 3);
+  assert.equal(stageAt(fires, 0.21, true), 0);
+  assert.equal(stageAt(fires, 0.97, true), 3);
+  assert.equal(stageAt(fires, 0), 0);
+  assert.ok(['propeller-drive', 'exhaust-flow', 'ignition-and-spark'].every(takesTurns));
+  assert.ok(!['electrical-charging', 'cooling-airflow', 'starting-system', 'exploded'].some(takesTurns));
 });
 
 test('the one-row player names the place in the order, and the stage where there is one', () => {
