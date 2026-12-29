@@ -168,6 +168,7 @@ CHECKS: tuple[Check, ...] = (
     Check("rem38e", (PY, "scripts/check_champion_rem38e.py", "{out}/rem38e.json"), "cad", shard="slick-6351"),
     Check("ma45", (PY, "scripts/check_marvel_schebler_ma45.py", "{out}/ma45.json"), "cad", shard="slick-6351"),
     Check("erb8011-starter", (PY, "scripts/check_kelly_erz_8011.py", "{out}/erb8011.json"), "cad", timeout=1800, shard="slick-6351"),
+    Check("pcu5000-governor", (PY, "scripts/check_jihostroj_pcu5000.py", "{out}/pcu5000.json"), "cad", shard="slick-6351"),
     Check("alx8521-alternator", (PY, "scripts/check_prestolite_alx8521.py", "{out}/alx8521.json"), "cad", timeout=1800, shard="slick-6351"),
     # The cam-driven valve train of both O-320-D2J web models (issue #153): lobes against tappets, the pushrod, rocker
     # and valve chain against each other, and the valves against the piston, across sampled crank angles.
@@ -197,7 +198,7 @@ CHECKS: tuple[Check, ...] = (
           timeout=1800, shard="h2ad-electrical", engines=()),
     # The whole engine: every part present, grounded, sorted and movable, as its web bake needs.
     _full_assembly("lycoming_o320_h2ad"),
-    # The O-540-A4E5, a draft: its case halves against the crankshaft, rods, pistons and camshaft over a full cycle.
+    # The O-540-A4E5: its case halves against the crankshaft, rods, pistons and camshaft over a full cycle.
     Check("o540-case", (PY, "scripts/check_o540_a4e5_case.py", "--json", "{out}/o540_case.json"), "cad", shard="o540", engines=()),
     Check("o540-sump", (PY, "scripts/check_o540_a4e5_sump.py", "--json", "{out}/o540_sump.json"), "cad", shard="o540", engines=()),
     Check("o540-housing", (PY, "scripts/check_o540_a4e5_housing.py", "--json", "{out}/o540_housing.json"), "cad", shard="o540", engines=()),

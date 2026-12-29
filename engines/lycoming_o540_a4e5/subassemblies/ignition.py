@@ -274,11 +274,11 @@ def _ties(leads: list[HR.Lead]) -> list[bd.Shape]:
                 k = min(range(1, len(points) - 1), key=lambda i: abs(points[i].Y * side - where) if n < 3 else abs(points[i].X - (HR.PLUG_X[bank[1]] - where)))
                 along = (points[k + 1] - points[k - 1]).normalized()
                 at = _through([own[m] for m in group], points[k], along)
-                ring = _round(at, along, R + 0.18 + 1.1, 3.6).cut(_round(at, along, R + 0.18, 6.0))
+                ring = _round(at, along, R + 0.12 + 1.1, 3.6).cut(_round(at, along, R + 0.12, 6.0))
                 out_way = (bd.Vector(0, side, 0) - along * along.Y * side)
                 out_way = (Z - along * along.Z).normalized() if out_way.length < 0.5 else out_way.normalized()
                 lock = bd.Plane(max(at, key=lambda p: p.dot(out_way)) + out_way * (R + 2.4), x_dir=along, z_dir=out_way) * bd.Box(4.6, 5.0, 3.2)
-                out.append(M.style(single_solid(ring.fuse(lock).cut(_round(at, along, R + 0.18, 6.0)), "strap"), f"76734_Zip_Strap_{CORNER_NAMES[side]}_{'T' if upper else 'B'}_{n}", CUSHION))
+                out.append(M.style(single_solid(ring.fuse(lock).cut(_round(at, along, R + 0.12, 6.0)), "strap"), f"76734_Zip_Strap_{CORNER_NAMES[side]}_{'T' if upper else 'B'}_{n}", CUSHION))
     return with_role(out, "harness")
 
 

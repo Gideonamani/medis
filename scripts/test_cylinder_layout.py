@@ -42,6 +42,10 @@ class CylinderLayout(unittest.TestCase):
         for e in ENGINES.values():
             with self.subTest(e.engine_id):
                 i = importlib.import_module(f"{e.package}.interfaces")
+                if len(i.CYLINDERS) == 6:
+                    self.assertEqual(firing_order(i.CYLINDERS), SIX)
+                    self.assertAtFiringTopCentre(i.CYLINDERS, i.CRANK_ROTATION_SIGN)
+                    continue
                 self.assertEqual(firing_order(i.CYLINDERS), (1, 3, 2, 4))
                 self.assertEqual([(c.bank_sign, c.crank_throw_deg, c.fire_offset_deg) for c in i.CYLINDERS.values()],
                                  [(-1, 0.0, 0.0), (1, 180.0, 360.0), (-1, 180.0, 180.0), (1, 0.0, 540.0)])

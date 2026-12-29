@@ -91,7 +91,6 @@ Not checked: the cowling and engine mount (none for this engine yet), a path to 
 - Lead lengths, and every clip's true place: the line drawing in bag `01P19762-4-17`, or photographs of an O-540 from behind and both sides.
 - The cap's height and ferrules: a cap beside a ruler.
 - `70485`'s true shape: one pipe, square on, beside a ruler.
-- The drain tubes and primer lines, not built yet, share the space under the cylinders with the lower leads.
 
 ## Pictures
 

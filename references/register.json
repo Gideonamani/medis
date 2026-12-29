@@ -2855,6 +2855,7 @@
       },
       "integrity_check": "2026-12-27: Hash computed from the copy uploaded; Drive reports the same byte count.",
       "cited_by": [
+        "accessories/jihostroj_pcu5000/research/01_pcu5000.md",
         "engines/lycoming_o540_a4e5/research/11_aircraft_and_governor.md"
       ]
     },
@@ -2887,6 +2888,7 @@
       },
       "integrity_check": "2026-12-27: Hash computed from the copy uploaded; Drive reports the same byte count.",
       "cited_by": [
+        "accessories/jihostroj_pcu5000/research/01_pcu5000.md",
         "engines/lycoming_o540_a4e5/research/11_aircraft_and_governor.md"
       ]
     },

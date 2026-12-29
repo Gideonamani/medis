@@ -15,7 +15,7 @@ from __future__ import annotations
 import json
 import math
 import re
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -128,14 +128,14 @@ class Exceptions:
     `keep_together`: roles (or role:unit) that leave as one group. `leaves_before`: a role:unit that has to go before
     a role of an earlier stage, which it would trap. `accepted`: contacts of rigid parts on the way out that no simple
     path avoids, as (name pattern, name pattern, largest overlap in mm3, reason); the path check still measures them.
-    `lead`: a role (or role:unit) that steps aside another way than the template says.
+    `lead`: a role (or role:unit) that steps aside another way than the template says; a list of moves is made one after another.
     `roles`: parts, by name pattern, that are something else on this model than their name says.
     A file may extend another one (`extends`, a path relative to it): an aircraft its engine, a variant its sister.
     """
 
     keep_together: tuple[tuple[str, tuple[str, ...], str], ...] = ()
     accepted: tuple[tuple[str, str, float, str], ...] = ()
-    lead: Mapping[str, Mapping[str, float]] = field(default_factory=dict)
+    lead: Mapping[str, Mapping[str, float] | Sequence[Mapping[str, float]]] = field(default_factory=dict)
     leaves_before: Mapping[str, str] = field(default_factory=dict)
     roles: tuple[tuple[str, PartRole], ...] = ()
 
@@ -167,7 +167,7 @@ class Exceptions:
             raise ValueError(f"{path}: an accepted contact needs a reason")
         lead = {e["role"]: e["move"] for e in doc.get("lead_mm", ()) if str(e.get("reason", "")).strip()}
         if len(lead) != len(doc.get("lead_mm", ())) or {k.split(":")[0] for k in lead} - set(ROLES) or {
-                d for v in lead.values() for d in v} - {*LANES, *DIRECTIONS}:
+                d for v in lead.values() for move in _moves(v) for d in move} - {*LANES, *DIRECTIONS}:
             raise ValueError(f"{path}: a lead_mm needs a known role, known directions and a reason")
         before = {e["unit"]: e["before"] for e in doc.get("leaves_before", ()) if str(e.get("reason", "")).strip()}
         if len(before) != len(doc.get("leaves_before", ())) or {
@@ -266,6 +266,11 @@ LEAD_SHARE = 0.3      # of a step, for stepping aside first; and again for comin
 HOLD = 0.04           # share of the clip that rests on the finished layout
 
 
+def _moves(lead) -> list[Mapping[str, float]]:
+    """The steps of a `lead_mm` entry: one move, or a list of them."""
+    return [lead] if isinstance(lead, Mapping) else list(lead)
+
+
 def _lead(rest: Box, lead: Mapping[str, float]) -> Vec:
     """A `lead_mm` entry as a vector; a group that lies across the centre line has no outboard
     side to step to, so its entry names `left` or `right`."""
@@ -310,11 +315,16 @@ def clip_plan(layout: Layout, template: Template, exceptions: Exceptions = Excep
             a = t0 + n * STEP_OVERLAP * length
             for g in groups:
                 moves = [Move(layout.offsets[g], a, a + length)]
-                lead = _lead(layout.rest[g], lead_of.get(f"{g.role}:{g.unit}", lead_of.get(g.role, {})))
-                if any(lead):
-                    b = a + LEAD_SHARE * length
-                    moves = [Move(lead, a, b), Move(layout.offsets[g], b, a + length),
-                             Move(tuple(-c for c in lead), a + (1 - LEAD_SHARE) * length, a + length)]
+                leads = [step for move in _moves(lead_of.get(f"{g.role}:{g.unit}", lead_of.get(g.role, {}))) if any(step := _lead(layout.rest[g], move))]
+                if leads:
+                    lead = tuple(map(sum, zip(*leads)))
+                    b, far = a, sum(math.hypot(*step) for step in leads)
+                    moves = []
+                    for step in leads:
+                        began, b = b, b + LEAD_SHARE * length * math.hypot(*step) / far
+                        moves.append(Move(step, began, b))
+                    moves += [Move(layout.offsets[g], b, a + length),
+                              Move(tuple(-c for c in lead), a + (1 - LEAD_SHARE) * length, a + length)]
                 for part in layout.members[g]:
                     plan.moves[part] = list(moves)
                     plan.layer[part] = k

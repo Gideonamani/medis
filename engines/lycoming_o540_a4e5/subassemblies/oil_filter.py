@@ -7,6 +7,7 @@ import build123d as bd
 from cad import model
 from cad.build123d import memo
 
+from accessories.champion_oil_filter import geometry as champion
 from core import castings as C, materials as M
 from core.part_roles import with_role
 from engines.lycoming_o540_a4e5.subassemblies import accessory_housing as AH
@@ -43,7 +44,7 @@ def _breather_elbow() -> bd.Shape:
 @memo
 def oil_filter_parts() -> list[bd.Shape]:
     plug_and_nipple, bushing = [M.style(*f) for f in _fittings()[:3]], M.style(*_fittings()[3])
-    return [*oil_filter.oil_filter_parts(AH.FACE_X, H, FILTER), *with_role(plug_and_nipple, "accessory_housing"), *with_role([bushing, _breather_elbow()], "breather")]
+    return [*oil_filter.oil_filter_parts(AH.FACE_X, H, champion.build_filter_parts(FILTER)), *with_role(plug_and_nipple, "accessory_housing"), *with_role([bushing, _breather_elbow()], "breather")]
 
 
 @model

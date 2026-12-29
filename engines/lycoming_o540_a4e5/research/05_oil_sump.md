@@ -57,7 +57,9 @@ The rear six bolts are not the four's either: the two outer ones stand at Y ±92
 | Carburetor | X 278, on the centreline: 282 from the photograph, 274 from Fig. 14 | `reconstructed` |
 | Its studs `31C-15` | 59.44 mm square, 5/16-18 × 1-7/8 in | `documented` |
 | Its opening | 54 mm across | `reconstructed` |
-| Pipe connections `71699` | Z −208, as on the four. Ends at X 155, 278, 404 left and 181, 314, 408 right; Y ±204, the middle ones ±196. The front pair points about 20° forward | `reconstructed`, ±10 along |
+| Pipe connections `71699` | From the back to the front: Z −198, −204, −210; Y ±204, ±204, ±225; X 155, 278, 412 left and 181, 314, 416 right. The front pair points 30° forward | `reconstructed`, ±5 in height, ±10 along; see "Three more photographs" |
+| Runners | 58 broad, 46 high, flat on top, level with the hub | `reconstructed` from the photograph from above |
+| Rear corners | Hollow up to the flange from X 49, over a sloping floor | as above |
 | Their size | 1.75 in outside, as the shared hose `69603` needs | `documented` |
 | Drain plugs `STD-551` | X 252, Y ±143, in the floor: both sources agree within 5 mm | `reconstructed` |
 | Heli-coils `STD-1173` | X 325, Y ±137; X 92, Y −21 and −98: both sources agree within 5 mm | `reconstructed`; their thread is not stated |
@@ -87,5 +89,12 @@ What the check found on the way, and was put right: washers 1 mm into the case's
 - **Two plugs `STD-2229`** (1/2 NPT, hexagon socket) are in Fig. 14's list and are not modelled. The figure draws one in the pan's floor and one near the front left corner. The photograph of the same part number shows no hole at either place.
 - **The accessory housing's bottom flange** has to follow the six rear bolts and the oil's way up.
 - The mount blocks are solid. Whether the real ones are hollow above cannot be seen.
+
+## Three more photographs, 29 December 2026
+
+The owner found an advertisement of a loose `LW-13901` (Texas Air Salvage item 83658, off a 1973 Aztec's IO-540-C4B5): one view from above, two from the side, upside down.
+The three were solved together for their cameras, with the flange's studs and bolts as known points. The solution puts the front left connection 14 ± 5 mm further from the flange
+than the rear one, and 28 mm further out. The floor came out 30 mm shallower than ours at one boss, as in the first photograph, so the depth scale is uncertain and the step is drawn as 12 mm.
+The advertisement's photographs are cited, not published.
 
 Takeaway: a photograph can be measured when one size on it is published. The published size also tests the other assumptions: a square that does not come out square means one of them is wrong.

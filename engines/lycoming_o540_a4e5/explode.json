@@ -1,0 +1,157 @@
+{
+  "schema": "medis.explode-exceptions/v1",
+  "roles": [
+    {
+      "parts": "Starting__starter_",
+      "role": "fuel_metering:starter",
+      "reason": "The starter hangs from a pad under the nose with its own nose behind the ring gear's teeth: it drops straight down, like the carburetor, and stays down so that the ring gear can come forward."
+    },
+    {
+      "parts": "Governor__(governor_|72053_|STD-(1410|35|475)_|31C-17_)",
+      "role": "cylinder:governor",
+      "reason": "This engine's governor stands on the left side of the nose, not on the accessory housing: it leaves outboard."
+    },
+    {
+      "parts": "Charging__.*_Link_Top",
+      "role": "generator:adjuster",
+      "reason": "The bolt and washer that hold the adjusting link's top end to the case."
+    }
+  ],
+  "leaves_before": [
+    {
+      "unit": "cylinder:governor",
+      "before": "governor",
+      "reason": "The governor is an accessory and comes off with the others, before the cylinders."
+    },
+    {
+      "unit": "generator:adjuster",
+      "before": "generator",
+      "reason": "The adjusting link comes off the case before the alternator swings away."
+    }
+  ],
+  "lead_mm": [
+    {
+      "role": "intake_pipes",
+      "move": {
+        "down": 60
+      },
+      "reason": "The intake flanges are bolted to the heads from below."
+    },
+    {
+      "role": "oil_filler",
+      "move": {
+        "up": 420
+      },
+      "reason": "The filler stands upright on the case and its dipstick reaches into the sump: both lift straight out."
+    },
+    {
+      "role": "oil_filler:gage",
+      "move": {
+        "outboard": 344,
+        "up": 241
+      },
+      "reason": "The dipstick and its tube come out along their own axis, 35 degrees above level."
+    },
+    {
+      "role": "generator:adjuster",
+      "move": {
+        "forward": 40
+      },
+      "reason": "The bolt screws aft into the case's boss: it comes straight out, ahead of the alternator."
+    },
+    {
+      "role": "piston:3",
+      "move": [
+        {
+          "right": 38,
+          "down": 11
+        },
+        {
+          "right": 42
+        },
+        {
+          "right": 86,
+          "down": 37
+        }
+      ],
+      "reason": "Its crank pin is 48 mm above the cylinder's axis. The rod backs off the pin along its own length, the piston clears the studs, and the big end comes to the middle of the hole."
+    },
+    {
+      "role": "piston:6",
+      "move": [
+        {
+          "left": 38,
+          "down": 11
+        },
+        {
+          "left": 42
+        },
+        {
+          "left": 86,
+          "down": 37
+        }
+      ],
+      "reason": "Its crank pin is 48 mm above the cylinder's axis. The rod backs off the pin along its own length, the piston clears the studs, and the big end comes to the middle of the hole."
+    },
+    {
+      "role": "piston:4",
+      "move": [
+        {
+          "left": 38,
+          "up": 11
+        },
+        {
+          "left": 42
+        },
+        {
+          "left": 86,
+          "up": 37
+        }
+      ],
+      "reason": "Its crank pin is 48 mm below the cylinder's axis. The rod backs off the pin along its own length, the piston clears the studs, and the big end comes to the middle of the hole."
+    },
+    {
+      "role": "piston:5",
+      "move": [
+        {
+          "right": 38,
+          "up": 11
+        },
+        {
+          "right": 42
+        },
+        {
+          "right": 86,
+          "up": 37
+        }
+      ],
+      "reason": "Its crank pin is 48 mm below the cylinder's axis. The rod backs off the pin along its own length, the piston clears the studs, and the big end comes to the middle of the hole."
+    },
+    {
+      "role": "fuel_metering:primer",
+      "move": [
+        {
+          "down": 10
+        },
+        {
+          "aft": 70
+        }
+      ],
+      "reason": "The lines drop out of the nozzles, then draw back past the lower mount bracket."
+    }
+  ],
+  "accepted": [
+    {
+      "a": "Crankcase__60803_Lifting_Strap_",
+      "b": "Crankcase__crankcase_half_right_",
+      "max_mm3": 600,
+      "reason": "The strap straddles the split line on top of the case. The halves part sideways, so whichever half carries it, it brushes the other's spine."
+    },
+    {
+      "a": "Cylinder[56]__conrod_forging_",
+      "b": "Crankshaft__LW-19227_Counterweight_",
+      "max_mm3": 2000,
+      "reason": "The rod's edge brushes the counterweight beside it. A mechanic turns the crankshaft to swing the weight aside; the view keeps it at rest."
+    }
+  ]
+}

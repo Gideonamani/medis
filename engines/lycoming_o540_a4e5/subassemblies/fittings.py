@@ -21,6 +21,7 @@ from engines.lycoming_o540_a4e5 import interfaces as I
 from engines.lycoming_o540_a4e5.spec import S
 from families.lycoming_parallel_valve import alternator_mount, placement, six_case
 from families.lycoming_parallel_valve.crankcase import Variant
+from families.lycoming_parallel_valve.cranktrain.crankshaft import bushing_yz
 from families.lycoming_parallel_valve.reference_spec import R
 from families.lycoming_parallel_valve.wide_deck import six_fittings, six_starter_ring
 
@@ -35,7 +36,7 @@ def case_fittings() -> list[bd.Shape]:
 def starter_ring_parts() -> list[bd.Shape]:
     """Bushings stand as the crankshaft's do at 0 degrees, going round from the indexed hole."""
     r = R.prop_flange_bcd / 2
-    holes = [(b.od, -r * sin(radians(b.clock_cw_from_pin1_deg)), r * cos(radians(b.clock_cw_from_pin1_deg))) for b in I.PROP_FLANGE_BUSHINGS]
+    holes = [(b.od, *bushing_yz(b.clock_cw_from_pin1_deg, r)) for b in I.PROP_FLANGE_BUSHINGS]
     return six_starter_ring.starter_ring(I.X_PROP_FLANGE_FRONT, R.prop_flange_od, holes)
 
 
@@ -94,8 +95,8 @@ def alternator_parts() -> list[bd.Shape]:
     middle, half = x + alternator.GROOVE_X, alternator.BELT_TOP / 2 - BELT_CLEAR
     loop = vbelt.shape((middle - half, middle + half), six_starter_ring.groove_radius(alternator.BELT_TOP), (y, z), alternator.BELT_R, alternator.BELT_DEEP,
                        alternator.BELT_DEEP * alternator.SLOPE / 2)
-    parts.append(M.style(single_solid(loop, "belt"), "37A19773-376_Alternator_Belt", "rubber_seal"))
-    return with_role(parts, "generator")
+    belt = M.style(single_solid(loop, "belt"), "37A19773-376_Alternator_Belt", "rubber_seal")
+    return [*with_role(parts, "generator"), with_role(belt, "starter_ring")]             # looped round the ring's pulley, it leaves with it
 
 
 @memo

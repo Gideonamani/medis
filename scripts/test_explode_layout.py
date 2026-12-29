@@ -238,6 +238,9 @@ class ExceptionTests(unittest.TestCase):
         parts = engine(4)
         plan = L.clip_plan(L.solve(parts, t), t, L.Exceptions(lead={"sump": {"forward": 40}}))
         self.assertEqual(plan.moves["sump"][0].vec, (40.0, 0.0, 0.0))
+        two = L.clip_plan(L.solve(parts, t), t, L.Exceptions(lead={"sump": [{"forward": 40}, {"left": 20}]})).moves["sump"]
+        self.assertEqual([m.vec for m in two[:2]], [(40.0, 0.0, 0.0), (0.0, 20.0, 0.0)])
+        self.assertEqual((two[0].t1, two[-1].vec), (two[1].t0, (-40.0, -20.0, 0.0)))
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "explode.json"
             for bad in ({"role": "sump", "move": {"down": 5}}, {"role": "nose", "move": {"down": 5}, "reason": "x"},

@@ -34,6 +34,7 @@ GROUP_SYSTEMS = {
     "crankcase": "power_section", "crankshaft": "power_section", "valvetrain": "valve_mechanism", "sump": "lubrication",
     "oilsystem": "lubrication", "drains": "lubrication", "fuel": "fuel_metering", "induction": "induction",
     "ignition": "ignition", "starting": "starting", "charging": "electrical", "baffles": "cooling",
+    "accessoryhousing": "power_section", "governor": "propeller",
 }
 GROUPED = {e.model_id for e in ENGINES.values() if e.record["part_names"] == "grouped"}
 

@@ -32,7 +32,7 @@ SHARED_OUT, SHARED_BACK, SHARED_Y, SHARED_Z = 27.0, 42.0, 324.0, -111.4     # 68
 
 # --- primer lines ---
 LINE_OD, LINE_ID, LINE_BEND = 0.125 * INCH, 2.36, 16.0    # LW-12098: documented; the least bend allowed is 14.2 mm (SB 342H)
-SLEEVE_OD, SLEEVE_LENGTH = 6.3, 11.0                      # LW-12598, slipped on where a clamp holds the line
+SLEEVE_OD, SLEEVE_LENGTH = 6.3, 8.0                      # LW-12598, slipped on where a clamp holds the line
 NUT_AF, NUT_LENGTH = 7.94, 9.0                            # 5/16 in, as the usual nut for this tube
 NOZZLE_OUT = 11.0                                         # how far 63D21408 stands out of the head; 20.8 mm long in all (documented)
 PIPE_GAP = 29.0                                           # from an intake pipe's middle to the line clamped to it
@@ -43,10 +43,10 @@ UNION, TEES = (-762.0, 0.0, -275.0), {1: (-689.5, 186.4, -183.0), -1: (-670.4, -
 BACK_LINES = {1: ("LW-12098-0-100", ((-745.9, 186.4, -183.0), (-714.9, 105.2, -212.6), (-762.0, 33.2, -275.0))),
               -1: ("LW-12098-0-130", ((-737.7, -193.4, -194.3), (-686.3, -185.9, -290.2), (-762.0, -24.4, -275.0)))}
 # By cylinder: part number, which way it leaves the tee, corners, and where along its cylinder's intake pipe the clamp holds it.
-LINES = {3: ("LW-12098-0-160", (1.0, 0.0, 0.0), ((-641.6, -193.4, -194.3), (-587.0, -196.6, -155.2), (-421.9, -330.2, -189.5), (-427.9, -345.1, -157.3), (-422.2, -365.4, -124.8)), 0.64),
-         4: ("LW-12098-0-190", (1.0, 0.0, 0.0), ((-653.7, 186.4, -183.0), (-601.1, 238.2, -157.4), (-401.4, 315.3, -215.6), (-384.8, 337.9, -193.1), (-358.1, 365.4, -133.1)), 0.52),
-         5: ("LW-12098-0-130", (0.0, -1.0, 0.0), ((-670.4, -242.3, -194.3), (-553.4, -315.4, -218.0), (-575.7, -334.6, -197.3), (-603.3, -365.4, -136.5)), 0.51),
-         6: ("LW-12098-0-130", (0.0, 1.0, 0.0), ((-689.5, 234.4, -183.0), (-557.5, 337.3, -196.8), (-560.2, 353.0, -164.5), (-539.3, 365.4, -116.3)), 0.60)}
+LINES = {3: ("LW-12098-0-160", (1.0, 0.0, 0.0), ((-652.6, -193.4, -194.3), (-570.8, -204.5, -154.2), (-421.9, -330.2, -189.5), (-427.9, -345.1, -157.3), (-428.5, -351.4, -118.7), (-449.2, -317.4, -102.9)), 0.64),
+         4: ("LW-12098-0-190", (1.0, 0.0, 0.0), ((-663.7, 186.4, -183.0), (-605.3, 237.4, -154.5), (-401.4, 315.3, -215.6), (-384.8, 337.9, -193.1), (-359.2, 361.0, -137.8), (-331.1, 317.4, -100.2)), 0.52),
+         5: ("LW-12098-0-130", (0.0, -1.0, 0.0), ((-670.4, -225.3, -194.3), (-551.5, -313.8, -219.8), (-575.7, -334.6, -197.3), (-602.3, -358.4, -147.4), (-630.3, -317.4, -98.7)), 0.51),
+         6: ("LW-12098-0-130", (0.0, 1.0, 0.0), ((-689.5, 210.6, -183.0), (-557.5, 337.3, -196.8), (-560.2, 353.0, -164.5), (-536.8, 357.6, -128.5), (-512.3, 317.4, -101.2)), 0.60)}
 
 
 def _tube(path: bd.Wire, od: float, id_: float) -> bd.Solid:
@@ -137,20 +137,21 @@ def _pipe_clamp(n: int) -> list[tuple[bd.Shape, str, str]]:
     middle, way = pipe @ u, (pipe % u)
     corners = [bd.Vector(*p) for p in LINES[n][2]]
     line = min(((a + b) / 2 for a, b in zip(corners, corners[1:])), key=lambda p: abs((p - middle).length - PIPE_GAP))
-    toward = (line - middle).normalized()
+    across = line - middle - way * (line - middle).dot(way)
+    line, gap, toward = middle + across, across.length, across.normalized()
     outer, inner = intake_pipes.HOSE_BORE / 2 + 0.25, SLEEVE_OD / 2 + 0.02
     plane = bd.Plane(middle - way * 5.0, x_dir=toward, z_dir=way)
     with bd.BuildSketch() as sk:
         bd.Circle(outer + 0.9)
-        with bd.Locations((PIPE_GAP, 0)):
+        with bd.Locations((gap, 0)):
             bd.Circle(inner + 0.9)
-        with bd.Locations((PIPE_GAP / 2 + 6.0, 0)):
-            bd.Rectangle(PIPE_GAP - 12.0, 2.4)
+        with bd.Locations((gap / 2 + 6.0, 0)):
+            bd.Rectangle(gap - 12.0, 2.4)
         bd.Circle(outer, mode=bd.Mode.SUBTRACT)
-        with bd.Locations((PIPE_GAP, 0)):
+        with bd.Locations((gap, 0)):
             bd.Circle(inner, mode=bd.Mode.SUBTRACT)
     strap = single_solid(bd.extrude(plane * sk.sketch, amount=10.0), "pipe clamp")
-    sleeve = C.cyl_along(line - way * SLEEVE_LENGTH / 2, line + way * SLEEVE_LENGTH / 2, SLEEVE_OD).cut(C.cyl_along(line - way * 30, line + way * 30, LINE_OD + 0.04))
+    sleeve = C.cyl_along(line - way * SLEEVE_LENGTH / 2, line + way * SLEEVE_LENGTH / 2, SLEEVE_OD).cut(C.cyl_along(line - way * 30, line + way * 30, LINE_OD + 0.6))
     return [(strap, f"LW-18959-175-25_Clamp_cyl_{n}", "polished_steel"), (single_solid(sleeve, "sleeve"), f"LW-12598_Sleeve_cyl_{n}", "rubber_seal")]
 
 
@@ -179,7 +180,13 @@ def primer_parts() -> list[bd.Shape]:
         port, way = nozzle(n)
         plug = C.cyl_along(port - way * 9.0, port - way * 0.5, 10.2).cut(HW.place(HW.one_solid(HW.hex_solid(4.76, -5.0, 6.0)), port - way * 0.5, way))
         out.append((single_solid(plug, "plug"), f"1102_Primer_Plug_cyl_{n}", "fastener_black"))
-    return with_role([M.style(s, label, finish) for s, label, finish in out], "fuel_distribution")
+    parts = [M.style(s, label, finish) for s, label, finish in out]
+    for p in parts:
+        if p.label.startswith(("LW-18959", "LW-12598")):
+            with_role(p, "intake_pipes", p.label[-1])
+        elif p.label.startswith(("63D21408", "1102")):       # screwed into the head, they stay there when the lines come off
+            with_role(p, "cylinder", p.label[-1])
+    return with_role(parts, "fuel_metering", "primer")
 
 
 def _into(path: bd.Wire, port: bd.Vector, way: bd.Vector, end: bd.Vector) -> bd.Wire:

@@ -974,7 +974,7 @@ def _build_decks_tappets_and_side_bosses(v: Variant, side: int, *, legacy_filler
         cone_gov = bd.Cone(16.0, 13.5, 62.0, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
         pieces.append(C.locate(cone_gov, p_g0, g_dir))
 
-        ox, oz = I.X_CRANKCASE_REAR + 54.0, +90.0
+        ox, oz = getattr(I, "OIL_RELIEF_X", I.X_CRANKCASE_REAR + 54.0), +90.0
         pieces.append(_cone_y(ox, oz, side * 80.0, side * 134.0, 48.0, 42.0))
 
         if hasattr(I, "OIL_FILLER_BOSS_PROFILE"):
@@ -1479,7 +1479,7 @@ def _build_precision_bores(
         g_dir = bd.Vector(0.0, -math.cos(math.radians(28.0)), math.sin(math.radians(28.0))).normalized()
         p_g0 = bd.Vector(-78.0, -34.0, +10.0)
         holes.append(C.cyl_along(p_g0, p_g0 + g_dir * 86.0, 11.0))
-        ox, oz = I.X_CRANKCASE_REAR + 54.0, +90.0
+        ox, oz = getattr(I, "OIL_RELIEF_X", I.X_CRANKCASE_REAR + 54.0), +90.0
         primary.append(C.fuse_all([
             _cyl_y(ox, oz, -94.0, -142.0, 26.0),
             _cyl_y(ox, oz, -126.0, -142.0, 31.0),
@@ -2222,7 +2222,7 @@ HALF_DATUMS = (
     "ALT_LINK_BOSS", "ALT_PADS", "ALT_PAD_BOLT_XS", "ALT_PAD_BOLT_Y", "ALT_PAD_Y_OUTER", "CENTER_MAINS", "CLOSED_BELLY_BOLT_XZS", "CYLINDERS",
     "DYNAFOCAL_BARREL_AFT", "DYNAFOCAL_BARREL_FWD", "DYNAFOCAL_BORE_LAND",
     "DYNAFOCAL_COUNTERBORE", "FILLER", "FRONT_MAIN_CLAMP_BOLT_XZS", "IDLER_GEAR_CENTERS_YZ",
-    "NOSE_SLOPE_BOLT_XZS", "OIL_FILLER_AXIS", "OIL_FILLER_BOSS_PROFILE", "OIL_FILLER_BOSS_XYZ",
+    "NOSE_SLOPE_BOLT_XZS", "OIL_FILLER_AXIS", "OIL_FILLER_BOSS_PROFILE", "OIL_FILLER_BOSS_XYZ", "OIL_RELIEF_X",
     "REAR_CASTING_BOLT_CLEARANCE", "SKIRT_BOSSES", "STARTER_PAD_BOLTS", "STARTER_PAD_TILT_DEG", "STARTER_PAD_X_RANGE", "STARTER_PAD_Y_RANGE",
     "STARTER_PAD_Z_INNER", "SUMP_BAY_SPLIT_BOLT_XS", "SUMP_CASE_BOLTS", "SUMP_CASE_BOLT_XY", "SUMP_FLANGE_HALF_WIDTH_Y",
     "SUMP_FLANGE_INNER_HALF_Y", "SUMP_FLANGE_X_MAX", "SUMP_FLANGE_Z", "TAPPET_BOSS_DX", "TAPPET_BOSS_Z", "THRU_STUD_BULKHEAD_XS", "THRU_STUD_Z", "TOP_SPINE_BOLT_XS", "WIDE_DECK_STUD_PATTERN",

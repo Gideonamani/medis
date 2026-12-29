@@ -14,15 +14,17 @@ clip start from a consistent valve train. Positions are engine metres, angles cr
 
 from __future__ import annotations
 
+import functools
 import json
 import math
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
+from dataclasses import replace
 
 import h2ad_valvetrain_motion
 import valvetrain_motion as VM
 from core.engine_registry import engine
 from core.part_motion import SIDED, PartMotion
-from core.running_gear import BeltDrive, RunningGear
+from core.running_gear import BeltDrive, RunningGear, SideShaft
 from engines.lycoming_io320_b1a import interfaces as I
 from engines.lycoming_io320_b1a.spec import S
 from engines.lycoming_io320_b1a.subassemblies.gear_train import GEAR_TRAIN
@@ -53,25 +55,58 @@ PARALLEL_VALVE = RunningGear(
     },
     rest_crank_deg=REST_CRANK_DEG,
 )
-# An engine's `running_gear` (engines/<engine>/engine.json) -> what turns in it. Each engine states its own: one that
-# joins a family with another stroke or gear needs another entry here, and does not inherit its family's.
-GEAR: dict[str, RunningGear] = {
-    "parallel_valve": PARALLEL_VALVE,
-    # The 76 series: camshaft off the pump gear, rockers on studs. The alternator is the D2J's, in the same place.
-    "76_series": RunningGear(
+
+
+def _parallel_valve(engine_id: str) -> RunningGear:
+    """A four-cylinder engine of the family: the shared gears and cam, with its own cylinders, rods and heads."""
+    from families.lycoming_parallel_valve.variants import variant
+
+    v = variant(engine_id)
+    if v.interfaces.CYLINDERS == I.CYLINDERS and v.spec.conrod_length == S.conrod_length:
+        return PARALLEL_VALVE
+    return replace(PARALLEL_VALVE, cylinders=v.interfaces.CYLINDERS, conrod_length=v.spec.conrod_length,
+                   valve_train=VM.ShaftRockerTrain(v.interfaces))
+
+
+def _wide_deck_six(engine_id: str) -> RunningGear:
+    """A wide-deck six: its own gear train, roller tappets, and a propeller governor standing across the nose. Built at 0 degrees."""
+    from accessories.prestolite_alx8521 import geometry as alternator
+    from families.lycoming_parallel_valve import oil_pump_78528 as pump, six_case
+    from families.lycoming_parallel_valve.variants import variant
+    from families.lycoming_parallel_valve.wide_deck import six_gear_train, six_starter_ring
+    from families.lycoming_parallel_valve.wide_deck.roller_tappet import RollerCam
+
+    v = variant(engine_id)
+    i = v.interfaces
+    y, z = i.ALTERNATOR_YZ
+    return RunningGear(
+        cylinders=i.CYLINDERS, conrod_length=v.spec.conrod_length, gears=six_gear_train.gear_train(i.CRANK_ROTATION_SIGN),
+        valve_train=VM.ShaftRockerTrain(i, RollerCam(i), 0.0), rest_crank_deg=0.0,
+        belts={"alternator": BeltDrive((0.0, y / 1000.0, z / 1000.0), six_starter_ring.groove_radius(alternator.BELT_TOP) / alternator.BELT_R)},
+        side={"governor": SideShaft((six_case.GOV_X / 1000.0, 0.0, six_case.GOV_Z / 1000.0), (0.0, 1.0, 0.0), "gov_idler"),
+              "oil_pump": SideShaft((0.0, *(c / 1000.0 for c in pump.DRIVEN_BORE_YZ)), (1.0, 0.0, 0.0), "crank", -1.0)})
+
+
+def _76_series(_engine_id: str) -> RunningGear:
+    """The 76 series: camshaft off the pump gear, rockers on studs. The alternator is the D2J's, in the same place."""
+    return RunningGear(
         cylinders=H2AD.CYLINDERS, conrod_length=H2AD_S.conrod_length, gears=H2AD.GEAR_TRAIN,
         valve_train=h2ad_valvetrain_motion,
-        belts={"alternator": BeltDrive((0.0, *(v / 1000.0 for v in H2AD.ALTERNATOR_CENTER_YZ)), 3.0)}, rest_crank_deg=H2AD.REST_CRANK_DEG),
-}
+        belts={"alternator": BeltDrive((0.0, *(v / 1000.0 for v in H2AD.ALTERNATOR_CENTER_YZ)), 3.0)}, rest_crank_deg=H2AD.REST_CRANK_DEG)
 
 
+# An engine's `running_gear` (engines/<engine>/engine.json) -> how to make what turns in it, from the engine's own numbers: one that joins a
+# family with another stroke, rod or head never runs on its family's.
+GEAR: dict[str, Callable[[str], RunningGear]] = {"parallel_valve": _parallel_valve, "wide_deck_six": _wide_deck_six, "76_series": _76_series}
+
+
+@functools.cache
 def running_gear(engine_id: str) -> RunningGear:
     """What `engine_id` (its folder under engines/) runs on."""
     kind = engine(engine_id).record["running_gear"]
-    try:
-        return GEAR[kind]
-    except KeyError:
-        raise KeyError(f"{engine_id} has no running gear {kind!r}: add it to GEAR in scripts/engine_motion.py") from None
+    if kind not in GEAR:
+        raise KeyError(f"{engine_id} has no running gear {kind!r}: add it to GEAR in scripts/engine_motion.py")
+    return GEAR[kind](engine_id)
 
 
 def crankpin_and_rod_state(run: RunningGear, cyl_no: int, crank_deg: float) -> tuple[float, float, float, float]:
@@ -96,6 +131,10 @@ def pose(run: RunningGear, m: PartMotion, t0: Vec, r0: Quat, crank_deg: float) -
         return qrot(q, t0), qmul(q, r0)
     if m.kind == "cam":  # the gears between crank and camshaft give its direction
         return t0, qmul(q_axis_x(run.cam_speed * turned), r0)
+    if m.kind == "gear" and m.unit in run.side:
+        shaft = run.side[m.unit]
+        half = math.radians(run.gears.angle(shaft.driver, turned) * shaft.ratio) / 2.0
+        return t0, qmul((*(math.sin(half) * c for c in shaft.axis), math.cos(half)), r0)
     if m.kind == "gear":
         return t0, qmul(q_axis_x(run.gears.angle(m.unit, turned)), r0)
     if m.kind == "belt":

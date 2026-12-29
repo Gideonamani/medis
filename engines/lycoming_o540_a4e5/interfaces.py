@@ -34,3 +34,4 @@ CRANKSHAFT_LABEL = "o540_a4e5_crankshaft_13E47622"  # PC-515-A4E5 Fig. 5
 CRANK_FORGING_LABEL = "crankshaft_forging_13E47622"
 CONROD_PART_NUMBER = "LW-11750-S"  # PC-515-A4E5 Fig. 9
 MAGNETOS = ("6351", "6351")  # PC-515-A4E5 Fig. 21; 60297-43 says S6LN-21 (dossier 01, open point 5)
+ALTERNATOR_YZ = (-125.025, -168.631)  # derived: where the belt's length holds it (`subassemblies/fittings.alternator_pose`, which the front check compares)

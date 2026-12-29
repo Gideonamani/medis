@@ -66,7 +66,8 @@ Two mistakes the checks caught, worth knowing for the next casting:
 
 - The bevel gears' tooth count, and the camshaft gear's own size, which no figure draws.
 - The gage's reach and its marks.
-- The rest of the seam's bolts (Fig. 7) and the governor itself, which the aircraft's maker chooses.
+
+The rest of the seam's bolts (Fig. 7) and the governor are built: [dossier 16](16_small_parts_and_whole_engine.md).
 
 ## Takeaway
 

@@ -64,6 +64,25 @@ Oil sump `LW-13901`, carburetor MA-4-5 (10-4404-1), intake pipes `70485` with th
 5. Whether the standard-flange case is a different length or height. Part numbers cannot say.
 6. ~~Piper's service manual 753-516 and parts catalogue~~ In Drive and registered, 28 December 2026 (`piper-753-516`, `piper-752-464`), with first photographs. What the installation still needs is in [its groundwork checklist](02_comanche_installation_groundwork.md).
 
+## Seen in the owner's photographs, 29 December 2026
+
+Private photographs, described here and not published.
+
+**The B-4 governor.** A dealer (baspartsales.com, "B-4 Lycoming O-540-A1D5 Hartzell Propeller Governor Assembly") sells one for this engine by name, which agrees with the type certificate sheet. Its picture and one of an overhauled unit show:
+
+- a body of three blocks one on another, with green gaskets between them;
+- the head at right angles to the drive, not in line with it as on the PCU5000;
+- a round mount for the control plate on a coarse thread;
+- the relief valve under a hexagon plug, and a splined drive shaft.
+
+So it is another body from the A4E5's governor and needs its own model. Its sizes are still open: one square-on photograph beside a ruler would do.
+
+**The narrow flange.** Two pictures of a cylinder's base and its loose hold-down plate `69531` show:
+
+- a thin flange with eight holes, four large and four small, against the wide deck's thick one;
+- a curved plate with two large and two small holes, its inner edge bevelled and notched in the middle;
+- 12-point nuts.
+
 ## Design reflection
 
 The A4E5 was first matched to the Comanche through a sister engine's row (A4B5). The application table had the right engine in its own row all along. **For the next installation: start from the aircraft's row in the application table, then choose the engine.**

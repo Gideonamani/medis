@@ -173,4 +173,5 @@ def idler_shaft() -> list[bd.Shape]:
 
 
 def governor_drive() -> list[bd.Shape]:
-    return with_role([driven_gear(), *idler(), *idler_shaft()], "governor")
+    """All of it sits inside the case's left half and stays there when the governor comes off."""
+    return with_role([driven_gear(), *idler(), *idler_shaft()], "crankcase_half", "left")

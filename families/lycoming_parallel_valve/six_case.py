@@ -45,6 +45,7 @@ GEAR_ROOM = ((-99.0, -43.5), 57.5, (48.0, 100.0))  # x range, depth from the par
 IDLER_POCKET = ((-99.0, -81.0), 47.5)              # room round the idler's spur gear: x range, diameter
 CAM_GEAR_ROOM, CAM_GEAR_ROOM_R = (-101.5, -86.0), 44.4   # round the camshaft's front gear, in both halves
 CAM_DOME = ((-146.0, 24.0), (-128.0, 38.0), (-110.0, 48.5), (-94.5, 51.8), (-80.0, 48.0), (-66.0, 36.0), (-54.0, 20.0), (-47.0, 2.0))   # its smooth outside: x, radius
+CAM_REAR_GEAR_ROOM_R = 46.0                         # the gear's teeth reach 44.2 mm
 CAM_LOBE_ROOM_D = 48.0                             # the lobes reach 21.2 mm from the camshaft's middle
 GOV_SHAFT_D = 25.4                                 # the driven gear's journal
 IDLER_SHAFT_D, IDLER_SHAFT_HEAD_D, IDLER_SHAFT_X = 12.7, 17.4, (-111.0, -67.0, -34.5)  # rear end, shoulder, front end
@@ -82,11 +83,12 @@ IDLER_ROOM_D = 91.2             # the idler's front row turns past the boss, clo
 # photograph 01, good to 3 mm; from there it narrows forward. How far forward, and its wall, are `illustrative`.
 BLISTER_MOUTH = ((98.0, 60.0), (113.0, 48.0), (126.0, 35.0), (133.0, 16.0), (133.0, -7.0), (125.0, -24.0), (112.0, -34.0), (98.0, -46.0))
 BLISTER_X, BLISTER_WALL = (-13.7, 8.0), 6.0
+CYLINDER_FLANGE_X = 76.5                           # room for half a cylinder's flange, along the case
 
 WEB_PAST_PIN = 35.9  # how far a crankshaft web reaches past its crankpin's centre
 
 # --- dipstick pad: right half, behind cylinder 5 ---
-DIP_BEHIND_CYL, DIP_Z, DIP_ANGLE = 107.6, -113.5, 35.0   # it faces outward and up by this angle
+DIP_BEHIND_CYL, DIP_Z, DIP_ANGLE = 109.2, -113.5, 35.0   # it faces outward and up by this angle
 DIP_Y = 141.0
 DIP_STUD_R, DIP_BORE = 32.0, 34.0
 DIP_STUD_D, DIP_STUD_LENGTH = 4.83, 25.4                 # No. 10-32, 1 in long (documented, Fig. 3 item 8)
@@ -178,21 +180,23 @@ def governor_cover_parts() -> list[bd.Shape]:
     return [governor_gasket(), styled(single_solid(cover, "governor cover"), "72378_Governor_Drive_Cover", "#9aa1a6"), *governor_fasteners(seat)]
 
 
-def _cam_dome(side: int, bay_x: float) -> bd.Solid:
+def _cam_dome(datums, side: int, bay_x: float) -> bd.Solid:
     """The smooth swelling over the camshaft's front gear, on this half (photographs 04 and 18). Its rear end lies over the first
-    crank bay, which ends at `bay_x`: there it leaves the camshaft's lobes their room."""
+    crank bay, which ends at `bay_x`: there it leaves the camshaft's lobes their room, and the front tappets theirs."""
     skin = bd.Edge.make_spline([bd.Vector(x, side * r, 0.0) for x, r in CAM_DOME])
     (x0, r0), (x1, r1) = CAM_DOME[0], CAM_DOME[-1]
     rest = bd.Wire.make_polygon([(x1, side * r1, 0.0), (x1, 0.0, 0.0), (x0, 0.0, 0.0), (x0, side * r0, 0.0)], close=False)
     dome = bd.Solid.revolve(bd.Face(bd.Wire([skin, *rest.edges()])), 360.0, bd.Axis.X).moved(bd.Location((0.0, *CAM_YZ)))
     half = dome.intersect(_box((x0 - 1.0, x1 + 1.0), (0.0, side * 60.0), (0.0, 200.0))).solid()
-    return single_solid(half.cut(C.cyl_x(x0 - 1.0, bay_x, CAM_LOBE_ROOM_D, y=CAM_YZ[0], z=CAM_YZ[1])), "camshaft gear's dome")
+    guides = [g for index in (0, 1) if (g := datums.tappet_guide(1 if side < 0 else 2, index)).point(0.0)[0] > x0 - S.tappet_foot_dia]
+    tappets = [C.cyl_along(g.point(0.0), g.point(80.0), S.tappet_bore_id) for g in guides]
+    return single_solid(half.cut(C.cyl_x(x0 - 1.0, bay_x, CAM_LOBE_ROOM_D, y=CAM_YZ[0], z=CAM_YZ[1]), *tappets), "camshaft gear's dome")
 
 
-def _cam_gear_cuts() -> list[bd.Solid]:
-    """The gear's room, and the camshaft's bore opened again through the dome."""
+def _cam_gear_cuts(rear_wall: float) -> list[bd.Solid]:
+    """The front gear's room, the camshaft's bore opened again through the dome, and room for the rear gear under the top of the case."""
     (x0, x1), (y, z) = CAM_GEAR_ROOM, CAM_YZ
-    return [C.cyl_x(x0, x1, 2.0 * CAM_GEAR_ROOM_R, y=y, z=z), C.cyl_x(CAM_DOME[0][0] - 2.0, x0 + 1.0, S.camshaft_case_bore, y=y, z=z)]
+    return [C.cyl_x(rear_wall - 9.0, rear_wall, 2.0 * CAM_REAR_GEAR_ROOM_R, y=y, z=z), C.cyl_x(x0, x1, 2.0 * CAM_GEAR_ROOM_R, y=y, z=z), C.cyl_x(CAM_DOME[0][0] - 2.0, x0 + 1.0, S.camshaft_case_bore, y=y, z=z)]
 
 
 # --- the flat side pads, the ridge --------------------------------------------------------------------------------
@@ -380,8 +384,10 @@ def dress(v: crankcase.Variant, half: bd.Solid, side: int) -> bd.Solid:
     bosses, bores = _magneto_bosses(datums, side)
     pads, threads = _drain_pads(datums, side)
     metal += pads
-    for piece in [*add, *metal, skin, _cam_dome(side, datums.X_FRONT_MAIN_END + 2.5)]:
+    for piece in [*add, *metal, skin, _cam_dome(datums, side, datums.X_FRONT_MAIN_END + 2.5)]:
         body = single_solid(body.fuse(piece), "case half with the six's pads")
     body = single_solid(body.cut(room).fuse(*bosses), "case half with its magneto bosses")
-    cuts += pockets + bores + _cam_gear_cuts() + threads + _belly_threads(datums) + _spot_faces(datums, side)
+    flange = datums.CYLINDERS[5 if side < 0 else 6].x - CYLINDER_FLANGE_X     # the rear cylinder's flange, whose edge comes over the magneto gear's swelling
+    cuts.append(_box((flange, flange + 20.0), (side * 108.0, side * 125.0), (-60.0, 60.0)))
+    cuts += pockets + bores + _cam_gear_cuts(datums.X_REAR_WALL) + threads + _belly_threads(datums) + _spot_faces(datums, side)
     return single_solid(body.cut(*cuts, *_side_pad_cuts(side), *_ridge_cuts(side)), "case half with the six's openings")

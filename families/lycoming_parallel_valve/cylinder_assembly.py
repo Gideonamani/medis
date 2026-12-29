@@ -262,16 +262,16 @@ BASELINE_INTAKE = IntakePort()
 WIDE_INTAKE = IntakePort(31.0, 20.7, 23.02, 23.0, True)
 
 
-PRIMER_BOSS_D, PRIMER_HOLE_D, PRIMER_DEPTH = 15.0, 10.3, 15.0
+PRIMER_BOSS_D, PRIMER_BOSS_L, PRIMER_HOLE_D, PRIMER_DEPTH = 15.0, 19.0, 10.3, 15.0
 
 
 def primer_connector():
     """Local face of the primer nozzle's boss under the head, and the way it points.
 
-    Placed from PC-515-A4E5 Fig. 20, which draws each nozzle outboard of the intake pipe's end and on the side away from the cylinder's
-    middle: `reconstructed`, moved out to clear the pipe's flange."""
+    Placed from PC-515-A4E5 Fig. 20, which draws each nozzle beside the intake pipe's end, on the side away from the cylinder's
+    middle: `reconstructed`, where it clears the pipe's flange and the oil drain, on a web from the port's pad."""
     seat, down = intake_connector()
-    return bd.Vector(seat.X - 14.0, -76.0, seat.Z + 34.0), down
+    return bd.Vector(seat.X - 41.0, -76.0, seat.Z - 14.0), down
 
 
 def _port_pad(x, start, thickness, port=BASELINE_INTAKE):
@@ -461,7 +461,10 @@ def _head(layout=BASELINE_ROCKER_BOX, head_lift=0.0, port=BASELINE_INTAKE):
 
     if port.primer:
         face, down = primer_connector()
-        head = head.fuse(_between(PRIMER_BOSS_D / 2, face - down * 24.0, face)) - _between(PRIMER_HOLE_D / 2, face - down * PRIMER_DEPTH, face + down)
+        boss = _between(PRIMER_BOSS_D / 2, face - down * PRIMER_BOSS_L, face)
+        pad = bd.Vector(_port_endpoints(VALVE_X[0])[1])
+        web = bd.Pos((face.X + pad.X - 20.0) / 2, face.Y + PRIMER_BOSS_L / 2 + 0.5, face.Z + 1.0) * bd.Box(pad.X - 20.0 - face.X, PRIMER_BOSS_L - 5.0, 9.0)
+        head = head.fuse(boss.fuse(web.solid())) - _between(PRIMER_HOLE_D / 2, face - down * PRIMER_DEPTH, face + down)
 
     for side in (-1, 1):
         boss, recess, hole = _plug_seat(side)

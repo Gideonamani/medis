@@ -165,29 +165,24 @@ class _LocalValve:
 
 
 @functools.cache
-def _local_valve(index: int) -> _LocalValve:
+def _local_valve(index: int, head_lift: float = 0.0) -> _LocalValve:
+    """`head_lift`: how far the engine's heads stand out past the family's (`CylinderStation.head_lift`), with all they carry."""
     x = CA.VALVE_X[index]
-    first, last = CA._shroud_endpoints(x, LAYOUT)
+    first, last = CA._shroud_endpoints(x, LAYOUT, head_lift)
     axis = _unit(_sub(last, first))
-    rocker_ball = _add(tuple(last), _mul(axis, 0.25))  # the ball offset _rocker_gear gives the raised layouts
-    case = CA._review_rod_case_ball(x, 1, REST_CRANK_DEG)  # cylinder 1 is on its base circle at the rest angle
-    case_ball = (case.X, case.Y, case.Z)
+    out = (0.0, 0.0, head_lift)
+    rocker_ball = _add(_add(tuple(last), _mul(axis, 0.25)), out)  # the ball offset _rocker_gear gives the raised layouts
+    case = CA._review_rod_case_ball(x, 1, REST_CRANK_DEG, head_lift)  # cylinder 1 is on its base circle at the rest angle
+    case_ball = _add((case.X, case.Y, case.Z), out)
     exhaust = index == 1
-    toe = (x, CA.VALVE_Y, LAYOUT.valve_tip + (CA.EXHAUST_CAP_HEIGHT if exhaust else 0.0))
-    return _LocalValve(x, (x, CA.SHAFT_Y, LAYOUT.shaft_z), rocker_ball, toe, case_ball,
+    toe = _add((x, CA.VALVE_Y, LAYOUT.valve_tip + (CA.EXHAUST_CAP_HEIGHT if exhaust else 0.0)), out)
+    return _LocalValve(x, _add((x, CA.SHAFT_Y, LAYOUT.shaft_z), out), rocker_ball, toe, case_ball,
                        _len(_sub(rocker_ball, case_ball)))
 
 
 def cam_rotation_deg(crank_deg: float) -> float:
     """Camshaft turn (deg about engine +X) at a crank angle: the rotation the CAD lobes are built with."""
     return CS.cam_rotation_deg(crank_deg)
-
-
-def guide_index(cyl: int, side: str) -> int:
-    """Index into TAPPET_BOSS_DX (0 forward, 1 aft) of the tappet that works `side` of `cyl`."""
-    st = I.CYLINDERS[cyl]
-    x = CA.VALVE_X[SIDES.index(side)]
-    return min(range(len(I.TAPPET_BOSS_DX)), key=lambda i: abs(I.TAPPET_BOSS_DX[i] + st.bank_sign * x))
 
 
 def tappet_lift(cyl: int, guide: int, crank_deg: float) -> float:
@@ -201,9 +196,9 @@ def _rotate_x(p: Vec, about: Vec, angle: float) -> Vec:
     return (p[0], about[1] + c * y - s * z, about[2] + s * y + c * z)
 
 
-def rocker_angle(index: int, lift: float) -> float:
+def rocker_angle(index: int, lift: float, head_lift: float = 0.0) -> float:
     """Rocker turn (rad, about local +X) that keeps the pushrod at its length for a tappet lift (mm)."""
-    v = _local_valve(index)
+    v = _local_valve(index, head_lift)
     case = _add(v.case_ball, (0.0, 0.0, lift))  # the guide axis is local +Z (the tappet's own)
 
     def err(a: float) -> float:
@@ -256,14 +251,14 @@ def _pad_profile(index: int) -> tuple[tuple[tuple[float, float], ...], float]:
     return tuple(pts), stem + (1.6 if exhaust else 0.0)
 
 
-def valve_lift(index: int, lift: float) -> float:
+def valve_lift(index: int, lift: float, head_lift: float = 0.0) -> float:
     """Valve opening (mm, toward the piston) for a tappet lift.
 
     The rocker's flat toe tilts as it turns, so the lowest point of the toe over the valve tip (or the exhaust
     rotator cap) pushes the valve: the valve sits where the toe just touches it, never inside it.
     """
     pts, tip_r = _pad_profile(index)
-    angle = rocker_angle(index, lift)
+    angle = rocker_angle(index, lift, head_lift)
     shaft = (CA.SHAFT_Y, LAYOUT.shaft_z)
     c, s_ = math.cos(angle), math.sin(angle)
     lowest = math.inf
@@ -297,57 +292,74 @@ class ValvePose:
     rocker_ball: Vec
 
 
-@functools.lru_cache(maxsize=4096)
-def valve_pose(cyl: int, side: str, crank_deg: float) -> ValvePose:
-    st = I.CYLINDERS[cyl]
-    index = SIDES.index(side)
-    v = _local_valve(index)
-    gi = guide_index(cyl, side)
-    guide = I.tappet_guide(cyl, gi)
-    lift = tappet_lift(cyl, gi, crank_deg)
-    rest_lift = tappet_lift(cyl, gi, REST_CRANK_DEG)
-    tappet = Rigid(shift=_mul(guide.direction, lift - rest_lift))
+class ShaftRockerTrain:
+    """The valve train of one engine of the family: its own cylinders and heads, its cam, and the angle its CAD is built at.
 
-    angle = rocker_angle(index, lift)
-    shaft_w = _to_world(st, v.shaft)
-    axis_w = _dir_to_world(st, (1.0, 0.0, 0.0))
-    rocker = Rigid(q=quat_axis(axis_w, angle), pivot=shaft_w)
+    `interfaces` gives `CYLINDERS`, `TAPPET_BOSS_DX` and `tappet_guide`; `cam.tappet_lift(cylinder, guide, crank_deg)` the lift off the
+    base circle. The module's own functions below are the family's reference engine."""
 
-    case0 = _to_world(st, v.case_ball)
-    ball0 = _to_world(st, v.rocker_ball)
-    case1 = _add(case0, _mul(guide.direction, lift))
-    ball1 = rocker.point(ball0)
-    q_rod = quat_between(_unit(_sub(ball0, case0)), _unit(_sub(ball1, case1)))
-    pushrod = Rigid(q=q_rod, pivot=case0, shift=_sub(case1, case0))
+    def __init__(self, interfaces=I, cam=None, rest_crank_deg: float = REST_CRANK_DEG):
+        self.I, self.rest = interfaces, rest_crank_deg
+        self.lift = tappet_lift if cam is None else cam.tappet_lift
+        self.valve_pose = functools.lru_cache(maxsize=8192)(self._valve_pose)
 
-    opening = valve_lift(index, lift)
-    valve = Rigid(shift=_dir_to_world(st, (0.0, 0.0, -opening)))
-    return ValvePose(lift, opening, math.degrees(angle), tappet, pushrod, rocker, valve, case1, ball1)
+    def guide_index(self, cyl: int, side: str) -> int:
+        """Index into TAPPET_BOSS_DX (0 forward, 1 aft) of the tappet that works `side` of `cyl`."""
+        dx, x = self.I.TAPPET_BOSS_DX, self.I.CYLINDERS[cyl].bank_sign * CA.VALVE_X[SIDES.index(side)]
+        return min(range(len(dx)), key=lambda i: abs(dx[i] + x))
+
+    def _valve_pose(self, cyl: int, side: str, crank_deg: float) -> ValvePose:
+        st = self.I.CYLINDERS[cyl]
+        index = SIDES.index(side)
+        v = _local_valve(index, st.head_lift)
+        gi = self.guide_index(cyl, side)
+        guide = self.I.tappet_guide(cyl, gi)
+        lift = self.lift(cyl, gi, crank_deg)
+        rest_lift = self.lift(cyl, gi, self.rest)
+        tappet = Rigid(shift=_mul(guide.direction, lift - rest_lift))
+
+        angle = rocker_angle(index, lift, st.head_lift)
+        shaft_w = _to_world(st, v.shaft)
+        axis_w = _dir_to_world(st, (1.0, 0.0, 0.0))
+        rocker = Rigid(q=quat_axis(axis_w, angle), pivot=shaft_w)
+
+        case0 = _to_world(st, v.case_ball)
+        ball0 = _to_world(st, v.rocker_ball)
+        case1 = _add(case0, _mul(guide.direction, lift))
+        ball1 = rocker.point(ball0)
+        q_rod = quat_between(_unit(_sub(ball0, case0)), _unit(_sub(ball1, case1)))
+        pushrod = Rigid(q=q_rod, pivot=case0, shift=_sub(case1, case0))
+
+        opening = valve_lift(index, lift, st.head_lift)
+        valve = Rigid(shift=_dir_to_world(st, (0.0, 0.0, -opening)))
+        return ValvePose(lift, opening, math.degrees(angle), tappet, pushrod, rocker, valve, case1, ball1)
+
+    def spring_seat(self, cyl: int, side: str) -> Vec:
+        """Where the springs of a valve stand on their lower seat, on the valve axis (engine mm)."""
+        st = self.I.CYLINDERS[cyl]
+        return _to_world(st, (CA.VALVE_X[SIDES.index(side)], CA.VALVE_Y, CA.SPRING_SEAT_Z + st.head_lift))
+
+    def spring_axis(self, cyl: int) -> Vec:
+        """Unit vector from the spring seat toward the retainer (engine frame)."""
+        return _dir_to_world(self.I.CYLINDERS[cyl], (0.0, 0.0, 1.0))
+
+    def spring_scale(self, cyl: int, side: str, crank_deg: float) -> float:
+        """Length of the springs at a crank angle over their length with the valve closed.
+
+        The retainer sits 5 mm under the valve tip (`cylinder_assembly._valve_hardware`) and moves with the valve, so
+        the span from the lower seat to it shortens by exactly the valve opening.
+        """
+        span = LAYOUT.valve_tip - 5.0 - CA.SPRING_SEAT_Z
+        return 1.0 - self.valve_pose(cyl, side, float(crank_deg)).valve_lift / span
+
+    def node_motion(self, role: str, cyl: int, side: str, crank_deg: float) -> Rigid:
+        """Rigid motion of a part (`role` is one of ROLES) from its CAD pose to its pose at `crank_deg`."""
+        return getattr(self.valve_pose(cyl, side, float(crank_deg)), role)
 
 
-def spring_seat(cyl: int, side: str) -> Vec:
-    """Where the springs of a valve stand on their lower seat, on the valve axis (engine mm)."""
-    return _to_world(I.CYLINDERS[cyl], (_local_valve(SIDES.index(side)).x, CA.VALVE_Y, CA.SPRING_SEAT_Z))
-
-
-def spring_axis(cyl: int) -> Vec:
-    """Unit vector from the spring seat toward the retainer (engine frame)."""
-    return _dir_to_world(I.CYLINDERS[cyl], (0.0, 0.0, 1.0))
-
-
-def spring_scale(cyl: int, side: str, crank_deg: float) -> float:
-    """Length of the springs at a crank angle over their length with the valve closed.
-
-    The retainer sits 5 mm under the valve tip (`cylinder_assembly._valve_hardware`) and moves with the valve, so
-    the span from the lower seat to it shortens by exactly the valve opening.
-    """
-    span = LAYOUT.valve_tip - 5.0 - CA.SPRING_SEAT_Z
-    return 1.0 - valve_pose(cyl, side, float(crank_deg)).valve_lift / span
-
-
-def node_motion(role: str, cyl: int, side: str, crank_deg: float) -> Rigid:
-    """Rigid motion of a part (`role` is one of ROLES) from its CAD pose to its pose at `crank_deg`."""
-    return getattr(valve_pose(cyl, side, float(crank_deg)), role)
+REFERENCE = ShaftRockerTrain()
+guide_index, valve_pose = REFERENCE.guide_index, REFERENCE.valve_pose
+spring_seat, spring_axis, spring_scale, node_motion = REFERENCE.spring_seat, REFERENCE.spring_axis, REFERENCE.spring_scale, REFERENCE.node_motion
 
 
 if __name__ == "__main__":

@@ -82,6 +82,7 @@ ALT_PADS = (CasePad(-16.4, -133.6, (-73.45, -98.85), 41.0, 28.0, 25.0, -72.0), C
 ALT_LINK_BOSS = LinkBoss(-50.0, -80.0, -26.0)
 
 X_CRANKCASE_REAR = X_CYL6 - REAR_FACE_BEHIND_LAST
+OIL_RELIEF_X = X_CRANKCASE_REAR + 76.0  # reconstructed: the relief valve's boss stands clear ahead of the mount pad (PC-515-A4E5 Fig. 4)
 X_REAR_WALL = FOUR.X_CRANKCASE_REAR - PITCH  # where a four's rear face would be, which the bosses round the bearing are placed from
 SUMP_FLANGE_X_MIN = X_CRANKCASE_REAR
 

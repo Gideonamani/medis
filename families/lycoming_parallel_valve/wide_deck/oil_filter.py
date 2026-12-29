@@ -13,7 +13,6 @@ from types import ModuleType
 
 import build123d as bd
 
-from accessories.champion_oil_filter import geometry as champion
 from core import castings as C, materials as M
 from core.cast_part import CastPart, inset
 from core.part_roles import with_role
@@ -93,8 +92,8 @@ def _fasteners(k: CastPart, H: ModuleType) -> list[tuple[bd.Shape, str, str]]:
     return out
 
 
-def oil_filter_parts(face_x: float, H: ModuleType, filter_number: str) -> list[bd.Shape]:
-    """The base with its gasket, valve, screws and the filter `filter_number`, on the housing whose joint face is at `face_x`."""
+def oil_filter_parts(face_x: float, H: ModuleType, filter_parts: list[tuple[str, bd.Shape, str]]) -> list[bd.Shape]:
+    """The base with its gasket, valve, screws and the engine's filter (name, shape and colour of each part, standing on z = 0), on the housing whose joint face is at `face_x`."""
     k, d = CastPart.rear(face_x), H.FILTER_DEPTH
     gasket = k.block(H.FILTER_PAD, d + 0.02, d + GASKET_T - 0.02, corner=5.0, edge=0.0)
     gasket = C.cut_all(gasket, [*(k.bar(yz, d - 1, d + 2, 13.2) for yz in H.FILTER_PORTS_YZ), *(k.bar(yz, d - 1, d + 2, 7.1) for yz in H.FILTER_SCREWS_YZ)])
@@ -103,7 +102,7 @@ def oil_filter_parts(face_x: float, H: ModuleType, filter_number: str) -> list[b
     parts = [M.style(s, label, finish) for s, label, finish in out]
     parts[0].color, parts[1].color = bd.Color(HW.GASKET_TAN), bd.Color("#404440")      # the base is painted dark in the photograph
     seat = bd.Location(bd.Plane(k.point((*AXIS_YZ, d + GASKET_T + DECK + 0.02)), x_dir=(0, 1, 0), z_dir=AFT)) * bd.Rot(Y=-90) * bd.Rot(X=180)     # its label up
-    for name, shape, color in champion.build_filter_parts(filter_number):
+    for name, shape, color in filter_parts:
         moved = shape.moved(seat)
         moved.label, moved.color = f"LW-13215_{name}", bd.Color(color)
         parts.append(moved)
