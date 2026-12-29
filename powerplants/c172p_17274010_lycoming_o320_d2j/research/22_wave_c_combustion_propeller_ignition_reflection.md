@@ -27,3 +27,10 @@
 
 - All three planned C172P motion-upgrade waves (**Wave A** PR #633, **Wave B** PR #636, **Wave C** #637) are now complete and verified on the real 1,595-part C172P GLB in live WebGL.
 - Full from-scratch pinned `build123d` CAD rebake and published Preview Lab release artifact update will run via standard CI/preview-bake automation after PR merge (Principle 8).
+
+## Corrected in review (29 December 2026)
+
+- **Ignition pulses.** Stages began at the spark, so each pulse travelled in the stage before its own and was dimmed for about 73 % of its trip. Each stage now begins as the pulse sets off.
+- **Loop start.** Charge volumes cut by the loop start shrank to nothing at 8 s and grew back from 0 s. They now keep their size across it.
+- **Four strokes at once.** The captions describe all four cylinders, so none is dimmed in `airflow-four-stroke`.
+- Rule: a stage-tagged cue must be showing in the stage that lights it. Measure the share of its showing time that is dimmed on the baked clip.

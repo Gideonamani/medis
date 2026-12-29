@@ -26,3 +26,8 @@
 
 - **Wave C** (next): piston-tracked deforming volumes in `airflow-four-stroke`, blade-locked helical tip vortices in `propeller-drive`, two-tone dual-magneto sparks in `ignition-and-spark`, and thermal-decay blowdown pulses in `exhaust-flow`.
 - Full from-scratch `build123d` CAD rebake and published Preview Lab release artifact update will run via standard CI/preview-bake automation after PR merge (Principle 8).
+
+## Corrected in review (29 December 2026)
+
+- **Oil pump shaft speed.** The first version spun the `61174` shaft once per 720 degrees as camshaft-driven. It is keyed into the crank gear's hub (`families/lycoming_parallel_valve/valvetrain/gear_train.py`), so `oil-flow` now keeps its operating track: two turns, at crank speed. Rule: before giving a part its own track, look for it in the gear train; an override silently wins over the right motion.
+- **Cabin-heat valve arm.** It opened in stage 1 and closed during stage 3, whose caption says it swings open. It now opens in that stage, and the carb-heat flapper waits for its own. Rule: check each moving part's angle at every stage's start and end against the caption.

@@ -806,6 +806,11 @@ class TestWebSystemFlows(unittest.TestCase):
         for route in flow["routes"]:
             cyl = int(route["label"].split()[2])
             self.assertAlmostEqual(route["t_end"], times[cyl])
+            # The pulse travels while its own cylinder's stage lights it.
+            starts = [s["progress"] / 100 * wsf.DURATION for s in flow["stages"]] + [wsf.DURATION]
+            (stage,) = route["stage_indices"]
+            self.assertGreaterEqual(route["t_start"], starts[stage])
+            self.assertLessEqual(route["t_end"], starts[stage + 1])
         for name, style, centre, t0, t1, radius in flow["glows"]:
             self.assertEqual(style, "spark")
             self.assertAlmostEqual(t0, times[int(name.split()[2])])
@@ -1251,7 +1256,7 @@ class TestWebSystemFlows(unittest.TestCase):
             self.assertGreater(sum(a * b for a, b in zip(qa, qb)), 0.0)
 
     def test_wave_b_oil_flow_runs_on_live_engine_with_pump_spin_and_cooler_gradient(self):
-        """Wave B oil-flow attaches live operating tracks, spins 61174 shaft, adds pump arcs, droplets, and stage tags."""
+        """Wave B oil-flow attaches live operating tracks (the 61174 shaft's too), adds pump arcs, droplets, and stage tags."""
         bake, lines = c172p_oil_fixture()
         idx = len(bake.doc["nodes"])
         bake.doc["nodes"].append({
@@ -1264,10 +1269,16 @@ class TestWebSystemFlows(unittest.TestCase):
         appended = bwm.Bake.for_existing_document(bake.doc, bake.binary, bake.parts)
         builder = wsf.SystemFlowBuilder(appended)
         crank_node = appended.names["Valvetrain__tachometer_drive_shaft_76121"]
+        pump_shaft = appended.names["AccHousing__61174_Oil_pump_drive_shaft"]
         fake_op = [(crank_node, "rotation", [0.0, 4.0, 8.0],
-                    [(0.0, 0.0, 0.0, 1.0), (1.0, 0.0, 0.0, 0.0), (0.0, 0.0, 0.0, -1.0)], "LINEAR")]
+                    [(0.0, 0.0, 0.0, 1.0), (1.0, 0.0, 0.0, 0.0), (0.0, 0.0, 0.0, -1.0)], "LINEAR"),
+                   (pump_shaft, "rotation", [0.0, 2.0, 4.0, 6.0, 8.0],
+                    [(0.0, 0.0, 0.0, 1.0), (1.0, 0.0, 0.0, 0.0), (0.0, 0.0, 0.0, -1.0), (-1.0, 0.0, 0.0, 0.0),
+                     (0.0, 0.0, 0.0, 1.0)], "LINEAR")]
         flow = wsf.c172p_oil_routes(appended, lines, base_tracks=fake_op)
         self.assertEqual(flow.get("degrees"), 720)
+        # Keyed to the crank gear, the pump shaft keeps its operating motion (two turns a cycle).
+        self.assertNotIn(pump_shaft, [t[0] for t in flow.get("extra_tracks", ())])
         builder.build_routed_flow(flow)
         builder.finalize_systems()
 
@@ -1345,7 +1356,19 @@ class TestWebSystemFlows(unittest.TestCase):
             "tachometer_cable": wsf.fillet_polyline([(-590.0, 0.0, 40.0), (-650.0, 0.0, 40.0), (-700.0, 40.0, -40.0), (-795.0, 40.0, -40.0)], 26.0),
         }
         builder.build_routed_flow(wsf.c172p_fuel_routes(appended, fuel_lines, fuel_anchors))
-        builder.build_routed_flow(wsf.c172p_environmental_routes(appended, env_cl))
+        env_flow = wsf.c172p_environmental_routes(appended, env_cl)
+        # Each part moves in the stage whose caption says so.
+        starts = [s["progress"] / 100 * wsf.DURATION for s in env_flow["stages"]] + [wsf.DURATION]
+        for part, stage in (("Ducting__1253037-1_Cabin_Heat_Valve_Arm", 2),
+                            ("Induction__0552169-6_flapper_and_saddles", 3)):
+            _, _, times, turns, _ = next(t for t in env_flow["extra_tracks"]
+                                         if t[0] == appended.names[part] and t[1] == "rotation")
+            angles = [2 * math.degrees(math.acos(min(1.0, abs(q[3])))) for q in turns]
+            opening = next(i for i, a in enumerate(angles) if a > 1e-3)
+            self.assertGreaterEqual(times[opening - 1], starts[stage], part)
+            opened = next(t for t, a in zip(times, angles) if a > max(angles) - 1e-3)
+            self.assertLess(opened, starts[stage + 1], part)
+        builder.build_routed_flow(env_flow)
         builder.build_routed_flow(wsf.c172p_controls_routes(appended, ctrl_cl))
         builder.finalize_systems()
         builder.validate_flow_quality()
@@ -1455,11 +1478,28 @@ class TestWebSystemFlows(unittest.TestCase):
             self.assertIn("TEXCOORD_0", prim["attributes"])
             self.assertTrue({"translation", "scale"} <= anim_by_node[idx])
 
+        # Every caption is about four strokes at once, so all four cylinders are lit in every stage.
+        for _, node in vol_nodes:
+            self.assertEqual(node["extras"]["stage_indices"], [0, 1, 2, 3])
+
         # Verify slider-crank volume length strictly stretches from TDC to BDC across a power stroke.
         pow_vol = next(v for v in flow["volumes"] if v["label"] == "Power volume cyl 3")
         h_start = abs(pow_vol["z_roof"] - pow_vol["crown_z_fn"](pow_vol["t_start"]))
         h_end = abs(pow_vol["z_roof"] - pow_vol["crown_z_fn"](pow_vol["t_end"]))
         self.assertGreater(h_end - h_start, 0.085)
+
+    def test_piston_volume_keeps_its_size_across_the_loop_start(self):
+        """A stroke cut in two by the loop start is full size at 8 s and 0 s, and still fades at its real ends."""
+        builder = wsf.SystemFlowBuilder(c172p_propeller_fixture())
+        tracks = []
+        for t0, t1 in wsf._looped_windows(7.0, 9.0):
+            builder.add_piston_volume(tracks, f"v{t0}", "charge_power", "airflow-four-stroke", (0.0, 0.0), 0.30,
+                                      lambda t: 0.20, 0.056, t0, t1)
+        before, after = ([v[0] for v in t[3]] for t in tracks if t[1] == "scale")
+        self.assertAlmostEqual(before[-1], 0.056)
+        self.assertAlmostEqual(after[0], 0.056)
+        self.assertEqual(before[0], 0.0)
+        self.assertEqual(after[-1], 0.0)
 
     def test_wave_c_propeller_tip_vortices_and_blade_thrust_spin_with_blades(self):
         """Wave C propeller-drive spins Tip vortex 1/2 and Blade thrust ribbons 2 full turns locked to blades."""

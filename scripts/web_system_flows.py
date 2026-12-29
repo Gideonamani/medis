@@ -1114,14 +1114,11 @@ class SystemFlowBuilder:
             scale_vals.extend([(0.0, 0.0, 0.0), (0.0, 0.0, 0.0)])
         for i in range(steps + 1):
             t = t_start + span * i / steps
-            edge = min(t - t_start, t_end - t)
-            if edge <= 0.0:
-                env = 0.0 if (t_start > eps or t_end < DURATION - eps) else 1.0
-            elif edge < fade:
-                u = edge / fade
-                env = 0.5 * (1.0 - math.cos(math.pi * u))
-            else:
-                env = 1.0
+            # A window cut by the loop start is one stroke in two pieces: it keeps its full size across the cut.
+            since = fade if t_start <= eps else t - t_start
+            left = fade if t_end >= DURATION - eps else t_end - t
+            u = max(0.0, min(1.0, min(since, left) / fade))
+            env = 0.5 * (1.0 - math.cos(math.pi * u))
             p, s = pose(t, env)
             if not times or t > times[-1] + 1e-6:
                 times.append(t)
@@ -2788,8 +2785,8 @@ def c172p_oil_routes(bake, centerlines_mm, base_tracks=()):
     tachometer drive; the tappets, hollow pushrods and rocker bushings; and the return by gravity through the pushrod
     shroud tubes and the rocker-box drain tubes. The propeller governor branch does not apply (fixed-pitch propeller).
 
-    Wave B upgrades: attaches ``base_tracks`` (operating crank/pistons/cam/rockers) plus spins the 61174 oil pump
-    drive shaft, adds counter-rotating gear-pump perimeter arcs around 78528, color-codes hot pre-cooler supply vs.
+    Wave B upgrades: attaches ``base_tracks`` (operating crank/pistons/cam/rockers and the 61174 oil pump drive
+    shaft, keyed to the crank gear), adds counter-rotating gear-pump perimeter arcs around 78528, color-codes hot pre-cooler supply vs.
     cooled pressurized oil vs. splash mist & falling gravity droplets, and tags all 5 Fig. 2-3 stages for spotlighting.
     """
     names = bake.names
@@ -3006,11 +3003,8 @@ def c172p_oil_routes(bake, centerlines_mm, base_tracks=()):
         "gradient": grad_suction, "vertex_color_only": True, "flow_style": style_pressure, "stage_indices": [0],
     })
 
-    # Spin the 61174 oil pump drive shaft at 1:2 crank speed (camshaft-driven) when modeled.
-    extra_tracks = []
-    pump_shaft = next((n for n in names if "61174_Oil_pump_drive_shaft" in n), None)
-    if pump_shaft:
-        extra_tracks.extend(pivot_spin_tracks(bake, pump_shaft, bake.center(pump_shaft), (1.0, 0.0, 0.0), turns=1.0))
+    # The 61174 pump drive shaft needs no track of its own: it is keyed into the crank gear's hub, so `base_tracks`
+    # already turn it at crank speed (`families/lycoming_parallel_valve/valvetrain/gear_train.py`).
 
     # Wet-sump pool around the suction screen (amber volume, illustrative level).
     sb = bake.bbox(sump)
@@ -3039,7 +3033,6 @@ def c172p_oil_routes(bake, centerlines_mm, base_tracks=()):
         "routes": routes,
         "pools": [("Oil sump pool", "oil_pool", pool, pool_dims, [0, 2, 4])],
         "base_tracks": list(base_tracks),
-        "extra_tracks": extra_tracks,
         "associated": associated,
         "reveal": reveal,
         "colors": {
@@ -3382,7 +3375,8 @@ def c172p_ignition_routes(bake, centerlines_mm, spark_t, base_tracks=()):
     associated = [n for n in names if ignition_part(n)]
     nth = {1: "1st", 2: "2nd", 3: "3rd", 4: "4th"}
     stages = [{
-        "progress": round(100 * spark_t[n] / DURATION),
+        # The stage opens as the voltage sets off down the leads, so the pulse is lit as well as the spark.
+        "progress": math.floor(100 * max(0.0, spark_t[n] - IGNITION_PULSE_S) / DURATION),
         "label": f"Cylinder {n} fires ({nth[i]})",
         "note": (f"{cyl_mag_map[(n, 'upper')]} magneto fires the upper REM38E plug while the "
                  f"{cyl_mag_map[(n, 'lower')]} magneto simultaneously fires the lower plug "
@@ -3930,15 +3924,14 @@ def c172p_four_stroke_routes(bake, rest_crank_deg, intake_valve_t, exhaust_valve
 
     Wave C upgrades: replaces static chamber spheres with piston-tracked deforming cylindrical gas volumes
     whose axial height and midpoint expand/compress in exact lockstep with every moving piston crown across
-    Intake, Compression, Power, and Exhaust, plus luminous Fresnel plenum shading and 4-stage spotlighting.
+    Intake, Compression, Power, and Exhaust, plus luminous Fresnel plenum shading. Every stage shows all four
+    cylinders at full strength, since each caption is about the four strokes happening at once.
     """
     names = bake.names
     system = "Four-stroke gas exchange"
     crank = _one(names, lambda n: n.startswith("Crankshaft__crankshaft"), "crankshaft", system)
     fire = c172p_firing_times(rest_crank_deg)
     sparks = c172p_spark_times(rest_crank_deg)
-    order = sorted(fire, key=fire.get)
-    cyl_stage = {cyl: idx for idx, cyl in enumerate(order)}
     port_r, port_sz = conduit_flow_radii(34.0, fill=0.64)
     routes = []
     glows = []
@@ -3952,7 +3945,7 @@ def c172p_four_stroke_routes(bake, rest_crank_deg, intake_valve_t, exhaust_valve
     all_stages = [0, 1, 2, 3]
 
     for cyl in FIRING_ORDER:
-        st_idx = [cyl_stage[cyl]]
+        st_idx = all_stages
         chamber = _c172p_chamber_center(bake, cyl)
         xy_cyl, z_roof, crown_z_fn, r_vol = _c172p_piston_crown_tracker(bake, cyl, rest_crank_deg, base_tracks)
         in_port = bake.center(_one(names, lambda n, c=cyl: n == f"Cylinder_{c}__intake_port_gasket", f"cyl {cyl} intake port", system))
@@ -4246,10 +4239,11 @@ def c172p_environmental_routes(bake, centerlines_mm):
         "flow_style": style_carb, "stage_indices": [3],
     })
 
-    # Real hardware actuation: cabin-heat valve arm opens during stages 0-2, carb-heat flapper swings to Hot in stage 3.
+    # Real hardware moves in the stage whose caption says so: the cabin-heat valve arm opens in stage 2 (60..82% =
+    # 4.8..6.56 s), stays open to its end and closes in stage 3, where the carb-heat flapper swings to Hot.
     extra_tracks = [
-        *_c172p_cabin_heat_arm_tracks(bake, 0.20, 6.20, peak_deg=48.0),
-        *_c172p_carb_heat_flapper_tracks(bake, 6.20, 7.90, swing_deg=70.0),
+        *_c172p_cabin_heat_arm_tracks(bake, 4.85, 7.95, peak_deg=48.0),
+        *_c172p_carb_heat_flapper_tracks(bake, 6.60, 7.95, swing_deg=70.0),
     ]
 
     associated = [
