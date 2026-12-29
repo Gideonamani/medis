@@ -91,6 +91,7 @@ MEANT: list[tuple[str, str, float, str]] = [
     (r"^Valvetrain__78531_Oil_Pump_Body", r"^Valvetrain__74641", 60.0, "the oil pump's shaft in its bearing, as meshes"),
     (r"^AccessoryHousing__LW-25-.*_Bolt_Housing", CASE, 12.0, "the housing's bolts in the case's threads"),
     (r"__piston_ring_", r"__nitrided_barrel$", 20.0, "the piston rings on the bore, as meshes"),
+    (r"__LW-13901_Induction_Plug$", r"__LW-13901_Oil_Sump$", 5.0, "the cap pressed into the hub at its own size, as meshes"),
     (r"__piston_wrist_pin$", r"__piston_forged_", 15.0, "the wrist pin in the piston, as meshes"),
     (r"__(intake|exhaust)_seat$", r"__cast_head_", 6.0, "the valve seats shrunk into the head"),
     (r"^Fuel__carburetor_venturi$", r"^Fuel__carburetor_throttle_body$", 4.0, "the venturi in the throttle body, as meshes"),
