@@ -11,10 +11,10 @@
       "madeFrom": {
         "recipe": "f85c6c1b2c0b",
         "models": {
-          "c172p-o320-d2j-installation": "994836dd9b44293e987a234285d51d0ff3c4c7657ae34493084eb916c36b33e4"
+          "c172p-o320-d2j-installation": "476547d22f87"
         }
       },
-      "sourceCommit": "ee23009d47532f56c1d54b9794dc13f488da7b1a",
+      "sourceCommit": "e8cabae7ecb3cd475d9a427ec746a15401dcd39e",
       "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-closed-249394c3.webp"
     },
     "open": {
@@ -41,10 +41,10 @@
       "madeFrom": {
         "recipe": "f7807b2be7f2",
         "models": {
-          "c172p-o320-d2j-installation": "994836dd9b44293e987a234285d51d0ff3c4c7657ae34493084eb916c36b33e4"
+          "c172p-o320-d2j-installation": "476547d22f87"
         }
       },
-      "sourceCommit": "ee23009d47532f56c1d54b9794dc13f488da7b1a",
+      "sourceCommit": "e8cabae7ecb3cd475d9a427ec746a15401dcd39e",
       "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-xray-f3406478.webp"
     },
     "cut": {
@@ -71,10 +71,10 @@
       "madeFrom": {
         "recipe": "1dd846474b0b",
         "models": {
-          "c172p-o320-d2j-installation": "994836dd9b44293e987a234285d51d0ff3c4c7657ae34493084eb916c36b33e4"
+          "c172p-o320-d2j-installation": "476547d22f87"
         }
       },
-      "sourceCommit": "ee23009d47532f56c1d54b9794dc13f488da7b1a",
+      "sourceCommit": "e8cabae7ecb3cd475d9a427ec746a15401dcd39e",
       "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-exploded-8e1dc1b3.webp"
     },
     "airflow": {
@@ -101,10 +101,10 @@
       "madeFrom": {
         "recipe": "8f06b9bff4f1",
         "models": {
-          "c172p-o320-d2j-installation": "994836dd9b44293e987a234285d51d0ff3c4c7657ae34493084eb916c36b33e4"
+          "c172p-o320-d2j-installation": "476547d22f87"
         }
       },
-      "sourceCommit": "ee23009d47532f56c1d54b9794dc13f488da7b1a",
+      "sourceCommit": "e8cabae7ecb3cd475d9a427ec746a15401dcd39e",
       "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-fluids-3a3c064b.webp"
     },
     "ignition": {
@@ -131,22 +131,22 @@
       "madeFrom": {
         "recipe": "19794f8a37d4",
         "models": {
-          "c172p-o320-d2j-installation": "994836dd9b44293e987a234285d51d0ff3c4c7657ae34493084eb916c36b33e4"
+          "c172p-o320-d2j-installation": "476547d22f87"
         }
       },
-      "sourceCommit": "ee23009d47532f56c1d54b9794dc13f488da7b1a",
+      "sourceCommit": "e8cabae7ecb3cd475d9a427ec746a15401dcd39e",
       "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-moving-a95b5ec0.webp"
     },
     "catalogue": {
-      "file": "home-catalogue-ae5f923b.webp",
+      "file": "home-catalogue-05e9adb6.webp",
       "bytes": 43094,
-      "sha256": "ae5f923b73be166cdc9afe7c73a94fdb5a0812c0c6d4d5bee2863a0dc1a87bd5",
+      "sha256": "05e9adb6e48540a69765ccbc9f6fa3e8c485430546e697e5cfc4e37cd6c05af3",
       "width": 1000,
       "height": 710,
       "madeFrom": {
         "recipe": "db83ecf6890b",
         "models": {
-          "lycoming-o320-d2j": "31063b243018d3b204289896f8e37c92d7870a18d71f1ad1a78cfe3c0f7b38ba+6a67ede9e79b02f3bb0930594e9e546d5ddefae7faba6f1ead3b9f56e48e16b0"
+          "lycoming-o320-d2j": "e6345c2bb549+ac58b0a9f646"
         },
         "figures": {
           "lycoming-o320-d2j/fig04-crankshaft-assembly": "9df5ff427b66",
@@ -155,8 +155,8 @@
           "lycoming-o320-d2j/fig08-cylinder-assembly": "3bc068aa4d7c"
         }
       },
-      "sourceCommit": "ee23009d47532f56c1d54b9794dc13f488da7b1a",
-      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-catalogue-ae5f923b.webp"
+      "sourceCommit": "e8cabae7ecb3cd475d9a427ec746a15401dcd39e",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-catalogue-05e9adb6.webp"
     },
     "dissect": {
       "file": "home-dissect-17f127f1.webp",
