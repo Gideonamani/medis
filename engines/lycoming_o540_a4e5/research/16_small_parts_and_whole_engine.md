@@ -32,7 +32,7 @@ Each subassembly had passed its own check. Together they showed nine faults, all
 | Cylinder 1's tappets in the camshaft gear's dome | As above | The bores pass through it |
 | The dipstick touched cylinder 5's head | The boss was 1.6 mm too far forward | Moved |
 | The upper mount brackets were left out | Nobody's group held them | Added to the crankcase's |
-| At the bottom of the stroke each rod's cap cut 7 mm into the skirt of the barrel opposite (697 mm³) | The skirt's 23 mm was provisional and drawn for a shorter stroke | The taller barrel has a 15 mm skirt; the O-360-A4M's too |
+| At the bottom of the stroke each rod's cap cut 7 mm into the skirt of the barrel opposite (697 mm³) | The skirt's 23 mm was provisional and drawn for a shorter stroke | The taller barrel has a 15 mm skirt, an estimate, which the cap passes with 1.35 mm to spare; the O-360-A4M's too |
 
 ## Conventions to know
 

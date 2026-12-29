@@ -97,7 +97,7 @@ REFERENCE: dict[str, Claim] = {
     # The taller barrel (`LW-12427`: O-360 and O-540, heads 14.4 mm further out) has more fins, not wider gaps
     "tall_barrel_fin_count": scalar_claim("tall_barrel_fin_count", 18, "count", REC, "Counted in Lycoming 60297-43 Fig. 2 (printed p. 4) and Fig. 1 (p. 15); 18 on both cut faces in NTSB report 24-089 (research/06)"),
     "tall_barrel_fin_pitch": mm_claim("tall_barrel_fin_pitch", 4.45, REC, "60297-43 Fig. 1 (printed p. 15), scaled by the 33.37 in width (research/06)"),
-    "tall_barrel_pilot_length": mm_claim("tall_barrel_pilot_length", 15.0, REC, "No figure gives it. The 4.375 in stroke carries the opposite rod's cap to 17 mm inside the case's face, so the skirt must end above that; 2 mm of room (engines/lycoming_o540_a4e5/research/16)"),
+    "tall_barrel_pilot_length": mm_claim("tall_barrel_pilot_length", 15.0, REC, "No figure gives it. The 4.375 in stroke brings the opposite rod's cap up to the skirt; at 15 mm the cap passes 1.35 mm from it, measured on the baked model's running clip (engines/lycoming_o540_a4e5/research/16)"),
     "tall_barrel_lowest_fin": mm_claim("tall_barrel_lowest_fin", 47.6, REC, "60297-43 Fig. 1 (printed p. 15): middle of the lowest fin from the flange seat (research/06)"),
     "head_joint_station": mm_claim("head_joint_station", 116, REC, "60297-30 Fig. 7-7 and 60297-31 Fig. 7-6 (research/07); first fin of the head, 113 to 116 mm"),
     "head_lower_fin_count": scalar_claim("head_lower_fin_count", 10, "count", REC, "LW12416 14DA0 port face; visible lower bank"),
