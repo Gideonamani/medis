@@ -131,7 +131,7 @@ PC-515-A4E5 lists 206 Lycoming part numbers by the pattern used here. **139 (67%
 | Front | Starter ring support `LW-16471`, ring gear `72566` |
 | Rear | Housing gasket `73818`, oil pump body `78531`, oil filter base `77852`, bypass valve `53E22144` |
 | Case | Through-stud `76220`, lifting strap `60803`, front seal `LW-13792` |
-| Alternator mounting | Bracket `07A19474`, link `75380`, strut `07F23268` |
+| Alternator mounting | Bracket `07A19474`, link `75380`, strut `07F23268` ([dossier 14](14_alternator_mount.md)) |
 
 The shared housing gasket means the rear joint has the same outline.
 

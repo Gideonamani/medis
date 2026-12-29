@@ -88,6 +88,7 @@
     "airframe-maintenance-manual",
     "airframe-parts-catalog",
     "installation-drawing",
+    "maintenance-manual",
     "model-specification",
     "operator-manual",
     "overhaul-manual",
@@ -2615,7 +2616,7 @@
       },
       "drive": {
         "id": "1TBI5O1cHHQMKXr6YRYfrRef-OPtW8qx3",
-        "path": "MEDIS/Reference/Accessory makers/Precision_MSAHBK-1_Marvel-Schebler_Carburetor_Handbook_2002.pdf"
+        "path": "MEDIS/Reference/Accessory makers/Fuel metering/Marvel-Schebler/Precision_MSAHBK-1_Marvel-Schebler_Carburetor_Handbook_2002.pdf"
       },
       "integrity_check": "2026-12-29: Hash computed from the copy uploaded; Drive reports the same byte count.",
       "cited_by": [
@@ -2710,14 +2711,14 @@
         "provenance": "The maker's own site"
       },
       "file": {
-        "name": "Hartzell_ES1033_E-Drive_Starter_Maintenance_Rev_New_2019-04-23.pdf",
+        "name": "Hartzell_ES1033_Rev-New-2019-04-23_E-and-X-Series_Starter_Owners_Manual.pdf",
         "bytes": 2123398,
         "pages": 52,
         "sha256": "2d0edc1bb0ed51ad38c2de94daa12d68fbd5e0624bd7154749cb791f702c29cc"
       },
       "drive": {
         "id": "1wNvFwvwOsHrM0RRkr7RX-A32C7Y4bxNL",
-        "path": "MEDIS/Reference/Accessory makers/Hartzell_ES1033_E-Drive_Starter_Maintenance_Rev_New_2019-04-23.pdf"
+        "path": "MEDIS/Reference/Accessory makers/Starting system/Hartzell_ES1033_Rev-New-2019-04-23_E-and-X-Series_Starter_Owners_Manual.pdf"
       },
       "integrity_check": "2026-12-28: Hash computed from the copy uploaded; Drive reports the same byte count.",
       "cited_by": [
@@ -4088,6 +4089,210 @@
       "integrity_check": "2026-12-29: hash computed from the file as read; Drive reports the same byte count.",
       "cited_by": [
         "engines/lycoming_o540_a1d5/research/02_comanche_installation_groundwork.md"
+      ]
+    },
+    {
+      "id": "ms-sb-2b",
+      "doc_no": "SB-2 Rev B",
+      "title": "Required Replacement of Foam and Hollow Floats",
+      "publisher": "Marvel-Schebler Aircraft Carburetors (then Volare)",
+      "kind": "service-bulletin",
+      "edition": "Rev B, 22 June 2009",
+      "applicability": "Marvel-Schebler float carburetors without the solid blue epoxy float",
+      "purpose": "Why the floats are solid blue epoxy, and what a leaking or sunk float does.",
+      "supports": [
+        "lycoming_o540_a4e5",
+        "lycoming_o360_a4m"
+      ],
+      "source": {
+        "landing_url": null,
+        "download_url": "https://msacarbs.com/pdf/SB-2_B_RPLmnt_of_Foam_and_Hollow_Floats_062209.pdf",
+        "retrieved": "2026-12-29",
+        "provenance": "The maker's own site"
+      },
+      "file": {
+        "name": "MarvelSchebler_SB-2_Rev-B_Float_Replacement.pdf",
+        "bytes": 325216,
+        "pages": 4,
+        "sha256": "355d451e084aab4cb96a4fb5a38db7ccc277b48b9239fff502097f547d7b75bc"
+      },
+      "drive": {
+        "id": "1BmsymXQPelHcLoE5g18tJyRzW7YRnBoX",
+        "path": "MEDIS/Reference/Accessory makers/Fuel metering/Marvel-Schebler/MarvelSchebler_SB-2_Rev-B_Float_Replacement.pdf"
+      },
+      "integrity_check": "2026-12-29: Hash computed from the copy uploaded; Drive reports the same byte count.",
+      "cited_by": [
+        "accessories/marvel_schebler_ma45/research/01_ma45.md"
+      ]
+    },
+    {
+      "id": "ms-sb-17",
+      "doc_no": "SB-17",
+      "title": "Body to Bowl Fuel Leaks",
+      "publisher": "Marvel-Schebler Aircraft Carburetors",
+      "kind": "service-bulletin",
+      "edition": "12 August 2010",
+      "applicability": "MA-4-5 and the other updraft float carburetors",
+      "purpose": "Leaks at the joint between the throttle body and the bowl: stains, loose screws, and the check for them.",
+      "supports": [
+        "lycoming_o540_a4e5",
+        "lycoming_o360_a4m"
+      ],
+      "source": {
+        "landing_url": null,
+        "download_url": "https://msacarbs.com/pdf/SB-17_O%20081210.pdf",
+        "retrieved": "2026-12-29",
+        "provenance": "The maker's own site"
+      },
+      "file": {
+        "name": "MarvelSchebler_SB-17_2010-08-12_Body_to_Bowl_Fuel_Leaks.pdf",
+        "bytes": 141393,
+        "pages": 3,
+        "sha256": "8cdbb8bbd3a77ba6d840f99be75bdd009796e669d16a75d4ce10638b54416371"
+      },
+      "drive": {
+        "id": "1e3kUUHxcuFnMF4cWmva9Fptxv3PlD2z8",
+        "path": "MEDIS/Reference/Accessory makers/Fuel metering/Marvel-Schebler/MarvelSchebler_SB-17_2010-08-12_Body_to_Bowl_Fuel_Leaks.pdf"
+      },
+      "integrity_check": "2026-12-29: Hash computed from the copy uploaded; Drive reports the same byte count.",
+      "cited_by": [
+        "accessories/marvel_schebler_ma45/research/01_ma45.md"
+      ]
+    },
+    {
+      "id": "ms-sb-24",
+      "doc_no": "SB-24",
+      "title": "MA-4-5 Series Carburetors Equipped with Idle Mixture Screw Mounting Plate",
+      "publisher": "Marvel-Schebler Aircraft Carburetors",
+      "kind": "service-bulletin",
+      "edition": "25 July 2018",
+      "applicability": "MA-4-5 with idle mixture screw plate 55-524",
+      "purpose": "The idle mixture screw and its plate, in photographs of a real MA-4-5.",
+      "supports": [
+        "lycoming_o540_a4e5",
+        "lycoming_o360_a4m"
+      ],
+      "source": {
+        "landing_url": null,
+        "download_url": "https://msacarbs.com/pdf/SB-24_O.pdf",
+        "retrieved": "2026-12-29",
+        "provenance": "The maker's own site"
+      },
+      "file": {
+        "name": "MarvelSchebler_SB-24_2018-07-25_MA-4-5_Idle_Mixture_Plate.pdf",
+        "bytes": 297698,
+        "pages": 2,
+        "sha256": "bd6fe483f1a372afa25938d2fbda729b791cab96dcfac7814ab5b0440acee485"
+      },
+      "drive": {
+        "id": "1KYJDXJJWlFtzFvVbq6f26vW-degRzqWU",
+        "path": "MEDIS/Reference/Accessory makers/Fuel metering/Marvel-Schebler/MarvelSchebler_SB-24_2018-07-25_MA-4-5_Idle_Mixture_Plate.pdf"
+      },
+      "integrity_check": "2026-12-29: Hash computed from the copy uploaded; Drive reports the same byte count.",
+      "cited_by": [
+        "accessories/marvel_schebler_ma45/research/01_ma45.md"
+      ]
+    },
+    {
+      "id": "lyc-si-1523g",
+      "doc_no": "SI 1523G",
+      "title": "Lycoming Engines' Carburetor Manufacturer Cross-References",
+      "publisher": "Lycoming Engines",
+      "kind": "service-instruction",
+      "edition": "16 March 2016",
+      "applicability": "Carbureted Lycoming engines (Table 1)",
+      "purpose": "Which carburetor and setting each engine uses: Lycoming 61C26134 is setting 10-4404-1.",
+      "supports": [
+        "lycoming_o540_a4e5",
+        "lycoming_o360_a4m"
+      ],
+      "source": {
+        "landing_url": null,
+        "download_url": "https://www.lycoming.com/sites/default/files/attachments/SI1523G%2520Carburetor%2520Mfg%2520Cross-Reference.pdf",
+        "retrieved": "2026-12-29",
+        "provenance": "Lycoming's own site"
+      },
+      "file": {
+        "name": "Lycoming_SI1523G_Carburetors.pdf",
+        "bytes": 258757,
+        "pages": 7,
+        "sha256": "ec925b142495ca1da28d6451bcba0d09fcadc08907b07c80fe4244cdc2bde29c"
+      },
+      "drive": {
+        "id": "1WO4DlzPqyXCDdcneqdekMOjxtjevytO_",
+        "path": "MEDIS/Reference/Airframe/Piper PA-24/Lycoming_SI1523G_Carburetors.pdf"
+      },
+      "integrity_check": "2026-12-29: Hash computed from the publisher's file; the owner's copy in Drive has the same byte count.",
+      "cited_by": [
+        "accessories/marvel_schebler_ma45/research/01_ma45.md",
+        "engines/lycoming_o540_a4e5/research/13_carburetor.md"
+      ]
+    },
+    {
+      "id": "lyc-si-1154aa",
+      "doc_no": "SI 1154AA",
+      "title": "Approved Starters, Alternators, Generators and Associated Equipment",
+      "publisher": "Lycoming Engines",
+      "kind": "service-instruction",
+      "edition": "Revision AA, 18 May 2026",
+      "applicability": "Direct drive and geared Lycoming engines, by engine series",
+      "purpose": "Which starter and alternator an O-540 may carry (Tables 1 and 2), and their vendor numbers.",
+      "supports": [
+        "lycoming_o540_a4e5",
+        "lycoming_o360_a4m"
+      ],
+      "source": {
+        "landing_url": null,
+        "download_url": "https://www.lycoming.com/sites/default/files/file/2026-05/SI1154AA%20Approved%20Starters%20and%20Alternators.pdf",
+        "retrieved": "2026-12-29",
+        "provenance": "Lycoming's own site"
+      },
+      "file": {
+        "name": "Lycoming_SI1154AA_Starter_Alternator_Applications_2026-05-18.pdf",
+        "bytes": 355183,
+        "pages": 12,
+        "sha256": "c3391a1c1c5d38f022508f240d9ca7fb81bd1cfa033c9f5d9e6f359677b573bd"
+      },
+      "drive": {
+        "id": "1JOw7BEtja2iX8n-BjumrPeI-1bS1-rH5",
+        "path": "MEDIS/Reference/Accessory makers/Starting system/Lycoming_SI1154AA_Starter_Alternator_Applications_2026-05-18.pdf"
+      },
+      "integrity_check": "2026-12-29: Hash computed from the publisher's file; the owner's copy in Drive has the same byte count.",
+      "cited_by": [
+        "engines/lycoming_o540_a4e5/research/14_alternator_mount.md"
+      ]
+    },
+    {
+      "id": "lyc-lm-o-540",
+      "doc_no": "LM-O-540",
+      "title": "O-540-A4E5 Series Engine Maintenance Manual",
+      "publisher": "Lycoming Engines",
+      "kind": "maintenance-manual",
+      "edition": "June 2012",
+      "applicability": "O-540-A4E5",
+      "purpose": "Maintenance of this exact engine: belt adjustment on the link's slot (74-10), torques, timing and fits.",
+      "supports": [
+        "lycoming_o540_a4e5"
+      ],
+      "source": {
+        "landing_url": null,
+        "download_url": "https://www.lycoming.com/sites/default/files/attachments/LMO-540.pdf",
+        "retrieved": "2026-12-26",
+        "provenance": "Lycoming's own site"
+      },
+      "file": {
+        "name": "Lycoming_LM-O-540_2012-06_O-540-A4E5_Maintenance_Manual.pdf",
+        "bytes": 2244467,
+        "pages": 153,
+        "sha256": "515f97b3b798cd6b114bcdbd06201da1099491c9a3f96095398f19ebdf07ffe4"
+      },
+      "drive": {
+        "id": "1c9gVm6Xh9ylGZVCVzbTa5sGJKpf8co_a",
+        "path": "MEDIS/Reference/Lycoming/Lycoming_LM-O-540_2012-06_O-540-A4E5_Maintenance_Manual.pdf"
+      },
+      "integrity_check": "2026-12-29: Hash computed from the copy uploaded; Drive reports the same byte count.",
+      "cited_by": [
+        "engines/lycoming_o540_a4e5/research/14_alternator_mount.md"
       ]
     }
   ]
