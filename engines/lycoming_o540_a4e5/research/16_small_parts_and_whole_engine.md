@@ -59,4 +59,19 @@ intake pipes, servo and flow divider, where PC-515-A4E5 lists a carburetor under
 `scripts/check_o540_a4e5_full_assembly.py` builds the whole engine and asks: every catalogued main part present; each part sound, attached and in its bore; the joints closed; every part able to be sorted, moved
 and taken apart along a clear path; and, new here, **every part against every part** for overlap at rest, with a short list of contacts that are meant and why.
 
+## Exploded view and web bake
+
+- Nuts leave with the cylinder they hold, bearings and studs with their case half, primer nozzles stay in the heads. The belt leaves with the starter ring it runs round.
+- **The rods of cylinders 3 to 6 come off at an angle.** At 0 degrees their crank pins stand 48 mm off the cylinder's axis, so each backs off along its own length, clears the studs, then lines up with the hole.
+  `lead_mm` in `explode.json` takes a list of moves for this.
+- Two contacts are accepted, with reasons: the lifting straps on the case's spine, and rods 5 and 6 against a counterweight that a mechanic would swing aside.
+- A local bake of commit `cc4fef5`: 1,769 parts, 2.94 million triangles, 13.6 MiB to download, 24.4 MiB decoded, within budget. Operating and exploded clips measured, reassembly by playing the exploded one backwards.
+- `store` in `engine.json` lets the bake read the parts the audit has built: the export took about 90 seconds in place of a cold build.
+
+Pictures, Drive folder `1xp_jXg4pyBHxGQ0rUbEJWre3oOFwyY3D`:
+
+- `o540-whole-engine.png`, `17-mhybSpjrzxMzhqGAHQ2uUK7tD90ccw`, SHA-256 `543346dd964b20f66fd279f69f0c6c215084f85c7efaeaef0974ef9737d2a9e5`
+- `o540-exploded.png`, `18DGKhx4Wz3N-nIWsA1NCjtyhkriO-EiD`, SHA-256 `0e3903e912fa21ca6c39ca05485e3362e12bfe335dea62b17b7b6946ae057239`
+- `o540-sump-inside.png`, `1hQK9o5CbHFPcejNV2IgDrX7RJfdI_e-c`, SHA-256 `ae2146e3f9c7831c71efca0147c5a7bac3294897d0c3b42701b849e4bb7ac039`
+
 **Takeaway:** compare every part with every other as soon as there are two subassemblies. On closed meshes it takes under half a minute for 1,769 parts, and most of the faults above were there for days.

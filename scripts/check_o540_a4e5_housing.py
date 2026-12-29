@@ -69,7 +69,7 @@ def lids() -> list:
     k = A.K
     pads = [
         *((yz, H.MAGNETO_PAD_DEPTH, 90.0) for yz in A.MAGNETOS_YZ), ((0.0, 114.3), H.TACH_DEPTH, 20.0),
-        (H.BREATHER_YZ, H.BREATHER_DEPTH, 20.0), (H.COOLER_RETURN_YZ, H.COOLER_RETURN_DEPTH, 20.0),
+        (H.BREATHER_YZ, H.BREATHER_DEPTH, 25.0), (H.BYPASS_YZ, H.BYPASS_DEPTH, 20.0), (H.COOLER_RETURN_YZ, H.COOLER_RETURN_DEPTH, 20.0),
         (H.COOLER_SUPPLY_YZ, H.COOLER_SUPPLY_DEPTH, 20.0), *((yz, H.FILTER_DEPTH, 15.0) for yz in H.FILTER_PORTS_YZ),
     ]
     shapes = [k.bar(yz, depth - 0.01, depth + 3.0, d) for yz, depth, d in pads]

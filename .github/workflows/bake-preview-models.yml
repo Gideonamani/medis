@@ -205,6 +205,14 @@ jobs:
           key: cad-geometry-io320-full-assembly-${{ hashFiles('requirements.lock') }}-${{ env.SHA }}
           restore-keys: |
             cad-geometry-io320-full-assembly-${{ hashFiles('requirements.lock') }}-
+      - name: Restore CI's O-540-A4E5 geometry for this commit
+        if: contains(matrix.job.models, 'lycoming-o540-a4e5')
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache/cad-geometry
+          key: cad-geometry-o540-full-assembly-${{ hashFiles('requirements.lock') }}-${{ env.SHA }}
+          restore-keys: |
+            cad-geometry-o540-full-assembly-${{ hashFiles('requirements.lock') }}-
 
       - name: Bake
         env:

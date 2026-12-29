@@ -8,6 +8,7 @@
   "notes": "250 hp, six cylinders, constant-speed propeller, roller tappets; the O-360-A4M's cylinders, pistons and rods on a longer case.",
   "model_id": "lycoming-o540-a4e5",
   "short": "a4e5",
+  "store": "o540_a4e5_standalone__",
   "part_names": "grouped",
   "running_gear": "wide_deck_six",
   "size_gaps": {
