@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { advanceStage } from '../src/scene/stage-loop.ts';
 import { renderPlayerView } from '../src/ui/motion-player.ts';
-import { stageWindow, stageSegments, stageFill } from '../src/ui/stage-segments.ts';
+import { stageWindow, stageSegments, stageFill, updateSegments } from '../src/ui/stage-segments.ts';
 
 const stages = [0, 15, 75].map(progress => ({ progress, label: 'Oil & "air"', note: '' }));
 
@@ -69,4 +69,20 @@ test('decimal Step windows wrap at the boundary without sampling the next stage'
       assert.ok(Math.abs(after - from - delta * .000001) < 1e-12);
     }
   }
+});
+
+test('a turn carried over the start of the loop leaves this round\u2019s stages undone', () => {
+  const fires = [21, 46, 71, 96].map(progress => ({ progress, label: '', note: '' }));
+  const children = fires.map(() => ({
+    done: false, current: '', style: { setProperty() {} },
+    setAttribute(_, value) { this.current = value; },
+    classList: { toggle(_, on) { this.owner.done = on; } },
+  }));
+  children.forEach(child => { child.classList.owner = child; });
+  const track = { dataset: {}, children };
+  updateSegments(track, fires, 3, .97);
+  assert.deepEqual(children.map(c => c.done), [true, true, true, false]);
+  updateSegments(track, fires, 3, .1);
+  assert.deepEqual(children.map(c => c.done), [false, false, false, false]);
+  assert.equal(children[3].current, 'step');
 });

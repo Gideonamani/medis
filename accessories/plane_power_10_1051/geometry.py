@@ -24,6 +24,7 @@ LUGS = ((-70, -16, 12), (69, 24, 9))
 CLOSING_AXES = tuple((60 * x / math.hypot(x, y), 60 * y / math.hypot(x, y)) for x, y, _ in LUGS)
 CLOSING_STUD_OD = 6
 CLOSING_CLEARANCE = 6.5
+WINDOW_TURN = -2.5     # illustrative, degrees: keeps every window's side clear of the ears' sides, which it met within 0.03 mm
 BOSS_SET_IN = 0.8     # illustrative: a closing stud's boss ends this far inside the frame's faces
 
 
@@ -69,8 +70,8 @@ def frame(front):
         cup = [(wall, z + 34), (outer, z + 34), (outer, z), (21, z), (21, z - 5), (17.5, z - 5), (17.5, z), (bore, z), (bore, z + 3), (wall, z + 3)]
     body = profile(cup)
     for angle in range(0, 360, 24):      # before the ears and bosses, which stay whole
-        placement = bd.Rot(Z=angle)
-        window, vent = bd.Pos(60, 0, z + 16) * bd.Box(21, 10, 18), bd.Pos(46, 0, end_z + 1.5) * bd.Box(17, 8, 5)
+        placement = bd.Rot(Z=angle + WINDOW_TURN)
+        window, vent = bd.Pos(60, 0, z + 16) * bd.Box(21, 10, 18), bd.Pos(45.25, 0, end_z + 1.5) * bd.Box(15.5, 8, 5)
         body -= placement * window
         body -= placement * vent
     for index, (x, y, _) in enumerate(LUGS):

@@ -33,14 +33,19 @@ export interface PlayerState {
   /** 0–1. */
   progress: number;
   stages: readonly Stage[];
+  /** The stages are the cylinders' turns (`takesTurns`). */
+  turns?: boolean;
   description: string;
   colors: ReadonlyArray<readonly [string, string]>;
 }
 
-/** The stage showing at `progress` (0–1), or -1 where a motion has none. */
-export function stageAt(stages: readonly Stage[], progress: number): number {
+/**
+ * The stage showing at `progress` (0–1), or -1 where a motion has none. Before the first stage starts, that
+ * is the first; but where the stages are the cylinders' turns, the last one is still running.
+ */
+export function stageAt(stages: readonly Stage[], progress: number, turns = false): number {
   if (!stages.length) return -1;
-  let at = 0;
+  let at = turns ? stages.length - 1 : 0;
   // A seek to a stage's start must land in it despite rounding on the way to clip time and back.
   stages.forEach((stage, index) => {
     if (progress * 100 >= stage.progress - 0.05) at = index;
@@ -237,7 +242,7 @@ export function renderPlayerView(element: HTMLElement, state: PlayerState): void
   }
 
   const count = state.stages.length;
-  const stage = state.stepIndex ?? stageAt(state.stages, state.progress);
+  const stage = state.stepIndex ?? stageAt(state.stages, state.progress, state.turns);
   const mode = state.stepIndex == null ? 'continuous' : 'step';
   if (element.dataset.playback !== mode) {
     element.dataset.playback = mode;

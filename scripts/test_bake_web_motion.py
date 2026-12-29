@@ -1578,9 +1578,9 @@ class TestWebSystemFlows(unittest.TestCase):
             return [(starts[i], starts[i + 1]) for i in range(len(stages))]
 
         def active_stage(stages, t):
-            """Mirror `stageAt` in `preview-lab/src/ui/motion-player.ts`."""
+            """Mirror `stageAt` in `preview-lab/src/ui/motion-player.ts` for a clip that takes the cylinders in turn."""
             pct = (t / wsf.DURATION) * 100.0
-            at = 0
+            at = len(stages) - 1     # before the first turn of a round, the last one is still running
             for idx, st in enumerate(stages):
                 if pct >= st["progress"] - 0.05:
                     at = idx
@@ -1638,6 +1638,13 @@ class TestWebSystemFlows(unittest.TestCase):
                 half_tick_s, msg=f"exhaust blowdown dimmed beyond rounding tick: {name}",
             )
 
+        # A gas stream runs on past its own stage, but one carried over the loop's start is lit until the next turn.
+        carried = [r for r in eflow["routes"] if r["label"].endswith("(wrap)")]
+        self.assertEqual([r["stage_indices"] for r in carried], [[3]])
+        for route in carried:
+            first = min(route["t_end"], eflow["stages"][0]["progress"] / 100.0 * wsf.DURATION)
+            self.assertLessEqual(dimmed_seconds(0.0, first, route["stage_indices"], eflow["stages"]), half_tick_s, msg=route["label"])
+
         # 3. Propeller: blade-locked vortices rotate 720 deg (2 full turns), and primary torque pulses are lit.
         pbake = c172p_propeller_fixture()
         papp = bwm.Bake.for_existing_document(pbake.doc, pbake.binary, pbake.parts)
@@ -1646,10 +1653,6 @@ class TestWebSystemFlows(unittest.TestCase):
         pbuilder.build_routed_flow(pflow)
         for glow in pflow["glows"]:
             name, _, _, t0, t1, _ = glow[:6]
-            # Note: `Torque pulse cyl 1 (wrap)` runs in [0, 0.567s) where `stageAt` returns stage 0; tracked for next
-            # C172P rebake so this test-only PR triggers zero model rebakes.
-            if name.endswith("(wrap)"):
-                continue
             self.assertLessEqual(
                 dimmed_seconds(t0, t1, pflow["glow_stages"][name], pflow["stages"]),
                 half_tick_s, msg=f"propeller torque pulse dimmed beyond rounding tick: {name}",

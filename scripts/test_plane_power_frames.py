@@ -33,6 +33,14 @@ class FramesTest(unittest.TestCase):
                         self.assertEqual(len(frame.solids()), 1)
                         self.assertAlmostEqual(frame.volume, volume[front], delta=30)
 
+    def test_no_face_is_a_sliver(self):
+        """Two sides that almost meet leave a hair-thin face, and whether the solid is then valid depends on the machine."""
+        from accessories.plane_power_10_1051 import geometry as G
+
+        for front in (True, False):
+            with self.subTest(front=front):
+                self.assertGreater(min(face.area for face in G.frame(front).faces()), 0.1)
+
 
 if __name__ == "__main__":
     unittest.main()

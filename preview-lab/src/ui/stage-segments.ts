@@ -29,11 +29,14 @@ export function stageSegments(stages: readonly Stage[]): string {
 }
 
 export function updateSegments(track: HTMLElement, stages: readonly Stage[], active: number, progress: number) {
-  if (track.dataset.active !== String(active)) {
-    track.dataset.active = String(active);
+  // At the start of a loop the last cylinder's turn may still be running: no stage of this round is done yet.
+  const carried = progress * 100 < stages[0].progress - 0.05;
+  const drawn = `${active}${carried ? ' carried' : ''}`;
+  if (track.dataset.active !== drawn) {
+    track.dataset.active = drawn;
     Array.from(track.children).forEach((button, index) => {
       button.setAttribute('aria-current', index === active ? 'step' : 'false');
-      button.classList.toggle('is-complete', index < active);
+      button.classList.toggle('is-complete', !carried && index < active);
     });
   }
   const current = track.children[active] as HTMLElement | undefined;
