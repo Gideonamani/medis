@@ -806,6 +806,11 @@ class TestWebSystemFlows(unittest.TestCase):
         for route in flow["routes"]:
             cyl = int(route["label"].split()[2])
             self.assertAlmostEqual(route["t_end"], times[cyl])
+            # The pulse travels while its own cylinder's stage lights it.
+            starts = [s["progress"] / 100 * wsf.DURATION for s in flow["stages"]] + [wsf.DURATION]
+            (stage,) = route["stage_indices"]
+            self.assertGreaterEqual(route["t_start"], starts[stage])
+            self.assertLessEqual(route["t_end"], starts[stage + 1])
         for name, style, centre, t0, t1, radius in flow["glows"]:
             self.assertEqual(style, "spark")
             self.assertAlmostEqual(t0, times[int(name.split()[2])])
@@ -1211,6 +1216,360 @@ class TestWebSystemFlows(unittest.TestCase):
             else:  # an arc with no gradient keeps its style factor, which is then the only colour
                 self.assertLess(factor[3], 1.0, node["name"])
         self.assertGreaterEqual(checked, 9)
+
+    def test_wave_b_pivot_swing_and_spin_tracks_loop_cleanly(self):
+        """Rigid-body pivot actuation keeps the hinge invariant and loops cleanly from t=0 to DURATION."""
+        bake = c172p_flow_fixture()
+        idx = len(bake.doc["nodes"])
+        bake.doc["nodes"].append({
+            "name": "Test__Lever", "mesh": 0,
+            "translation": [-0.40, -0.35, 0.02], "rotation": [0.0, 0.0, 0.0, 1.0],
+        })
+        bake.scene["nodes"].append(idx)
+        bake.names["Test__Lever"] = idx
+        pivot = (-0.42, -0.35, 0.02)
+        swing = wsf.pivot_swing_tracks(bake, "Test__Lever", pivot, (0.0, 0.0, 1.0), 60.0, 1.0, 5.0)
+        self.assertEqual(len(swing), 2)
+        rot_track = next(t for t in swing if t[1] == "rotation")
+        trans_track = next(t for t in swing if t[1] == "translation")
+        self.assertEqual(rot_track[2][0], 0.0)
+        self.assertEqual(rot_track[2][-1], wsf.DURATION)
+        self.assertTrue(all(b > a for a, b in zip(rot_track[2], rot_track[2][1:])))
+        # Rest pose at start and end; pivot point stays fixed under every keyframe.
+        for end_i in (0, -1):
+            self.assertAlmostEqual(math.dist(trans_track[3][end_i], (-0.40, -0.35, 0.02)), 0.0, places=6)
+        local_pivot = wsf._sub(pivot, (-0.40, -0.35, 0.02))
+        max_angle_deg = 0.0
+        for q, tr in zip(rot_track[3], trans_track[3]):
+            self.assertAlmostEqual(math.hypot(*q), 1.0, places=6)
+            world_pivot = wsf._add(wsf._quat_rotate(q, local_pivot), tr)
+            self.assertAlmostEqual(math.dist(world_pivot, pivot), 0.0, places=6)
+            max_angle_deg = max(max_angle_deg, math.degrees(2.0 * math.acos(max(-1.0, min(1.0, abs(q[3]))))))
+        self.assertAlmostEqual(max_angle_deg, 60.0, places=3)
+
+        spin = wsf.pivot_spin_tracks(bake, "Test__Lever", (-0.40, -0.35, 0.02), (1.0, 0.0, 0.0), turns=1.0)
+        spin_rot = next(t for t in spin if t[1] == "rotation")
+        self.assertEqual(spin_rot[2][0], 0.0)
+        self.assertEqual(spin_rot[2][-1], wsf.DURATION)
+        # Hemisphere-aligned unit quaternions throughout full 360-degree turn.
+        for qa, qb in zip(spin_rot[3], spin_rot[3][1:]):
+            self.assertGreater(sum(a * b for a, b in zip(qa, qb)), 0.0)
+
+    def test_wave_b_oil_flow_runs_on_live_engine_with_pump_spin_and_cooler_gradient(self):
+        """Wave B oil-flow attaches live operating tracks (the 61174 shaft's too), adds pump arcs, droplets, and stage tags."""
+        bake, lines = c172p_oil_fixture()
+        idx = len(bake.doc["nodes"])
+        bake.doc["nodes"].append({
+            "name": "AccHousing__61174_Oil_pump_drive_shaft", "mesh": 0,
+            "translation": [-0.533, 0.0, 0.0], "scale": [0.06, 0.015, 0.015],
+        })
+        bake.scene["nodes"].append(idx)
+        bake.names["AccHousing__61174_Oil_pump_drive_shaft"] = idx
+        bake.parts.append({"id": "AccHousing__61174_Oil_pump_drive_shaft", "group": "accessory_housing"})
+        appended = bwm.Bake.for_existing_document(bake.doc, bake.binary, bake.parts)
+        builder = wsf.SystemFlowBuilder(appended)
+        crank_node = appended.names["Valvetrain__tachometer_drive_shaft_76121"]
+        pump_shaft = appended.names["AccHousing__61174_Oil_pump_drive_shaft"]
+        fake_op = [(crank_node, "rotation", [0.0, 4.0, 8.0],
+                    [(0.0, 0.0, 0.0, 1.0), (1.0, 0.0, 0.0, 0.0), (0.0, 0.0, 0.0, -1.0)], "LINEAR"),
+                   (pump_shaft, "rotation", [0.0, 2.0, 4.0, 6.0, 8.0],
+                    [(0.0, 0.0, 0.0, 1.0), (1.0, 0.0, 0.0, 0.0), (0.0, 0.0, 0.0, -1.0), (-1.0, 0.0, 0.0, 0.0),
+                     (0.0, 0.0, 0.0, 1.0)], "LINEAR")]
+        flow = wsf.c172p_oil_routes(appended, lines, base_tracks=fake_op)
+        self.assertEqual(flow.get("degrees"), 720)
+        # Keyed to the crank gear, the pump shaft keeps its operating motion (two turns a cycle).
+        self.assertNotIn(pump_shaft, [t[0] for t in flow.get("extra_tracks", ())])
+        builder.build_routed_flow(flow)
+        builder.finalize_systems()
+
+        anim = next(a for a in appended.doc["animations"] if a["name"] == "oil-flow")
+        animated_nodes = {appended.doc["nodes"][ch["target"]["node"]]["name"] for ch in anim["channels"]}
+        self.assertIn("AccHousing__61174_Oil_pump_drive_shaft", animated_nodes)
+        self.assertIn("Valvetrain__tachometer_drive_shaft_76121", animated_nodes)
+        labels = [r["label"] for r in flow["routes"]]
+        self.assertIn("Oil pump gear periphery (upper)", labels)
+        self.assertIn("Oil pump gear periphery (lower)", labels)
+
+        oil_helpers = [n for n in appended.doc["nodes"] if (n.get("extras") or {}).get("motion_helper") == "oil-flow"]
+        tagged_stages = {s for n in oil_helpers for s in (n.get("extras") or {}).get("stage_indices", [])}
+        self.assertEqual(tagged_stages, {0, 1, 2, 3, 4})
+
+        # Cooler core ribbon carries a hot-to-cooled COLOR_0 gradient (red drops / green rises along core).
+        cooler_node = next(n for n in oil_helpers if n["name"] == "8406R cooler core ribbon")
+        prim = appended.doc["meshes"][cooler_node["mesh"]]["primitives"][0]
+        self.assertIn("COLOR_0", prim["attributes"])
+        self.assertEqual(cooler_node["extras"]["stage_indices"], [1])
+
+        # Drainback pulses use droplet spheres rather than sharp chevrons.
+        drain_route = next(r for r in flow["routes"] if r["label"] == "Oil drainback cyl 1")
+        self.assertEqual(drain_route.get("kind"), "sphere")
+        splash_route = next(r for r in flow["routes"] if r["label"] == "Splash to piston and pin cyl 1")
+        self.assertEqual(splash_route.get("kind"), "sphere")
+
+    def test_wave_b_fuel_environmental_and_controls_actuate_real_cad_hardware(self):
+        """Wave B actuates real carb butterfly/levers, airbox flapper/seal/arm, cabin-heat arm, and tach shaft."""
+        bake, fuel_lines, fuel_anchors = c172p_fuel_fixture()
+        extra = [
+            ("10-5217_throttle_butterfly", "intake_exhaust", (-0.405, -0.315, 0.0), (0.04, 0.004, 0.04)),
+            ("10-5217_throttle_control_lever", "intake_exhaust", (-0.415, -0.320, 0.03), (0.04, 0.02, 0.01)),
+            ("10-5217_mixture_control_lever", "intake_exhaust", (-0.415, -0.348, -0.035), (0.04, 0.02, 0.01)),
+            ("10-5217_updraft_air_body", "intake_exhaust", (-0.405, -0.330, 0.0), (0.09, 0.09, 0.09)),
+            ("Induction__0552169-6_selector_shaft", "intake_exhaust", (-0.405, -0.425, 0.0), (0.01, 0.01, 0.10)),
+            ("Induction__0552169-6_flapper_and_saddles", "intake_exhaust", (-0.418, -0.444, 0.0), (0.06, 0.05, 0.06)),
+            ("Induction__0552169-6_flapper_edge_seal", "intake_exhaust", (-0.418, -0.444, 0.0), (0.06, 0.05, 0.06)),
+            ("Induction__0550180-16_carb_heat_control_arm", "intake_exhaust", (-0.405, -0.425, 0.06), (0.05, 0.02, 0.01)),
+            ("Ducting__S1053K20T18_50_Cabin_Heat_Fresh_Air_SCAT", "intake_exhaust", (-0.42, -0.18, -0.14), (0.14, 0.08, 0.08)),
+            ("Ducting__S1053K24T27_00_Cabin_Heat_Hot_Air_SCAT", "intake_exhaust", (-0.54, -0.26, -0.10), (0.20, 0.09, 0.09)),
+            ("Ducting__S1053K20T_Carb_Heat_SCAT_Duct", "intake_exhaust", (-0.36, -0.34, 0.06), (0.14, 0.07, 0.07)),
+            ("Exhaust__0554001-9_Muffler_Cabin_Heat_Shroud", "intake_exhaust", (-0.28, -0.32, 0.0), (0.12, 0.12, 0.34)),
+            ("Exhaust__1754001-25_Transverse_Muffler_Assembly", "intake_exhaust", (-0.28, -0.32, 0.0), (0.08, 0.08, 0.40)),
+            ("Ducting__0753011-1_Firewall_Cabin_Heat_Valve_Box", "cowling", (-0.75, -0.22, -0.18), (0.08, 0.10, 0.10)),
+            ("Ducting__1253037-1_Cabin_Heat_Valve_Arm", "cowling", (-0.74, -0.11, 0.17), (0.04, 0.06, 0.01)),
+            ("Plumbing__C172P_Throttle_Control_Cable", "harness_tubing", (-0.58, -0.31, -0.16), (0.28, 0.01, 0.01)),
+            ("Plumbing__C172P_Mixture_Control_Cable", "harness_tubing", (-0.58, -0.38, -0.16), (0.28, 0.01, 0.01)),
+            ("Plumbing__C172P_Carb_Heat_Control_Cable", "harness_tubing", (-0.58, -0.42, -0.16), (0.28, 0.01, 0.01)),
+            ("Valvetrain__tachometer_drive_shaft_76121", "crankcase", (-0.56, 0.04, 0.0), (0.06, 0.02, 0.02)),
+            ("Firewall__NAS557-4A_Tachometer_Grommet", "cowling", (-0.77, 0.06, -0.04), (0.02, 0.03, 0.03)),
+            ("Tach__C172P_Tachometer_Drive_Cable", "harness_tubing", (-0.76, 0.04, -0.04), (0.18, 0.07, 0.03)),
+        ]
+        for name, grp, pos, scl in extra:
+            if name not in bake.names:
+                idx = len(bake.doc["nodes"])
+                bake.doc["nodes"].append({"name": name, "mesh": 0, "translation": list(pos), "scale": list(scl)})
+                bake.scene["nodes"].append(idx)
+                bake.names[name] = idx
+                bake.parts.append({"id": name, "group": grp})
+
+        appended = bwm.Bake.for_existing_document(bake.doc, bake.binary, bake.parts)
+        builder = wsf.SystemFlowBuilder(appended)
+        env_cl = {
+            "cabin_fresh_scat": wsf.fillet_polyline([(-450.0, 140.0, -120.0), (-380.0, 140.0, -240.0), (-300.0, 130.0, -320.0)], 35.0),
+            "cabin_hot_scat": wsf.fillet_polyline([(-280.0, -130.0, -320.0), (-520.0, -160.0, -270.0), (-740.0, -180.0, -220.0)], 40.0),
+            "carb_heat_scat": wsf.fillet_polyline([(-380.0, -140.0, -290.0), (-370.0, -60.0, -340.0), (-360.0, 0.0, -360.0)], 30.0),
+            "muffler_wrap_direct": self._wrap_helix(180.0, 225.0),
+            "muffler_wrap_coil": self._wrap_helix(180.0, -135.0),
+        }
+        ctrl_cl = {
+            "throttle_cable": wsf.fillet_polyline([(-760.0, 188.0, -315.0), (-580.0, 190.0, -315.0), (-440.0, 52.0, -315.0)], 26.0),
+            "mixture_cable": wsf.fillet_polyline([(-760.0, 190.0, -402.0), (-580.0, 192.0, -402.0), (-440.0, 35.0, -348.0)], 26.0),
+            "carb_heat_cable": wsf.fillet_polyline([(-760.0, 186.0, -412.0), (-580.0, 186.0, -428.0), (-440.0, 62.0, -428.0)], 26.0),
+            "tachometer_cable": wsf.fillet_polyline([(-590.0, 0.0, 40.0), (-650.0, 0.0, 40.0), (-700.0, 40.0, -40.0), (-795.0, 40.0, -40.0)], 26.0),
+        }
+        builder.build_routed_flow(wsf.c172p_fuel_routes(appended, fuel_lines, fuel_anchors))
+        env_flow = wsf.c172p_environmental_routes(appended, env_cl)
+        # Each part moves in the stage whose caption says so.
+        starts = [s["progress"] / 100 * wsf.DURATION for s in env_flow["stages"]] + [wsf.DURATION]
+        for part, stage in (("Ducting__1253037-1_Cabin_Heat_Valve_Arm", 2),
+                            ("Induction__0552169-6_flapper_and_saddles", 3)):
+            _, _, times, turns, _ = next(t for t in env_flow["extra_tracks"]
+                                         if t[0] == appended.names[part] and t[1] == "rotation")
+            angles = [2 * math.degrees(math.acos(min(1.0, abs(q[3])))) for q in turns]
+            opening = next(i for i, a in enumerate(angles) if a > 1e-3)
+            self.assertGreaterEqual(times[opening - 1], starts[stage], part)
+            opened = next(t for t, a in zip(times, angles) if a > max(angles) - 1e-3)
+            self.assertLess(opened, starts[stage + 1], part)
+        builder.build_routed_flow(env_flow)
+        builder.build_routed_flow(wsf.c172p_controls_routes(appended, ctrl_cl))
+        builder.finalize_systems()
+        builder.validate_flow_quality()
+
+        def animated_names(clip_name):
+            anim = next(a for a in appended.doc["animations"] if a["name"] == clip_name)
+            return {appended.doc["nodes"][ch["target"]["node"]]["name"] for ch in anim["channels"]}
+
+        def stage_set(clip_name):
+            return {
+                s for n in appended.doc["nodes"]
+                if (n.get("extras") or {}).get("motion_helper") == clip_name
+                for s in (n.get("extras") or {}).get("stage_indices", [])
+            }
+
+        fuel_anim = animated_names("fuel-flow")
+        for part in ("10-5217_throttle_butterfly", "10-5217_throttle_control_lever", "10-5217_mixture_control_lever"):
+            self.assertIn(part, fuel_anim)
+        self.assertEqual(stage_set("fuel-flow"), {0, 1, 2, 3, 4})
+
+        env_anim = animated_names("environmental-heat")
+        for part in (
+            "Ducting__1253037-1_Cabin_Heat_Valve_Arm",
+            "Induction__0552169-6_flapper_and_saddles",
+            "Induction__0552169-6_flapper_edge_seal",
+            "Induction__0550180-16_carb_heat_control_arm",
+        ):
+            self.assertIn(part, env_anim)
+        self.assertEqual(stage_set("environmental-heat"), {0, 1, 2, 3})
+
+        ctrl_anim = animated_names("controls-indicating")
+        for part in (
+            "10-5217_throttle_butterfly",
+            "10-5217_throttle_control_lever",
+            "10-5217_mixture_control_lever",
+            "Induction__0552169-6_flapper_and_saddles",
+            "Induction__0552169-6_flapper_edge_seal",
+            "Induction__0550180-16_carb_heat_control_arm",
+            "Valvetrain__tachometer_drive_shaft_76121",
+        ):
+            self.assertIn(part, ctrl_anim)
+        self.assertEqual(stage_set("controls-indicating"), {0, 1, 2, 3})
+
+        tach_ribbon = next(
+            n for n in appended.doc["nodes"]
+            if (n.get("extras") or {}).get("motion_helper") == "controls-indicating"
+            and n["name"] == "Tachometer cable to the firewall grommet ribbon"
+        )
+        self.assertEqual(tach_ribbon["extras"]["flow_style"]["pattern"], "helix")
+
+        by_id = {s["id"]: s for s in builder.systems}
+        self.assertIn("Induction__0552164-4_formed_housing_and_collars", by_id["environmental-heat"]["revealGhostIds"])
+        self.assertIn("10-5217_updraft_air_body", by_id["controls-indicating"]["revealGhostIds"])
+        self.assertIn("Induction__0552164-4_formed_housing_and_collars", by_id["controls-indicating"]["revealGhostIds"])
+
+    def test_wave_c_four_stroke_piston_tracked_volumes_expand_and_compress(self):
+        """Wave C four-stroke builds smooth piston-tracked cylindrical gas volumes spanning TDC to BDC."""
+        bake = c172p_propeller_fixture()
+        extra = [
+            ("Crankcase__Crankcase_Left_Half_72081", "crankcase", (-0.30, 0.0, -0.08), (0.50, 0.22, 0.14)),
+            ("Crankcase__Crankcase_Right_Half_72082", "crankcase", (-0.30, 0.0, 0.08), (0.50, 0.22, 0.14)),
+        ]
+        for cyl, (x, sign) in {1: (-0.18, 1), 2: (-0.24, -1), 3: (-0.36, 1), 4: (-0.42, -1)}.items():
+            extra.extend([
+                (f"Cylinder_{cyl}__nitrided_barrel", "cylinders", (x, 0.0, sign * 0.17), (0.14, 0.14, 0.17)),
+                (f"Cylinder_{cyl}__cast_head_LW-12416", "cylinders", (x, 0.0, sign * 0.29), (0.14, 0.14, 0.10)),
+                (f"Cylinder_{cyl}__intake_port_gasket", "cylinders", (x + 0.04, -0.06, sign * 0.26), (0.05, 0.02, 0.05)),
+                (f"Cylinder_{cyl}__exhaust_port_gasket", "cylinders", (x - 0.04, -0.06, sign * 0.26), (0.05, 0.02, 0.05)),
+                (f"Cylinder_{cyl}__intake_valve_17A23938", "cylinders", (x + 0.04, 0.01, sign * 0.26), (0.04, 0.04, 0.08)),
+                (f"Cylinder_{cyl}__exhaust_valve_17B23936", "cylinders", (x - 0.04, 0.01, sign * 0.26), (0.04, 0.04, 0.08)),
+                (f"Cylinder_{cyl}__spark_plug_insert_1_66796", "cylinders", (x, 0.04, sign * 0.285), (0.02, 0.02, 0.02)),
+            ])
+        for name, grp, pos, scl in extra:
+            if name not in bake.names:
+                idx = len(bake.doc["nodes"])
+                bake.doc["nodes"].append({"name": name, "mesh": 0, "translation": list(pos), "scale": list(scl)})
+                bake.scene["nodes"].append(idx)
+                bake.names[name] = idx
+                bake.parts.append({"id": name, "group": grp})
+
+        appended = bwm.Bake.for_existing_document(bake.doc, bake.binary, bake.parts)
+        builder = wsf.SystemFlowBuilder(appended)
+        in_win = {1: (4.0, 6.0), 3: (6.0, 8.0), 2: (0.0, 2.0), 4: (2.0, 4.0)}
+        ex_win = {1: (2.0, 4.0), 3: (4.0, 6.0), 2: (6.0, 8.0), 4: (0.0, 2.0)}
+        flow = wsf.c172p_four_stroke_routes(appended, 30.0, in_win, ex_win)
+        self.assertGreaterEqual(len(flow["volumes"]), 16)
+        builder.build_routed_flow(flow)
+        builder.finalize_systems()
+
+        # Verify volume meshes have NORMAL + TEXCOORD_0 + plenum flow_style and animate axial Z scale.
+        vol_nodes = [
+            (i, n) for i, n in enumerate(appended.doc["nodes"])
+            if (n.get("extras") or {}).get("motion_helper") == "airflow-four-stroke"
+            and " volume cyl " in n["name"]
+        ]
+        self.assertGreaterEqual(len(vol_nodes), 16)
+        tagged = {s for _, n in vol_nodes for s in n["extras"].get("stage_indices", [])}
+        self.assertEqual(tagged, {0, 1, 2, 3})
+        anim = next(a for a in appended.doc["animations"] if a["name"] == "airflow-four-stroke")
+        anim_by_node = {}
+        for ch in anim["channels"]:
+            anim_by_node.setdefault(ch["target"]["node"], set()).add(ch["target"]["path"])
+        for idx, node in vol_nodes:
+            self.assertEqual(node["extras"]["flow_style"]["pattern"], "plenum")
+            prim = appended.doc["meshes"][node["mesh"]]["primitives"][0]
+            self.assertIn("NORMAL", prim["attributes"])
+            self.assertIn("TEXCOORD_0", prim["attributes"])
+            self.assertTrue({"translation", "scale"} <= anim_by_node[idx])
+
+        # Every caption is about four strokes at once, so all four cylinders are lit in every stage.
+        for _, node in vol_nodes:
+            self.assertEqual(node["extras"]["stage_indices"], [0, 1, 2, 3])
+
+        # Verify slider-crank volume length strictly stretches from TDC to BDC across a power stroke.
+        pow_vol = next(v for v in flow["volumes"] if v["label"] == "Power volume cyl 3")
+        h_start = abs(pow_vol["z_roof"] - pow_vol["crown_z_fn"](pow_vol["t_start"]))
+        h_end = abs(pow_vol["z_roof"] - pow_vol["crown_z_fn"](pow_vol["t_end"]))
+        self.assertGreater(h_end - h_start, 0.085)
+
+    def test_piston_volume_keeps_its_size_across_the_loop_start(self):
+        """A stroke cut in two by the loop start is full size at 8 s and 0 s, and still fades at its real ends."""
+        builder = wsf.SystemFlowBuilder(c172p_propeller_fixture())
+        tracks = []
+        for t0, t1 in wsf._looped_windows(7.0, 9.0):
+            builder.add_piston_volume(tracks, f"v{t0}", "charge_power", "airflow-four-stroke", (0.0, 0.0), 0.30,
+                                      lambda t: 0.20, 0.056, t0, t1)
+        before, after = ([v[0] for v in t[3]] for t in tracks if t[1] == "scale")
+        self.assertAlmostEqual(before[-1], 0.056)
+        self.assertAlmostEqual(after[0], 0.056)
+        self.assertEqual(before[0], 0.0)
+        self.assertEqual(after[-1], 0.0)
+
+    def test_wave_c_propeller_tip_vortices_and_blade_thrust_spin_with_blades(self):
+        """Wave C propeller-drive spins Tip vortex 1/2 and Blade thrust ribbons 2 full turns locked to blades."""
+        bake = c172p_propeller_fixture()
+        idx = len(bake.doc["nodes"])
+        bake.doc["nodes"].append({
+            "name": "Prop__1C160_DTM7557_Blade_A_Tip_Stripe_White", "mesh": 0,
+            "translation": [0.186, 0.776, 0.436], "scale": [0.02, 0.06, 0.04],
+        })
+        bake.scene["nodes"].append(idx)
+        bake.names["Prop__1C160_DTM7557_Blade_A_Tip_Stripe_White"] = idx
+        bake.parts.append({"id": "Prop__1C160_DTM7557_Blade_A_Tip_Stripe_White", "group": "propeller"})
+        appended = bwm.Bake.for_existing_document(bake.doc, bake.binary, bake.parts)
+        builder = wsf.SystemFlowBuilder(appended)
+        flow = wsf.c172p_propeller_routes(appended, 30.0, 952.5, -790.0, 1)
+        builder.build_routed_flow(flow)
+        builder.finalize_systems()
+
+        anim = next(a for a in appended.doc["animations"] if a["name"] == "propeller-drive")
+        animated_paths = {}
+        for ch in anim["channels"]:
+            name = appended.doc["nodes"][ch["target"]["node"]]["name"]
+            animated_paths.setdefault(name, set()).add(ch["target"]["path"])
+        for ribbon_name in (
+            "Tip vortex 1 ribbon", "Tip vortex 2 ribbon",
+            "Blade thrust upper ribbon", "Blade thrust lower ribbon",
+        ):
+            self.assertEqual(animated_paths.get(ribbon_name), {"rotation", "translation"}, ribbon_name)
+
+        # Tip vortex 1 starts at Blade A's exact rest angle (~29.3 deg).
+        v1 = next(r for r in flow["routes"] if r["label"] == "Tip vortex 1")
+        p0 = v1["points"][0]
+        a0 = math.degrees(math.atan2(p0[2], p0[1]))
+        self.assertAlmostEqual(a0, math.degrees(math.atan2(0.436, 0.776)), places=2)
+        self.assertEqual(v1["spin"]["turns"], 2.0)
+
+    def test_wave_c_ignition_two_tone_magnetos_and_exhaust_thermal_decay(self):
+        """Wave C distinguishes Left vs Right magnetos with electric pattern/halos and thermal-decay exhaust."""
+        # 1. Ignition: smooth fixture leads originate from both left and right Slick 4371 magnetos.
+        bake, lines = c172p_ignition_fixture()
+        appended = bwm.Bake.for_existing_document(bake.doc, bake.binary, bake.parts)
+        builder = wsf.SystemFlowBuilder(appended)
+        times = wsf.c172p_spark_times(30.0)
+        flow = wsf.c172p_ignition_routes(appended, lines, times)
+        builder.build_routed_flow(flow)
+        builder.finalize_systems()
+
+        pulse_styles = {r["pulse"] for r in flow["routes"]}
+        self.assertEqual(pulse_styles, {"mag_left_pulse", "mag_right_pulse"})
+        self.assertEqual(len(flow["accent_glows"]), 8)
+        ign_helpers = [n for n in appended.doc["nodes"] if (n.get("extras") or {}).get("motion_helper") == "ignition-and-spark"]
+        self.assertEqual({s for n in ign_helpers for s in n["extras"].get("stage_indices", [])}, {0, 1, 2, 3})
+        lead_rib = next(n for n in ign_helpers if n["name"] == "Voltage cyl 1 upper ribbon")
+        self.assertEqual(lead_rib["extras"]["flow_style"]["pattern"], "electric")
+
+        # 2. Exhaust: multi-stop thermal-decay gradients + blowdown flash spheres + stage spotlighting.
+        ebake, elines = c172p_exhaust_fixture()
+        eapp = bwm.Bake.for_existing_document(ebake.doc, ebake.binary, ebake.parts)
+        ebuilder = wsf.SystemFlowBuilder(eapp)
+        windows = wsf.c172p_valve_windows(exhaust_lift(), 30.0)
+        eflow = wsf.c172p_exhaust_routes(eapp, elines, windows)
+        ebuilder.build_routed_flow(eflow)
+        ebuilder.finalize_systems()
+
+        riser1 = next(r for r in eflow["routes"] if r["label"] == "Exhaust gas cyl 1")
+        self.assertEqual(len(riser1["gradient"]), 3)
+        self.assertTrue(riser1["vertex_color_only"])
+        self.assertEqual(len([g for g in eflow["accent_glows"] if not g[0].endswith("(wrap)")]), 4)
+        ex_helpers = [n for n in eapp.doc["nodes"] if (n.get("extras") or {}).get("motion_helper") == "exhaust-flow"]
+        self.assertEqual({s for n in ex_helpers for s in n["extras"].get("stage_indices", [])}, {0, 1, 2, 3})
 
     def test_gradient_ribbon_default_is_unchanged_for_earlier_clips(self):
         """Opt-in only: a route that does not ask for vertex-colour-only keeps the style factor (Wave 1 clips)."""
