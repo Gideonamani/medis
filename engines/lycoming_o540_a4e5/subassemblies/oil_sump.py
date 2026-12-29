@@ -29,7 +29,6 @@ from families.lycoming_parallel_valve import hardware as H
 from families.lycoming_parallel_valve import mount_bracket
 from families.lycoming_parallel_valve.six_case import SUMP_RIM_T
 
-BRACKET = "12A19770"  # the A4D5's; assumed the same here (dossier 02)
 GASKET_T = I.REAR_CASTING_GASKET
 TOP = I.SUMP_FLANGE_Z - GASKET_T
 RIM_T = 8.0
@@ -50,16 +49,23 @@ PAN_FLOOR_Z = (-252.0, -273.0)  # at the back and at the front of the pan
 CARB_X = 278.0
 CARB_STUD_SQUARE = 59.44        # documented: 2.340 in, MA-4-5 dossier
 CARB_BORE = 54.0
-PLENUM_TOP, PLUG_D = -174.0, 56.0
-OUTLET_Z = -208.0
-# (x of the pipe connection's end, |y| of it, degrees it points forward) from the back to the front, by side
-OUTLETS = {1: ((155.0, 204.0, 0.0), (278.0, 196.0, 0.0), (404.0, 204.0, 20.0)),
-           -1: ((181.0, 204.0, 0.0), (314.0, 196.0, 0.0), (408.0, 204.0, 20.0))}
-OUTLET_BOSS_OD, CONNECTION_SHOWS, CONNECTION_IN = 60.0, 16.0, 13.0
+PLENUM_TOP, PLUG_D, PLUG_T = -183.5, 78.0, 6.0   # a broad cap, level with the runners' tops, as in the photograph from above
+# (x of the pipe connection's end, |y| of it, its height, degrees it points forward) from the back to the front, by side. They step down
+# towards the front, and the front ones reach furthest out: solved from three photographs of a loose LW-13901 (dossier 05).
+OUTLETS = {1: ((132.0, 204.0, -186.0, 0.0), (272.0, 204.0, -194.0, 0.0), (418.0, 222.0, -200.0, 36.0)),
+           -1: ((158.0, 204.0, -186.0, 0.0), (302.0, 204.0, -194.0, 0.0), (418.0, 222.0, -200.0, 36.0))}
+# How each runner leaves the hub and where it heads for the wall, (x, |y|) twice: read off the photograph from above. No two are alike.
+RUNNER_COURSE = {1: (((200.0, 14.0), (112.0, 70.0)), ((268.0, 45.0), (247.0, 105.0)), ((310.0, 20.0), (345.0, 92.0))),
+                 -1: (((240.0, 50.0), (165.0, 95.0)), ((290.0, 45.0), (315.0, 110.0)), ((340.0, 20.0), (350.0, 116.0)))}
+NECK_OD, NECK_LENGTH = 57.0, 72.0                     # the front pipes' necks, which leave at the corners
+OUTLET_BOSS_OD, CONNECTION_SHOWS, CONNECTION_IN = 64.0, 16.0, 13.0
 DRAINS = ((252.0, 143.0), (252.0, -143.0))
 INSERTS = ((325.0, 137.0), (325.0, -137.0), (92.0, -21.0), (92.0, -98.0))
 SCREEN_Z = -217.0
 SCREEN_BACK = -76.0
+SCREEN_ROOM = (-14.0, 60.0, 26.0)                    # from, to and across: the closed room round the screen
+PICKUP = ((58.0, SCREEN_Z), (212.0, -268.0))         # (x, z) of the passage from that room down to its mouth in the deep tank
+PICKUP_BORE, PICKUP_OD, WEB_HALF = 14.0, 22.0, 10.5
 PADS = {side: mount_bracket.Pad((I.X_CRANKCASE_REAR + mount_bracket.FOOT_LENGTH / 2, side * 136.4, -211.0), -50.0) for side in (1, -1)}
 
 
@@ -116,6 +122,19 @@ def _mount_block(side: int) -> bd.Solid:
     return C.prism_yz([(side * y, z) for y, z in ys], _at(0.0), _at(mount_bracket.FOOT_LENGTH + 1.0))
 
 
+def _corner_shell(side: int) -> bd.Solid:
+    """The skin under `_corner_room`, from the mount pad's block to the tank."""
+    points = ((90.0, -235.0), (171.0, -174.5), (171.0, UNDER_RIM + 1.0), (90.0, UNDER_RIM + 1.0))
+    return C.prism_yz([(side * y, z) for y, z in points], _at(40.0), _at(94.0))
+
+
+def _corner_room(side: int) -> bd.Solid:
+    """The sump is hollow up to its flange in the rear corners too, over a floor that slopes down into the tank and the pan."""
+    points = ((96.0, -222.0), (163.0, -172.0), (163.0, TOP + 5.0), (96.0, TOP + 5.0))
+    room = C.prism_yz([(side * y, z) for y, z in points], _at(49.0), _at(92.0))
+    return room.fillet(10.0, [e for e in room.edges() if abs(e.center().X - _at(49.0)) < 0.1 and e.center().Z < TOP or abs(abs(e.center().Y) - 163.0) < 0.1 and e.center().Z < TOP - 10.0])
+
+
 def fasteners() -> list[tuple[float, float, str]]:
     """Every place on the flange: engine X and Y, and `stud`, `bolt` (a nut on the case) or `housing` (a threaded hole)."""
     case = [(x, side * y, kind) for side, row in I.SUMP_FASTENERS.items() for x, y, kind in row]
@@ -124,36 +143,45 @@ def fasteners() -> list[tuple[float, float, str]]:
 
 def outlet(side: int, k: int) -> tuple[bd.Vector, bd.Vector]:
     """The end of an intake pipe connection, `k` counted from the back, and the way it points."""
-    x, y, turn = OUTLETS[side][k]
+    x, y, z, turn = OUTLETS[side][k]
     a = math.radians(turn)
-    return bd.Vector(_at(x), side * y, OUTLET_Z), bd.Vector(math.sin(a), side * math.cos(a), 0)
+    return bd.Vector(_at(x), side * y, z), bd.Vector(math.sin(a), side * math.cos(a), 0)
 
 
-def _duct(points, d: float, straight_to: bd.Vector) -> bd.Solid:
-    """A round duct along a curve through `points`, running straight on from its end."""
+RUNNER_W, RUNNER_H, RUNNER_R = 48.0, 46.0, 18.0     # flat on top, as in the photograph from above (`reconstructed`)
+
+
+def _duct(points, d: float, straight_to: bd.Vector, runner: bool = False) -> bd.Solid:
+    """A duct along a curve through `points`, running straight on from its end: round, or a `runner`'s outside."""
     curve = bd.Edge.make_bezier(*[bd.Vector(p) for p in points])
     path = bd.Wire([curve, bd.Edge.make_line(curve @ 1, straight_to)])
+    if runner:                                          # sections that stand upright, so that the top stays level
+        places = [(curve @ (k / 8), curve % (k / 8)) for k in range(9)]
+        places.append((straight_to, curve % 1))
+        return bd.Solid.make_loft([(bd.Plane(at, x_dir=bd.Vector(-way.Y, way.X, 0), z_dir=bd.Vector(way.X, way.Y, 0)) * bd.RectangleRounded(RUNNER_W, RUNNER_H, RUNNER_R)).face().outer_wire()
+                                   for at, way in places])
     profile = bd.Wire.make_circle(d / 2, bd.Plane(curve @ 0, z_dir=curve % 0))
     return bd.Solid.sweep(profile, path)
 
 
 def _induction():
     """Metal, air and pipe connections of the way from the carburetor to the six pipes."""
-    dome = _z_cyl(CARB_X, 0, FLOOR_Z + 10.0, PLENUM_TOP, 86.0)
-    dome = dome.fillet(7.0, [e for e in dome.edges() if e.bounding_box().min.Z > PLENUM_TOP - 0.1])
+    dome = _z_cyl(CARB_X, 0, FLOOR_Z + 10.0, PLENUM_TOP, 92.0)
+    dome = dome.fillet(4.0, [e for e in dome.edges() if e.bounding_box().min.Z > PLENUM_TOP - 0.1])
     metal = [_z_cyl(CARB_X, 0, FLOOR_Z + 1.0, FLOOR_Z + 18.0, 100.0), dome]
-    air = [_z_cyl(CARB_X, 0, PLENUM_TOP - 12.0, PLENUM_TOP + 1.0, PLUG_D), _z_cyl(CARB_X, 0, FLOOR_Z - 5.0, FLOOR_Z + 20.0, CARB_BORE), _z_cyl(CARB_X, 0, FLOOR_Z + 18.0, PLENUM_TOP - 9.0, 74.0)]
+    air = [_z_cyl(CARB_X, 0, PLENUM_TOP - PLUG_T, PLENUM_TOP + 8.0, PLUG_D), _z_cyl(CARB_X, 0, FLOOR_Z - 5.0, FLOOR_Z + 20.0, CARB_BORE), _z_cyl(CARB_X, 0, FLOOR_Z + 18.0, PLENUM_TOP - PLUG_T + 1.0, 72.0)]
     holes, pipes, od = [], [], S.sump_outlet_outer
     for side in (1, -1):
         for k, where in enumerate(("Rear", "Middle", "Front")):
             end, way = outlet(side, k)
             face = end - way * CONNECTION_SHOWS
-            lead = bd.Vector((face.X - _at(CARB_X)) * 0.22, side * 40.0, 0)
-            start = bd.Vector(_at(CARB_X), 0, -224.0) + lead.normalized() * 14.0
-            # The front runners go to the tank's corner before they turn out, so their necks leave it there.
-            bend = face - way * 75.0 if k < 2 else bd.Vector(_at(336.0), side * 104.0, OUTLET_Z)
-            route = [start, start + lead * 1.6, bend, face - way * 26.0]
-            metal += [_duct(route, OUTLET_BOSS_OD - 8.0, face - way * 8.0), C.cyl_along(face - way * 32.0, face, OUTLET_BOSS_OD)]
+            hub = bd.Vector(_at(CARB_X), 0, -209.0)
+            first, second = (bd.Vector(_at(x), side * y, z) for (x, y), z in zip(RUNNER_COURSE[side][k], (hub.Z, end.Z)))  # level at the hub, whose cap they meet flush
+            start = hub + bd.Vector(first.X - hub.X, first.Y, 0).normalized() * 14.0
+            route = [start, first, second, face - way * 46.0, face - way * 26.0]    # the last two in line with the pipe
+            metal += [_duct(route, 0.0, face - way * 8.0, runner=True), C.cyl_along(face - way * 32.0, face, OUTLET_BOSS_OD)]
+            if k == 2:
+                metal.append(C.cyl_along(face - way * NECK_LENGTH, face - way * 20.0, NECK_OD))
             air.append(_duct(route, S.sump_outlet_bore, face - way * (CONNECTION_IN - 1.0)))
             holes.append(C.cyl_along(face - way * CONNECTION_IN, face + way, od))
             tube = C.cyl_along(face - way * CONNECTION_IN, end, od) - C.cyl_along(face - way * 20.0, end + way, S.sump_outlet_bore)
@@ -162,14 +190,32 @@ def _induction():
 
 
 def _suction():
-    """Metal and holes of the suction screen's seat in the pan's rear wall, and of the oil's way up to the housing."""
+    """Metal and holes of the suction screen's seat in the pan's rear wall, and of the oil's way up to the housing.
+
+    The screen stands in a closed room, which a passage along the floor joins to the deepest part of the tank: the ridge
+    down the middle in the photograph from above (dossier 05). Oil goes in at the mouth, through the screen and up."""
     up_x, up_y = I.SUMP_PICKUP_XY[0] - I.X_CRANKCASE_REAR, I.SUMP_PICKUP_XY[1]
     rib = bd.Face(bd.Wire.make_polygon([(_at(x), -10.0, z) for x, z in (
-        (8.0, _slope(8.0, -3.0)), (-20.0, _slope(-20.0, -3.0)), (-66.0, -240.0), (-66.0, SCREEN_Z), (-36.0, SCREEN_Z), (-34.0, -240.0), (8.0, _slope(8.0, 3.0)))], close=True))
+        (8.0, _slope(8.0, -3.0)), (-20.0, _slope(-20.0, -3.0)), (-66.0, -240.0), (-66.0, SCREEN_Z), (-36.0, SCREEN_Z), (-34.0, -240.0), (-22.0, -238.0), (-17.0, -243.5), (-8.0, _slope(-8.0, 3.0)), (8.0, _slope(8.0, 3.0)))], close=True))
     metal = [C.cyl_x(_at(SCREEN_BACK + 4.0), _at(-20.0), 42.0, 0, SCREEN_Z), _z_cyl(up_x, up_y, SCREEN_Z, TOP, 24.0),
              bd.Solid.extrude(rib, (0, 20.0, 0))]
     holes = [C.cyl_x(_at(SCREEN_BACK - 5.0), _at(-51.0), 25.4, 0, SCREEN_Z), C.cyl_x(_at(-52.0), _at(-10.0), 20.2, 0, SCREEN_Z),
              _z_cyl(up_x, up_y, SCREEN_Z, TOP + 1.0, 13.0)]
+    x0, x1, room = SCREEN_ROOM
+    (xa, za), (xb, zb) = PICKUP
+    back, front = bd.Vector(_at(xa), 0, za), bd.Vector(_at(xb), 0, zb)
+    way = (front - back).normalized()
+
+    def web(half: float, points) -> bd.Solid:
+        def side(y: float, out: float) -> bd.Wire:      # wider at the floor, as a casting's sides are
+            return bd.Wire.make_polygon([(_at(x), y * (half + out * (SCREEN_Z - z) / 70.0), z) for x, z in points], close=True)
+
+        return bd.Solid.make_loft([side(-1, 3.0), side(1, 3.0)], ruled=True)
+
+    metal += [C.cyl_x(_at(-24.0), _at(x1 + 5.0), room + 8.0, 0, SCREEN_Z), C.cyl_along(back - way * 6.0, front, PICKUP_OD),
+              web(15.0, ((-24.0, SCREEN_Z), (x1 + 4.0, SCREEN_Z), (x1 + 4.0, _slope(x1 + 4.0, 2.0)), (-6.0, _slope(-6.0, 2.0)), (-18.0, _slope(-18.0, 7.0)), (-24.0, _slope(-24.0, 18.0)))),
+              web(WEB_HALF, ((xa, za), (xb - 2.0, zb), (xb - 2.0, FLOOR_Z + 3.0), (104.0, FLOOR_Z + 3.0), (88.0, FLOOR_Z + 8.5), (81.2, FLOOR_Z + 18.0), (81.2, _slope(81.2, 2.0)), (xa, _slope(xa, 2.0))))]
+    holes += [C.cyl_x(_at(x0), _at(x1), room, 0, SCREEN_Z), C.cyl_along(back - way * 4.0, front + way * 3.0, PICKUP_BORE)]
     return metal, holes
 
 
@@ -192,13 +238,13 @@ def sump_casting() -> bd.Solid:
 def _cast_and_machine() -> bd.Solid:
     shell = single_solid(_tank().fuse(_pan()), "tank and pan")
     step = [e for e in shell.edges() if e.geom_type == bd.GeomType.BSPLINE and _at(74.0) < e.center().X < _at(83.0)]
-    shell = C.fuse_all([shell.fillet(14.0, step), *(_mount_block(side) for side in (1, -1))])
+    shell = C.fuse_all([shell.fillet(14.0, step), *(make(side) for side in (1, -1) for make in (_mount_block, _corner_shell))])
     upright = [e for e in shell.edges() if e.bounding_box().size.Z > 60.0 and abs(e.center().Y) < 100.0 and e.center().X < _at(60.0)
                and abs(e.center().Y) > 78.0 and e.geom_type == bd.GeomType.BSPLINE]
     shell = shell.fillet(5.0, upright)
     shell = C.fuse_all([shell, _flange_plate(UNDER_RIM, TOP)])
     top_open = [bd.Solid.extrude(bd.Face(_wire(_inset(half, WALL), UNDER_RIM + 1.0)), (0, 0, RIM_T + 5.0)) for half in (TANK_TOP, PAN_TOP)]
-    shell = C.cut_all(shell, [_tank(WALL), _pan(WALL), *top_open])
+    shell = C.cut_all(shell, [_tank(WALL), _pan(WALL), *top_open, *(_corner_room(side) for side in (1, -1))])
 
     ducts, air, seats, _ = _induction()
     suction, suction_holes = _suction()
@@ -254,6 +300,7 @@ def carb_mount_plane() -> tuple[bd.Vector, bd.Vector]:
 def gasket() -> bd.Solid:
     plate = _flange_plate(TOP, I.SUMP_FLANGE_Z)
     inside = [bd.Solid.extrude(bd.Face(_wire(_inset(half, WALL + 0.5), TOP - 1.0)), (0, 0, GASKET_T + 2.0)) for half in (TANK_TOP, PAN_TOP)]
+    inside += [_corner_room(side) for side in (1, -1)]
     ears = [C.cyl_along((x, y, TOP), (x, y, I.SUMP_FLANGE_Z), 17.0) for x, y, _ in fasteners()]
     holes = [C.cyl_along((x, y, TOP - 1), (x, y, TOP + 3), I.REAR_CASTING_BOLT_CLEARANCE) for x, y, _ in fasteners()]
     x, y = I.SUMP_PICKUP_XY
@@ -313,7 +360,7 @@ def _fittings() -> list[bd.Shape]:
     out = [styled(H.one_solid(screen), "70484_Oil_Suction_Screen", Palette.MACHINED_STEEL),
            styled(plug, "LW-12545_Suction_Screen_Plug", Palette.MACHINED_STEEL),
            styled(H.one_solid(seal), "06E19769-1.00_Suction_Screen_Gasket", Palette.COPPER_GASKET)]
-    plug = _z_cyl(CARB_X, 0, PLENUM_TOP - 9.0, PLENUM_TOP + 7.0, PLUG_D) - bd.Pos(_at(CARB_X), 0, PLENUM_TOP + 6.0) * bd.Box(5.0, 34.0, 6.0)
+    plug = _z_cyl(CARB_X, 0, PLENUM_TOP - PLUG_T, PLENUM_TOP, PLUG_D)
     out.append(styled(H.one_solid(plug), "LW-13901_Induction_Plug", Palette.MACHINED_ALUMINUM))  # part of the sump assembly, not listed on its own
     for (x, y), where in zip(DRAINS, ("Left", "Right")):
         plug = _z_cyl(x, y, FLOOR_Z - 9.0, FLOOR_Z + 6.0, 20.9) + bd.Pos(_at(x), y, FLOOR_Z - 13.0) * bd.Box(14.3, 14.3, 9.0)
@@ -329,13 +376,16 @@ def _fittings() -> list[bd.Shape]:
 
 def mount_parts() -> list[bd.Shape]:
     """The two lower mount brackets on their pads, with studs, washers and nuts."""
-    return [p for side, where in ((1, "Lower_Left"), (-1, "Lower_Right")) for p in mount_bracket.bracket_parts(PADS[side], BRACKET, where)]
+    return with_role([p for side, where in ((1, "Lower_Left"), (-1, "Lower_Right")) for p in mount_bracket.bracket_parts(PADS[side], mount_bracket.BRACKET, where)], "sump")
 
 
 @memo
 def sump_parts() -> list[bd.Shape]:
     """The sump with everything fixed to it, and its gasket."""
     inside = [sump_casting(), *_induction()[3], *_fittings(), *_flange_hardware()]
+    for p in inside:                                       # the nuts on top of the flange stay on the case when the sump drops
+        if "_Sump_" in p.label and "Under" not in p.label and p.label.startswith(("STD-8_", "STD-160_", "STD-1411_")):
+            with_role(p, "crankcase_half", "left" if p.bounding_box().center().Y > 0 else "right")
     return [*(with_role(p, "sump") for p in inside), gasket()]
 
 

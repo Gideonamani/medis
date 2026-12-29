@@ -22,7 +22,7 @@ X is measured from the nose face, forward positive; Z from the crank axis. All `
 | Flat drilled pads, left and right | Holes 25.4 × 68.6 mm, middle X −79.5, Z −26 | 25.9 × 68.6, X −79.5, Z −26 | 25 × 67 left, 25.5 × 70 right; X −79 on both |
 | Front ridge bolts | X −72, Z 160; X −118, Z 140 | X −72, Z 162; X −118, Z 138 | |
 | Oil filler opening, left half | 74.8 mm behind cylinder 4, 84 mm out | 72 to 77 behind; 82 and 92 out in two views | |
-| Dipstick pad, lower right | 107.6 mm behind cylinder 5, Z −113.5, tilted 35° up | | same |
+| Dipstick pad, lower right | 109.2 mm behind cylinder 5, Z −113.5, tilted 35° up | | same |
 | Its studs, 3 × `10-8`, No. 10-32 (`documented`) | On a 32 mm radius, evenly spaced | | 32 to 33 mm, once the 35° tilt is allowed for |
 
 Depths, bores behind the faces, thread sizes of the drilled pads and the filler's passage are `illustrative`.
@@ -43,7 +43,7 @@ The round boss under the right mount pad on photograph 18 is already on our case
 - Nothing was added inside the front bearing or the camshaft bore. The filler boss did reach just into the crankshaft's swing, which this check missed; corrected in [dossier 04](04_sizes_and_stations.md).
 - The governor cover, gasket, studs, washers and nuts do not overlap each other or the housing.
 - The filler boss stands 5.9 mm from the nearest part, a tappet body.
-- A 34 mm tube along the dipstick's axis passes cylinder 5's head with 1.6 mm to spare. The real tube's size and length are not known well enough to call that a clearance.
+- The dipstick's tube passes cylinder 5's head. At 107.6 mm behind the cylinder it touched once both were built, so the pad now stands 1.6 mm further back ([dossier 16](16_small_parts_and_whole_engine.md)).
 - The rear face is 157 mm behind cylinder 5 on photograph 18, so 99 mm behind cylinder 6. That is the third source to give 98 to 101 mm ([dossier 02](02_engine_mount_brackets.md)).
 
 ## Then built

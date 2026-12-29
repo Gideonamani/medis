@@ -146,7 +146,7 @@ class Engines(unittest.TestCase):
         from families.lycoming_parallel_valve.variants import VARIANTS, variant
 
         for engine in VARIANTS:
-            for name, build, args in variant(engine).standalone_groups(crank_deg=30.0):
+            for name, build, args in variant(engine).standalone_groups(crank_deg=0.0):  # the O-540 is drawn at rest only
                 with self.subTest(engine=engine, group=name):
                     describe(args)
 

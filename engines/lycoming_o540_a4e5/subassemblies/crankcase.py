@@ -8,6 +8,7 @@ import build123d as bd
 from cad import model
 from cad.build123d import memo
 
+from core.part_roles import with_role
 from core.shape_ops import single_solid
 from engines.lycoming_o540_a4e5 import interfaces as I
 from engines.lycoming_o540_a4e5.spec import S
@@ -37,6 +38,12 @@ REAR_MOUNT = crankcase.RearMountGeometry(_mount_stock, _machine, _case_land, rea
 def build_crankcase_half(side: int) -> bd.Solid:
     """One bare half: +1 left, -1 right."""
     return crankcase.build_crankcase_half_for(side, I, S, rear_mount=REAR_MOUNT, legacy_filler=False)
+
+
+def mount_parts() -> list[bd.Shape]:
+    """The two upper mount brackets on their pads, with studs, washers and nuts; the lower two are the sump's."""
+    return [p for side, where, half in ((1, "Upper_Left", "left"), (-1, "Upper_Right", "right"))
+            for p in with_role(mount_bracket.bracket_parts(PADS[side], mount_bracket.BRACKET, where), "crankcase_half", half)]
 
 
 @model

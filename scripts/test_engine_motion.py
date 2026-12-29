@@ -4,6 +4,7 @@ import math
 import sys
 import unittest
 from dataclasses import replace
+from importlib import import_module
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
@@ -12,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
 from core.engine_interface import CylinderStation  # noqa: E402
+from core.engine_registry import ENGINES  # noqa: E402
 from core.part_motion import PartMotion, on_cylinder, stated_motion, with_motion  # noqa: E402
 from core.part_roles import carry_role  # noqa: E402
 
@@ -41,7 +43,7 @@ class EngineMotion(unittest.TestCase):
                     self.assertLess(math.dist(big_end, journal), 1e-6)
 
     def test_every_rod_joins_its_crankpin_to_its_piston_pin(self):
-        for engine in ("lycoming_o320_d2j", "lycoming_o320_h2ad"):
+        for engine in ENGINES:
             self.assert_rods_join(self.EM.running_gear(engine))
 
     def test_a_six_of_another_stroke_and_rod_joins_too(self):
@@ -79,9 +81,12 @@ class EngineMotion(unittest.TestCase):
             self.assertEqual(EM.PARALLEL_VALVE.cam_speed * deg, EM.VM.cam_rotation_deg(deg))
 
     def test_every_built_engine_has_its_own_entry_and_an_unknown_one_is_refused(self):
-        from core.engine_registry import ENGINES, Engine
+        from core.engine_registry import Engine
 
-        self.assertEqual({id(self.EM.running_gear(e)) for e in ENGINES}, {id(g) for g in self.EM.GEAR.values()})
+        for e in ENGINES.values():
+            run, i = self.EM.running_gear(e.engine_id), import_module(f"{e.package}.interfaces")
+            self.assertEqual(run.cylinders, i.CYLINDERS, e.engine_id)  # its own throw, heads and stations
+            self.assertEqual(run.conrod_length, import_module(f"{e.package}.spec").S.conrod_length, e.engine_id)
         with self.assertRaisesRegex(KeyError, "Unknown engine 'lycoming_o235'"):
             self.EM.running_gear("lycoming_o235")
         with mock.patch.dict(ENGINES, {"lycoming_o235": Engine("lycoming_o235", {"running_gear": "geared"})}):

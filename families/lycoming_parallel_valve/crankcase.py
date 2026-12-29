@@ -616,6 +616,14 @@ def sump_bolts(I, side: int) -> tuple[tuple[float, float], ...]:
     return I.SUMP_CASE_BOLTS[side] if hasattr(I, "SUMP_CASE_BOLTS") else I.SUMP_CASE_BOLT_XY
 
 
+def skirt_bosses(I, side: int) -> tuple[tuple[float, float], ...]:
+    """(x, z) of the round bosses on one half's flank above the sump: the engine's own (`SKIRT_BOSSES`), or two below the rear cylinder."""
+    if hasattr(I, "SKIRT_BOSSES"):
+        return I.SKIRT_BOSSES[side]
+    rear = _side_cylinders(I, side)[-1].x
+    return (rear + 24.0, -110.0), (rear - 24.0, -110.0)
+
+
 def _build_rear_sump_skirt(v: Variant, side: int) -> bd.Solid:
     """Build the watertight softly flared rear-half oil sump bay with a thin scalloped
     (~15 mm wide, ~9.5 mm thick) perimeter gasket flange (X = -310..-506, Z = -152).
@@ -663,10 +671,7 @@ def _build_rear_sump_skirt(v: Variant, side: int) -> bd.Solid:
     skirt_loft = bd.loft(skirt_faces, ruled=True)
 
     # 3. Pair of horizontal cast oil-return / baffle bosses on outer sump flank below the rear cylinder
-    rear_cyl_x = _side_cylinders(I, side)[-1].x
-    side_bosses = []
-    for dx in (+24.0, -24.0):
-        side_bosses.append(_cone_y(rear_cyl_x + dx, -110.0, side * 120.0, side * 150.0, 21.0, 16.5))
+    side_bosses = [_cone_y(x, z, side * 120.0, side * 150.0, 21.0, 16.5) for x, z in skirt_bosses(I, side)]
 
     return C.fuse_all([sump_flange, skirt_loft, *scallops, *side_bosses])
 
@@ -969,7 +974,7 @@ def _build_decks_tappets_and_side_bosses(v: Variant, side: int, *, legacy_filler
         cone_gov = bd.Cone(16.0, 13.5, 62.0, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
         pieces.append(C.locate(cone_gov, p_g0, g_dir))
 
-        ox, oz = I.X_CRANKCASE_REAR + 54.0, +90.0
+        ox, oz = getattr(I, "OIL_RELIEF_X", I.X_CRANKCASE_REAR + 54.0), +90.0
         pieces.append(_cone_y(ox, oz, side * 80.0, side * 134.0, 48.0, 42.0))
 
         if hasattr(I, "OIL_FILLER_BOSS_PROFILE"):
@@ -1474,7 +1479,7 @@ def _build_precision_bores(
         g_dir = bd.Vector(0.0, -math.cos(math.radians(28.0)), math.sin(math.radians(28.0))).normalized()
         p_g0 = bd.Vector(-78.0, -34.0, +10.0)
         holes.append(C.cyl_along(p_g0, p_g0 + g_dir * 86.0, 11.0))
-        ox, oz = I.X_CRANKCASE_REAR + 54.0, +90.0
+        ox, oz = getattr(I, "OIL_RELIEF_X", I.X_CRANKCASE_REAR + 54.0), +90.0
         primary.append(C.fuse_all([
             _cyl_y(ox, oz, -94.0, -142.0, 26.0),
             _cyl_y(ox, oz, -126.0, -142.0, 31.0),
@@ -1489,9 +1494,8 @@ def _build_precision_bores(
 
     for ahead, behind in zip(cyls, cyls[1:]):
         holes.append(_cyl_y(0.5 * (ahead.x + behind.x), +78.0, side * 86.0, side * 112.0, 8.0))
-    rear_cyl_x = _side_cylinders(I, side)[-1].x
-    for dx in (+24.0, -24.0):
-        holes.append(_cyl_y(rear_cyl_x + dx, -110.0, side * 120.0, side * 156.0, 8.0))
+    for x, z in skirt_bosses(I, side):
+        holes.append(_cyl_y(x, z, side * 120.0, side * 156.0, 8.0))
 
     return primary, holes
 
@@ -2218,8 +2222,8 @@ HALF_DATUMS = (
     "ALT_LINK_BOSS", "ALT_PADS", "ALT_PAD_BOLT_XS", "ALT_PAD_BOLT_Y", "ALT_PAD_Y_OUTER", "CENTER_MAINS", "CLOSED_BELLY_BOLT_XZS", "CYLINDERS",
     "DYNAFOCAL_BARREL_AFT", "DYNAFOCAL_BARREL_FWD", "DYNAFOCAL_BORE_LAND",
     "DYNAFOCAL_COUNTERBORE", "FILLER", "FRONT_MAIN_CLAMP_BOLT_XZS", "IDLER_GEAR_CENTERS_YZ",
-    "NOSE_SLOPE_BOLT_XZS", "OIL_FILLER_AXIS", "OIL_FILLER_BOSS_PROFILE", "OIL_FILLER_BOSS_XYZ",
-    "REAR_CASTING_BOLT_CLEARANCE", "STARTER_PAD_BOLTS", "STARTER_PAD_TILT_DEG", "STARTER_PAD_X_RANGE", "STARTER_PAD_Y_RANGE",
+    "NOSE_SLOPE_BOLT_XZS", "OIL_FILLER_AXIS", "OIL_FILLER_BOSS_PROFILE", "OIL_FILLER_BOSS_XYZ", "OIL_RELIEF_X",
+    "REAR_CASTING_BOLT_CLEARANCE", "SKIRT_BOSSES", "STARTER_PAD_BOLTS", "STARTER_PAD_TILT_DEG", "STARTER_PAD_X_RANGE", "STARTER_PAD_Y_RANGE",
     "STARTER_PAD_Z_INNER", "SUMP_BAY_SPLIT_BOLT_XS", "SUMP_CASE_BOLTS", "SUMP_CASE_BOLT_XY", "SUMP_FLANGE_HALF_WIDTH_Y",
     "SUMP_FLANGE_INNER_HALF_Y", "SUMP_FLANGE_X_MAX", "SUMP_FLANGE_Z", "TAPPET_BOSS_DX", "TAPPET_BOSS_Z", "THRU_STUD_BULKHEAD_XS", "THRU_STUD_Z", "TOP_SPINE_BOLT_XS", "WIDE_DECK_STUD_PATTERN",
     "X_CENTER_MAIN_END", "X_CENTER_MAIN_START", "X_CRANKCASE_NOSE", "X_CRANKCASE_REAR", "X_FRONT_MAIN_END",

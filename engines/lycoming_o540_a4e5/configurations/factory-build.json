@@ -1,0 +1,49 @@
+{
+  "engine_id": "lycoming_o540_a4e5",
+  "id": "factory-build",
+  "title": "O-540-A4E5 as built (PC-515-A4E5)",
+  "purpose": "educational_accessory_configuration",
+  "sources": [
+    {
+      "publication": "Lycoming PC-515-A4E5 O-540-A4E5 Illustrated Parts Catalog",
+      "locator": "Fig. 2 (accessories), Fig. 4 (11E24101 crankcase), Fig. 12 (70485 intake pipes), Fig. 14 (sump), Fig. 18 (oil filter), Fig. 21 (Slick 6351 magnetos, harnesses 67U20638 and 67U20639)"
+    },
+    {
+      "publication": "Lycoming 60297-43 O-540-A4E5 Installation and Operation Manual",
+      "locator": "Appendix A (250 hp at 2575 rpm, 5.125 x 4.375 in, 8.50:1, firing order 1-4-5-2-3-6)"
+    }
+  ],
+  "effectivity": "The engine as its own catalogue lists it. The catalogue lists the governor drive but no governor; the PCU5000 drawn on it was chosen for its ratio, speed and direction (research/11). Verify a specific engine's data plate and logbook.",
+  "stations": {
+    "magneto_left": {
+      "variant_id": "champion:6351",
+      "release": null,
+      "placement": "unverified"
+    },
+    "magneto_right": {
+      "variant_id": "champion:6351",
+      "release": null,
+      "placement": "unverified"
+    }
+  },
+  "installation_parts": [
+    {
+      "part_number": "PCU5000",
+      "name": "Jihostroj propeller governor (no dash number: none is approved for this combination)",
+      "quantity": 1
+    }
+  ],
+  "pending_stations": {
+    "governor": "Its body and its fit on the pad are drawn; no approval names a governor for this engine.",
+    "ignition_harness": "The route and clips are reconstructed; the lead lengths are not published.",
+    "magneto_turn": "Where each magneto stands on its slotted pad is an estimate.",
+    "crankcase": "The outside follows the catalogue's figures and photographs. The bearing walls and webs inside are estimates.",
+    "intercylinder_baffles": "Baffles 75339 are not built."
+  },
+  "fit_review": {
+    "model": "engines/lycoming_o540_a4e5/assemblies/standalone_engine.py",
+    "entrypoint": "standalone_groups()",
+    "evidence": "engines/lycoming_o540_a4e5/spec.py",
+    "placement_status": "static_cad_draft"
+  }
+}

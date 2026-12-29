@@ -1,5 +1,5 @@
 """Lycoming O-540-A4E5: oil level gage, oil filler, lifting straps, the starter ring gear on its support (PC-515-A4E5 Figs. 5, 7
-and 13), the starter, and the alternator with its mounting and belt (Fig. 1). See dossiers 10, 12 and 14."""
+and 13), the starter, the alternator with its mounting and belt (Fig. 1), and the propeller governor. See dossiers 10, 11, 12, 14 and 16."""
 
 from __future__ import annotations
 
@@ -9,6 +9,7 @@ import build123d as bd
 from cad import model
 from cad.build123d import memo
 
+from accessories.jihostroj_pcu5000 import geometry as governor
 from accessories.kelly_erz_8011 import geometry as starter
 from accessories.prestolite_alx8521 import geometry as alternator
 from core import castings as C, materials as M, vbelt
@@ -20,6 +21,7 @@ from engines.lycoming_o540_a4e5 import interfaces as I
 from engines.lycoming_o540_a4e5.spec import S
 from families.lycoming_parallel_valve import alternator_mount, placement, six_case
 from families.lycoming_parallel_valve.crankcase import Variant
+from families.lycoming_parallel_valve.cranktrain.crankshaft import bushing_yz
 from families.lycoming_parallel_valve.reference_spec import R
 from families.lycoming_parallel_valve.wide_deck import six_fittings, six_starter_ring
 
@@ -34,7 +36,7 @@ def case_fittings() -> list[bd.Shape]:
 def starter_ring_parts() -> list[bd.Shape]:
     """Bushings stand as the crankshaft's do at 0 degrees, going round from the indexed hole."""
     r = R.prop_flange_bcd / 2
-    holes = [(b.od, -r * sin(radians(b.clock_cw_from_pin1_deg)), r * cos(radians(b.clock_cw_from_pin1_deg))) for b in I.PROP_FLANGE_BUSHINGS]
+    holes = [(b.od, *bushing_yz(b.clock_cw_from_pin1_deg, r)) for b in I.PROP_FLANGE_BUSHINGS]
     return six_starter_ring.starter_ring(I.X_PROP_FLANGE_FRONT, R.prop_flange_od, holes)
 
 
@@ -52,6 +54,19 @@ def starter_parts(travel: float = 0.0) -> list[bd.Shape]:
             parts.append(M.style(head.fuse(C.cyl_z(seat - 3.7, seat + 23.0, 7.9, x, y)).solids()[0], "starter_bolt", "fastener_cadmium"))
     pose = placement.starter_sole_pose(I, (0.0, 0.0, starter.PAD_Z))
     return with_role([M.style(p.moved(pose), p.label, M.finish_of(p) or "machined_steel") for p in parts], "starter")
+
+
+GOVERNOR_POSE = bd.Location(bd.Plane((six_case.GOV_X, six_case.GOV_Y + six_case.GASKET_T, six_case.GOV_Z), x_dir=(0, 1, 0), z_dir=(0, 0, 1)))
+
+
+@memo
+def governor_parts() -> list[bd.Shape]:
+    """The PCU5000 on the nose's left pad with gasket `72053`, in place of the cover `72378` the engine is sold with (dossier 11)."""
+    parts = [six_case.governor_gasket(), *six_case.governor_fasteners(six_case.GOV_Y + six_case.GASKET_T + governor.NUT_SEAT)]
+    for p in governor.build_governor_parts():
+        moved = M.style(p.moved(GOVERNOR_POSE), p.label, M.finish_of(p) or "machined_steel")
+        parts.append(with_motion(moved, "gear", "governor") if p.label.removeprefix("governor_").startswith(governor.TURNS) else moved)
+    return with_role(parts, "governor")
 
 
 BELT_LENGTH = 955.0                       # 37A19773-376: 37.6 in round the outside
@@ -80,8 +95,8 @@ def alternator_parts() -> list[bd.Shape]:
     middle, half = x + alternator.GROOVE_X, alternator.BELT_TOP / 2 - BELT_CLEAR
     loop = vbelt.shape((middle - half, middle + half), six_starter_ring.groove_radius(alternator.BELT_TOP), (y, z), alternator.BELT_R, alternator.BELT_DEEP,
                        alternator.BELT_DEEP * alternator.SLOPE / 2)
-    parts.append(M.style(single_solid(loop, "belt"), "37A19773-376_Alternator_Belt", "rubber_seal"))
-    return with_role(parts, "generator")
+    belt = M.style(single_solid(loop, "belt"), "37A19773-376_Alternator_Belt", "rubber_seal")
+    return [*with_role(parts, "generator"), with_role(belt, "starter_ring")]             # looped round the ring's pulley, it leaves with it
 
 
 @memo
@@ -95,8 +110,8 @@ def alternator_mount_parts() -> list[bd.Shape]:
 
 @model
 def fittings() -> bd.Compound:
-    return bd.Compound(label="O-540-A4E5 oil gage, filler, lifting straps, starter ring, starter and alternator",
-                       children=[*case_fittings(), *starter_ring_parts(), *starter_parts(), *alternator_mount_parts(), *alternator_parts()])
+    return bd.Compound(label="O-540-A4E5 oil gage, filler, lifting straps, governor, starter ring, starter and alternator",
+                       children=[*case_fittings(), *governor_parts(), *starter_ring_parts(), *starter_parts(), *alternator_mount_parts(), *alternator_parts()])
 
 
 if __name__ == "__main__":

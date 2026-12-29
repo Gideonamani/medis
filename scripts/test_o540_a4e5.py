@@ -1,4 +1,4 @@
-"""The O-540-A4E5 in work: its own sizes and stations, and how they follow from the four-cylinder engines' (#572)."""
+"""The O-540-A4E5: its own sizes and stations, and how they follow from the four-cylinder engines' (#572)."""
 
 from __future__ import annotations
 
@@ -6,7 +6,6 @@ import importlib.util
 import math
 import unittest
 
-from core.engine_registry import DRAFTS
 from core.evidence import EvidenceStatus
 from engines.lycoming_o360_a4m import interfaces as A4M_I
 from engines.lycoming_o360_a4m.spec import S as A4M
@@ -19,9 +18,6 @@ HAS_CAD = importlib.util.find_spec("build123d") is not None
 
 
 class O540A4E5Test(unittest.TestCase):
-    def test_it_is_a_draft_until_it_is_whole(self) -> None:
-        self.assertIn("lycoming_o540_a4e5", DRAFTS)
-
     def test_no_o320_size_is_taken_by_forgetting_it(self) -> None:
         own = {name for name, claim in SPEC.items() if WIDE_DECK.get(name) is not claim}
         self.assertLessEqual({"stroke", "crank_radius", "conrod_length", "crankpin_dia", "cylinder_head_lift", "rated_hp",

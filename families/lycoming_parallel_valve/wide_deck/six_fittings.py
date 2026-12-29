@@ -60,7 +60,7 @@ def dipstick(x: float) -> list[bd.Shape]:
     top = foot - TUBE_END + TUBE_LENGTH
     tube = HW.cyl(TUBE_D, foot, top - foot) + HW.cyl(TUBE_D + 4.98, foot - TUBE_END, TUBE_END + 1) + HW.cyl(COLLAR_D, foot, COLLAR_T)
     tube += [bd.Pos(sx * (COLLAR_D / 2 + 1.0), 0, foot + COLLAR_T / 2) * bd.Box(8.0, 5.0, 5.0) for sx in (1, -1)]
-    tube += [HW.hex_solid(HEX_AF, foot + a, b - a) for a, b in HEX_Z] + [HW.cyl(COLLAR_D - 2, top - 8.0, 8.0)]
+    tube += [HW.hex_solid(HEX_AF, foot + a, b - a) for a, b in HEX_Z] + [HW.cyl(COLLAR_D - 2, top - 14.0, 14.0)]
     tube = tube - HW.cyl(TUBE_BORE, foot - TUBE_END - 1, TUBE_LENGTH + 5) - HW.cyl(TUBE_BORE + 6, top - 10, 20)
     tube -= [bd.Pos(sx * (COLLAR_D / 2 + 2.4), 0, 0) * HW.cyl(1.8, foot - 5, 20) for sx in (1, -1)]
     reach = (STICK_END_Z - K.DIP_Z) / sin(radians(K.DIP_ANGLE))            # along the axis, down into the pan
@@ -81,7 +81,9 @@ def dipstick(x: float) -> list[bd.Shape]:
                   styled(spot * _tube(9.4, d + 0.4, 1.02, 1.7), f"STD-251_Lock_Washer_Oil_Gage_{n}", HW.CAD_STEEL),
                   styled(spot * HW.one_solid(HW.hex_solid(af, 1.72, nut) - HW.cyl(d + 0.02, 0, 10)), f"STD-63_Nut_Oil_Gage_{n}", HW.CAD_STEEL),
                   styled(bd.Pos(u, v, 0) * HW.cyl(d - 0.02, -10.9, 25.4), f"10-8_Stud_Oil_Gage_{n}", HW.STUD_STEEL)]
-    return with_role([styled(at * p, p.label, p.color) for p in parts], "oil_filler")
+    out = [styled(at * p, p.label, p.color) for p in parts]
+    leaves = ("72059", "75735", "74068", "LW-16783")               # tube and dipstick; the adapter stays on its studs
+    return [with_role(p, "oil_filler", "gage") if p.label.startswith(leaves) else with_role(p, "crankcase_half", "right") for p in out]
 
 
 def oil_filler(x: float) -> list[bd.Shape]:
@@ -110,4 +112,4 @@ def lifting_straps(v: crankcase.Variant) -> list[bd.Shape]:
         out += [styled(strap, f"60803_Lifting_Strap_{n}", HW.CAD_STEEL), styled(HW.place(bolt, (x, seat, 156.0), (0, 1, 0)), f"LW-25-1.75_Bolt_Lifting_Strap_{n}", HW.CAD_STEEL),
                 styled(HW.place(_tube(washer_od, d + 0.3, 0.02, HW.WASHER_T * 0.6), (x, -seat, 156.0), (0, -1, 0)), f"STD-8_Washer_Lifting_Strap_{n}", HW.CAD_STEEL),
                 styled(HW.place(HW.one_solid(HW.hex_solid(af, HW.WASHER_T * 0.6 + 0.02, nut) - HW.cyl(d, -1, 20)), (x, -seat, 156.0), (0, -1, 0)), f"STD-1411_Nut_Lifting_Strap_{n}", HW.CAD_STEEL)]
-    return with_role(out, "crankcase_half", "left")
+    return [with_role(p, "crankcase_half", "right" if p.label.startswith(("STD-8_", "STD-1411_")) else "left") for p in out]   # the bolts' nuts are on the right

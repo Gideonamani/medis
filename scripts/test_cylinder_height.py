@@ -20,7 +20,10 @@ class CylinderHeight(unittest.TestCase):
         self.assertTrue(longer.is_valid)
         self.assertEqual(len(longer.solids()), 1)
         a, b = drawn.bounding_box(), longer.bounding_box()
-        self.assertAlmostEqual(b.min.Z, a.min.Z, places=6)
+        # The taller barrel's skirt is shorter: the longer stroke carries the opposite rod's cap up to it.
+        self.assertAlmostEqual(a.min.Z, -self.CA.S.cylinder_pilot_length, places=6)
+        self.assertAlmostEqual(b.min.Z, -self.CA.S.tall_barrel_pilot_length, places=6)
+        self.assertLess(self.CA.S.tall_barrel_pilot_length, 16.0)  # at 15 the cap has 1.35 mm
         self.assertAlmostEqual(b.max.Z, a.max.Z + LIFT, places=6)
 
         def fins(barrel):

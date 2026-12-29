@@ -66,7 +66,9 @@ def _published_rod(engine: str, spec) -> tuple[float, float, float]:
     """(shortest, longest, ball radius) of the engine's published pushrods, SI 1060U Table 1."""
     if "pushrod_length" in spec:  # its catalogue gives one rod
         return spec["pushrod_length"].value, spec["pushrod_length"].value, spec["pushrod_ball_radius"].value
-    # The parallel-valve models all have the flat tappets, and the rods of that row of the table: the O-320s' row unless
+    if "roller_pushrod_overall_min" in spec:
+        return spec["roller_pushrod_overall_min"].value, spec["roller_pushrod_overall_max"].value, S_B1A.tappet_socket_ball_radius
+    # The other parallel-valve models have the flat tappets, and the rods of that row of the table: the O-320s' row unless
     # the engine states its own.
     own = spec if "flat_pushrod_overall_min" in spec else SPEC_B1A
     return own["flat_pushrod_overall_min"].value, own["flat_pushrod_overall_max"].value, S_B1A.tappet_socket_ball_radius

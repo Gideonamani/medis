@@ -156,8 +156,8 @@ def cover_screw_seat(index):
 
 @memo
 def _barrel(head_lift=0.0):
-    """The barrel up to a head `head_lift` further out. The taller barrel is another drawing, with more fins."""
-    top = CHAMBER_START + head_lift
+    """The barrel up to a head `head_lift` further out. The taller barrel is another drawing, with more fins and a shorter skirt."""
+    top, skirt = CHAMBER_START + head_lift, S.tall_barrel_pilot_length if head_lift else S.cylinder_pilot_length
     if head_lift:
         lowest = S.tall_barrel_lowest_fin - S.barrel_fin_thickness / 2
         fins = [lowest + S.tall_barrel_fin_pitch * n for n in range(int(S.tall_barrel_fin_count))]
@@ -173,11 +173,11 @@ def _barrel(head_lift=0.0):
         align=None,
     )
     flange = bd.extrude(bd.fillet(outline.vertices(), radius=4), amount=flange_end)
-    barrel = flange.fuse(_cylinder(PILOT_RADIUS, -S.cylinder_pilot_length, top))
+    barrel = flange.fuse(_cylinder(PILOT_RADIUS, -skirt, top))
     for index, z in enumerate(fins):
         radius = S.barrel_fin_radius - (1 if index == 0 else 0)
         barrel = barrel.fuse(_cylinder(radius, z, z + S.barrel_fin_thickness))
-    barrel = barrel - _cylinder(BORE_RADIUS, -S.cylinder_pilot_length - 1, top + 1)
+    barrel = barrel - _cylinder(BORE_RADIUS, -skirt - 1, top + 1)
     for x, y, diameter in I.WIDE_DECK_STUD_PATTERN:
         barrel = barrel - _cylinder(diameter / 2 + S.cylinder_fit_clearance, -1, flange_end + 1, x, y)
     # Installed seal visualization uses a stretched radial location and nominal cross-section.
@@ -255,10 +255,23 @@ class IntakePort:
     mouth_radius: float | None = None      # the port's own where None
     gasket_radius: float | None = None
     bolt_depth: float = 9.0                # its two holes, from the port's face
+    primer: bool = False                   # the tapped 1/8 NPT hole for a primer nozzle beside it (`primer_connector`)
 
 
 BASELINE_INTAKE = IntakePort()
-WIDE_INTAKE = IntakePort(31.0, 20.7, 23.02, 23.0)
+WIDE_INTAKE = IntakePort(31.0, 20.7, 23.02, 23.0, True)
+
+
+PRIMER_BOSS_D, PRIMER_BOSS_L, PRIMER_HOLE_D, PRIMER_DEPTH = 15.0, 19.0, 10.3, 15.0
+
+
+def primer_connector():
+    """Local face of the primer nozzle's boss under the head, and the way it points.
+
+    Placed from PC-515-A4E5 Fig. 20, which draws each nozzle beside the intake pipe's end, on the side away from the cylinder's
+    middle: `reconstructed`, where it clears the pipe's flange and the oil drain, on a web from the port's pad."""
+    seat, down = intake_connector()
+    return bd.Vector(seat.X - 41.0, -76.0, seat.Z - 14.0), down
 
 
 def _port_pad(x, start, thickness, port=BASELINE_INTAKE):
@@ -445,6 +458,13 @@ def _head(layout=BASELINE_ROCKER_BOX, head_lift=0.0, port=BASELINE_INTAKE):
         head = head - _between(S.head_port_radius, first, shoulder)
         for bolt_x, bolt_z in port_bolt_centers(x, port):
             head = head - _between(3.3, (bolt_x, last[1] + depth, bolt_z), (bolt_x, last[1] - 1, bolt_z))
+
+    if port.primer:
+        face, down = primer_connector()
+        boss = _between(PRIMER_BOSS_D / 2, face - down * PRIMER_BOSS_L, face)
+        pad = bd.Vector(_port_endpoints(VALVE_X[0])[1])
+        web = bd.Pos((face.X + pad.X - 20.0) / 2, face.Y + PRIMER_BOSS_L / 2 + 0.5, face.Z + 1.0) * bd.Box(pad.X - 20.0 - face.X, PRIMER_BOSS_L - 5.0, 9.0)
+        head = head.fuse(boss.fuse(web.solid())) - _between(PRIMER_HOLE_D / 2, face - down * PRIMER_DEPTH, face + down)
 
     for side in (-1, 1):
         boss, recess, hole = _plug_seat(side)

@@ -9,7 +9,7 @@ Standard library only: nothing here builds a solid.
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Protocol
 
 from core.engine_interface import CylinderStation, firing_order
@@ -25,6 +25,16 @@ class BeltDrive:
 
     pivot: Vec  # engine metres
     ratio: float  # turns per crank turn, in the crank's direction
+
+
+@dataclass(frozen=True)
+class SideShaft:
+    """A shaft one of the train's gears turns, outside the train: across the engine through bevel gears, or a pump's second wheel."""
+
+    pivot: Vec  # engine metres
+    axis: Vec
+    driver: str  # the gear of the train that turns it
+    ratio: float = 1.0  # turns about `axis` per turn of the driver
 
 
 class ValveTrain(Protocol):
@@ -45,6 +55,7 @@ class RunningGear:
     belts: Mapping[str, BeltDrive]  # by the unit of the `belt` motion
     rest_crank_deg: float  # the crank angle the CAD is built at
     cam_gear: str = "cam"  # the gear the camshaft turns with
+    side: Mapping[str, SideShaft] = field(default_factory=dict)  # by the unit of the `gear` motion
 
     def __post_init__(self) -> None:
         if abs(abs(self.cam_speed) - 0.5) > 1e-9:
@@ -64,7 +75,9 @@ class RunningGear:
         return self.gears.speed(self.cam_gear)
 
     def gear_pivot_m(self, key: str) -> Vec:
-        """A point on a gear's shaft (engine metres, X = 0)."""
+        """A point on a gear's shaft (engine metres, X = 0 unless the shaft runs across the engine)."""
+        if key in self.side:
+            return self.side[key].pivot
         y, z = self.gears[key].center_yz
         return (0.0, y / 1000.0, z / 1000.0)
 
@@ -74,6 +87,7 @@ class RunningGear:
         shafts = {self.gears.root.key: PartMotion("crank"), self.cam_gear: PartMotion("cam")}
         return frozenset(
             [shafts.get(g.key) or PartMotion("gear", g.key) for g in self.gears.gears]
+            + [PartMotion("gear", key) for key in self.side]
             + [PartMotion(kind, str(cyl)) for kind in ("piston", "rod") for cyl in self.cylinders]
             + [PartMotion(kind, str(cyl), side) for kind in SIDED for cyl in self.cylinders for side in SIDES])
 

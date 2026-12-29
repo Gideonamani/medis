@@ -23,6 +23,8 @@ This is a model for study, not a finding that the A4E5 may be fitted to a Comanc
 
 ## The governor: build the PCU5000 body
 
+**Built, #663:** `accessories/jihostroj_pcu5000`, on the pad since [dossier 16](16_small_parts_and_whole_engine.md).
+
 It has to be driven at 0.947 to 1, reach 2,575 engine rpm and send oil to raise the blade angle, because the compact propeller has no counterweights.
 
 - **Not the B-4-2.** It is for the Comanche's older counterweighted propellers and works the other way round.

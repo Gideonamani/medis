@@ -5,6 +5,7 @@
 
 - The casting is one sound solid that does not cut itself.
 - The mixture's way from the carburetor to the six pipes is closed off from the oil, and each pipe is reached.
+- The pump draws from the deep tank, only through the pickup passage's mouth.
 - The published oil fits, standing no more than `LEVEL_MM` up in the case's open bottom.
 - The flange carries the studs, bolts and nuts that PC-515-A4E5 Fig. 14 counts.
 - The carburetor's flange meets the sump through its gasket, its bore under the sump's.
@@ -132,6 +133,15 @@ def main() -> int:
             faults.append("the mixture's way is open to the oil")
     oil = [q for q in spaces if holds(q, (I.X_CRANKCASE_REAR + 150.0, 0, O.TOP - 5.0))]
     room = round(oil[0].volume() / 1e6, 2) if oil else 0.0
+    # The pump's way: open from the tank to the hole up to the housing, and only through the pickup's mouth.
+    (xa, za), (xb, zb) = O.PICKUP
+    up = (I.SUMP_PICKUP_XY[0], I.SUMP_PICKUP_XY[1], O.TOP - 20.0)
+    if not oil or not all(holds(oil[0], q) for q in (up, (I.X_CRANKCASE_REAR + (xa + xb) / 2, 0, (za + zb) / 2))):
+        faults.append("the pump cannot draw oil from the tank")
+    slope = (xb - xa, 0, zb - za)
+    stopped = rooms(casting, [*lids, lid((I.X_CRANKCASE_REAR + xb - 6.0, 0, zb + 6.0 * (za - zb) / (xb - xa)), slope, O.PICKUP_BORE + 4.0, 3.0)])
+    if any(holds(q, up) and holds(q, (I.X_CRANKCASE_REAR + 150.0, 0, O.TOP - 5.0)) for q in stopped):
+        faults.append("oil reaches the pump past the suction screen's passage")
     opening = oil[0].project().area() if oil else 1.0  # near enough the area of the open top
     level = round((OIL_LITRES - room) * 1e6 / opening, 1)
     if level > LEVEL_MM:

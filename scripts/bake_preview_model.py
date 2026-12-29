@@ -428,9 +428,10 @@ def bake_one(model: str, out_root: Path, engine_cache: Path | None, commit: str)
     # An accessory has no engine gear train; its bake samples its own exploded path instead.
     unopt = glb.with_suffix(".unopt.glb")
     if model != "airborne-211cc" and model not in ACCESSORIES:
+        bare = next((e for e in ENGINES.values() if e.model_id == model), None)  # an installation runs on the wide-deck fours' gears
         run([PY, "scripts/check_gear_train_motion.py", "--glb-only", "--glb", str(unopt),
              "--json", str(out / f"{name}.gear-train.json"),
-             *(["--engine", "lycoming_o320_h2ad"] if model == "lycoming-o320-h2ad" else [])])
+             *(["--engine", bare.engine_id] if bare else [])])
 
     sys.path.insert(0, str(ROOT / "scripts"))
     import release_descriptor as rd

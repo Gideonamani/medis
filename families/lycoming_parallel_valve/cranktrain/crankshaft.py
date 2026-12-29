@@ -735,7 +735,7 @@ def _build_revolved_front_nose(flange: FlangeValues, b: SimpleNamespace) -> bd.P
     return nose
 
 
-def _bushing_yz(clock_cw_from_pin1_deg: float, radius: float) -> tuple[float, float]:
+def bushing_yz(clock_cw_from_pin1_deg: float, radius: float) -> tuple[float, float]:
     """(Y, Z) coordinates on prop flange at `crank_deg=0` (Pin 1 at -Y).
 
     Viewed from front (+X) looking aft (-X), -Y is 9 o'clock and +Z is 12 o'clock, so
@@ -1018,10 +1018,10 @@ def _build_forged_crankshaft_solid(
     x_fl_f, x_fl_b = flange[0], flange[1]
     r_bcd = flange[3] / 2.0
     for _loc, _part_no, clock_deg, od, _len in bushings:
-        by, bz = _bushing_yz(clock_deg, r_bcd)
+        by, bz = bushing_yz(clock_deg, r_bcd)
         cuts.append(C.cyl_x(x_fl_b - 3.0, x_fl_f + 3.0, od, by, bz))
     # Crisp circular through-hole tucked closely inboard of indexed Bushing A (2.25 mm solid steel bridge!)
-    iy, iz = _bushing_yz(0.0, r_bcd - 14.4)
+    iy, iz = bushing_yz(0.0, r_bcd - 14.4)
     cuts.append(C.cyl_x(x_fl_b - 3.0, x_fl_f + 3.0, 7.2, iy, iz))
 
     # (b) Full-Through Circular Hollow Crankpin Lightening Bores (Ø1.00 in = 25.4 mm -> ~3.0x wall ratio!), each through
@@ -1116,7 +1116,7 @@ def _build_prop_flange_bushings(
     clr = 0.04
 
     for loc, part_no, clock_deg, od, dim_b_len in bushings:
-        by, bz = _bushing_yz(clock_deg, r_bcd)
+        by, bz = bushing_yz(clock_deg, r_bcd)
         r_od = od / 2.0 - clr
         r_head = r_od + 3.5
         r_id = prop_bushing_id / 2.0 - 0.55     # 7/16-20 minor thread bore (5.00 mm)

@@ -105,12 +105,12 @@ def io320_group(cid: str) -> str:
     return "accessory-housing"
 
 
-# The O-320-H2AD names each part `<group>__<label>` (its `assemblies/standalone_engine.GROUPS`).
+# The O-320-H2AD and the O-540-A4E5 name each part `<group>__<label>` (their `assemblies/standalone_engine.GROUPS`).
 H2AD_GROUPS = {
     "Crankcase": "crankcase", "Crankshaft": "crankshaft", "Valvetrain": "timing-train",
     "Sump": "sump", "OilSystem": "oil-system", "Drains": "oil-system", "Fuel": "fuel-induction",
     "Induction": "fuel-induction", "Ignition": "ignition", "Starting": "starter-charging",
-    "Charging": "starter-charging", "Baffles": "baffles",
+    "Charging": "starter-charging", "Baffles": "baffles", "AccessoryHousing": "accessory-housing", "Governor": "governor-vacuum",
 }
 
 

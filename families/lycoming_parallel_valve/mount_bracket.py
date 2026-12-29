@@ -68,6 +68,8 @@ class Pad:
         f = self.frame
         return f.from_local_coords(bd.Vector(EYE_AHEAD, 0, EYE_HEIGHT)), f.x_dir * math.cos(cant) - f.z_dir * math.sin(cant)
 
+BRACKET = "12A19770"  # the A4D5's; assumed the same on the A4E5 (dossier 02)
+
 
 def upper_pads(x_rear: float) -> tuple[Pad, Pad]:
     """Left and right pads at the top rear corners of the case, the foot flush with the case's rear face."""

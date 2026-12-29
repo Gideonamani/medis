@@ -5,11 +5,82 @@
   "family": "lycoming_parallel_valve",
   "type_certificate": "E-295",
   "parts_catalogue": "PC-515-A4E5",
-  "notes": "250 hp, six cylinders, constant-speed propeller; the O-360-A4M's cylinders, pistons and rods on a longer case.",
-  "draft": "Sizes, stations, the case with its mounts, and the oil sump only. Its housing, counterweights, governor drive, gears, full assembly and motion are still to come (#101).",
+  "notes": "250 hp, six cylinders, constant-speed propeller, roller tappets; the O-360-A4M's cylinders, pistons and rods on a longer case.",
   "model_id": "lycoming-o540-a4e5",
   "short": "a4e5",
-  "part_names": "o320",
-  "running_gear": "parallel_valve",
-  "size_gaps": {}
+  "store": "o540_a4e5_standalone__",
+  "part_names": "grouped",
+  "running_gear": "wide_deck_six",
+  "size_gaps": {
+    "overall_height": {
+      "mm": 55.8,
+      "why": "no_datum"
+    },
+    "overall_length": {
+      "mm": 41.1,
+      "why": "no_datum"
+    },
+    "pushrod": {
+      "mm": -16.0,
+      "why": "tappet_socket"
+    }
+  },
+  "audit": {
+    "script": "scripts/check_o540_a4e5_full_assembly.py",
+    "shard": "o540-full-assembly"
+  },
+  "contract": {
+    "name": "O-540-A4E5",
+    "groups": {
+      "crankcase": "Crankcase, main bearings, studs, oil filler and upper mount brackets",
+      "crankshaft": "Crankshaft and counterweights",
+      "timing-train": "Camshaft, roller tappets, gears and oil pump",
+      "cylinder-1": "Cylinder 1, piston and valve gear",
+      "cylinder-2": "Cylinder 2, piston and valve gear",
+      "cylinder-3": "Cylinder 3, piston and valve gear",
+      "cylinder-4": "Cylinder 4, piston and valve gear",
+      "cylinder-5": "Cylinder 5, piston and valve gear",
+      "cylinder-6": "Cylinder 6, piston and valve gear",
+      "accessory-housing": "Accessory housing and its covers",
+      "governor-vacuum": "Propeller governor and its drive",
+      "sump": "Oil sump and lower mount brackets",
+      "oil-system": "Oil filter, breather and drain tubes",
+      "fuel-induction": "MA-4-5 carburetor, primer lines and intake pipes",
+      "ignition": "Two magnetos, leads and spark plugs",
+      "starter-charging": "Starter, ring gear, alternator and belt"
+    },
+    "scope": "Parametric CAD reconstruction of the Lycoming O-540-A4E5 ({count} solids), the first six-cylinder engine here, built from its own parts catalogue. It shares its cylinders, pistons and rods with the O-360-A4M; the case, crankshaft, camshaft, gears, sump, housing and governor drive are the wide-deck six's own. Many sizes are reconstructed from catalogue figures and photographs; the starter, alternator, governor and roller tappets are illustrative inside.",
+    "reference": "Lycoming PC-515-A4E5 parts catalogue, 60297-43 installation and operation manual, SSP-1776-5 table of limits, SI 1012L (counterweights), SI-1098Q (propeller flange bushings) and SI 1301B.",
+    "operating_note": "720° cycle (firing order 1-4-5-2-3-6): the crank gear turns the two idlers, which turn the camshaft at half speed and both magnetos at 1.5 times crank speed; the camshaft's front gear turns the governor across the nose through an idler and bevel gears. Roller tappets, pushrods and rockers open the 12 valves; two counterweights hang on the crankshaft; the ring gear's belt turns the alternator.",
+    "glass": [
+      "crankcase_half",
+      "barrel",
+      "cylinder_head",
+      "oil_sump"
+    ]
+  },
+  "card": {
+    "id": "lycoming-o540-a4e5",
+    "name": "Lycoming O-540-A4E5 Engine",
+    "designation": "O-540-A4E5 · 250 HP Six-Cylinder Carbureted",
+    "category": "Piston Engine",
+    "status": "Under Review",
+    "evidenceTier": "reconstructed",
+    "featured": false,
+    "summary": "A six-cylinder, 250 hp engine with an MA-4-5 carburetor, two magnetos, crankshaft counterweights and a propeller governor on the nose.",
+    "engineeringScope": "Lycoming PC-515-A4E5 (parts catalogue), 60297-43 (installation and operation manual), SSP-1776-5 limits, SI 1012L and SI-1098Q. Built on the wide-deck family's cylinders, pistons and rods with a six's own case, crankshaft and gears.",
+    "disclaimer": "Under review. Many sizes are reconstructed from catalogue figures and photographs. The roller tappets, ignition lead lengths, magneto turn on its pad and main bearing walls are estimates, and the intercylinder baffles are not fitted. Not for airworthiness or maintenance certification.",
+    "sourcePath": "engines/lycoming_o540_a4e5/",
+    "trackingIssues": [
+      101,
+      566,
+      663
+    ],
+    "productionTarget": "4212PistonEngine / lycoming-o540-a4e5",
+    "defaultView": {
+      "azimuthDeg": 42,
+      "elevationDeg": 22,
+      "distanceScale": 2.45
+    }
+  }
 }

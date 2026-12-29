@@ -386,14 +386,17 @@ def main() -> int:
     ap.add_argument("--json", type=Path, help="write the report here")
     ap.add_argument("--glb", type=Path, action="append", default=[], help="baked (unoptimized) GLB to audit")
     ap.add_argument("--glb-only", action="store_true", help="skip the graph and tooth-mesh checks")
-    ap.add_argument("--engine", choices=("parallel-valve", "lycoming_o320_h2ad"), default="parallel-valve",
-                    help="whose gear train the GLBs run on; any but the default needs --glb-only")
+    ap.add_argument("--engine", default="parallel-valve",
+                    help="the registered engine whose gear train the GLBs run on; any but the default (the wide-deck fours) needs --glb-only")
     args = ap.parse_args()
     train = GEAR_TRAIN
-    if args.engine == "lycoming_o320_h2ad":
+    if args.engine != "parallel-valve":
         if not args.glb_only:
-            ap.error("the graph and mesh checks are the parallel-valve engines'; scripts/check_h2ad_cranktrain.py has the H2AD's")
-        from engines.lycoming_o320_h2ad.interfaces import GEAR_TRAIN as train
+            ap.error("the graph and mesh checks are the wide-deck fours'; the engine's own part checks have its own")
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from engine_motion import running_gear
+
+        train = running_gear(args.engine).gears
 
     fails: list[str] = []
     report: dict = {}

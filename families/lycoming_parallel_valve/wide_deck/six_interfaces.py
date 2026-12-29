@@ -82,10 +82,15 @@ ALT_PADS = (CasePad(-16.4, -133.6, (-73.45, -98.85), 41.0, 28.0, 25.0, -72.0), C
 ALT_LINK_BOSS = LinkBoss(-50.0, -80.0, -26.0)
 
 X_CRANKCASE_REAR = X_CYL6 - REAR_FACE_BEHIND_LAST
+OIL_RELIEF_X = X_CRANKCASE_REAR + 76.0  # reconstructed: the relief valve's boss stands clear ahead of the mount pad (PC-515-A4E5 Fig. 4)
 X_REAR_WALL = FOUR.X_CRANKCASE_REAR - PITCH  # where a four's rear face would be, which the bosses round the bearing are placed from
 SUMP_FLANGE_X_MIN = X_CRANKCASE_REAR
 
 IDLER_GEAR_CENTERS_YZ = (six_gear_train.IDLER_LEFT_YZ, six_gear_train.IDLER_RIGHT_YZ)
+
+# reconstructed: where the cylinders' oil comes back, (x, z) of one boss for each cylinder, front to rear. Read off photographs 08 and 18 of a
+# bare case at the scale of the cylinder spacing. Four of the tubes are one part, 68761, so those four stand 37 mm from their drain elbows.
+SKIRT_BOSSES = {1: ((-339.7, -111.0), (-400.0, -111.0), (-581.0, -111.0)), -1: ((-336.5, -111.0), (-380.0, -111.0), (-561.5, -111.0))}
 
 THRU_STUD_BULKHEAD_XS = (*FOUR.THRU_STUD_BULKHEAD_XS[:2], *(x - PITCH for x in FOUR.THRU_STUD_BULKHEAD_XS[1:]))
 

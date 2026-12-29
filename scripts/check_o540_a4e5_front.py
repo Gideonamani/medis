@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the O-540-A4E5's governor drive, starter and its ring, oil gage, oil filler, lifting straps and alternator on its case (issues #566, #640, #646).
+"""Check the O-540-A4E5's governor drive, governor, starter and its ring, oil gage, oil filler, lifting straps and alternator on its case (issues #566, #640, #646, #663).
 
     python scripts/check_o540_a4e5_front.py [--json OUT.json]
 
@@ -13,9 +13,10 @@
   teeth stand in the ring gear's without touching, over at least `FACE_MM`.
 - The alternator is driven at the ratio 60297-43 prints, by a belt of the catalogue's length that lies in both grooves, and with its mounting it clears
   the case, starter, sump, carburetor and cylinders 1 and 2.
+- The governor stands on its pad with its splines in the drive gear's, clear of everything round it.
 - The dome over the camshaft's front gear is nowhere thinner than `LEAST_WALL`.
 
-Measured on meshes 0.1 mm true to the solids. Not covered: the governor, which is not modelled for this engine, and the baffles and leads round the alternator.
+Measured on meshes 0.1 mm true to the solids. Not covered: the baffles and leads round the alternator.
 """
 
 from __future__ import annotations
@@ -60,7 +61,7 @@ COUNTS = {"LW-10442": 1, "LW-14021": 1, "LW-10541": 1, "77872": 2, "STD-19": 1, 
           "LW-13896": 1, "LW-16471": 1, "72566": 1, "60803": 2, "LW-25-1.75": 2, "STD-8": 2, "STD-1411": 2,
           "LW-18481": 1, "LW-18482": 1, "STD-28": 3, "STD-251": 3, "STD-63": 3, "72059": 1, "75735": 1, "74068": 1, "LW-16783-5": 1, "10-8": 3,
           "70457": 1, "Oil": 2,
-          "07A19474": 1, "73383": 1, "LW-31-0.94": 2, "75380": 1, "STD-35": 1, "LW-31H0.75": 2, "STD-1727": 1, "STD-690": 3, "AN6-14": 1, "AN6-16": 1,
+          "07A19474": 1, "73383": 1, "LW-31-0.94": 2, "75380": 1, "STD-35": 5, "72053": 1, "31C-17": 4, "STD-475": 4, "STD-1410": 4, "LW-31H0.75": 2, "STD-1727": 1, "STD-690": 3, "AN6-14": 1, "AN6-16": 1,
           "STD-872": 2, "STD-713": 2, "76534": 1}   # the filler and its cap have no number in the catalogue
 CAM, IDLER, DRIVEN = "camshaft", "LW-10541_Governor_Idler_Gear", "LW-10442_Governor_Drive_Gear"
 BUSHES = tuple(f"77872_Governor_Idler_Bushing_{n}" for n in (1, 2))
@@ -68,7 +69,7 @@ DOWELS = ("STD-798_Dowel_Governor_Idler", "STD-19_Dowel_Governor_Idler")
 SHAFT, WASHER, RING = "LW-14021_Governor_Idler_Shaft", "73249_Governor_Idler_Thrust_Washer", ("LW-16471_Starter_Ring_Support", "72566_Starter_Ring_Gear")
 CASE = ("case half 1", "case half -1")
 BELT, PULLEY = "37A19773-376_Alternator_Belt", "alternator_pulley_36B19484"
-ONE_UNIT = ("starter_", "alternator_")  # checked on their own: scripts/check_kelly_erz_8011.py, scripts/check_prestolite_alx8521.py
+ONE_UNIT = ("starter_", "alternator_", "governor_")  # checked on their own: scripts/check_kelly_erz_8011.py, check_prestolite_alx8521.py, check_jihostroj_pcu5000.py
 RUNS_IN = {frozenset(p) for p in ((CAM, IDLER), (IDLER, DRIVEN), *((b, x) for b in (*BUSHES, *DOWELS) for x in (SHAFT, WASHER)), (IDLER, SHAFT), (IDLER, WASHER), (BELT, PULLEY), (BELT, RING[0]),
                                   *((x, c) for x in (CAM, DRIVEN) for c in CASE))}
 THREADS = {frozenset(p) for p in (("72158_Bushing_Governor_Idler_Shaft", CASE[0]), ("72158_Bushing_Governor_Idler_Shaft", SHAFT), ("LW-13896_Plug_Governor_Idler_Shaft", CASE[0]), (SHAFT, CASE[0]), ("AN565B1032H5_Set_Screw_Governor_Idler", CASE[0]),
@@ -77,7 +78,7 @@ THREADS = {frozenset(p) for p in (("72158_Bushing_Governor_Idler_Shaft", CASE[0]
 
 def parts() -> tuple[list[tuple[str, str, list]], list[str]]:
     with sharing(once):
-        made = [*once(R.governor_drive_parts), *once(F.starter_ring_parts), *once(F.case_fittings), *once(F.alternator_mount_parts)]
+        made = [*once(R.governor_drive_parts), *once(F.starter_ring_parts), *once(F.case_fittings), *once(F.alternator_mount_parts), *once(F.governor_parts)]
     faults = [f"{p.label}: not one sound solid" for p in made if len(p.solids()) != 1 or not C.is_sound(p)]
     return [(p.label, str(stated_motion(p) or ""), as_arrays(p.solids())) for p in made], faults
 
@@ -166,7 +167,7 @@ def main() -> int:
         faults.append(f"the governor turns {got:.4f} to 1, the manual prints {RATIO}")
     if abs(speed("belt:") - ALTERNATOR_RATIO) > 0.02:
         faults.append(f"the alternator turns {speed('belt:'):.3f} to 1, the manual prints {ALTERNATOR_RATIO}")
-    counted = Counter(label.split("_")[0] for label, _, _ in built)
+    counted = Counter(label.split("_")[0] for label, _, _ in built if not label.startswith(ONE_UNIT))
     faults += [f"{counted[n]} of {n}, the figures count {COUNTS.get(n, 0)}" for n in COUNTS.keys() | counted.keys() if counted[n] != COUNTS.get(n, 0)]
 
     new = {CAM: cam, **{label: mesh(data) for label, _, data in built}}
@@ -214,7 +215,7 @@ def main() -> int:
     for a in motions:
         for b in near:
             fixed_together = motions.get(b) == motions[a] or (motions[a] == "crank" and b == "crankshaft")
-            fixed_together = fixed_together or (a.startswith("alternator_") and b.startswith("alternator_"))
+            fixed_together = fixed_together or any(a.startswith(unit) and b.startswith(unit) for unit in ONE_UNIT)
             if a not in near or a == b or fixed_together or frozenset((a, b)) in RUNS_IN or (b in motions and a > b):
                 continue
             ba, bb = swept[a].bounding_box(), swept[b].bounding_box()
