@@ -43,6 +43,7 @@ def case_values() -> tuple:
         ("pump", (I.PUMP_CENTER_YZ[0] + 0.5 * S.pump_idler_offset, I.PUMP_CENTER_YZ[1])), ("pump_bore", S.pump_body_bore),
         ("magneto", (-I.MAGNETO_CENTER_YZ[0], I.MAGNETO_CENTER_YZ[1])), ("magneto_opening", S.magneto_opening),
         ("starter_x", I.STARTER_PAD_X), ("starter_y", I.STARTER_PAD_Y), ("starter_z", I.STARTER_PAD_Z), ("starter_studs", (*I.STARTER_STUDS_XY, I.STARTER_BOLT_XY)),
+        ("starter_relief", I.STARTER_RELIEF),
         ("filler", I.FILLER_XY), ("pump_studs", I.PUMP_STUDS_YZ), ("magneto_studs", tuple((-y, z) for y, z in I.MAGNETO_STUDS_YZ)),
         ("pump_pad", (I.FUEL_PUMP_FACE_Y, I.FUEL_PUMP_PAD_XZ, I.FUEL_PUMP_BOLTS_XZ)), ("pump_window", I.FUEL_PUMP_WINDOW),
         ("right_box", (I.RIGHT_BOX_FACE_Y, I.RIGHT_BOX_XZ, I.RIGHT_BOX_HOLES_XZ)), ("mount_pads", I.MOUNT_PADS), ("rail", I.SIDE_RAIL), ("lettering", I.CASE_LETTERING),

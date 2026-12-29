@@ -70,6 +70,11 @@ X_OIL_SLINGER_FWD, X_OIL_SLINGER_AFT = X_CRANKCASE_NOSE - 10.0, X_CRANKCASE_NOSE
 X_OIL_SLINGER_CENTER = 0.5 * (X_OIL_SLINGER_FWD + X_OIL_SLINGER_AFT)
 X_FRONT_MAIN_START = X_OIL_SLINGER_AFT
 
+# reconstructed: 60297-43 Figs. 1 and 2 put the starter's pinion 74 mm out and 152 below the crankshaft, and draw the pad tipped about
+# 10 degrees, outer edge up. The bolts' spacing is the ERB-8011's (accessories/kelly_erz_8011). The fours are still to be read this way.
+STARTER_PAD_Y_RANGE, STARTER_PAD_Z_INNER, STARTER_PAD_TILT_DEG = (18.0, 112.0), -107.2, 10.0
+STARTER_PAD_BOLTS = (71.4, 78.2)  # along the engine, and across it as seen from below
+
 X_CRANKCASE_REAR = X_CYL6 - REAR_FACE_BEHIND_LAST
 X_REAR_WALL = FOUR.X_CRANKCASE_REAR - PITCH  # where a four's rear face would be, which the bosses round the bearing are placed from
 SUMP_FLANGE_X_MIN = X_CRANKCASE_REAR
