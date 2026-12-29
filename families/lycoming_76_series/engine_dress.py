@@ -11,6 +11,7 @@ import build123d as bd
 
 from core import castings as C
 from core import materials as M
+from core import vbelt
 from core.gears import involute_face
 from core.primitives import hex_head
 from core.shape_ops import filleted_wire
@@ -166,16 +167,7 @@ def alternator_mount_parts(pad_z: float, pad_bolts: tuple, pivot: tuple[float, f
 
 def belt(x: tuple[float, float], crank_r: float, centre: tuple[float, float], pulley_r: float, thickness: float) -> list[bd.Shape]:
     """A V belt: as wide as `x` outside, and 1.5 mm narrower on each flank inside."""
-    def loop(grow: float, at: float) -> bd.Sketch:
-        with bd.BuildSketch(C.yz_plane(at)) as sk:
-            bd.Circle(crank_r + grow)
-            with bd.Locations(centre):
-                bd.Circle(pulley_r + grow)
-            bd.make_hull()
-        return sk.sketch
-    body = bd.extrude(loop(0.0, x[0]), amount=x[1] - x[0]).cut(bd.extrude(loop(-thickness, x[0]), amount=x[1] - x[0]))
-    flanks = [bd.loft([loop(0.0, end), loop(-thickness, end + inward)], ruled=True) for end, inward in ((x[0], 1.5), (x[1], -1.5))]
-    body = cut_all(body, flanks)
+    body = vbelt.shape(x, crank_r, centre, pulley_r, thickness, 1.5)
     return [M.style(body, "alternator_belt", "rubber_seal")]
 
 

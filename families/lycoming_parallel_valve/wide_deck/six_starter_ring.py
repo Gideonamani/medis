@@ -20,6 +20,7 @@ WEB_T = 8.0                              # the web on the flange's front face
 RIM = -70.5                              # the pulley's rear edge, from the flange's front face
 RING_X = (-39.6, -27.6)                  # the teeth
 RING_BORE = 300.0
+GROOVE_X = RIM + 10.5                    # the belt's middle
 # (from the flange's front face, radius), round the section: outside from the rear, then back along the inside
 OUTSIDE = ((RIM, 126.0), (RIM + 4.0, 126.0), (RIM + 8.5, 114.0), (RIM + 12.5, 114.0), (RIM + 17.0, 126.0), (RIM + 23.0, 126.0), (RIM + 24.0, 118.0),
            (RING_X[0] - 3.0, 118.0), (RING_X[0], 121.0), (RING_X[0] + 1.0, 150.0), (RING_X[1], 150.0), (RING_X[1] + 1.5, 147.0), (RING_X[1] + 2.0, 110.0),
@@ -27,6 +28,13 @@ OUTSIDE = ((RIM, 126.0), (RIM + 4.0, 126.0), (RIM + 8.5, 114.0), (RIM + 12.5, 11
 INSIDE = ((0.0, 77.5), (-2.0, 79.5), (-29.0, 98.0), (-31.5, 101.0), (-31.5, 104.0), (-40.0, 105.5), (RIM + 1.5, 108.5), (RIM, 110.0))
 CENTRE_BORE = 76.0
 POCKETS, POCKET_D = 10, 20.0             # half-round hollows down the bowl; four are drawn, about 36 degrees apart
+
+
+def groove_radius(width: float) -> float:
+    """Where the groove is this wide."""
+    (x0, top), (x1, bottom), (x2, _), (x3, _) = OUTSIDE[1:5]
+    share = (width - (x2 - x1)) / ((x3 - x0) - (x2 - x1))
+    return bottom + share * (top - bottom)
 
 
 def support(flange_od: float, bushings) -> bd.Solid:
