@@ -140,6 +140,21 @@ def operating_errors(accessory, parts, meshes: dict) -> list[str]:
     return errors
 
 
+def apart_along(accessory, meshes: dict):
+    """For `explode_path_report`: whether the fine meshes show two parts apart at a fraction of the exploded path."""
+
+    def clear(a: str, b: str, fraction: float) -> bool:
+        moved = []
+        for name in (a, b):
+            move, mesh = _first(accessory.explode, name), meshes[name]
+            turn = explode_turn(move, fraction)
+            mesh = turn_mesh(mesh, (0, 0, 0), (1, 0, 0), turn) if mesh is not None and turn else mesh
+            moved.append(mesh.translate(list(explode_offset(move, fraction))) if mesh is not None else None)
+        return apart(*moved)
+
+    return clear
+
+
 def check(model_id: str) -> dict:
     accessory = ACCESSORIES[model_id]
     parts = build_parts(accessory)
@@ -163,16 +178,7 @@ def check(model_id: str) -> dict:
     errors += operating_errors(accessory, parts, meshes)
     stage("operating checked")
 
-    def clear(a: str, b: str, fraction: float) -> bool:
-        moved = []
-        for name in (a, b):
-            move, mesh = _first(accessory.explode, name), meshes[name]
-            turn = explode_turn(move, fraction)
-            mesh = turn_mesh(mesh, (0, 0, 0), (1, 0, 0), turn) if mesh is not None and turn else mesh
-            moved.append(mesh.translate(list(explode_offset(move, fraction))) if mesh is not None else None)
-        return apart(*moved)
-
-    path = explode_path_report(accessory, parts, clear=clear)
+    path = explode_path_report(accessory, parts, clear=apart_along(accessory, meshes))
     stage("explode path checked")
     errors += [f"explode path {c['pair']} at {c['fraction']}: {c['excess_mm3']} mm3" for c in path["clashes"]]
     return {"model": model_id, "parts": len(parts), "moving_parts": len(moving), "operating_samples": SAMPLES + 1,
