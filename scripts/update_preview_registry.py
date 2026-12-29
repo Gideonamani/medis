@@ -124,7 +124,7 @@ def apply_bake(registry: dict, result: dict, release_base: str) -> dict:
 
 
 BAKE_FIELDS = ("revision", "sourceCommit", "lastUpdated", "asset", "contract", "familyVariant", "thumbnail",
-               "thumbnailAsset", "metrics", "animations", "completeness", "archives")
+               "thumbnailAsset", "metrics", "animations", "completeness", "archives", "look")
 
 
 def carry_bakes(registry: dict, earlier: dict, skip: set[str]) -> list[str]:
@@ -140,8 +140,8 @@ def carry_bakes(registry: dict, earlier: dict, skip: set[str]) -> list[str]:
         for field in BAKE_FIELDS:
             if field in old:
                 entry[field] = old[field]
-            elif field == "familyVariant":
-                entry.pop(field, None)  # the earlier bake's asset is the engine's own GLB
+            elif field in ("familyVariant", "look"):
+                entry.pop(field, None)  # the earlier bake's asset is the engine's own GLB, or was not compared
         carried.append(old["id"])
     return carried
 
@@ -187,6 +187,7 @@ def main() -> int:
     ap.add_argument("--release-base", required=True, help="the download URL of the preview-latest release")
     ap.add_argument("--registry", type=Path, default=REGISTRY)
     ap.add_argument("--carry", type=Path, help="the registry of an earlier, unmerged bake whose other models to keep")
+    ap.add_argument("--looks", type=Path, help="which models look as they did (preview-lab/scripts/carry-looks.mjs --out)")
     ap.add_argument("--pr-body", type=Path, help="write the pull request description here")
     ap.add_argument("--checks", type=Path, help="Markdown with the checks' results, for the description")
     ap.add_argument("--failed", default="", help="models this run could not bake, space-separated, for the description")
@@ -207,6 +208,11 @@ def main() -> int:
         carried = carry_bakes(registry, json.loads(args.carry.read_text(encoding="utf-8")), {r["model"] for r in results})
         for model_id in carried:
             print(f"{model_id}: kept from the earlier bake")
+    if args.looks and args.looks.is_file():
+        looks = json.loads(args.looks.read_text(encoding="utf-8"))
+        for entry in registry["models"]:
+            if entry["id"] in looks:
+                entry["look"] = looks[entry["id"]]
     if args.pr_body:
         checks = args.checks.read_text(encoding="utf-8") if args.checks and args.checks.is_file() else None
         args.pr_body.write_text(pr_body(results, before, checks, carried, args.failed.split()), encoding="utf-8")

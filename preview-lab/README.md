@@ -57,8 +57,11 @@ The O-320-D2J engine and the C172P installation are rebaked automatically
 4. `scripts/update_preview_registry.py` points the registry at them on the `preview-bake/latest` branch, the new files
    are fetched and hash-checked as the deploy will, the IPC figures and Arcade questions are checked against them, and
    one pull request is opened or updated. Merging it deploys the new models.
-5. `preview-lab/scripts/capture-home-pictures.mjs` retakes each picture on Home whose models or recipe
-   (`scripts/home-picture-recipes.mjs`) changed, by opening the new models in the viewer. The pictures join the release
+5. `preview-lab/scripts/carry-looks.mjs` compares each rebuilt model with the published one, part by part and clip by clip, and
+   records its `look` in the registry (issue #658). A picture is taken when its model is new or looks different, not when only
+   the file does: the same code cuts a few faces into other triangles from one bake to the next.
+   `capture-home-pictures.mjs` then takes each picture on Home whose models' look or recipe (`scripts/home-picture-recipes.mjs`)
+   changed, by opening the new models in the viewer. The pictures join the release
    and the pull request (issue #490). One that is blank, runs out of the frame, or names a part or clip that is gone is
    refused: the last good picture stays, the pull request says why, and the next bake tries again. Nobody looks at a new
    picture before it is published, so look at Home after a bake that changes the C172P or the D2J. When only a recipe

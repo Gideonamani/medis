@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Retakes the Preview Lab pictures whose model, figure or recipe has changed: Home's and the share cards' (issues #490,
+# Takes the Preview Lab pictures whose model looks different or whose figure or recipe has changed: Home's and the share cards' (issues #490,
 # #501). Used by bake-preview-models.yml, from the repository root, with TAG, SHA, RELEASE_BASE and GH_TOKEN set.
 # A picture that fails keeps its last good version, and because it still records what it was made from, the next run
 # tries it again. Never fails: on trouble the registry is put back and the report says so.

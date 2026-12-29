@@ -25,7 +25,7 @@ export function findNode(glb, partId) {
   return glb.json.nodes.find((n) => n.name === partId);
 }
 
-async function viewBytes(glb, index) {
+async function unpack(glb, index) {
   const view = glb.json.bufferViews[index];
   const packed = view.extensions?.EXT_meshopt_compression;
   if (!packed) {
@@ -37,6 +37,13 @@ async function viewBytes(glb, index) {
   const target = new Uint8Array(packed.count * packed.byteStride);
   MeshoptDecoder.decodeGltfBuffer(target, packed.count, packed.byteStride, source, packed.mode, packed.filter);
   return { bytes: target, stride: packed.byteStride };
+}
+
+/** A buffer view's bytes, unpacked once a file: many parts share one. */
+function viewBytes(glb, index) {
+  glb.views ??= new Map();
+  if (!glb.views.has(index)) glb.views.set(index, unpack(glb, index));
+  return glb.views.get(index);
 }
 
 /** Every vertex of a node's mesh as [x, y, z] in the mesh's own coordinates. */
@@ -56,6 +63,35 @@ export async function nodePositions(glb, node) {
     }
   }
   return points;
+}
+
+const COMPONENTS = {
+  5120: ['getInt8', 1, 127], 5121: ['getUint8', 1, 255], 5122: ['getInt16', 2, 32767],
+  5123: ['getUint16', 2, 65535], 5125: ['getUint32', 4, 1], [FLOAT]: ['getFloat32', 4, 1],
+};
+const WIDTHS = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
+
+/** An accessor's numbers, `width` to an element, with normalized integers turned into the fractions they stand for. */
+export async function accessorValues(glb, index) {
+  const accessor = glb.json.accessors[index];
+  const width = WIDTHS[accessor.type];
+  const [read, size, full] = COMPONENTS[accessor.componentType];
+  const values = new Float64Array(accessor.count * width);
+  if (accessor.bufferView === undefined) return { values, width };
+  const { bytes, stride = size * width } = await viewBytes(glb, accessor.bufferView);
+  const data = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const start = accessor.byteOffset ?? 0;
+  if (accessor.componentType === FLOAT && stride === 4 * width && (data.byteOffset + start) % 4 === 0) {
+    values.set(new Float32Array(data.buffer, data.byteOffset + start, values.length)); // the common case, and much faster
+    return { values, width };
+  }
+  for (let i = 0; i < accessor.count; i += 1) {
+    for (let k = 0; k < width; k += 1) {
+      const value = data[read](start + i * stride + k * size, true);
+      values[i * width + k] = accessor.normalized ? Math.max(value / full, -1) : value;
+    }
+  }
+  return { values, width };
 }
 
 const INDEX_READERS = { 5123: ['getUint16', 2], 5125: ['getUint32', 4], 5121: ['getUint8', 1] };

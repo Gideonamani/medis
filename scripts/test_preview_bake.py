@@ -246,6 +246,28 @@ class ApplyBake(unittest.TestCase):
         self.assertIn("### Checks on the new files", body)
 
 
+class Looks(unittest.TestCase):
+    """Which models look as they did goes into the registry with the bake, and with a bake that waits for review (#658)."""
+
+    def test_the_looks_are_recorded(self):
+        with TemporaryDirectory() as tmp:
+            registry, bake_file, looks = (Path(tmp, name) for name in ("models.json", "slick.bake.json", "looks.json"))
+            registry.write_text(json.dumps(REGISTRY), encoding="utf-8")
+            look = {"files": "b" * 12, "model": "a" * 12}
+            looks.write_text(json.dumps({"slick-4251-magneto": look}), encoding="utf-8")
+            bake_file.write_text(json.dumps(result("slick-4251-magneto")), encoding="utf-8")
+            argv = ["update", str(bake_file), "--release-base", BASE, "--registry", str(registry), "--looks", str(looks)]
+            with patch("sys.argv", argv), contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(upd.main(), 0)
+            entry = next(m for m in json.loads(registry.read_text(encoding="utf-8"))["models"] if m["id"] == "slick-4251-magneto")
+            self.assertEqual(entry["look"], look)
+
+    def test_a_waiting_bake_keeps_its_look_or_has_none(self):
+        now = {"models": [{"id": "m", "sourceCommit": "new", "look": {"files": "old"}}]}
+        upd.carry_bakes(now, {"models": [{"id": "m", "sourceCommit": "waiting"}]}, skip=set())
+        self.assertNotIn("look", now["models"][0])
+
+
 class BakeJobs(unittest.TestCase):
     """One job per set of models that share geometry, so a failure in one stops no other."""
 

@@ -81,8 +81,32 @@ export function allRecipes(models, figures) {
 
 const sha256 = (text) => crypto.createHash('sha256').update(text).digest('hex');
 
-/** What a picture was made from: its recipe and the exact files of its models (with a family engine's base) and figures.
- * It is retaken when this changes. */
+const brief = (key) => key.replace(/([0-9a-f]{12})[0-9a-f]{52}/g, '$1');
+
+/** The files a model is drawn from, as a short key: its own and, for an engine of a split family library, the family base. */
+export function modelKey({ asset, familyVariant }) {
+  return brief([asset.sha256, familyVariant?.base?.sha256].filter(Boolean).join('+'));
+}
+
+/**
+ * What a model looks like, as keys that stay the same while its look does (carry-looks.mjs, issue #658): of the whole
+ * model, and of the clips and catalogue figures that last changed at another time. A model whose look was not
+ * compared, or was compared for other files than it has now, looks like nothing seen before.
+ */
+export function lookOf(model) {
+  const files = modelKey(model);
+  return model.look?.files === files ? model.look : { files, model: files };
+}
+
+/** The keys one shot depends on: a figure draws only its own parts, and a clip moves the whole model. */
+function shotLook(model, shot) {
+  const look = lookOf(model);
+  if (shot.figure) return look.figures?.[shot.figure] ?? look.model;
+  const clip = shot.clip && look.clips?.[shot.clip];
+  return clip ? `${look.model}/${shot.clip}:${clip}` : look.model;
+}
+
+/** What a picture was made from: its recipe, the look of its models and its figures. It is retaken when this changes. */
 export function madeFrom(recipe, models, figures) {
   const text = JSON.stringify(recipe, (_, v) => (v instanceof RegExp ? String(v) : v));
   const ids = [...new Set(recipe.shots.map((shot) => shot.model))].sort();
@@ -91,9 +115,8 @@ export function madeFrom(recipe, models, figures) {
     models: Object.fromEntries(ids.map((id) => {
       const model = models.find((m) => m.id === id);
       if (!model) throw new Error(`${id} is not in the registry`);
-      // An engine of a split family library is drawn from its own file and the family base: a change to either retakes it.
-      const base = model.familyVariant?.base?.sha256;
-      return [id, base ? `${model.asset.sha256}+${base}` : model.asset.sha256];
+      const looks = recipe.shots.filter((shot) => shot.model === id).map((shot) => shotLook(model, shot));
+      return [id, [...new Set(looks)].sort().join(' ')];
     })),
     ...(recipe.paper && {
       figures: Object.fromEntries(recipe.shots.map((shot) => {
@@ -106,7 +129,7 @@ export function madeFrom(recipe, models, figures) {
 }
 
 export function isCurrent(picture, made) {
-  return JSON.stringify(picture?.madeFrom ?? null) === JSON.stringify(made);
+  return brief(JSON.stringify(picture?.madeFrom ?? null)) === JSON.stringify(made);
 }
 
 /** The recipes, by picture, whose picture is missing or was made from something older. */

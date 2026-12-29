@@ -375,9 +375,16 @@ jobs:
           node preview-lab/scripts/arcade-coverage.mjs --write docs/ARCADE_COVERAGE.md --changes build/registry/arcade-coverage.md
           cat build/registry/arcade-coverage.md >> "$GITHUB_STEP_SUMMARY"
 
+      # A picture is taken when a model is new or looks different, not when only its file does (issue #658). A model
+      # that could not be compared counts as different.
+      - name: See which models look different
+        if: steps.baked.outputs.any == 'true'
+        continue-on-error: true
+        run: node preview-lab/scripts/carry-looks.mjs --before build/registry/main.json --out build/registry/looks.json | tee -a "$GITHUB_STEP_SUMMARY"
+
       # Home's pictures and the share cards' are renders of these models (issues #490, #501). Trouble here never holds
       # back the models.
-      - name: Retake the Home pictures of changed models
+      - name: Take the pictures of new and changed models
         if: steps.baked.outputs.any == 'true'
         timeout-minutes: 30
         continue-on-error: true
@@ -391,7 +398,7 @@ jobs:
         run: |
           git checkout -- preview-lab/registry/models.json
           python3 scripts/update_preview_registry.py build/preview-bake/*.bake.json --release-base "$RELEASE_BASE" \
-            --carry build/registry/earlier.json --failed "$MISSING" --pr-body build/registry/body.md --checks build/registry/checks.md
+            --carry build/registry/earlier.json --looks build/registry/looks.json --failed "$MISSING" --pr-body build/registry/body.md --checks build/registry/checks.md
           if [ -f build/registry/pictures.md ]; then
             { echo; echo "### Home pictures"; echo; cat build/registry/pictures.md; } >> build/registry/body.md
           fi
@@ -404,6 +411,9 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add preview-lab/registry/models.json preview-lab/registry/home-pictures.json docs/STATUS.md docs/ARCADE_COVERAGE.md
           git commit -m "Preview Lab: rebake models from ${SHA::7}" -m "Baked by .github/workflows/bake-preview-models.yml (issue #118)."
+          # GitHub refuses this branch if a merge since it was started changed a workflow: catch up with main first.
+          git fetch origin main
+          git rebase origin/main || git rebase --abort
           git push --force origin "$BRANCH"
           title="Preview Lab: rebake models from main ${SHA::7}"
           pr=$(gh pr list --base main --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
