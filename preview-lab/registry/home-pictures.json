@@ -159,21 +159,21 @@
       "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-catalogue-05e9adb6.webp"
     },
     "dissect": {
-      "file": "home-dissect-17f127f1.webp",
-      "bytes": 54482,
-      "sha256": "17f127f195934217e1c3dcfc6f202fb74502cec8b630d6a1e7c3e26ad5e3b301",
+      "file": "home-dissect-64ea1664.webp",
+      "bytes": 54514,
+      "sha256": "64ea166444c77a19a7f8ce06999a23603bc39b0a5fb71590cef2c844d2c35491",
       "width": 1000,
       "height": 710,
       "madeFrom": {
         "recipe": "5cd069732667",
         "models": {
-          "electro-mz-6222-starter": "b21c4b357289f0a56dc9c4d871ff3cc8cfca8ef8f046ec650ee2e2e0839971a8",
-          "plane-power-10-1051-alternator": "0c45d1f9b00577cb786bbe04d8e758c59e8ba89484c8c7576f70294a0961b986",
-          "slick-4251-magneto": "f804a2caa22d9616bd265e196cf8c541865e1e4c48122a54efe7e43535d73fe0"
+          "electro-mz-6222-starter": "b21c4b357289",
+          "plane-power-10-1051-alternator": "5c4c6a24c409/exploded:0c45d1f9b005",
+          "slick-4251-magneto": "f804a2caa22d"
         }
       },
-      "sourceCommit": "82afdf2c93cd122b7da643a77d1e5f8748626ea1",
-      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-dissect-17f127f1.webp"
+      "sourceCommit": "593184114729c7708692f0ad2e425adff59a2bdf",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-dissect-64ea1664.webp"
     },
     "quiz": {
       "file": "home-quiz-fa0b6cf2.webp",
@@ -296,19 +296,19 @@
       "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-electro-mz-6222-starter-7fd78019.webp"
     },
     "model-plane-power-10-1051-alternator": {
-      "file": "home-model-plane-power-10-1051-alternator-ca941233.webp",
-      "bytes": 19918,
-      "sha256": "ca941233b5643c2b2b6b5cc2b36f37b5ab8840840eb516a79c631b9ad29f7e61",
+      "file": "home-model-plane-power-10-1051-alternator-7507f83e.webp",
+      "bytes": 19588,
+      "sha256": "7507f83eed8fd3fa3f6a207bc24fd55c95ee168c7603b4aabe5ff04cc90f70c5",
       "width": 751,
       "height": 743,
       "madeFrom": {
         "recipe": "5143543a8130",
         "models": {
-          "plane-power-10-1051-alternator": "0c45d1f9b00577cb786bbe04d8e758c59e8ba89484c8c7576f70294a0961b986"
+          "plane-power-10-1051-alternator": "5c4c6a24c409"
         }
       },
-      "sourceCommit": "82afdf2c93cd122b7da643a77d1e5f8748626ea1",
-      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-plane-power-10-1051-alternator-ca941233.webp"
+      "sourceCommit": "593184114729c7708692f0ad2e425adff59a2bdf",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-plane-power-10-1051-alternator-7507f83e.webp"
     },
     "model-slick-4373-magneto": {
       "file": "home-model-slick-4373-magneto-77ba45a7.webp",
