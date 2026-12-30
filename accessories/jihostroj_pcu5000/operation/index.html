@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PCU5000 propeller governor: how it works</title>
+<meta name="claude:search" content="Animated cutaway diagram of the Jihostroj PCU5000 constant-speed propeller governor. Follow eight captioned stages, from the oil pump to a failed drive, or move the propeller lever yourself and watch the flyweights, pilot valve and blades respond.">
+<style>
+:root{--ink:#16202b;--soft:#5b6876;--paper:#fbfaf7;--card:#ffffff;--line:#d9d6cc}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1600px;margin:0 auto;padding:12px}
+h1{font-size:20px;margin:2px 4px 8px}
+h1 small{font-weight:400;color:var(--soft);font-size:13px;margin-left:8px}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+svg{display:block;width:100%;height:auto}
+.caption{display:flex;gap:18px;align-items:flex-start;padding:12px 18px;border-top:1px solid var(--line);min-height:104px}
+.num{flex:none;width:44px;height:44px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:700;font-size:20px}
+.caption h2{margin:0 0 3px;font-size:21px}
+.caption p{margin:0;font-size:17px;max-width:92ch}
+.controls{display:flex;flex-wrap:wrap;gap:8px;padding:10px 4px;align-items:center}
+button{font:inherit;min-height:44px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.sliders{display:flex;flex-wrap:wrap;gap:18px;padding:4px}
+.sliders label{display:flex;align-items:center;gap:8px;font-size:14px;min-height:44px}
+input[type=range]{width:180px}
+.pan{overflow-x:auto}
+@media (min-width:701px){.pan svg{max-height:max(420px,calc(100vh - 270px))}}
+@media (max-width:700px){.pan svg{width:860px}.caption{gap:10px;padding:10px 12px}.num{width:30px;height:30px;font-size:15px}.caption h2{font-size:17px}.caption p{font-size:15px}h1{font-size:17px}h1 small{display:block;margin:0}}
+body.video .pan{overflow:visible}
+.note{color:var(--soft);font-size:13px;padding:6px 4px}
+text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--ink)}
+.lbl{font-size:17px;font-weight:600}
+.sub{font-size:14px;fill:var(--soft)}
+.tag{font-size:26px;font-weight:800;fill:#16202b;opacity:.55}
+body.video main{max-width:none;padding:0;width:1920px}
+body.video h1,body.video .controls,body.video .sliders,body.video .note{display:none}
+body.video .stage{border:0;border-radius:0;height:1080px}
+body.video .pan svg{width:1920px;height:930px;max-height:none}
+body.video .caption{height:150px;padding:18px 40px}
+body.video .caption h2{font-size:30px}
+body.video .caption p{font-size:23px;max-width:none}
+</style>
+</head>
+<body>
+<main>
+<h1>Jihostroj PCU5000: how a propeller governor works<small>Animated teaching diagram. Not to scale, motion exaggerated.</small></h1>
+<div class="stage">
+<div class="pan" id="pan"><svg id="d" viewBox="0 0 1600 900" role="img" aria-label="Animated cutaway diagram of a constant-speed propeller governor"></svg></div>
+<div class="caption"><div class="num" id="num">1</div><div><h2 id="title"></h2><p id="text" aria-live="polite"></p></div></div>
+</div>
+<div class="controls">
+<button id="play" aria-pressed="true">Pause</button>
+<button id="prev">Back</button><button id="next">Next</button>
+<span id="chips"></span>
+</div>
+<div class="sliders">
+<label>Propeller lever (low → high speed) <input id="s-lv" type="range" min="0" max="100"></label>
+<label>Climb → dive <input id="s-pw" type="range" min="0" max="100"></label>
+<button id="free" aria-pressed="false">Try it yourself</button>
+</div>
+<p class="note">Order of ports, valve and springs follow the maker's section and pilot valve diagram of the PCU5000. Speeds, blade angles and flow rates are illustrative. For propellers that oil pressure turns to coarse pitch. Not for maintenance.</p>
+</main>
+<script>
+"use strict";
+const NS="http://www.w3.org/2000/svg", svg=document.getElementById("d");
+const C={supply:"#e0a81e",pressure:"#e8453c",back:"#2fa866",sump:"#4aa8e8",metal:"#c7ccd3",metal2:"#aeb5be",ink:"#16202b",brass:"#c99a3b",weight:"#55627a",steel:"#7b8592",empty:"#eef0f3"};
+const groups={};
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);(parent||svg).appendChild(e);return e}
+function G(name){return groups[name]||(groups[name]=el("g",{id:"g-"+name}))}
+const rect=(g,x,y,w,h,fill,o={})=>el("rect",{x,y,width:w,height:h,fill,stroke:C.ink,"stroke-width":2,...o},g);
+const path=(g,d,o={})=>el("path",{d,fill:"none",stroke:C.ink,"stroke-width":2,"stroke-linejoin":"round",...o},g);
+const label=(g,x,y,t,cls="lbl",anchor="start")=>{const e=el("text",{x,y,class:cls,"text-anchor":anchor},g);e.textContent=t;return e};
+const set=(e,a)=>{for(const k in a)e.setAttribute(k,a[k])};
+const zig=(x,y0,y1,w,n)=>{let d=`M${x} ${y0}`;const h=(y1-y0)/(n*2);for(let i=1;i<n*2;i++)d+=` L${x+(i%2?w:-w)} ${y0+h*i}`;return d+` L${x} ${y1}`};
+const zigH=(y,x0,x1,w,n)=>{let d=`M${x0} ${y}`;const h=(x1-x0)/(n*2);for(let i=1;i<n*2;i++)d+=` L${x0+h*i} ${y+(i%2?w:-w)}`;return d+` L${x1} ${y}`};
+
+/* A passage: dark casing, coloured contents, and moving dashes that show which way and how fast the oil flows. */
+const flows=[];
+function pipe(group,d,colour,flow,width=18){
+  const g=G(group);
+  path(g,d,{stroke:C.ink,"stroke-width":width+4,"stroke-linecap":"butt"});
+  const fill=path(g,d,{stroke:colour,"stroke-width":width,"stroke-linecap":"butt"});
+  const dash=path(g,d,{stroke:"#ffffff","stroke-width":width*.36,"stroke-linecap":"round","stroke-dasharray":"2 22"});
+  flows.push({dash,flow,phase:0});return fill;
+}
+
+/* ---------- fixed parts ---------- */
+// The order of the ports up the shaft is the maker's: drain, pump, propeller, and the top waist that leads into the hollow valve.
+const X=700, PROP=520, PUMP=600;
+pipe("drain",`M${X} 752 V812 H560`,C.sump,s=>s.out);
+label(G("drain"),548,818,"TO THE SUMP","lbl","end");
+const line=pipe("prop",`M${X+56} ${PROP} H1062`,C.pressure,s=>s.to-s.out);
+const lineText=label(G("prop"),915,500,"to the propeller","sub","middle");
+
+pipe("pump","M190 812 V700",C.supply,s=>s.pump);
+label(G("pump"),190,838,"ENGINE OIL IN","lbl","middle");
+pipe("pump",`M190 636 V${PUMP} H${X-56}`,C.pressure,s=>s.to*.9+.02*s.pump);
+const pg=G("pump");
+rect(pg,84,632,212,72,C.metal,{rx:36});
+const gear=(cx)=>{const g=el("g",{},pg);let d="";for(let i=0;i<12;i++){const a=i*Math.PI/6,b=a+.27,p=(r,t)=>`${(r*Math.cos(t)).toFixed(1)} ${(r*Math.sin(t)).toFixed(1)}`;d+=`${i?"L":"M"}${p(26,a-.17)} L${p(35,a-.07)} L${p(35,a+.07)} L${p(26,a+.17)} `}
+  el("path",{d:d+"Z",fill:C.weight,stroke:C.ink,"stroke-width":1.5},g);el("circle",{r:9,fill:C.metal2,stroke:C.ink,"stroke-width":1.5},g);g.dataset.cx=cx;return g};
+const g1=gear(160),g2=gear(220);
+label(pg,310,690,"gear pump","lbl");
+
+pipe("relief",`M430 ${PUMP} V520`,C.pressure,s=>s.spill);
+pipe("relief","M452 462 H520 V744 H190",C.supply,s=>s.spill,14);
+const rg=G("relief");
+rect(rg,398,352,64,170,C.metal,{rx:8});rect(rg,410,364,40,128,C.empty);rect(rg,420,488,20,34,C.pressure,{"stroke-width":0});
+const reliefSpring=path(rg,"",{stroke:C.steel,"stroke-width":4}),ball=el("circle",{cx:430,r:14,fill:C.brass,stroke:C.ink,"stroke-width":2},rg);
+label(rg,384,430,"relief valve","lbl","end");label(rg,384,450,"about 320 psi","sub","end");
+
+/* ---------- shaft, pilot valve, weights, spring ---------- */
+const vg=G("valve");
+rect(vg,X-56,430,112,322,C.metal2);                              // the turning shaft
+rect(vg,X-36,430,72,322,C.empty);                                // its bore
+const portP=rect(vg,X+34,PROP-12,24,24,C.pressure,{"stroke-width":0});
+rect(vg,X-58,PUMP-12,24,24,C.pressure,{"stroke-width":0});
+const waistP=rect(vg,X-36,536,72,104,C.pressure,{"stroke-width":0}),waistD=rect(vg,X-36,470,72,34,C.back,{"stroke-width":0});
+const valve=el("g",{},vg);
+el("path",{d:`M${X-10} 372 V400 H${X-35} V470 H${X-22} V504 H${X-35} V536 H${X-22} V640 H${X-35} V752 H${X+35} V640 H${X+22} V536 H${X+35} V504 H${X+22} V470 H${X+35} V400 H${X+10} V372 Z`,fill:C.brass,stroke:C.ink,"stroke-width":2,"stroke-linejoin":"round"},valve);
+const core=el("path",{d:`M${X-9} 478 V752 H${X+9} V478 Z M${X-23} 478 H${X+23} V494 H${X-23} Z`,fill:C.back},valve);
+const coreDash=path(valve,`M${X+20} 486 H${X} V750`,{stroke:"#fff","stroke-width":5,"stroke-linecap":"round","stroke-dasharray":"2 20"});
+flows.push({dash:coreDash,flow:s=>s.out*1.4,phase:0});
+label(vg,X-70,PROP+4,"pilot valve","lbl","end");label(vg,X-70,PROP+23,"hollow","sub","end");
+label(vg,X+70,PUMP+4,"pump port on the left,","sub");label(vg,X+70,PUMP+22,"propeller port on the right","sub");
+
+const wg=G("weights");
+rect(wg,X-128,410,256,22,C.metal,{rx:5});                        // flyweight head
+rect(wg,X-124,366,20,40,C.metal);rect(wg,X+104,366,20,40,C.metal);
+const arms=[-1,1].map(s=>{const g=el("g",{},wg);
+  el("path",{d:`M${-s*16} 0 L${-s*18} -118 L${s*24} -130 L${s*30} 14 L${-s*88} 13 A6.5 6.5 0 0 ${s>0?1:0} ${-s*88} 0 Z`,fill:C.weight,stroke:C.ink,"stroke-width":2,"stroke-linejoin":"round"},g);
+  el("circle",{r:6,fill:C.metal,stroke:C.ink,"stroke-width":2},g);return {g,s}});
+label(wg,X+176,318,"flyweights","lbl");label(wg,X+176,338,"turn with the shaft","sub");
+
+const sg=G("spring");
+const seat=el("g",{},sg);
+rect(seat,X-52,358,104,12,C.metal2,{rx:3});[-36,36].forEach(x=>el("circle",{cx:X+x,cy:352,r:6,fill:C.brass,stroke:C.ink,"stroke-width":1.5},seat));rect(seat,X-52,334,104,12,C.metal2,{rx:3});
+const spring=path(sg,"",{stroke:C.steel,"stroke-width":6});
+label(sg,X+66,204,"speeder spring","lbl");
+const lg=G("lever");
+rect(lg,X-64,60,24,92,C.metal);rect(lg,X+40,60,24,92,C.metal);
+const screw=el("g",{},lg);
+rect(screw,X-40,96,80,40,C.metal2);for(let i=0;i<4;i++)path(screw,`M${X-40} ${104+i*9} L${X+40} ${99+i*9}`,{"stroke-width":1.5});
+rect(screw,X-14,30,28,68,C.metal2);
+const lever=path(lg,"",{stroke:C.ink,"stroke-width":13,"stroke-linecap":"round"}),leverIn=path(lg,"",{stroke:C.metal,"stroke-width":8,"stroke-linecap":"round"});
+const cable=path(lg,"",{stroke:"#8a5a2b","stroke-width":4});
+const ret=path(lg,"",{stroke:C.steel,"stroke-width":4});
+label(lg,X-76,150,"coarse screw","sub","end");label(lg,X-160,78,"return spring","sub","end");label(lg,X+90,140,"control lever","lbl");
+const cableText=label(lg,1010,62,"cable to the cockpit","sub");
+
+/* ---------- propeller ---------- */
+const hub=G("prop");
+rect(hub,1060,458,250,124,C.metal,{rx:12});rect(hub,1074,472,222,96,C.empty);
+const oil=el("rect",{x:1074,y:472,height:96,fill:C.pressure},hub);
+const pistonSpring=path(hub,"",{stroke:C.steel,"stroke-width":5});
+const piston=el("g",{},hub);rect(piston,0,472,20,96,C.brass);rect(piston,20,513,170,14,C.brass);
+label(hub,1185,444,"propeller hub","lbl","middle");label(hub,1185,604,"oil pushes to coarse, the spring to fine","sub","middle");
+el("circle",{cx:1470,cy:520,r:96,fill:"#f3f5f8",stroke:"#d9d6cc","stroke-width":2},hub);
+const blade=el("path",{d:"M-86 6 C-60 -20 30 -20 86 2 C40 12 -50 18 -86 6 Z",fill:C.weight,stroke:C.ink,"stroke-width":2},hub);
+path(hub,"M1470 636 V416",{"stroke-dasharray":"5 7",opacity:.5});
+label(hub,1470,662,"blade, seen from its tip","sub","middle");const pitchText=label(hub,1470,404,"","lbl","middle");
+
+/* ---------- read-outs ---------- */
+const hud=G("hud");
+rect(hud,1090,700,480,170,"#ffffff",{rx:14,stroke:"#d9d6cc"});
+label(hud,1112,732,"Propeller speed");const state=label(hud,1548,732,"","lbl","end");
+rect(hud,1112,746,436,18,C.empty,{rx:9,stroke:"none"});const nBar=el("rect",{x:1112,y:746,height:18,rx:9,fill:"#3b6ea8"},hud);
+const setPin=el("path",{fill:C.ink},hud);label(hud,1112,790,"▲ speed the lever asks for","sub");
+[["supply","engine oil"],["pressure","pump pressure"],["back","back from the propeller"],["sump","to the sump"]].forEach(([k,t],i)=>{
+  const x=1112+(i%2)*200,y=808+Math.floor(i/2)*26;rect(hud,x,y,16,16,C[k],{rx:3,"stroke-width":1});label(hud,x+24,y+13,t,"sub")});
+
+/* ---------- the story ---------- */
+const ALL=["pump","relief","drain","valve","weights","spring","lever","prop"];
+const STAGES=[   // k: [second, lever, climb 0 .. dive 1]
+ {t:"The engine turns a small oil pump",d:"The engine turns the shaft. Two gears lift ordinary engine oil to a pressure high enough to move the propeller blades.",focus:["pump","relief"],dur:8,k:[[0,.7,.4],[8,.7,.4]]},
+ {t:"On speed: two forces balance",d:"The turning flyweights try to swing out and lift the valve. The speeder spring pushes it down. While they balance, the valve covers the propeller's port and the blades hold still.",focus:["weights","spring","valve","prop"],dur:9,k:[[0,.7,.4],[9,.7,.4]]},
+ {t:"Too fast: oil goes to the propeller",d:"The nose drops and the propeller speeds up. The weights swing out, the valve rises and pump oil flows to the hub. The blades turn coarser and hold the speed down again.",focus:["pump","weights","spring","valve","prop"],dur:13,k:[[0,.7,.4],[1.5,.7,.4],[4,.7,1],[13,.7,1]]},
+ {t:"Too slow: oil comes back",d:"The nose rises and the propeller slows. The spring wins and the valve drops. Oil leaves the hub, runs down through the hollow valve and on to the sump. The blades turn finer.",focus:["weights","spring","valve","prop","drain"],dur:13,k:[[0,.7,1],[1.5,.7,1],[4,.7,.1],[13,.7,.1]]},
+ {t:"The lever chooses the speed",d:"The lever turns a coarse screw. Backing it off eases the spring, so the weights win at a lower speed. The blades coarsen until the propeller settles at the new speed.",focus:["lever","spring","weights","valve","prop"],dur:14,k:[[0,.7,.1],[2,.7,.1],[4,.15,.2],[14,.15,.2]]},
+ {t:"The relief valve sets the pressure",d:"The pump gives more oil than the propeller needs. At about 320 psi the oil lifts a ball off its seat and goes round to the pump's inlet again. When the blades hold still, nearly all of it does.",focus:["pump","relief"],dur:9,k:[[0,.15,.2],[9,.15,.2]]},
+ {t:"If the control cable breaks",d:"A spring turns the lever to its high speed stop. The blades go fine and the propeller runs at full speed, so full power is still there if the pilot has to climb away.",focus:["lever","spring","weights","valve","prop","drain"],dur:12,cable:1,k:[[0,.15,.2],[1.5,.15,.2],[2.2,1,.2],[12,1,.2]]},
+ {t:"If the drive fails",d:"No turning means no pump and no pull on the weights. The spring drops the valve and the oil leaves the hub. The blades go fine and the propeller can overspeed, so the pilot throttles back.",focus:["pump","weights","spring","valve","prop","drain"],dur:13,drive:1,k:[[0,.7,.6],[1.5,.7,.6],[8,.7,.6],[11,.7,0],[13,.7,0]]},
+];
+const starts=[];let total=0;for(const s of STAGES){starts.push(total);total+=s.dur}
+
+/* ---------- state ---------- */
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),lerp=(a,b,u)=>a+(b-a)*u;
+function scripted(t){
+  let i=STAGES.length-1;while(i>0&&t<starts[i])i--;
+  const st=STAGES[i],k=st.k,u=t-starts[i];let a=k[0],b=k[0];
+  for(let j=1;j<k.length;j++){a=k[j-1];b=k[j];if(u<=b[0])break;a=b}
+  const f=b[0]>a[0]?clamp((u-a[0])/(b[0]-a[0])):1,e=f*f*(3-2*f);
+  return {stage:i,lv:lerp(a[1],b[1],e),pw:lerp(a[2],b[2],e),cable:st.cable&&u>1.5,drive:st.drive&&u>1.5};
+}
+const s={lv:.7,pw:.4,n:.8,pitch:.3,lean:0,pump:1,spill:1,to:0,out:0,turn:0,cable:false,drive:false,want:.8};
+function step(input,dt){
+  s.lv=input.lv;s.pw=input.pw;s.cable=!!input.cable;s.drive=!!input.drive;
+  s.want=.5+.38*s.lv;
+  s.n+=(.92+.36*s.pw-.8*s.pitch-s.n)*(1-Math.exp(-dt/.9));      // coarser blades are harder to turn
+  s.pump+=((s.drive?0:1)-s.pump)*(1-Math.exp(-dt/.3));
+  const lean=s.drive?-1:clamp((s.n-s.want)*9,-1,1);
+  s.lean+=(lean-s.lean)*(1-Math.exp(-dt/.15));
+  const open=Math.sign(s.lean)*clamp((Math.abs(s.lean)-.06)/.94),before=s.pitch;
+  s.pitch=clamp(s.pitch+open*(open>0?s.pump:1)*.16*dt);
+  const rate=dt>0?(s.pitch-before)/dt/.16:0;
+  s.to+=(Math.max(0,rate)-s.to)*(1-Math.exp(-dt/.1));s.out+=(Math.max(0,-rate)-s.out)*(1-Math.exp(-dt/.1));
+  s.spill=clamp(s.pump-.75*s.to);
+  s.turn+=dt*110*s.n*s.pump;
+}
+
+/* ---------- drawing ---------- */
+function draw(dt){
+  const lift=-22*s.lean;
+  set(valve,{transform:`translate(0 ${lift})`});set(waistP,{y:536+lift});set(waistD,{y:470+lift});set(seat,{transform:`translate(0 ${lift})`});
+  const drop=54*s.lv-14;                                        // the screw goes down for a higher speed
+  set(screw,{transform:`translate(0 ${drop})`});set(spring,{d:zig(X,136+drop,334+lift,30,5)});
+  arms.forEach(({g,s:side})=>set(g,{transform:`translate(${X+side*114} 372) rotate(${side*14.5*s.lean})`}));
+  const a=(-38+62*s.lv)*Math.PI/180,ly=44+drop,ex=X+150*Math.cos(a),ey=ly+(-150*Math.sin(a))*.35;
+  for(const e of [lever,leverIn])set(e,{d:`M${X} ${ly} L${ex} ${ey}`});
+  set(cable,{d:s.cable?`M${ex} ${ey} q14 26 34 40 M960 76 q-26 -2 -40 14`:`M${ex} ${ey} L990 58`});
+  cableText.textContent=s.cable?"cable broken":"cable to the cockpit";
+  set(ret,{d:zigH(ly+16,X-150,X-14,8,6)});
+
+  const oilWay=s.out>.03?C.back:C.pressure;
+  lineText.textContent=s.out>.03?"back from the propeller":s.to>.03?"to the propeller":"held";set(line,{stroke:oilWay});set(oil,{fill:oilWay});set(portP,{fill:oilWay});
+  const px=1078+92*s.pitch;
+  set(oil,{width:px-1074});set(piston,{transform:`translate(${px} 0)`});set(pistonSpring,{d:zigH(545,px+20,1296,18,6)+" "+zigH(495,px+20,1296,18,6)});
+  set(blade,{transform:`translate(1470 520) rotate(${-(12+44*s.pitch)})`});
+  pitchText.textContent=s.pitch<.12?"fine pitch":s.pitch>.55?"coarse pitch":"blade angle";
+  set(g1,{transform:`translate(160 668) rotate(${s.turn})`});set(g2,{transform:`translate(220 668) rotate(${15-s.turn})`});
+  const by=486-16*s.spill;set(ball,{cy:by-6});set(reliefSpring,{d:zig(430,366,by-20,14,5)});
+  flows.forEach(f=>{const v=f.flow(s);f.phase+=dt*v*110;f.dash.setAttribute("stroke-dashoffset",-f.phase);f.dash.style.opacity=Math.abs(v)>.04?1:0});
+  set(nBar,{width:436*clamp(s.n/1.25)});const m=1112+436*s.want/1.25;set(setPin,{d:`M${m} 762 l-8 13 h16 z M${m-1.5} 742 h3 v22 h-3 z`});
+  const e=s.n-s.want;state.textContent=s.drive?"drive failed":Math.abs(e)<.02?"on speed":e>0?"too fast":"too slow";
+}
+
+/* ---------- captions, focus, controls ---------- */
+const $=id=>document.getElementById(id);
+let shown=-1,time=0,playing=!matchMedia("(prefers-reduced-motion: reduce)").matches,free=false;
+function focus(i){
+  if(i===shown)return;shown=i;
+  const st=i<0?null:STAGES[i],on=new Set(st?st.focus:ALL);
+  ALL.forEach(n=>G(n).style.opacity=on.has(n)?1:.25);
+  $("num").textContent=st?i+1:"✋";
+  $("title").textContent=st?st.t:"Try it yourself";
+  $("text").textContent=st?st.d:"Move the lever to ask for another speed, or go from climb to dive, and watch the weights, the valve and the blades bring the speed back.";
+  [...$("chips").children].forEach((c,j)=>c.setAttribute("aria-pressed",j===i));
+  // On a narrow screen the diagram is wider than the view: bring what is explained into it.
+  const pan=$("pan");if(st&&pan.scrollWidth>pan.clientWidth){
+    const all=st.focus.filter(n=>n!=="prop"&&n!=="drain").map(n=>G(n).getBBox());
+    const mid=(Math.min(...all.map(b=>b.x))+Math.max(...all.map(b=>b.x+b.width)))/2;
+    pan.scrollTo({left:mid/1600*pan.scrollWidth-pan.clientWidth/2,behavior:"smooth"})}
+}
+function frame(dt){
+  let input;
+  if(free){input={lv:$("s-lv").value/100,pw:$("s-pw").value/100};focus(-1)}
+  else{input=scripted(time);focus(input.stage);$("s-lv").value=input.lv*100;$("s-pw").value=input.pw*100}
+  step(input,dt);draw(dt);
+}
+function jump(i){i=(i+STAGES.length)%STAGES.length;free=false;$("free").setAttribute("aria-pressed",false);time=starts[i]+.001;shown=-1;
+  const k=scripted(time);for(let n=0;n<600;n++)step(k,.03);frame(0)}
+STAGES.forEach((st,i)=>{const b=document.createElement("button");b.textContent=i+1;b.title=st.t;b.setAttribute("aria-label",st.t);b.onclick=()=>jump(i);$("chips").appendChild(b)});
+function setPlaying(p){playing=p;$("play").textContent=p?"Pause":"Play";$("play").setAttribute("aria-pressed",p)}
+$("play").onclick=()=>setPlaying(!playing);
+$("prev").onclick=()=>jump((shown<0?0:shown)-1);$("next").onclick=()=>jump((shown<0?-1:shown)+1);
+$("free").onclick=()=>{free=!free;$("free").setAttribute("aria-pressed",free);if(free)setPlaying(true);shown=-2};
+["s-lv","s-pw"].forEach(id=>$(id).addEventListener("input",()=>{if(!free){free=true;$("free").setAttribute("aria-pressed",true);setPlaying(true)}}));
+
+/* Fixed-step rendering for the video export: call with rising times. */
+window.tourSeconds=total;window.stageStarts=starts;
+let videoTime=0;
+window.videoFrame=(dt)=>{document.body.classList.add("video");setPlaying(false);time=videoTime;videoTime+=dt;frame(dt)};
+
+for(let n=0;n<600;n++)step(scripted(0),.03);
+setPlaying(playing);frame(0);
+let last=null;
+function loop(now){const dt=last===null?0:Math.min(.05,(now-last)/1000);last=now;
+  if(playing){if(!free)time=(time+dt)%total;frame(dt)}else if(free)frame(0);
+  requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

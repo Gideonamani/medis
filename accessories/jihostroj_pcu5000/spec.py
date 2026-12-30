@@ -32,8 +32,12 @@ CLAIMS: dict[str, Claim] = {
     "clocking": scalar_claim("clocking", 30.0, "deg", D, f"{SHEET}: twelve holes, so that the head turns in steps of 30 degrees"),
     "weight_kg": scalar_claim("weight_kg", 1.0, "kg", D, SHEET),
     "relief_psi": scalar_claim("relief_psi", 320.0, "psi", D, "PCU5000 research dossier, relief valve setting"),
-    "pump_teeth": scalar_claim("pump_teeth", 10, "teeth", ILL, "chosen to fill the room between the stud holes"),
-    "pump_centres": mm_claim("pump_centres", 20.0, ILL, "chosen to fill the room between the stud holes"),
+    "pump_teeth": scalar_claim("pump_teeth", 12, "teeth", REC, f"{SECTION}: tip 15.1 and root 10.6 at a pitch radius of 13.1 are a 12-tooth gear's; no source counts them"),
+    "pump_centres": mm_claim("pump_centres", 26.2, M, f"{SECTION}: the second gear turns on the relief valve's body, straight above the drive"),
+    "flyweight_swing": scalar_claim("flyweight_swing", 6.0, "deg", ILL, "each way from on speed: what the section leaves room for"),
+    "relief_lift": mm_claim("relief_lift", 1.2, ILL, "enough to see"),
+    "lever_travel": scalar_claim("lever_travel", 95.0, "deg", M, f"{SHEET}, end view: from the high speed stop, where it is drawn, to the other stop"),
+    "lever_rise": mm_claim("lever_rise", 3.3, D, f"{SHEET}: 122.7 as drawn to 126, the longest"),
 }
 
 
