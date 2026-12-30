@@ -1,0 +1,29 @@
+{
+  "photo": "A6_N8266P_Right_profile.jpg",
+  "source": "MEDIS/Reference/Airframe/Piper PA-24/PA-24-250 - Later aircraft photo references (N8266P 24-3519 right profile)",
+  "image_size": [960, 574],
+  "focal_sweep_px": [600.0, 900.0, 1400.0, 2200.0, 3200.0],
+  "nominal_focal_px": 1400.0,
+  "anchors": {
+    "spinner_tip": [918.0, 326.0],
+    "spinner_top": [868.0, 303.0],
+    "spinner_bot": [868.0, 345.0],
+    "prop_tip_rh": [825.0, 333.0],
+    "prop_tip_lh": [930.0, 320.0],
+    "nose_top_lip": [862.0, 297.0],
+    "nose_bot_jaw": [880.0, 348.0],
+    "scoop_front": [865.0, 376.0],
+    "fw_top_center": [722.0, 291.0],
+    "fw_rail_rh": [714.0, 375.0],
+    "fw_belly": [716.0, 398.0],
+    "gear_door_aft_bot": [758.0, 421.0],
+    "gear_door_fwd_bot": [798.0, 419.0]
+  },
+  "targets": {
+    "latch_1_rh": [736.0, 374.0],
+    "latch_2_rh": [774.0, 368.0],
+    "latch_3_rh": [824.0, 355.0],
+    "cowl_top_mid": [792.0, 294.0],
+    "cowl_belly_mid": [785.0, 395.0]
+  }
+}

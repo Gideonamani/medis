@@ -77,16 +77,18 @@ PA24_AIRFRAME_DATUMS: dict[str, Claim] = {
     ),
     "thrust_yaw_deg": scalar_claim(
         "thrust_yaw_deg",
-        0.0,
+        3.2,
         "deg",
-        UNR,
-        f"{_PLACE}: thrust-line yaw angle relative to fuselage centerline is unresolved; assumed 0 deg for trial",
+        REC,
+        f"scripts/solve_pa24_mount_cameras.py 4-photo free-focal-length solve ({_AWI}, {_N8266P} A2/A3, N8351P photo 26 arrangement, checked against N8266P A1 spinner offset): "
+        "+3.2 deg right thrust of engine nose relative to airframe centerline (range +2.8 to +3.8 deg; AWI +3.36 deg, photo 26 +3.37 deg, A2+A3+AWI +3.33 deg, A2+A3+26 +3.13 deg, 4-photo joint +3.10 deg)",
     ),
     "thrust_offset_y": mm_claim(
         "thrust_offset_y",
-        0.0,
-        UNR,
-        f"{_PLACE}: lateral thrust-line offset at FS 49 is unresolved; assumed 0 mm for trial",
+        -48.0,
+        REC,
+        f"scripts/solve_pa24_mount_cameras.py 4-photo free-focal-length solve ({_AWI}, {_N8266P} A2/A3, N8351P photo 26 arrangement, checked against N8266P A1 spinner offset): "
+        "FS 49 airframe origin lies 48.0 mm starboard (-Y) of engine centerline so right-yawed thrust line passes ~15-23 mm starboard of fuselage centerline at spinner (range -52.9 to -44.5 mm; AWI -46.8 mm, photo 26 -52.7 mm, A2+A3+AWI -44.5 mm, 4-photo joint -51.4 mm)",
     ),
     "thrust_offset_z": mm_claim(
         "thrust_offset_z",
@@ -726,9 +728,463 @@ PA24_SHOCK_MOUNTS: dict[str, Claim] = {
     ),
 }
 
+_IPC25 = "Piper PA-24 IPC 752-464 (Mar 2009), Fig. 25 (Powerplant extract pp. 5-9, five-piece cowling 22039-03 / SK928-11,-12,-13 / 22857-02)"
+_IPC13B = "Piper PA-24 IPC 752-464 (Mar 2009), Fig. 13B items 1-3 (cabin fresh-air inlet scoops 21933-00 & tubes 21932-00)"
+_SM7A3 = "Piper PA-24 SM 753-516 (Apr 2009), para 7A-17 & Fig. 7A-3 (Installation & Circuits extract pp. 8-9, Hartzell propeller & spinner)"
+_TCDS = "FAA TCDS 1A15 Rev. 34 item 3(a) (PA-24-250 Hartzell HC-A2VK-1 / V8433N-7 diameter 76 to 77-7/16 in)"
+_COWL_V2 = "PA24_3357_Cowling_References_v2.pdf (N8107P 24-3357 removed 5-piece cowling & D-EHHO 24-3211 closed cowling)"
+_N8266P_EXT = "PA-24-250 - Later aircraft photo references/A1, A4, A5, A6 (N8266P 24-3519 O-540-A1D5 exterior)"
+_N8217P = "PA-24-250 - Later aircraft photo references/01, 02, 07 (N8217P front quarter & nose gear door)"
+
+PA24_PROPELLER: dict[str, Claim] = {
+    "prop_diameter": in_claim(
+        "prop_diameter",
+        77.0,
+        D,
+        f"{_TCDS} & {_IPC24A} p. 3: Hartzell HC-A2VK-1 hub with V8433N-7 blades (documented 76 to 77-7/16 in; modelled at 77.0 in = 1,955.8 mm)",
+    ),
+    "bolt_circle": in_claim(
+        "bolt_circle",
+        4.75,
+        D,
+        "Lycoming SI-1098Q & engines/lycoming_o540_a1d5/interfaces.py PROP_FLANGE_BUSHINGS (6x 1/2-20 on 4.75 in BC)",
+    ),
+    "ring_support_land_t": mm_claim(
+        "ring_support_land_t",
+        8.0,
+        D,
+        "O-540-A1D5 Starting__LW-16064_Starter_Ring_Support forward face (+59.0 mm) minus X_PROP_FLANGE_FRONT (+51.0 mm)",
+    ),
+    "hub_shim_t": mm_claim(
+        "hub_shim_t",
+        2.0,
+        REC,
+        f"{_SM7A3} item 11 (Hartzell B-1322 shim between starter ring support and hub): separate propeller-seat claim; exact shim thickness unresolved (range 1.0 to 3.2 mm); 1,120 mm firewall distance remains measured to bare crankshaft face",
+    ),
+    "hub_flange_od": mm_claim(
+        "hub_flange_od",
+        156.0,
+        REC,
+        f"{_SM7A3} & {_IPC24A} p. 3: Hartzell HC-A2VK-1 steel clamping hub rear mounting flange OD clearing 4.75 in BC (range 150 to 162 mm)",
+    ),
+    "hub_flange_t": mm_claim(
+        "hub_flange_t",
+        24.0,
+        REC,
+        f"{_SM7A3}: Hartzell HC-A2VK-1 rear mounting flange thickness aft of blade clamping barrel (range 20 to 28 mm)",
+    ),
+    "hub_blade_axis_offset": mm_claim(
+        "hub_blade_axis_offset",
+        62.0,
+        REC,
+        f"{_SM7A3}, {_N8266P_EXT} A6 & {_LOOSE_PH} photo 14: axial distance from HC-A2VK-1 aft seat to V8433N-7 blade pitch axis (range 54 to 70 mm)",
+    ),
+    "hub_body_x_len": mm_claim(
+        "hub_body_x_len",
+        104.0,
+        REC,
+        f"{_SM7A3}: Hartzell HC-A2VK-1 split steel hub axial body length aft of hydraulic pitch cylinder (range 95 to 114 mm)",
+    ),
+    "hub_barrel_od": mm_claim(
+        "hub_barrel_od",
+        96.0,
+        REC,
+        f"{_SM7A3}: Hartzell HC-A2VK-1 blade-retention socket barrel OD (range 90 to 104 mm)",
+    ),
+    "hub_blade_span": mm_claim(
+        "hub_blade_span",
+        214.0,
+        REC,
+        f"{_SM7A3}: Hartzell HC-A2VK-1 hub span across both blade retention sockets inside 305 mm spinner (range 200 to 228 mm)",
+    ),
+    "hub_pitch_cyl_od": mm_claim(
+        "hub_pitch_cyl_od",
+        116.0,
+        REC,
+        f"{_SM7A3}: Hartzell HC-A2VK-1 forward hydraulic constant-speed pitch cylinder OD inside spinner (range 108 to 124 mm)",
+    ),
+    "hub_pitch_cyl_len": mm_claim(
+        "hub_pitch_cyl_len",
+        130.0,
+        REC,
+        f"{_SM7A3}: Hartzell HC-A2VK-1 forward hydraulic pitch cylinder length inside spinner (range 115 to 145 mm)",
+    ),
+    "pilot_bore": in_claim(
+        "pilot_bore",
+        2.25,
+        D,
+        "Lycoming O-540 AS-127 / SAE No. 2 crankshaft flange pilot diameter (2.250 in = 57.15 mm)",
+    ),
+    "bolt_dia": in_claim(
+        "bolt_dia",
+        0.500,
+        D,
+        f"{_SM7A3} & Lycoming SI-1098Q: 6x 1/2-20 Hartzell propeller mounting bolts",
+    ),
+    "bolt_hole_dia": mm_claim(
+        "bolt_hole_dia",
+        13.2,
+        DRV,
+        "1/2-20 bolt (12.70 mm) plus 0.50 mm diametral clearance",
+    ),
+    "bolt_head_af": in_claim(
+        "bolt_head_af",
+        0.750,
+        D,
+        "AN8 / Hartzell 1/2-20 hex bolt head across flats (3/4 in)",
+    ),
+    "bolt_head_h": in_claim(
+        "bolt_head_h",
+        0.344,
+        D,
+        "AN8 / Hartzell 1/2-20 hex bolt head height (11/32 in)",
+    ),
+    "adapter_od": mm_claim(
+        "adapter_od",
+        300.0,
+        REC,
+        f"{_IPC24A} p. 3 (16444-00) & {_SM7A3} para 7A-17a-b: spinner bulkhead adapter mating to LW-16064 starter ring support (300 mm OD) inside 16443-00 dome (range 296 to 303 mm)",
+    ),
+    "adapter_id": mm_claim(
+        "adapter_id",
+        162.0,
+        REC,
+        f"{_SM7A3} item 4 (16444-00): central clearance bore around HC-A2VK-1 rear mounting flange (156 mm OD + 6 mm radial clearance)",
+    ),
+    "adapter_t": mm_claim(
+        "adapter_t",
+        3.5,
+        REC,
+        f"{_SM7A3} item 4 (16444-00): aluminum bulkhead plate thickness bolted to LW-16064 with 12x bolts (range 2.5 to 5.0 mm)",
+    ),
+    "adapter_rim_depth": mm_claim(
+        "adapter_rim_depth",
+        16.0,
+        REC,
+        f"{_SM7A3} item 4 (16444-00): forward cylindrical skirt flange carrying spinner attachment screws (range 12 to 22 mm)",
+    ),
+    "adapter_bolt_circle": mm_claim(
+        "adapter_bolt_circle",
+        270.0,
+        REC,
+        f"{_SM7A3} para 7A-17b: 12x bulkhead-to-starter-ring-support bolt circle inside LW-16064 300 mm OD (range 256 to 280 mm)",
+    ),
+    "spinner_base_dia": mm_claim(
+        "spinner_base_dia",
+        305.0,
+        REC,
+        f"{_IPC24A} p. 3 (16443-00) & {_N8266P_EXT} A1 (122 px spinner / 783 px across 77 in Hartzell tips = 304.7 mm; range 300.8 to 306.5 mm across 76 to 77-7/16 in)",
+    ),
+    "spinner_length": mm_claim(
+        "spinner_length",
+        360.0,
+        REC,
+        f"{_IPC24A} p. 3 (16443-00), {_N8266P_EXT} A6 & {_LOOSE_PH} photo 14 (L/D ~ 1.18 on 305 mm base; range 340 to 375 mm)",
+    ),
+    "spinner_skin_t": mm_claim(
+        "spinner_skin_t",
+        2.0,
+        ILL,
+        f"{_IPC24A} p. 3 (16443-00): watertight CAD spun-aluminum dome wall thickness",
+    ),
+    "spinner_exponent": scalar_claim(
+        "spinner_exponent",
+        0.62,
+        "1",
+        REC,
+        f"{_LOOSE_PH} photo 14 & {_N8266P_EXT} A6: pointed-ogive power-law exponent r(t) = R*(1-t)^0.62 (range 0.56 to 0.68)",
+    ),
+    "spinner_cutout_r": mm_claim(
+        "spinner_cutout_r",
+        54.0,
+        REC,
+        f"{_LOOSE_PH} photo 14 (16443-00): U-shaped blade-root cutout radius clearing HC-A2VK-1 96 mm clamp socket (range 50 to 58 mm)",
+    ),
+    "blade_clock_deg": scalar_claim(
+        "blade_clock_deg",
+        0.0,
+        "deg",
+        ILL,
+        f"{_N8266P_EXT} A1 & {_N8217P} 01: horizontal static display clocking (0 deg / 180 deg) matching A1 reference view",
+    ),
+    "blade_pitch_offset_deg": scalar_claim(
+        "blade_pitch_offset_deg",
+        0.0,
+        "deg",
+        REC,
+        "Static ground-pitch reference offset applied to PA24_BLADE_STATIONS twist distribution",
+    ),
+}
+
+# Reconstructed Hartzell V8433N-7 constant-speed forged-aluminum blade stations:
+# (radius_fraction, chord_mm, max_thickness_mm, blade_twist_deg) calibrated to A1_N8266P blade silhouette
+# (62 mm shank root exiting spinner, ~155 mm mid-span chord, ~108 mm outer chord near white tip stripe).
+PA24_BLADE_STATIONS: tuple[tuple[float, float, float, float], ...] = (
+    (0.110, 62.0, 56.0, 44.0),
+    (0.175, 82.0, 38.0, 39.0),
+    (0.280, 128.0, 26.0, 33.0),
+    (0.420, 152.0, 19.5, 28.0),
+    (0.580, 156.0, 15.0, 23.5),
+    (0.750, 142.0, 11.5, 19.5),
+    (0.900, 114.0, 8.2, 16.5),
+    (0.975, 84.0, 5.8, 15.0),
+    (1.000, 48.0, 4.0, 14.5),
+)
+
+PA24_COWLING: dict[str, Claim] = {
+    "skin_t": mm_claim(
+        "skin_t",
+        2.5,
+        ILL,
+        f"{_IPC25} (SK928-11/-12/-13, 22857-02, 22039-03): watertight CAD aluminum cowling shell thickness (actual sheet ~0.040-0.050 in)",
+    ),
+    "nose_upper_x_local": mm_claim(
+        "nose_upper_x_local",
+        1104.0,
+        REC,
+        f"{_N8266P_EXT} A6 & {_N8217P} 01: forwardmost station of 22039-03 upper nose lip aft of 16443-00 spinner base (~1,130 mm local, ~24 mm axial gap; range 1,090 to 1,115 mm)",
+    ),
+    "nose_lower_x_local": mm_claim(
+        "nose_lower_x_local",
+        1124.0,
+        REC,
+        f"{_N8266P_EXT} A6, {_N8217P} 01, {_COWL_V2} p. 4 & 360-deg V8433N-7 blade-sweep clearance: forwardmost station of raked lower 22039-03 chin jaw below spinner (range 1,115 to 1,135 mm)",
+    ),
+    "nose_seam_x_local": mm_claim(
+        "nose_seam_x_local",
+        940.0,
+        REC,
+        f"{_COWL_V2} pp. 1, 4 (N8107P) & {_N8266P_EXT} A6: riveted parting station between nose bowl 22039-03 and top/side/bottom cowl panels (range 915 to 965 mm)",
+    ),
+    "nose_split_z": mm_claim(
+        "nose_split_z",
+        28.0,
+        REC,
+        f"{_COWL_V2} pp. 1, 4 (N8107P UPPER 02 & BOTTOM 01/02): horizontal height where 22039-03 upper lip (riveted to SK928-11) meets lower/side nose bowl (riveted to 22857-02) (range +5 to +50 mm)",
+    ),
+    "mouth_center_y": mm_claim(
+        "mouth_center_y",
+        -15.0,
+        DRV,
+        f"{_N8266P_EXT} A1 & Part A 3.2 deg right-thrust solve: nose opening centered around spinner axis in airframe-local frame (y_local = -15.1 mm at spinner base)",
+    ),
+    "mouth_half_w": mm_claim(
+        "mouth_half_w",
+        290.0,
+        REC,
+        f"{_N8266P_EXT} A1 (235 px / 783 px * 1,955.8 mm = 587 mm across mouth) & {_COWL_V2} p. 5: half-width of single wide 22039-03 cooling mouth (range 275 to 305 mm)",
+    ),
+    "mouth_top_z": mm_claim(
+        "mouth_top_z",
+        168.0,
+        REC,
+        f"{_N8266P_EXT} A1 & {_COWL_V2} p. 1: inner upper arch height of 22039-03 mouth clearing 305 mm spinner (R = 152.5 mm) by ~15 mm (range 162 to 176 mm)",
+    ),
+    "mouth_bot_z": mm_claim(
+        "mouth_bot_z",
+        -178.0,
+        REC,
+        f"{_N8266P_EXT} A1 & {_COWL_V2} p. 5: inner lower sill height of 22039-03 mouth clearing 305 mm spinner & starter ring gear (range -192 to -168 mm)",
+    ),
+    "hinge_y_aft": mm_claim(
+        "hinge_y_aft",
+        332.0,
+        REC,
+        f"{_COWL_V2} pp. 1-2 (N8107P & Fig. 2-1 plan) & {_N8266P_EXT} A5: lateral |Y| of top piano hinges 189 364 at firewall (range 310 to 355 mm)",
+    ),
+    "hinge_y_fwd": mm_claim(
+        "hinge_y_fwd",
+        278.0,
+        REC,
+        f"{_COWL_V2} pp. 1-2 (N8107P UPPER 02) & {_N8266P_EXT} A5: lateral |Y| of top piano hinges 189 364 at nose-bowl joint (converging forward; range 255 to 300 mm)",
+    ),
+    "door_rail_z_aft": mm_claim(
+        "door_rail_z_aft",
+        -335.0,
+        REC,
+        f"{_COWL_V2} pp. 3, 4, 8 (D-EHHO 24-3211 & N8107P) & {_N8266P_EXT} A4/A5/A6: straight lower door rail height at firewall (range -355 to -315 mm)",
+    ),
+    "door_rail_z_fwd": mm_claim(
+        "door_rail_z_fwd",
+        -145.0,
+        REC,
+        f"{_COWL_V2} pp. 3, 4, 8 (D-EHHO 24-3211 & N8107P) & {_N8266P_EXT} A4/A5/A6: straight lower door rail height at nose-bowl joint (descending aft; range -165 to -125 mm)",
+    ),
+    "latch_x_1": mm_claim(
+        "latch_x_1",
+        140.0,
+        REC,
+        f"{_IPC25} items 14/34 (12707-04 / 12723-00) & {_N8266P_EXT} A4/A5/A6: aft side-cowl latch station along lower rail (range 115 to 165 mm)",
+    ),
+    "latch_x_2": mm_claim(
+        "latch_x_2",
+        475.0,
+        REC,
+        f"{_IPC25} items 14/34 & {_N8266P_EXT} A4/A5/A6: middle side-cowl latch station along lower rail (range 445 to 505 mm)",
+    ),
+    "latch_x_3": mm_claim(
+        "latch_x_3",
+        795.0,
+        REC,
+        f"{_IPC25} items 14/34 & {_N8266P_EXT} A4/A5/A6: forward side-cowl latch station along lower rail (range 765 to 825 mm)",
+    ),
+    "oil_plate_x_center": mm_claim(
+        "oil_plate_x_center",
+        465.0,
+        REC,
+        f"{_IPC25} item 10 (18872-10, 24-1 to 24-3433) & {_COWL_V2} p. 1 (N8107P): port-side top-cowl oil filler access plate center X aligned above O-540 oil filler neck (range 425 to 505 mm)",
+    ),
+    "oil_plate_y_center": mm_claim(
+        "oil_plate_y_center",
+        135.0,
+        REC,
+        f"{_IPC25} item 10 (18872-10) & {_COWL_V2} p. 1 (N8107P UPPER 02): port-side (+Y) oil filler access plate center Y (range 105 to 165 mm)",
+    ),
+    "oil_plate_len": mm_claim(
+        "oil_plate_len",
+        140.0,
+        REC,
+        f"{_IPC25} item 10 (18872-10) & {_COWL_V2} p. 1: oil filler plate axial length (range 120 to 160 mm)",
+    ),
+    "oil_plate_w": mm_claim(
+        "oil_plate_w",
+        118.0,
+        REC,
+        f"{_IPC25} item 10 (18872-10) & {_COWL_V2} p. 1: oil filler plate lateral width (range 100 to 135 mm)",
+    ),
+    "scoop_x_mouth": mm_claim(
+        "scoop_x_mouth",
+        1048.0,
+        REC,
+        f"{_IPC25} item 23 (23134-00) & {_N8266P_EXT} A6 / {_N8217P} 01: carburetor air scoop forward lip X (range 1,025 to 1,075 mm)",
+    ),
+    "scoop_x_aft": mm_claim(
+        "scoop_x_aft",
+        815.0,
+        REC,
+        f"{_IPC25} item 23 (23134-00) & {_COWL_V2} p. 5: carburetor air scoop aft blend station on lower chin (range 785 to 845 mm)",
+    ),
+    "scoop_mouth_w": mm_claim(
+        "scoop_mouth_w",
+        190.0,
+        REC,
+        f"{_N8266P_EXT} A1 (85 px / 783 px * 1,955.8 mm = 212 mm outer fairing, ~190 mm oval mouth) & {_COWL_V2} p. 5 (range 170 to 210 mm)",
+    ),
+    "scoop_mouth_h": mm_claim(
+        "scoop_mouth_h",
+        92.0,
+        REC,
+        f"{_N8266P_EXT} A1 & {_N8217P} 01: carburetor air scoop oval mouth height (range 80 to 105 mm)",
+    ),
+    "scoop_center_z": mm_claim(
+        "scoop_center_z",
+        -408.0,
+        REC,
+        f"{_N8266P_EXT} A1/A6 & {_N8217P} 01: carburetor air scoop oval mouth center Z below thrust line (range -430 to -385 mm)",
+    ),
+    "cabin_inlet_x": mm_claim(
+        "cabin_inlet_x",
+        695.0,
+        REC,
+        f"{_IPC13B} items 1-3 (21933-00 / 21932-00), {_COWL_V2} p. 5, {_N8266P_EXT} A1/A5 & 18_N8333P: paired small oval cabin fresh-air inlet forward lip X (range 665 to 730 mm)",
+    ),
+    "cabin_inlet_y": mm_claim(
+        "cabin_inlet_y",
+        248.0,
+        REC,
+        f"{_IPC13B}, {_N8266P_EXT} A1/A5 & 18_N8333P: paired lower-cheek cabin air inlet lateral |Y| flanking nose gear opening (range 225 to 268 mm)",
+    ),
+    "cabin_inlet_w": mm_claim(
+        "cabin_inlet_w",
+        64.0,
+        REC,
+        f"{_IPC13B} (21933-00) & 18_N8333P: small oval cabin air inlet mouth width (range 54 to 74 mm)",
+    ),
+    "cabin_inlet_h": mm_claim(
+        "cabin_inlet_h",
+        38.0,
+        REC,
+        f"{_IPC13B} (21933-00) & 18_N8333P: small oval cabin air inlet mouth height (range 32 to 46 mm)",
+    ),
+    "gear_slot_x_aft": mm_claim(
+        "gear_slot_x_aft",
+        195.0,
+        REC,
+        f"{_COWL_V2} p. 5 (24_N8107P / 25_N8107P): forward step from wide aft cooling-air exit notch into nose-gear strut slot (range 170 to 220 mm)",
+    ),
+    "gear_slot_x_fwd": mm_claim(
+        "gear_slot_x_fwd",
+        625.0,
+        REC,
+        f"{_COWL_V2} p. 5 (24_N8107P / 25_N8107P) & 18_N8333P: forward edge of nose-gear strut opening aft of carb scoop (range 595 to 655 mm)",
+    ),
+    "gear_slot_half_w": mm_claim(
+        "gear_slot_half_w",
+        108.0,
+        REC,
+        f"{_COWL_V2} p. 5 (24_N8107P / 25_N8107P), {_N8266P_EXT} A6 & 07_N8217P: half-width of rectangular nose-gear strut cutout in 22857-02 belly (range 95 to 122 mm)",
+    ),
+    "cooling_exit_half_w": mm_claim(
+        "cooling_exit_half_w",
+        225.0,
+        REC,
+        f"{_COWL_V2} p. 5 (24_N8107P / 25_N8107P): half-width of aft belly cooling-air exit notch at firewall edge (range 200 to 250 mm)",
+    ),
+    "gear_door_x_aft": mm_claim(
+        "gear_door_x_aft",
+        230.0,
+        REC,
+        f"{_IPC25} item 17 (21112-00), {_N8266P_EXT} A6 & {_N8217P} 01/07: single starboard-hinged nose gear door aft edge X (range 205 to 255 mm)",
+    ),
+    "gear_door_x_fwd": mm_claim(
+        "gear_door_x_fwd",
+        545.0,
+        REC,
+        f"{_IPC25} item 17 (21112-00), {_N8266P_EXT} A6 & {_N8217P} 01/07: single starboard-hinged nose gear door forward edge X (range 515 to 575 mm)",
+    ),
+    "gear_door_w": mm_claim(
+        "gear_door_w",
+        196.0,
+        REC,
+        f"{_IPC25} item 17 (21112-00), {_N8266P_EXT} A6 & 01/07_N8217P: single nose gear door span across belly cutout when closed (range 180 to 215 mm)",
+    ),
+    "gear_door_t": mm_claim(
+        "gear_door_t",
+        4.0,
+        REC,
+        f"{_IPC25} item 17 (21112-00) & 07_N8217P: flanged sheet-metal nose gear door thickness (range 2.5 to 6.0 mm)",
+    ),
+    "gear_door_open_deg": scalar_claim(
+        "gear_door_open_deg",
+        96.0,
+        "deg",
+        REC,
+        f"{_N8266P_EXT} A6, {_N8217P} 01/07 & 18_N8333P: extended-gear ground resting angle of 21112-00 hanging slightly outward below starboard slot edge (0 deg = retracted/closed flush)",
+    ),
+}
+
+# Reconstructed airframe-local OML cross-section loft stations for PA-24-250 cowling:
+# (x_local_mm, half_width_mm, top_z_mm, bottom_z_mm, cheek_z_mm, n_upper, n_lower, center_y_mm)
+# Exact match to 23066-00 firewall edge at x_local = 0; smooth flat-sided taper clearing all six O-540 cylinders
+# (Cyl 6 +448.7 mm at x=550, Cyl 1 -428.7 mm at x=800..940, Cyl 2 +423.3 mm at x=940..980) and MA-4-5 carburetor
+# (-465.2 mm at x=600..800), curving into the wide single-mouth Comanche nose bowl 22039-03 and full rounded chin.
+PA24_COWL_STATIONS: tuple[tuple[float, float, float, float, float, float, float, float], ...] = (
+    (0.0, 545.0, 355.0, -565.0, 63.0, 2.55, 2.38, 0.0),
+    (220.0, 524.0, 330.0, -556.0, 54.0, 2.40, 2.25, -1.0),
+    (460.0, 496.0, 302.0, -540.0, 44.0, 2.30, 2.15, -2.5),
+    (700.0, 472.0, 274.0, -514.0, 34.0, 2.25, 2.10, -5.0),
+    (860.0, 456.0, 254.0, -486.0, 26.0, 2.22, 2.08, -8.0),
+    (950.0, 448.0, 242.0, -460.0, 18.0, 2.20, 2.05, -10.5),
+    (1025.0, 408.0, 226.0, -422.0, 6.0, 2.18, 2.02, -13.0),
+    (1078.0, 364.0, 208.0, -366.0, -6.0, 2.15, 2.00, -14.5),
+    (1112.0, 326.0, 192.0, -304.0, -16.0, 2.12, 2.00, -15.0),
+)
+
 ALL_CLAIMS: dict[str, Claim] = {
     **{f"datum.{k}": v for k, v in PA24_AIRFRAME_DATUMS.items()},
     **{f"firewall.{k}": v for k, v in PA24_FIREWALL.items()},
     **{f"mount.{k}": v for k, v in PA24_ENGINE_MOUNT.items()},
     **{f"shock.{k}": v for k, v in PA24_SHOCK_MOUNTS.items()},
+    **{f"propeller.{k}": v for k, v in PA24_PROPELLER.items()},
+    **{f"cowling.{k}": v for k, v in PA24_COWLING.items()},
 }
