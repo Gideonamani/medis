@@ -151,6 +151,7 @@ class ExportRawGlbTest(unittest.TestCase):
 
     def test_spring_labels(self) -> None:
         for label in ("exhaust_inner_spring", "Valvetrain__hydraulic_return_spring_78290_2",
+                      "Valvetrain__hydraulic_return_spring_78290_cyl5_exhaust",
                       "LW-15472_Fuel_pump_diaphragm_spring_turn_1", "Cylinder 1 · exhaust_outer_spring"):
             self.assertTrue(W.is_spring(label), label)
         for label in ("intake_lower_spring_seat", "LW-15472_Fuel_pump_spring_seat_washer", "springer", "spring_post"):

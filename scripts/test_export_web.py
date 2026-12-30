@@ -57,6 +57,15 @@ class BudgetRules(unittest.TestCase):
         self.assertGreater(budget["decoded_mib_max"], budget["transfer_mib_max"])
 
 
+class HeaviestParts(unittest.TestCase):
+    def test_parts_of_one_kind_are_counted_together(self):
+        doc = {"accessors": [{"count": 900}, {"count": 300}],
+               "meshes": [{"primitives": [{"attributes": {"POSITION": 0}, "indices": k}]} for k in (0, 1)],
+               "nodes": [{"name": "spring_cyl1", "mesh": 0}, {"name": "spring_cyl2", "mesh": 0}, {"name": "case", "mesh": 1},
+                         {"name": "group"}]}
+        self.assertEqual(export_web.heaviest(doc), [["spring_cyl#", 0.857], ["case", 0.143]])
+
+
 class OptimizeCommand(unittest.TestCase):
     def test_a_relative_output_directory_reaches_the_optimizer_as_absolute_paths(self):
         """Regression: the optimizer runs from tools/web-export, so relative paths used to be written to the wrong place."""
@@ -78,7 +87,7 @@ class OptimizeCommand(unittest.TestCase):
             os.chdir(tmp)
             try:
                 with mock.patch.object(export_web, "require_tool"), mock.patch.object(export_web.subprocess, "run", fake_run):
-                    export_web.optimize(Path("in.glb"), Path("relative/out"), "model", BUDGET)
+                    export_web.optimize(Path("in.glb"), Path("relative/out"), "model", BUDGET, shared=True)
             finally:
                 os.chdir(here)
         paths = [a for a in seen["command"][2:] if not a.startswith("--")]

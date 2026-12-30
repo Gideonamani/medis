@@ -1,4 +1,5 @@
-"""Store a repeated part's mesh once in a family library, and place each copy with its node transform (#330, step 1).
+"""Store a repeated part's mesh once, and place each copy with its node transform (#330, step 1). `export_web.optimize` does
+this to every model baked for the web, and a family library does it once for all its engines.
 
 The CAD export bakes every part's placement into its vertices, and two builds of the same solid tessellate their
 points in a different order, so the eight valve springs, the bolts of a bank and the parts the engines share with a
@@ -87,6 +88,10 @@ def _compact(doc: dict, binary: bytes) -> bytes:
     for mesh in doc["meshes"]:
         for prim in mesh["primitives"]:
             used_acc += list(prim["attributes"].values()) + ([prim["indices"]] if "indices" in prim else [])
+            used_acc += [a for target in prim.get("targets", []) for a in target.values()]
+    used_acc += [skin["inverseBindMatrices"] for skin in doc.get("skins", []) if "inverseBindMatrices" in skin]
+    if any("sparse" in doc["accessors"][a] or "bufferView" not in doc["accessors"][a] for a in used_acc):
+        raise ValueError("sparse accessors are not supported")
     for anim in doc.get("animations", []):
         for s in anim["samplers"]:
             used_acc += [s["input"], s["output"]]
@@ -94,9 +99,8 @@ def _compact(doc: dict, binary: bytes) -> bytes:
     view_map: dict[int, int] = {}
     out = bytearray()
     views, accessors = [], []
-    for old in sorted(acc_map):
-        acc = dict(doc["accessors"][old])
-        v = acc["bufferView"]
+
+    def view(v: int) -> int:
         if v not in view_map:
             src = doc["bufferViews"][v]
             while len(out) % 4:
@@ -104,16 +108,28 @@ def _compact(doc: dict, binary: bytes) -> bytes:
             start = src.get("byteOffset", 0)
             new_view = {k: val for k, val in src.items() if k != "byteOffset"}
             new_view["byteOffset"] = len(out)
-            out += binary[start : start + src["byteLength"]]
+            out.extend(binary[start : start + src["byteLength"]])
             views.append(new_view)
             view_map[v] = len(views) - 1
-        acc["bufferView"] = view_map[v]
+        return view_map[v]
+
+    for old in sorted(acc_map):
+        acc = dict(doc["accessors"][old])
+        acc["bufferView"] = view(acc["bufferView"])
         accessors.append(acc)
+    for image in doc.get("images", []):
+        if "bufferView" in image:
+            image["bufferView"] = view(image["bufferView"])
+    for skin in doc.get("skins", []):
+        if "inverseBindMatrices" in skin:
+            skin["inverseBindMatrices"] = acc_map[skin["inverseBindMatrices"]]
     for mesh in doc["meshes"]:
         for prim in mesh["primitives"]:
             prim["attributes"] = {k: acc_map[a] for k, a in prim["attributes"].items()}
             if "indices" in prim:
                 prim["indices"] = acc_map[prim["indices"]]
+            if "targets" in prim:
+                prim["targets"] = [{k: acc_map[a] for k, a in target.items()} for target in prim["targets"]]
     for anim in doc.get("animations", []):
         for s in anim["samplers"]:
             s["input"], s["output"] = acc_map[s["input"]], acc_map[s["output"]]
@@ -240,8 +256,7 @@ class _Geometry:
 
 def _canonical_tris(tris: np.ndarray) -> np.ndarray:
     """Triangles with each row started at its smallest corner (winding kept), sorted: equal arrays, equal triangles."""
-    first = tris.argmin(1)
-    rolled = np.stack([np.roll(t, -k) for t, k in zip(tris, first)]) if len(tris) else tris
+    rolled = np.take_along_axis(tris, (tris.argmin(1)[:, None] + np.arange(3)) % 3, axis=1) if len(tris) else tris
     return rolled[np.lexsort(rolled.T[::-1])] if len(rolled) else rolled
 
 
@@ -338,10 +353,14 @@ def match(first: _Geometry, copy: _Geometry) -> tuple[np.ndarray, np.ndarray] | 
         r = copy.axes @ np.diag(signs) @ first.axes.T
         if np.linalg.det(r) > 0:
             candidates.append(r)
+    reach = POSITION_TOLERANCE * 4 + NORMAL_TOLERANCE * _NORMAL_WEIGHT * 4
+    few = np.unique(np.linspace(0, len(first.c) - 1, min(len(first.c), 24)).astype(int))
     for r in candidates:
         moved, turned = first.c @ r.T, first.n @ r.T
-        dist, idx = copy.tree.query(np.hstack([moved, turned * _NORMAL_WEIGHT]),
-                                    distance_upper_bound=POSITION_TOLERANCE * 4 + NORMAL_TOLERANCE * _NORMAL_WEIGHT * 4)
+        corners = np.hstack([moved, turned * _NORMAL_WEIGHT])
+        if not np.all(np.isfinite(copy.tree.query(corners[few], distance_upper_bound=reach)[0])):
+            continue  # most orientations fail on a few corners already
+        dist, idx = copy.tree.query(corners, distance_upper_bound=reach)
         if not np.all(np.isfinite(dist)):
             continue
         if np.abs(moved - copy.c[idx]).max(initial=0) > POSITION_TOLERANCE:
@@ -525,7 +544,7 @@ def _geometry_of(doc: dict, binary: bytes, node: dict) -> _Geometry | None:
 
 
 def instance_repeats(glb: bytes, keep: set[str] = frozenset()) -> tuple[bytes, dict]:
-    """The library with each repeated part's mesh stored once, and what was done.
+    """The model with each repeated part's mesh stored once, and what was done.
 
     `keep` names parts whose own coordinates something else relies on (feature anchors are written in a part's mesh
     coordinates): they are never placed by a moved copy of another mesh."""
@@ -534,14 +553,13 @@ def instance_repeats(glb: bytes, keep: set[str] = frozenset()) -> tuple[bytes, d
     for node in doc["nodes"]:
         if "mesh" in node:
             mesh_users[node["mesh"]] = mesh_users.get(node["mesh"], 0) + 1
-    if any(n.get("children") for n in doc["nodes"]):
-        raise ValueError("instance_repeats takes a flat library")
 
     firsts: dict[tuple, list[tuple[int, _Geometry]]] = {}
     out = _Appender(doc, binary)
     stats = {"copies": 0, "moved": 0, "turned": 0, "kept_own_mesh": {}, "parts": 0}
     for index, node in enumerate(doc["nodes"]):
-        geo = _geometry_of(doc, binary, node)
+        # A new place for a node with children, or a skinned one, would move more than its own mesh.
+        geo = None if node.get("children") or "skin" in node else _geometry_of(doc, binary, node)
         if geo is None:
             continue
         stats["parts"] += 1
@@ -662,6 +680,11 @@ def _unchanged(bdoc: dict, bbin: bytes, adoc: dict, abin: bytes, index: int) -> 
     if {k: v for k, v in bn.items() if k != "mesh"} != {k: v for k, v in an.items() if k != "mesh"}:
         return False
     for bp, ap in zip(bdoc["meshes"][bn["mesh"]]["primitives"], adoc["meshes"][an["mesh"]]["primitives"]):
+        if len(bp.get("targets", [])) != len(ap.get("targets", [])):
+            return False
+        for bt, at in zip(bp.get("targets", []), ap.get("targets", [])):
+            if set(bt) != set(at) or not all(np.array_equal(read(bdoc, bbin, bt[k]), read(adoc, abin, at[k])) for k in bt):
+                return False
         keys = list(bp["attributes"].items()) + ([("_i", bp["indices"])] if "indices" in bp else [])
         akeys = dict(list(ap["attributes"].items()) + ([("_i", ap["indices"])] if "indices" in ap else []))
         if set(dict(keys)) != set(akeys):
@@ -670,14 +693,21 @@ def _unchanged(bdoc: dict, bbin: bytes, adoc: dict, abin: bytes, index: int) -> 
             if not np.array_equal(read(bdoc, bbin, acc), read(adoc, abin, akeys[k])):
                 return False
     for banim, aanim in zip(bdoc.get("animations", []), adoc.get("animations", [])):
-        bt = _Track(bdoc, bbin, banim, index, _rest(bn)).channels
-        at = _Track(adoc, abin, aanim, index, _rest(an)).channels
-        if set(bt) != set(at):
+        bt, at = _raw_tracks(bdoc, bbin, banim, index), _raw_tracks(adoc, abin, aanim, index)
+        if set(bt) != set(at) or any(bt[p][0] != at[p][0] or not np.array_equal(bt[p][1], at[p][1])
+                                     or not np.array_equal(bt[p][2], at[p][2]) for p in bt):
             return False
-        for path in bt:
-            if not (np.array_equal(bt[path][1], at[path][1]) and np.array_equal(bt[path][2], at[path][2])):
-                return False
     return True
+
+
+def _raw_tracks(doc: dict, binary: bytes, anim: dict, index: int) -> dict[str, tuple]:
+    """Every track of one node in one clip as it is stored, whatever its path and interpolation."""
+    found = {}
+    for ch in anim["channels"]:
+        if ch["target"].get("node") == index:
+            s = anim["samplers"][ch["sampler"]]
+            found[ch["target"]["path"]] = (s.get("interpolation", "LINEAR"), read(doc, binary, s["input"]), read(doc, binary, s["output"]))
+    return found
 
 
 def _pairing_frame(bdoc, bbin, adoc, abin, index) -> tuple[np.ndarray, np.ndarray]:

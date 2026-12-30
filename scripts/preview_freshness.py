@@ -13,7 +13,8 @@ short hash at the end of its `revision` (`rev-2026.12.13-882710c`). The files it
   (`ci_checks.check_closure`), file by file, and the data files (all but `.py`) of the project folder
   or package each module sits in (`engines/<engine>/`, `core/`, ...), because modules read those
   beside them. A new module in a folder makes no model stale until something the model runs imports it;
-  for an engine baked into a family part library, also the files that build the library (`LIBRARY_BAKE`);
+  the web export every bake ends in is always watched (`WEB_EXPORT`), and for an engine baked into a family
+  part library, also the file that builds the library (`LIBRARY_BAKE`);
 - for any other model: its `sourcePath`.
 
 Commits on main's first-parent line since the published one (a merged pull request counts once) that touch those
@@ -48,8 +49,9 @@ NOT_BAKE_INPUTS = (":(exclude)*.md", ":(exclude)*drive_manifest.json", ":(exclud
 DATA_ONLY = (":(exclude)*.py",)
 # What turns the members of a family part library into its published files. bake_preview_model.py imports these only
 # inside its functions, so the import closure misses them, and a change to them alone left the library as it was.
-LIBRARY_BAKE = ("scripts/family_library.py", "scripts/glb_instancing.py", "scripts/web_finishes.py",
-                "tools/web-export/optimize_model.mjs")
+LIBRARY_BAKE = ("scripts/family_library.py",)
+# What every web export goes through: repeated parts stored once, spring facets and finishes, and the optimizer.
+WEB_EXPORT = ("scripts/export_web.py", "scripts/glb_instancing.py", "scripts/web_finishes.py", "tools/web-export/optimize_model.mjs")
 
 
 def git(*args: str, check: bool = True) -> subprocess.CompletedProcess:
@@ -81,6 +83,7 @@ def watched_paths(model_id: str, entry: dict) -> list[str]:
             paths.add(str(Path(*rel.parts[:2])) + "/")
         elif rel.parts[0] not in (*PROJECT_ROOTS, "scripts"):
             paths.add(rel.parts[0] + "/")
+    paths.update(WEB_EXPORT)
     if library_of(model_id):
         paths.update(LIBRARY_BAKE)
     return sorted(paths)

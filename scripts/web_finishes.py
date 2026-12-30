@@ -38,9 +38,9 @@ CLEARCOAT = "KHR_materials_clearcoat"
 #: Angular deflection, in radians, for a coil spring's faces in a web export (the rest of the part uses the bake's own).
 WEB_SPRING_ANGULAR = 0.5
 #: A coil spring's part label: it ends in "spring", optionally a turn of a spring drawn as separate turns, then any part
-#: number or copy suffixes ("exhaust_inner_spring", "hydraulic_return_spring_78290_3", "diaphragm_spring_turn_2").
+#: number, copy or valve suffixes ("exhaust_inner_spring", "hydraulic_return_spring_78290_cyl5_intake", "diaphragm_spring_turn_2").
 #: A spring seat, washer or retainer ends in another word and keeps the bake's own facets.
-SPRING_LABEL = re.compile(r"(^|[_ ])spring(_turn_\d+)?(_\d+)*$", re.IGNORECASE)
+SPRING_LABEL = re.compile(r"(^|[_ ])spring(_turn_\d+)?(_\d+|_cyl_?\d+|_intake|_exhaust)*$", re.IGNORECASE)
 
 
 def is_spring(label: str | None) -> bool:

@@ -469,24 +469,13 @@ def file_of(path: Path) -> dict:
     return {"file": path.name, "path": str(path), "bytes": path.stat().st_size, "sha256": sha256(path)}
 
 
-def anchored_parts(models: list[str]) -> set[str]:
-    """Parts of these models whose feature anchors are written in the part's own mesh coordinates
-    (preview-lab/registry/features): a family library never moves such a part into another part's mesh frame."""
-    parts = set()
-    for path in sorted((ROOT / "preview-lab" / "registry" / "features").glob("*.json")):
-        for target in json.loads(path.read_text(encoding="utf-8")).get("appliesTo", []):
-            if target.get("model") in models:
-                parts.add(target["partId"])
-    return parts
-
-
 def bake_library(library: str, results: list[dict], out_root: Path, commit: str) -> None:
     """Merge the members' animated GLBs into the family part library, split it into a base and one file per engine,
     and point each result at them (#330).
 
     Each member keeps its own metrics, clips, thumbnail and contract. Its asset is its own file, its contract is bound
     to that file, and its `familyVariant` names the base it is drawn with and the library manifest."""
-    from export_web import budget_violations, load_budget, optimize, summary
+    from export_web import anchored_parts, budget_violations, load_budget, optimize, summary
     import family_library
 
     out = out_root / library
@@ -518,7 +507,7 @@ def bake_library(library: str, results: list[dict], out_root: Path, commit: str)
     def optimise(stem: str, data: bytes) -> dict:
         source = out / f"{stem}.unopt.glb"
         source.write_bytes(data)
-        report = optimize(source, out, stem, budget)
+        report = optimize(source, out, stem, budget, shared=True)
         print(summary(stem, report), flush=True)
         if report["budget_violations"]:
             sys.exit(f"{stem} is over the web budget: {report['budget_violations']}")

@@ -50,6 +50,7 @@ MEDIS makes good models of engines, powerplants and accessories. What people do 
    - Follow `earthtojake/text-to-cad` conventions: `import build123d as bd` (attribute-style), `@model` on zero-argument build entrypoints, `@memo` on heavy reusable sub-builds, descriptive `.label` and `.color` on every solid.
    - Keep `if __name__ == "__main__":` guards so assembly scripts can import child subassemblies cleanly.
    - Cutaway assemblies mark section-cut faces with cutaway red (`#c62828`).
+   - **Keep web files small without changing what is seen.** Every bake goes through `scripts/export_web.py`, which stores each repeated part once and proves that no part moved; never optimize a published model another way. Read its `heaviest parts drawn` line at every bake: a small or hidden part near the top is meshed too finely, so give it the lighter mesh its kind already has (`scripts/web_finishes.py`). Put the size before and after in the pull request.
 
 4. **Validation Ladder (Mandatory Before Release)**
    - Solid validity (`is_valid`, positive volume, non-degenerate bounding box).
