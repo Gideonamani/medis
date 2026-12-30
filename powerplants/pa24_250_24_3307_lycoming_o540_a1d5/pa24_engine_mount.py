@@ -197,14 +197,18 @@ def pa24_mount_truss_local() -> bd.Solid:
     # 3. Front rectangular box frame linking the four mount sockets (AWI_21497-38.jpg)
     p_ul, p_ur = ring_nodes["upper_left"], ring_nodes["upper_right"]
     p_ll, p_lr = ring_nodes["lower_left"], ring_nodes["lower_right"]
+    # Lower horizontal cross-tube welds onto the lower socket-to-trunnion stubs just below the lower rings
+    # (as seen in AWI_21497-38.jpg), clearing the LW-13901 rear oil sump lip cleanly.
+    p_bot_l = p_ll + (gear_lugs["trunnion_left"] - p_ll) * 0.28
+    p_bot_r = p_lr + (gear_lugs["trunnion_right"] - p_lr) * 0.28
 
     solids.append(_tube(_ring_anchor_local(*ring_axes["upper_left"], p_ur, cup_od), _ring_anchor_local(*ring_axes["upper_right"], p_ul, cup_od), brace_od))
-    solids.append(_tube(_ring_anchor_local(*ring_axes["lower_left"], p_lr, cup_od), _ring_anchor_local(*ring_axes["lower_right"], p_ll, cup_od), brace_od))
+    solids.append(_tube(p_bot_l, p_bot_r, brace_od))
     solids.append(_tube(_ring_anchor_local(*ring_axes["upper_left"], p_ll, cup_od), _ring_anchor_local(*ring_axes["lower_left"], p_ul, cup_od), main_od))
     solids.append(_tube(_ring_anchor_local(*ring_axes["upper_right"], p_lr, cup_od), _ring_anchor_local(*ring_axes["lower_right"], p_ur, cup_od), main_od))
 
     # Central nose-gear retract / steering boss welded at midpoint of lower horizontal cross-tube
-    mid_bot = (p_ll + p_lr) * 0.5
+    mid_bot = (p_bot_l + p_bot_r) * 0.5
     boss_od = EM["center_retract_boss_od"].value
     mid_boss = C.cyl_along(mid_bot - x_dir * 12.0, mid_bot + x_dir * 12.0, boss_od)
     mid_web = bd.Solid.make_box(10.0, boss_od * 1.55, brace_od * 1.35).moved(

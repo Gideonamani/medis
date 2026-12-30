@@ -23,48 +23,98 @@ sys.path.insert(0, str(ROOT))
 
 from PIL import Image, ImageDraw  # noqa: E402
 
-# Close-up isolation groups (label prefixes) for key PR #1 junctions
-CLOSEUPS = {
-    "shock_mount_upper_left": (
-        (
-            "Mount__J3049_35_Rubber_Fwd_upper_left",
-            "Mount__J3049_35_Rubber_Aft_upper_left",
-            "Mount__Y6769_1S_Spacer_upper_left",
-            "Mount__AN7_27_Shock_Bolt_upper_left",
-            "Mount__AN310_7_Nut_Washers_upper_left",
-            "Mount__21497_38_Engine_Mount_Truss",
-            "Crankcase__12A19770_Engine_Mount_Bracket_Upper_Left",
-        ),
-        ("125:20", "55:15"),
-    ),
-    "firewall_mount_foot_upper_left": (
-        (
-            "Firewall__20493_00_Upper_Mount_Fitting_LH",
-            "Firewall__AN6_24A_Mount_Bolt_Upper_LH",
-            "Firewall__AN365_624_Mount_Nut_upper_left",
-            "Firewall__22259_07_Firewall_Crossbeam_Channel",
-            "Firewall__23066_02_Firewall_Upper_Panel",
-            "Firewall__23066_02_Firewall_Lower_Panel_LH",
-            "Mount__21497_38_Engine_Mount_Truss",
-        ),
-        ("130:18", "150:-10"),
-    ),
-    "nose_gear_lugs": (
-        (
-            "Mount__21497_38_Engine_Mount_Truss",
-            "Firewall__20567_07_Nose_Wheel_Well_Cover",
-            "Firewall__22259_05_Wheel_Well_Angle_LH",
-            "Firewall__22259_08_Wheel_Well_Angle_RH",
-            "Firewall__20503_00_Lower_Mount_Fitting_LH",
-            "Firewall__20503_01_Lower_Mount_Fitting_RH",
-        ),
-        ("35:-22", "145:-22"),
-    ),
-}
-
 # Camera angle matching the solved AWI_21497-38.jpg studio shot (front-on, pitch ~ -43 deg looking up-aft)
 # In `cad glb snapshot`, azimuth 90 deg is +X (front), elevation -43 deg looks from below-front toward aft
 AWI_MATCH_CAMERA = "90:-43"
+
+
+def closeup_specs() -> list[tuple[str, str, dict, list[str] | None]]:
+    """Build tight-framed close-up camera specs anchored directly to PA-24 datums."""
+    from powerplants.pa24_250_24_3307_lycoming_o540_a1d5 import pa24_housing_datums as H
+
+    ul_eye = H.engine_mount_eyes()["upper_left"].center
+    ul_foot = H.firewall_mount_feet_world()["upper_left"]
+    trun_l = H.airframe_point_to_world(H.nose_gear_lugs_local()["trunnion_left"])
+    drag_l = H.airframe_point_to_world(H.nose_gear_lugs_local()["drag_link_left"])
+    gear_mid = (0.5 * (trun_l[0] + drag_l[0]), 0.0, 0.5 * (trun_l[2] + drag_l[2]))
+
+    shock_iso = [
+        "Mount__J3049_35_Rubber_Fwd_upper_left",
+        "Mount__J3049_35_Rubber_Aft_upper_left",
+        "Mount__Y6769_1S_Spacer_upper_left",
+        "Mount__AN7_27_Shock_Bolt_upper_left",
+        "Mount__AN310_7_Nut_Washers_upper_left",
+        "Crankcase__12A19770_Engine_Mount_Bracket_Upper_Left",
+    ]
+
+    return [
+        (
+            "closeup_shock_mount_context",
+            "Shock mount upper-left — installed context (J-3804-20 + 21497-38 socket + 12A19770)",
+            {
+                "position": [ul_eye[0] + 165.0, ul_eye[1] + 155.0, ul_eye[2] + 75.0],
+                "target": [ul_eye[0] - 14.0, ul_eye[1] + 4.0, ul_eye[2] + 6.0],
+                "up": [0.0, 0.0, 1.0],
+                "orthographicHalfHeight": 100.0,
+            },
+            None,
+        ),
+        (
+            "closeup_shock_mount_stack",
+            "Shock mount upper-left — isolated stack (rubber halves, spacer, AN7-27 bolt, nut)",
+            {
+                "position": [ul_eye[0] - 10.0, ul_eye[1] + 210.0, ul_eye[2] + 55.0],
+                "target": [ul_eye[0] - 10.0, ul_eye[1], ul_eye[2]],
+                "up": [0.0, 0.0, 1.0],
+                "orthographicHalfHeight": 95.0,
+            },
+            shock_iso,
+        ),
+        (
+            "closeup_mount_foot_fwd",
+            "Firewall mount foot upper-left — forward view (20493-00 + AN6-24A + 22259-07 crossbeam)",
+            {
+                "position": [ul_foot[0] + 240.0, ul_foot[1] + 210.0, ul_foot[2] + 95.0],
+                "target": [ul_foot[0] + 22.0, ul_foot[1], ul_foot[2] + 10.0],
+                "up": [0.0, 0.0, 1.0],
+                "orthographicHalfHeight": 125.0,
+            },
+            None,
+        ),
+        (
+            "closeup_mount_foot_aft",
+            "Firewall mount foot upper-left — aft view (AN6-24A bolt head + perimeter flange)",
+            {
+                "position": [ul_foot[0] - 240.0, ul_foot[1] + 190.0, ul_foot[2] + 85.0],
+                "target": [ul_foot[0], ul_foot[1], ul_foot[2]],
+                "up": [0.0, 0.0, 1.0],
+                "orthographicHalfHeight": 125.0,
+            },
+            None,
+        ),
+        (
+            "closeup_nose_gear_stbd",
+            "Nose gear pivots & drag-link clevises — starboard-low 3/4 (17164-04 & 20803-00)",
+            {
+                "position": [gear_mid[0] + 380.0, -340.0, gear_mid[2] - 185.0],
+                "target": [gear_mid[0], 0.0, gear_mid[2]],
+                "up": [0.0, 0.0, 1.0],
+                "orthographicHalfHeight": 235.0,
+            },
+            None,
+        ),
+        (
+            "closeup_nose_gear_port",
+            "Nose gear pivots & drag-link clevises — port-low 3/4 (RH strap & wheel-well bay)",
+            {
+                "position": [gear_mid[0] + 380.0, 340.0, gear_mid[2] - 185.0],
+                "target": [gear_mid[0], 0.0, gear_mid[2]],
+                "up": [0.0, 0.0, 1.0],
+                "orthographicHalfHeight": 235.0,
+            },
+            None,
+        ),
+    ]
 
 
 def plain_colour(solid):
@@ -125,6 +175,16 @@ def snap(cad: str, glb: Path, png: Path, camera: str, w: int = 1100, h: int = 76
     display = {"mode": "shaded", "isolated": isolated} if isolated else {"mode": "shaded"}
     cmd += ["--display", json.dumps(display)]
     subprocess.run(cmd, check=True)
+
+
+def snap_closeup(cad: str, glb: Path, png: Path, camera: dict, w: int = 1100, h: int = 760, isolated=None) -> None:
+    display = {"mode": "shaded", "isolated": isolated} if isolated else {"mode": "shaded"}
+    job = {
+        "output": {"tightFrame": False},
+        "outputs": [{"path": str(png), "width": w, "height": h, "camera": camera}],
+        "display": display,
+    }
+    subprocess.run([cad, "glb", "snapshot", "--job", json.dumps(job), str(glb)], check=True)
 
 
 def sheet(title: str, panels: list[tuple[Path, str]], dst: Path, cols: int = 2, w: int = 1100, h: int = 760) -> None:
@@ -192,14 +252,11 @@ def main() -> int:
 
     labels = json.loads((args.out / "labels.json").read_text())
     close_panels: list[tuple[Path, str]] = []
-    for name, (prefixes, cams) in CLOSEUPS.items():
-        iso = [lbl for lbl in labels if lbl.startswith(prefixes)]
-        if not iso:
-            continue
-        for k, cam in enumerate(cams):
-            png = args.out / f"closeup_{name}_{k}.png"
-            snap(cad, paths["layout"], png, cam, isolated=iso)
-            close_panels.append((png, f"{name.replace('_', ' ')} ({cam})"))
+    for name, title, cam, iso_prefixes in closeup_specs():
+        iso = [lbl for lbl in labels if lbl.startswith(tuple(iso_prefixes))] if iso_prefixes else None
+        png = args.out / f"{name}.png"
+        snap_closeup(cad, paths["layout"], png, cam, isolated=iso)
+        close_panels.append((png, title))
     if close_panels:
         sheet("PA-24-250 PR #1 — Key Junction Close-ups", close_panels, args.out / "sheet_closeups.png", cols=2)
 

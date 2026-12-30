@@ -219,9 +219,9 @@ PA24_FIREWALL: dict[str, Claim] = {
     ),
     "center_fitting_z": mm_claim(
         "center_fitting_z",
-        265.0,
+        250.0,
         REC,
-        f"{_IPC24A} item 11 (AN4-22A), {_AWI} (PnP +265 mm) & {_INST_PH} photos 6, 8, 12: top-center 5th mount attach point on upper firewall",
+        f"{_IPC24A} item 11 (AN4-22A), {_AWI} (PnP +245 to +265 mm) & {_INST_PH} photos 6, 8, 12: top-center 5th mount attach point on upper firewall",
     ),
     "fitting_pad_w": mm_claim(
         "fitting_pad_w",
@@ -325,9 +325,9 @@ PA24_ENGINE_MOUNT: dict[str, Claim] = {
     ),
     "ring_plate_od": mm_claim(
         "ring_plate_od",
-        84.0,
+        62.0,
         REC,
-        f"{_SM7A7}, {_INST_PH} photo 9 & {_AWI}: canted circular engine-mount boss plate OD matching J-3049-35 elastomer",
+        f"{_SM7A7}, {_INST_PH} photo 9 & {_AWI}: canted circular engine-mount boss plate OD (~2.8x main tube OD, matching 64 mm J-3049-35 elastomer)",
     ),
     "ring_plate_t": mm_claim(
         "ring_plate_t",
@@ -502,9 +502,10 @@ PA24_SHOCK_MOUNTS: dict[str, Claim] = {
     ),
     "rubber_od": mm_claim(
         "rubber_od",
-        84.0,
-        M,
-        f"{_INST_PH} photo 10 (Barry 94110-01 PMA equivalent beside ruler, scaled by AN310-7 nut & ruler: ~85 mm) & {_SM7A7}",
+        64.0,
+        REC,
+        f"{_SM7A7} & {_INST_PH} photo 10 (Barry 94110-01 nut-scaled ~64-72 mm; catalog J-3049-35 OD unresolved, "
+        "sized to 64.0 mm matching 62 mm mount boss plate and clearing untouched 12A19770 bracket ribs and forward studs)",
     ),
     "rubber_loaded_t": mm_claim(
         "rubber_loaded_t",
