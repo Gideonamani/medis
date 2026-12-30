@@ -21,7 +21,8 @@ from families.lycoming_parallel_valve.valvetrain.camshaft import _mesh_phase as 
 from families.lycoming_parallel_valve.wide_deck import housing_stations_six as H, six_gear_train as T
 from families.lycoming_parallel_valve.wide_deck.six_gears import AFT, STEEL, disc, phases, ring, x
 
-SIDES = {1: ("Left", "mag_left", "idler_ul", T.IDLER_LEFT_YZ, "LW-19096"), -1: ("Right", "mag_right", "idler_lr", T.IDLER_RIGHT_YZ, "LW-19100")}
+SIDES = {1: ("Left", "mag_left", "idler_ul", T.IDLER_LEFT_YZ), -1: ("Right", "mag_right", "idler_lr", T.IDLER_RIGHT_YZ)}
+GEARS = {1: "LW-19096", -1: "LW-19100"}            # the O-540-A4E5's; an engine may state its own
 
 # --- the gear ---
 TEETH_X = (-21.4, -11.4)                           # over the idler's rear row, behind its front one
@@ -58,9 +59,9 @@ def _barrel(d: float, w: float, x0: float, x1: float, yz) -> bd.Solid:
     return disc(x0, x1, d, yz).intersect(bd.Solid.make_box(200, w, d + 2, bd.Plane((x(x0) - 100, yz[0] - w / 2, yz[1] - d / 2 - 1)))).solid()
 
 
-def gear(side: int, yz, blade: tuple[float, float]) -> list[bd.Shape]:
-    """The gear assembly, whose cup holds two cushions round the magneto's `blade` (thickness, hub diameter)."""
-    name, key, idler_key, idler, number = SIDES[side]
+def gear(side: int, yz, blade: tuple[float, float], number: str) -> list[bd.Shape]:
+    """Gear assembly `number`, whose cup holds two cushions round the magneto's `blade` (thickness, hub diameter)."""
+    name, key, idler_key, idler = SIDES[side]
     # The idler's larger row has a tooth where its front row has one.
     phase = mesh_phase(phases()[idler_key], T.IDLER_MAGNETO_T, idler, T.MAGNETO_T, yz)
     cup = _barrel(CUP_D, CUP_W, CUP_END, TEETH_X[0] + 0.5, yz)
@@ -130,10 +131,10 @@ def clamps(side: int, yz, pad: float, flange: tuple[float, float]) -> list[bd.Sh
     return out
 
 
-def drives(pad: float, blade: tuple[float, float], flange: tuple[float, float]) -> list[bd.Shape]:
+def drives(pad: float, blade: tuple[float, float], flange: tuple[float, float], gears: dict[int, str] = GEARS) -> list[bd.Shape]:
     """Both magnetos' drives and mounts, for a magneto with this `blade` and `flange`."""
     out = []
     for side in SIDES:
         yz = (side * T.MAGNETO_YZ[0], T.MAGNETO_YZ[1])
-        out += [*bearing(side, yz), *gear(side, yz, blade), *mount(side, yz, pad), *clamps(side, yz, pad, flange)]
+        out += [*bearing(side, yz), *gear(side, yz, blade, gears[side]), *mount(side, yz, pad), *clamps(side, yz, pad, flange)]
     return with_role(out, "magneto")

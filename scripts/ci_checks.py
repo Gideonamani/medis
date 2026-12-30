@@ -205,6 +205,9 @@ CHECKS: tuple[Check, ...] = (
     Check("o540-gears", (PY, "scripts/check_o540_a4e5_gears.py", "--json", "{out}/o540_gears.json"), "cad", shard="o540", engines=()),
     Check("o540-front", (PY, "scripts/check_o540_a4e5_front.py", "--json", "{out}/o540_front.json"), "cad", shard="o540", engines=()),
     Check("o540-ignition", (PY, "scripts/check_o540_a4e5_ignition.py", "--json", "{out}/o540_ignition.json"), "cad", shard="o540", engines=()),
+    # The O-540-A1D5: nothing that moves passes through anything else, all the way round. It takes the parts its full assembly check stored.
+    Check("o540-a1d5-moving", (PY, "scripts/check_moving_clearance.py", "--engine", "lycoming_o540_a1d5", "--json", "{out}/o540_a1d5_moving.json"), "cad",
+          timeout=2400, shard="o540-a1d5-full-assembly", engines=("lycoming_o540_a1d5",)),
     # The four lower ignition leads against the crankcase, the housing and the C172P mount isolators.
     Check("d2j-lower-leads", (PY, "scripts/check_d2j_lower_leads.py", "--json", "{out}/d2j_lower_leads.json"), "cad",
           shard="d2j-sump-interface"),

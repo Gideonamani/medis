@@ -86,8 +86,16 @@ def dipstick(x: float) -> list[bd.Shape]:
     return [with_role(p, "oil_filler", "gage") if p.label.startswith(leaves) else with_role(p, "crankcase_half", "right") for p in out]
 
 
-def oil_filler(x: float) -> list[bd.Shape]:
-    """The extension screwed into the case's boss at `x`, and its cap. The catalogue lists its gasket and no number for it."""
+def _curved_stick(x: float, top: float) -> bd.Solid:
+    """The gage's stick, down the filler and along the case's way in. Only that much is drawn: no source shows its bend past the crankshaft."""
+    down, end = (0.0, 0.0, 100.0 - K.FILLER_TOP_Z), (-24.0, 57.0 - K.FILLER_Y, 71.0 - K.FILLER_TOP_Z)
+    path = bd.FilletPolyline((0.0, 0.0, top), down, end, radius=14.0)
+    return bd.sweep(bd.Plane((0.0, 0.0, top), z_dir=(0, 0, -1)) * bd.Circle(STICK_D / 2), path=path).solid()
+
+
+def oil_filler(x: float, gage: str = "") -> list[bd.Shape]:
+    """The extension screwed into the case's boss at `x`, and its cap. PC-515-A4E5 lists its gasket and no number for it. On the older engines the
+    oil level gage hangs from the cap: `gage` is its number, and the extension is `75737`, 2-11/16 in long (PC-115-1 Fig. 2)."""
     (base_d, base_t), top = FILLER_BASE, FILLER_TOP
     body = HW.cyl(base_d, GASKET_T, base_t) + HW.cyl(K.FILLER_BORE - 0.04, -14.0, 14.0 + GASKET_T + 1) + HW.cyl(FILLER_TUBE_D, GASKET_T, FILLER_NECK - 3)
     body += [HW.hex_solid(FILLER_TUBE_D + 1.0, GASKET_T + base_t - 0.5, 14.0)]
@@ -96,9 +104,12 @@ def oil_filler(x: float) -> list[bd.Shape]:
     flange_d, flange_t, cap_top = FILLER_CAP
     seal = _tube(base_d + 1.0, K.FILLER_BORE + 0.4, 0.02, GASKET_T - 0.02)
     cap = _cap(top + 0.04, base_d - 7.4, flange_d, flange_t, cap_top, 13.0)
+    names = ("75737_Oil_Filler_Extension", f"{gage}_Oil_Level_Gage") if gage else ("Oil_Filler_Extension", "Oil_Filler_Cap")
+    if gage:
+        cap = HW.one_solid(cap.fuse(_curved_stick(x, top)))
     at = bd.Plane((x, K.FILLER_Y, K.FILLER_TOP_Z))
-    return with_role([styled(at * seal, "70457_Gasket_Oil_Filler_Extension", HW.GASKET_TAN), styled(at * HW.one_solid(body), "Oil_Filler_Extension", HW.BLACK_STEEL),
-                      styled(at * cap, "Oil_Filler_Cap", YELLOW)], "oil_filler")
+    return with_role([styled(at * seal, "70457_Gasket_Oil_Filler_Extension", HW.GASKET_TAN), styled(at * HW.one_solid(body), names[0], HW.BLACK_STEEL),
+                      styled(at * cap, names[1], YELLOW)], "oil_filler")
 
 
 def lifting_straps(v: crankcase.Variant) -> list[bd.Shape]:

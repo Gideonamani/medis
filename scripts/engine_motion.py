@@ -69,20 +69,22 @@ def _parallel_valve(engine_id: str) -> RunningGear:
 
 
 def _wide_deck_six(engine_id: str) -> RunningGear:
-    """A wide-deck six: its own gear train, roller tappets, and a propeller governor standing across the nose. Built at 0 degrees."""
+    """A six of the family: its own gear train and tappets, an alternator or a generator on its belt, and a propeller governor standing across the nose. Built at 0 degrees."""
+    from accessories.delco_remy_1101915 import geometry as generator
     from accessories.prestolite_alx8521 import geometry as alternator
     from families.lycoming_parallel_valve import oil_pump_78528 as pump, six_case
     from families.lycoming_parallel_valve.variants import variant
-    from families.lycoming_parallel_valve.wide_deck import six_gear_train, six_starter_ring
-    from families.lycoming_parallel_valve.wide_deck.roller_tappet import RollerCam
+    from families.lycoming_parallel_valve.wide_deck import six_starter_ring
+    from families.lycoming_parallel_valve.wide_deck.roller_tappet import FlatCam, RollerCam
 
     v = variant(engine_id)
     i = v.interfaces
-    y, z = i.ALTERNATOR_YZ
+    unit, machine, ring, (y, z) = (("generator", generator, six_starter_ring.LW_16064, i.GENERATOR_YZ) if hasattr(i, "GENERATOR_YZ") else
+                                   ("alternator", alternator, six_starter_ring.LW_16471, i.ALTERNATOR_YZ))
     return RunningGear(
-        cylinders=i.CYLINDERS, conrod_length=v.spec.conrod_length, gears=six_gear_train.gear_train(i.CRANK_ROTATION_SIGN),
-        valve_train=VM.ShaftRockerTrain(i, RollerCam(i), 0.0), rest_crank_deg=0.0,
-        belts={"alternator": BeltDrive((0.0, y / 1000.0, z / 1000.0), six_starter_ring.groove_radius(alternator.BELT_TOP) / alternator.BELT_R)},
+        cylinders=i.CYLINDERS, conrod_length=v.spec.conrod_length, gears=i.GEAR_TRAIN,
+        valve_train=VM.ShaftRockerTrain(i, (FlatCam if getattr(i, "FLAT_TAPPETS", False) else RollerCam)(i), 0.0), rest_crank_deg=0.0,
+        belts={unit: BeltDrive((0.0, y / 1000.0, z / 1000.0), six_starter_ring.groove_radius(machine.BELT_TOP, ring) / machine.BELT_R)},
         side={"governor": SideShaft((six_case.GOV_X / 1000.0, 0.0, six_case.GOV_Z / 1000.0), (0.0, 1.0, 0.0), "gov_idler"),
               "oil_pump": SideShaft((0.0, *(c / 1000.0 for c in pump.DRIVEN_BORE_YZ)), (1.0, 0.0, 0.0), "crank", -1.0)})
 

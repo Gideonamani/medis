@@ -43,7 +43,7 @@ Oil sump `LW-13901`, carburetor MA-4-5 (10-4404-1), intake pipes `70485` with th
 ## Choices for the model
 
 1. **Standard-flange case**, as catalogued. Comanches with a wide-flange case also exist: McCauley sells its propeller kit for the A1D5 in a narrow-deck and a wide-deck form, each with its own governor. That is a second configuration, not this one.
-2. **Slick magnetos, one plain and one retard.** They reuse the 6351's body. The owner's 540 reference names 6350 and 6393, a later pair; SI 1443 decides which.
+2. **Slick magnetos, one plain and one retard.** They reuse the 6351's body. The owner's 540 reference names 6350 and 6393, a later pair; SI 1443T names them, 6393 on the left and 6350 on the right, and the model has them.
 3. **Spin-on filter and engine-driven fuel pump.** Both are in the A1D5's column. The Piper alternator bracket is there too, but the PA-24-250's type certificate sheet approves only generators: Delco-Remy `1101900`, 35 A, or `1101915`, 50 A (item 301). *Corrected 28 December 2026.*
 
 ## The propeller and governor that follow
@@ -59,7 +59,7 @@ Oil sump `LW-13901`, carburetor MA-4-5 (10-4404-1), intake pipes `70485` with th
 
 1. ~~The standard flange itself~~ Built 30 December 2026 from three photographs: [dossier 03](03_standard_flange_base.md).
 2. ~~Type certificate data sheet 1A15 revision 34~~ Read 27 December 2026. It lists the O-540-A1D5 by name as an optional engine (item 109(d)) with one of three flight manuals (items 401(f), (n) and (s)), each for its own serial range. *Corrected 28 December 2026:* 24-2563 and 24-2844 to 24-3687 is the range of manual 1179, item 401(s), not a limit on the engine. The serial block proposed for the model is in [the installation groundwork](02_comanche_installation_groundwork.md). The propeller is settled for that block: Piper's catalogue (`piper-752-464-powerplant`, Fig. 24A) fits the Hartzell `HC-A2VK-1` and a Hartzell governor there, and lists the McCauley only to 24-1796. Still open: the governor's outside sizes.
-3. The governor gears' tooth counts at 0.895 to 1.
+3. ~~The governor gears' tooth counts at 0.895 to 1~~ 43 on 24, `derived`: [dossier 04](04_the_complete_engine.md), 30 December 2026.
 4. How crankshaft `13E17648` and housing `76152` differ in shape from the A4E5's.
 5. ~~Whether the standard-flange case is a different length.~~ It is not: PC-115-1 Fig. 8, at the scale of its main bearings, is 716 mm from nose to rear face, and the A4E5's case is 717. *Read 30 December 2026.*
 6. ~~Piper's service manual 753-516 and parts catalogue~~ In Drive and registered, 28 December 2026 (`piper-753-516`, `piper-752-464`), with first photographs. What the installation still needs is in [its groundwork checklist](02_comanche_installation_groundwork.md).

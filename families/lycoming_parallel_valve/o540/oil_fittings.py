@@ -38,6 +38,14 @@ def _breather_elbow() -> bd.Shape:
     return M.style(HW.one_solid(body), "AN844-10D_Breather_Elbow", "machined_aluminum")
 
 
-def oil_filter_parts(filter_parts: list[tuple[str, bd.Shape, str]]) -> list[bd.Shape]:
-    plug_and_nipple, bushing = [M.style(*f) for f in _fittings()[:3]], M.style(*_fittings()[3])
-    return [*oil_filter.oil_filter_parts(AH.FACE_X, H, filter_parts), *with_role(plug_and_nipple, "accessory_housing"), *with_role([bushing, _breather_elbow()], "breather")]
+def _straight_breather() -> bd.Shape:
+    """71651: a straight fitting, its hexagon at the hose's end (PC-115-1 Fig. 13). Its lengths are read against its thread there."""
+    body = HW.cyl(20.9, -12.0, 13.5) + HW.cyl(19.8, 1.4, 22.6) + HW.hex_solid(24.0, 23.9, 9.0) - HW.cyl(15.5, -13.0, 60.0)
+    return M.style(HW.place(HW.one_solid(body), AH.K.point((*H.BREATHER_YZ, H.BREATHER_DEPTH)), AFT), "71651_Breather_Fitting", "machined_aluminum")
+
+
+def oil_filter_parts(filter_parts: list[tuple[str, bd.Shape, str]], older: bool = False) -> list[bd.Shape]:
+    """`older`: the straight breather fitting, and no cooler hose, as housing 76152 has its cooler ports plugged (PC-115-1 Fig. 13)."""
+    made = [M.style(*f) for f in _fittings()]
+    plugs, breather = (made[:2], [_straight_breather()]) if older else (made[:3], [made[3], _breather_elbow()])
+    return [*oil_filter.oil_filter_parts(AH.FACE_X, H, filter_parts), *with_role(plugs, "accessory_housing"), *with_role(breather, "breather")]

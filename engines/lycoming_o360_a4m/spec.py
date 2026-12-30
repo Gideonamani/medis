@@ -22,6 +22,10 @@ SPEC.update({
         "crankpin_dia", 2.125, REC,
         "SSP-1776-5 Ref. 501 allows 2-1/8 and 2-1/4 in for chart S; photographs of a 77037 crankshaft favour 2-1/8 (dossier 01)",
     ),
+    "piston_skirt_relief": mm_claim(
+        "piston_skirt_relief", 22.7, REC,
+        "Pin centre to the top of the skirt's relief. At bottom dead centre the opposite rod's cap comes 24.2 mm from the pin (rod, throw and the cap's rib); 1.5 mm of room is left",
+    ),
     "web_past_pin": mm_claim(
         "web_past_pin", 5.5, REC,
         "Eight web tips in the side photograph of a 77037 crankshaft end 7 to 10 pixels past their pins, at 1.571 pixels/mm (dossier 01)",

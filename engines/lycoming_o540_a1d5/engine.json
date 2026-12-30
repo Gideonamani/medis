@@ -1,0 +1,54 @@
+{
+  "schema": "medis.engine/v1",
+  "order": 90,
+  "model": "O-540-A1D5",
+  "family": "lycoming_parallel_valve",
+  "type_certificate": "E-295",
+  "parts_catalogue": "PC-115-1",
+  "notes": "250 hp, six cylinders, constant-speed propeller: the Piper Comanche 250's engine, with standard-flange cylinders, flat tappets, a fuel pump and a generator.",
+  "model_id": "lycoming-o540-a1d5",
+  "short": "a1d5",
+  "store": "o540_a1d5_standalone__",
+  "part_names": "grouped",
+  "running_gear": "wide_deck_six",
+  "size_gaps": {
+    "pushrod": {
+      "mm": -19.2,
+      "why": "tappet_socket"
+    }
+  },
+  "audit": {
+    "script": "scripts/check_o540_a1d5_full_assembly.py",
+    "shard": "o540-a1d5-full-assembly"
+  },
+  "contract": {
+    "name": "O-540-A1D5",
+    "groups": {
+      "crankcase": "Crankcase, main bearings, studs, oil filler and upper mount brackets",
+      "crankshaft": "Crankshaft and counterweights",
+      "timing-train": "Camshaft, flat tappets, gears and oil pump",
+      "cylinder-1": "Cylinder 1, piston and valve gear",
+      "cylinder-2": "Cylinder 2, piston and valve gear",
+      "cylinder-3": "Cylinder 3, piston and valve gear",
+      "cylinder-4": "Cylinder 4, piston and valve gear",
+      "cylinder-5": "Cylinder 5, piston and valve gear",
+      "cylinder-6": "Cylinder 6, piston and valve gear",
+      "accessory-housing": "Accessory housing, its covers and the vacuum pump's drive",
+      "governor-vacuum": "Propeller governor and its drive",
+      "sump": "Oil sump and lower mount brackets",
+      "oil-system": "Oil filter, breather and drain tubes",
+      "fuel-induction": "MA-4-5 carburetor, fuel pump, primer lines and intake pipes",
+      "ignition": "Two magnetos, leads and spark plugs",
+      "starter-charging": "Starter, ring gear, generator and belt"
+    },
+    "scope": "Parametric CAD reconstruction of the Lycoming O-540-A1D5 ({count} solids), the engine Lycoming lists for the Piper PA-24-250 Comanche. It shares its sump, crankshaft shape, carburetor and pipes with the O-540-A4E5; its standard-flange cylinder pads and plates, flat tappets, governor drive, fuel pump and generator are its own. Many sizes are reconstructed from catalogue figures and photographs; the governor and generator are drawn outside only.",
+    "reference": "Lycoming PC-115-1 parts catalogue (standard cylinder flange), 60297-10 operator's manual, SI 1443T (magnetos), SI-1098Q (propeller flange bushings), SI 1012L (counterweights) and FAA TCDS 1A15 (its accessories on the Comanche).",
+    "operating_note": "720° cycle (firing order 1-4-5-2-3-6): the crank gear turns the two idlers, which turn the camshaft at half speed and both magnetos at 1.5 times crank speed; the camshaft's front gear turns the governor at 0.895 through an idler and bevel gears, and its rear gear the vacuum pump's drive at 1.3. Flat tappets, pushrods and rockers open the 12 valves; two counterweights hang on the crankshaft; the ring gear's belt turns the generator at 1.91.",
+    "glass": [
+      "crankcase_half",
+      "barrel",
+      "cylinder_head",
+      "oil_sump"
+    ]
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "engine_id": "lycoming_o540_a1d5",
+  "id": "factory-build",
+  "title": "O-540-A1D5 with the Comanche 250's governor and generator (PC-115-1)",
+  "purpose": "educational_accessory_configuration",
+  "sources": [
+    {
+      "publication": "Lycoming PC-115-1 O-540-A Series (Standard Cylinder Flange) Parts Catalog",
+      "locator": "A1D5 column of Figs. 1 to 28 (LW-11033 crankcase, LW-12425 cylinders, 76152 housing, LW-16064 ring gear support, 70419 generator brackets)"
+    },
+    {
+      "publication": "Lycoming 60297-10 O-540, IO-540 Series Operator's Manual",
+      "locator": "p. 2-1 (250 hp at 2575 rpm, 5.125 x 4.375 in, 8.50:1, firing order 1-4-5-2-3-6) and p. 2-7 (accessory drives)"
+    },
+    {
+      "publication": "Lycoming Service Instruction 1443T",
+      "locator": "Table 1 (Slick 6393 left and 6350 right)"
+    },
+    {
+      "publication": "FAA TCDS 1A15 Rev. 34",
+      "locator": "items 3 (Hartzell governor B-4-2), 107 (fuel pump) and 301 (Delco-Remy 1101900 or 1101915)"
+    }
+  ],
+  "effectivity": "The engine as its own catalogue lists it, with the governor and the generator the Piper PA-24-250's type certificate sheet approves. The starter drawn is Lycoming's lightweight kind (Fig. 24); the aircraft's own is a Delco-Remy 1109695 or 1109504, not drawn yet. Verify a specific engine's data plate and logbook.",
+  "stations": {
+    "magneto_left": {
+      "variant_id": "champion:6393",
+      "release": null,
+      "placement": "unverified"
+    },
+    "magneto_right": {
+      "variant_id": "champion:6350",
+      "release": null,
+      "placement": "unverified"
+    }
+  },
+  "installation_parts": [
+    {
+      "part_number": "B-4-2",
+      "name": "Hartzell propeller governor",
+      "quantity": 1
+    },
+    {
+      "part_number": "1101915",
+      "name": "Delco-Remy generator, 12 V 50 A",
+      "quantity": 1
+    }
+  ],
+  "pending_stations": {
+    "governor": "Drawn from photographs, outside only.",
+    "generator": "Its place follows from the brackets, the link and a belt length that is an estimate.",
+    "starter": "The Comanche's Delco-Remy starter is not drawn; Lycoming's lightweight starter stands in its place.",
+    "ignition_harness": "The route and clips are reconstructed; the lead lengths are not published.",
+    "magneto_turn": "Where each magneto stands on its slotted pad is an estimate.",
+    "crankcase": "The outside follows the catalogue's figures and photographs. The bearing walls and webs inside are estimates.",
+    "intercylinder_baffles": "The baffles between the cylinders are not built."
+  },
+  "fit_review": {
+    "model": "engines/lycoming_o540_a1d5/assemblies/standalone_engine.py",
+    "entrypoint": "standalone_groups()",
+    "evidence": "engines/lycoming_o540_a1d5/spec.py",
+    "placement_status": "static_cad_draft"
+  }
+}

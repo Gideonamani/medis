@@ -5,7 +5,7 @@
 - A flat drilled pad on each side of the nose, mirror images.
 - The nose ridge that carries the front clamp bolt, and the second bolt below it.
 - The oil filler's threaded opening, on top of the left half between cylinders 4 and 6.
-- The dipstick's three-stud pad on the lower right, ahead of the rear face.
+- The dipstick's three-stud pad on the lower right, ahead of the rear face; not on an engine whose gage is in the oil filler (`GAGE_IN_FILLER`).
 - A blister on each side of the gear chamber, round the magneto's gear, and in it a boss for that gear's front bearing.
 
 `dress` adds them to a finished half. It is meant for the `machine` step of the case builder's `RearMountGeometry`, so
@@ -30,7 +30,7 @@ from core.shape_ops import single_solid, styled
 from families.lycoming_parallel_valve import alternator_mount, crankcase
 from families.lycoming_parallel_valve import hardware as H
 from families.lycoming_parallel_valve.wide_deck.spec import S
-from families.lycoming_parallel_valve.wide_deck.six_gear_train import CAM_YZ, GOVERNOR_XZ, GOV_IDLER_YZ, IDLER_LEFT_YZ, IDLER_RIGHT_YZ, MAGNETO_YZ
+from families.lycoming_parallel_valve.wide_deck.six_gear_train import CAM_YZ, GOVERNOR_XZ, GOV_IDLER_YZ, IDLER_LEFT_YZ, IDLER_RIGHT_YZ, MAGNETO_YZ, MODULE, GOVERNOR_0947, GovernorDrive
 
 # --- governor pad: left side of the nose ---
 GOV_X, GOV_Z, GOV_Y = *GOVERNOR_XZ, 111.0     # the drive's axis, and the pad's face
@@ -138,16 +138,16 @@ def _governor_housing() -> bd.Solid:
     return body.cut(_box((-120.0, 0.0), (-1.0, 40.0), (0.0, 47.0)), _box((x0, x1), (-1.0, deep), (z0, z1)))
 
 
-def _governor_cuts() -> list[bd.Solid]:
+def _governor_cuts(drive: GovernorDrive) -> list[bd.Solid]:
     (x0, x1), deep, (z0, z1) = GEAR_ROOM
     front, fit = GOV_X + GOV_OUTLINE[1][0], 0.05
     along = lambda a, b, d: C.cyl_x(a, b, d, y=GOV_IDLER_YZ[0], z=GOV_IDLER_YZ[1])
     rear, shoulder, ahead = IDLER_SHAFT_X
     cuts = [_drill_y(GOV_X, GOV_Z, GOV_Y - GOV_PILOT, GOV_Y + 5.0, GOV_BORE), _drill_y(GOV_X, GOV_Z, deep - 2.0, GOV_Y, GOV_SHAFT_D + fit),
             _box((x0, x1), (-5.0, deep), (z0, z1)), along(*IDLER_POCKET[0], IDLER_POCKET[1]),
-            along(rear, x0 + 1.0, IDLER_BUSHING_D), along(x1 - 1.0, front, IDLER_SHAFT_HEAD_D + fit),
+            along(rear, x0 + 1.0, IDLER_BUSHING_D if drive.bushed else IDLER_SHAFT_D + fit), along(x1 - 1.0, front, IDLER_SHAFT_HEAD_D + fit),
             along(front - IDLER_PLUG_DEPTH, front + 10.0, IDLER_PLUG_D),
-            _drill_y(IDLER_SCREW_X, GOV_IDLER_YZ[1], -5.0, GOV_IDLER_YZ[0], IDLER_SCREW_D)]
+            *([_drill_y(IDLER_SCREW_X, GOV_IDLER_YZ[1], -5.0, GOV_IDLER_YZ[0], IDLER_SCREW_D)] if drive.bushed else [])]
     cuts += [_drill_y(x, z, GOV_Y - STUD_SET, GOV_Y + 5.0, STUD_D) for x, z in governor_studs()]
     return cuts + [_drill_y(GOV_X + dx, GOV_Z + GOV_STUDS_UP + dz, GOV_Y - 25.0, GOV_Y + 5.0, 8.0) for dx, dz in GOV_OIL_PORTS]
 
@@ -190,13 +190,19 @@ def _cam_dome(datums, side: int, bay_x: float) -> bd.Solid:
     half = dome.intersect(_box((x0 - 1.0, x1 + 1.0), (0.0, side * 60.0), (0.0, 200.0))).solid()
     guides = [g for index in (0, 1) if (g := datums.tappet_guide(1 if side < 0 else 2, index)).point(0.0)[0] > x0 - S.tappet_foot_dia]
     tappets = [C.cyl_along(g.point(0.0), g.point(80.0), S.tappet_bore_id) for g in guides]
+    if getattr(datums, "FLAT_TAPPETS", False):               # their wide feet need the room that a roller tappet does not
+        room = S.tappet_foot_dia + 2.0 * S.tappet_foot_pocket_radial_allowance
+        tappets += [C.cyl_along(g.point(0.0), g.point(S.tappet_foot_pocket_end), room) for g in guides]
     return single_solid(half.cut(C.cyl_x(x0 - 1.0, bay_x, CAM_LOBE_ROOM_D, y=CAM_YZ[0], z=CAM_YZ[1]), *tappets), "camshaft gear's dome")
 
 
-def _cam_gear_cuts(rear_wall: float) -> list[bd.Solid]:
+def _cam_gear_cuts(datums) -> list[bd.Solid]:
     """The front gear's room, the camshaft's bore opened again through the dome, and room for the rear gear under the top of the case."""
-    (x0, x1), (y, z) = CAM_GEAR_ROOM, CAM_YZ
-    return [C.cyl_x(rear_wall - 9.0, rear_wall, 2.0 * CAM_REAR_GEAR_ROOM_R, y=y, z=z), C.cyl_x(x0, x1, 2.0 * CAM_GEAR_ROOM_R, y=y, z=z), C.cyl_x(CAM_DOME[0][0] - 2.0, x0 + 1.0, S.camshaft_case_bore, y=y, z=z)]
+    (x0, x1), (y, z), rear_wall = CAM_GEAR_ROOM, CAM_YZ, datums.X_REAR_WALL
+    train = getattr(datums, "GEAR_TRAIN", None)
+    vacuum = [g for g in train.gears if g.key == "vacuum"] if train else []      # a vacuum pump's gear stands beside the camshaft's
+    return [*(C.cyl_x(rear_wall - 9.0, rear_wall, g.teeth * MODULE + 2.0 * MODULE + 3.0, y=g.center_yz[0], z=g.center_yz[1]) for g in vacuum),
+            C.cyl_x(rear_wall - 9.0, rear_wall, 2.0 * CAM_REAR_GEAR_ROOM_R, y=y, z=z), C.cyl_x(x0, x1, 2.0 * CAM_GEAR_ROOM_R, y=y, z=z), C.cyl_x(CAM_DOME[0][0] - 2.0, x0 + 1.0, S.camshaft_case_bore, y=y, z=z)]
 
 
 # --- the flat side pads, the ridge --------------------------------------------------------------------------------
@@ -373,12 +379,14 @@ def dress(v: crankcase.Variant, half: bd.Solid, side: int) -> bd.Solid:
     if side > 0:
         body, filler = half, datums.CYLINDERS[4].x - FILLER_BEHIND_CYL
         add = [_ridge(side), _governor_housing(), _side_pad(side), _filler_boss(filler, datums.CYLINDERS[4].crank_radius + WEB_PAST_PIN + 2.0)]
-        cuts = _governor_cuts() + _filler_cuts(filler)
+        cuts = _governor_cuts(getattr(datums, "GOVERNOR_DRIVE", GOVERNOR_0947)) + _filler_cuts(filler)
     else:
         body = _without_oil_boss(half, crankcase._build_main_barrel_and_nose(v, side))
-        dip = datums.CYLINDERS[5].x - DIP_BEHIND_CYL
-        add = [_ridge(side), _side_pad(side), _dipstick_pad(dip, datums.SUMP_FLANGE_Z)]
-        cuts = [*_dipstick_cuts(dip), alternator_mount.link_boss_hole(datums.ALT_LINK_BOSS)]   # the side pad runs into the end of that hole
+        add, cuts = [_ridge(side), _side_pad(side)], [alternator_mount.link_boss_hole(datums.ALT_LINK_BOSS)]   # the side pad runs into the end of that hole
+        if not getattr(datums, "GAGE_IN_FILLER", False):
+            dip = datums.CYLINDERS[5].x - DIP_BEHIND_CYL
+            add.append(_dipstick_pad(dip, datums.SUMP_FLANGE_Z))
+            cuts += _dipstick_cuts(dip)
     metal, pockets = _sump_nuts(datums, side)
     skin, room = _blister(datums, side)
     bosses, bores = _magneto_bosses(datums, side)
@@ -389,5 +397,5 @@ def dress(v: crankcase.Variant, half: bd.Solid, side: int) -> bd.Solid:
     body = single_solid(body.cut(room).fuse(*bosses), "case half with its magneto bosses")
     flange = datums.CYLINDERS[5 if side < 0 else 6].x - CYLINDER_FLANGE_X     # the rear cylinder's flange, whose edge comes over the magneto gear's swelling
     cuts.append(_box((flange, flange + 20.0), (side * 108.0, side * 125.0), (-60.0, 60.0)))
-    cuts += pockets + bores + _cam_gear_cuts(datums.X_REAR_WALL) + threads + _belly_threads(datums) + _spot_faces(datums, side)
+    cuts += pockets + bores + _cam_gear_cuts(datums) + threads + _belly_threads(datums) + _spot_faces(datums, side)
     return single_solid(body.cut(*cuts, *_side_pad_cuts(side), *_ridge_cuts(side)), "case half with the six's openings")

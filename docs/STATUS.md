@@ -15,6 +15,7 @@ Web budget for published models: 16 MiB transfer (gzip), 40 MiB decoded (`releas
 | `lycoming_o320_e2h` | 0 | 0 | 0 | 0 | 1 |
 | `lycoming_o320_h2ad` | 7 | 1 | 8 | 7 | 0 |
 | `lycoming_o360_a4m` | 0 | 0 | 0 | 1 | 1 |
+| `lycoming_o540_a1d5` | 5 | 1 | 7 | 4 | 1 |
 | `lycoming_o540_a4e5` | 5 | 1 | 7 | 16 | 1 |
 
 ## Parts-list hardware
@@ -30,6 +31,7 @@ Fasteners, washers, gaskets and other small parts, each from the engine's own pa
 | `lycoming_o320_e2h` | PC-203-8 | not checked | 0 | 0 | - |
 | `lycoming_o360_a4m` | PC-306-A4M | not checked | 0 | 0 | - |
 | `lycoming_o540_a4e5` | PC-515-A4E5 | not checked | 0 | 0 | - |
+| `lycoming_o540_a1d5` | PC-115-1 | not checked | 0 | 0 | - |
 
 ## Specification evidence
 
@@ -113,27 +115,40 @@ Unresolved: `tappet_guide_elevation`
 
 Unresolved: `cam_lobe_lift`
 
-### `lycoming_o360_a4m` (105 claims, 70% documented, derived or measured)
+### `lycoming_o360_a4m` (106 claims, 70% documented, derived or measured)
 
 | Category | Claims | Share |
 |---|---|---|
 | documented | 54 | 51% |
-| derived | 9 | 9% |
+| derived | 9 | 8% |
 | measured | 11 | 10% |
-| reconstructed | 23 | 22% |
+| reconstructed | 24 | 23% |
 | illustrative | 7 | 7% |
 | unresolved | 1 | 1% |
 
 Unresolved: `tappet_guide_elevation`
 
-### `lycoming_o540_a4e5` (97 claims, 73% documented, derived or measured)
+### `lycoming_o540_a1d5` (98 claims, 72% documented, derived or measured)
 
 | Category | Claims | Share |
 |---|---|---|
-| documented | 52 | 54% |
+| documented | 52 | 53% |
 | derived | 9 | 9% |
 | measured | 10 | 10% |
-| reconstructed | 18 | 19% |
+| reconstructed | 19 | 19% |
+| illustrative | 7 | 7% |
+| unresolved | 1 | 1% |
+
+Unresolved: `tappet_guide_elevation`
+
+### `lycoming_o540_a4e5` (98 claims, 72% documented, derived or measured)
+
+| Category | Claims | Share |
+|---|---|---|
+| documented | 52 | 53% |
+| derived | 9 | 9% |
+| measured | 10 | 10% |
+| reconstructed | 19 | 19% |
 | illustrative | 7 | 7% |
 | unresolved | 1 | 1% |
 
@@ -150,7 +165,9 @@ Unresolved: `tappet_guide_elevation`
 | `champion:4370` | magnetos | catalog_only | none | 0 |
 | `champion:4371` | magnetos | catalog_only | none | 0 |
 | `champion:4373` | magnetos | modeled | 0.1.0 | 3 |
+| `champion:6350` | magnetos | catalog_only | none | 0 |
 | `champion:6351` | magnetos | catalog_only | none | 0 |
+| `champion:6393` | magnetos | catalog_only | none | 0 |
 | `champion:CH48110-1` | oil_filters | catalog_only | none | 0 |
 | `champion:CH48111-1` | oil_filters | catalog_only | none | 0 |
 | `electro:MZ-6222` | starters | catalog_only | none | 0 |
@@ -165,6 +182,7 @@ Unresolved: `tappet_guide_elevation`
 | `lycoming_o320_e2d` / `cessna-172-i-m` | 2 | 0 | 2 |
 | `lycoming_o320_e2h` / `factory-build` | 2 | 1 | 2 |
 | `lycoming_o360_a4m` / `factory-build` | 2 | 0 | 2 |
+| `lycoming_o540_a1d5` / `factory-build` | 2 | 0 | 2 |
 | `lycoming_o540_a4e5` / `factory-build` | 2 | 0 | 2 |
 
 ## Completeness
@@ -240,5 +258,5 @@ Sizes are as exported, before any web optimization. Binaries live in Drive, neve
 ## Gaps this page can see
 
 - 7 model(s) are not complete (no operating, exploded and reassembly clips baked in and measured): `bendix_s20_cutaway` (io320-web-0.1.0), `lycoming-io320-b1a` (plan io320-engines-web-0.1.0, not built), `lycoming-o320-d2j` (plan io320-engines-web-0.1.0, not built), `pa30-io320-b1a-left` (plan io320-engines-web-0.1.0, not built), `c172p-o320-d2j` (plan io320-engines-web-0.1.0, not built), `bendix:10-51360-37` (component variant: no complete web release), `champion:4373` (component variant: no complete web release)
-- Catalog-only variants (an identity record, no model): `bendix:10-51360-29`, `champion:4250`, `champion:4251`, `champion:4370`, `champion:4371`, `champion:6351`, `champion:CH48110-1`, `champion:CH48111-1`, `electro:MZ-6222`, `plane_power:10-1051`
-- Configuration stations with no release pinned: `piper-pa30-9525` / starter, `factory-build` / magneto_left, `factory-build` / magneto_right, `cessna-172p-17274010` / magneto_left, `cessna-172p-17274010` / magneto_right, `cessna-172p-17274010` / oil_filter, `cessna-172-i-m` / magneto_left, `cessna-172-i-m` / magneto_right, `factory-build` / magneto_right, `factory-build` / magneto_left, `factory-build` / magneto_right, `factory-build` / magneto_left, `factory-build` / magneto_right
+- Catalog-only variants (an identity record, no model): `bendix:10-51360-29`, `champion:4250`, `champion:4251`, `champion:4370`, `champion:4371`, `champion:6350`, `champion:6351`, `champion:6393`, `champion:CH48110-1`, `champion:CH48111-1`, `electro:MZ-6222`, `plane_power:10-1051`
+- Configuration stations with no release pinned: `piper-pa30-9525` / starter, `factory-build` / magneto_left, `factory-build` / magneto_right, `cessna-172p-17274010` / magneto_left, `cessna-172p-17274010` / magneto_right, `cessna-172p-17274010` / oil_filter, `cessna-172-i-m` / magneto_left, `cessna-172-i-m` / magneto_right, `factory-build` / magneto_right, `factory-build` / magneto_left, `factory-build` / magneto_right, `factory-build` / magneto_left, `factory-build` / magneto_right, `factory-build` / magneto_left, `factory-build` / magneto_right

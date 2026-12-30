@@ -603,6 +603,40 @@
       ]
     },
     {
+      "id": "lyc-si-1443t",
+      "doc_no": "SI-1443T",
+      "title": "Service Instruction SI-1443T, Approved Slick Magnetos, Hartzell PowerUp Magnetos, and Lycoming Electronic Ignition System (EIS) on Lycoming Engines",
+      "publisher": "Lycoming",
+      "kind": "service-instruction",
+      "edition": "revision T",
+      "applicability": "exact-model (magnetos by engine dash number)",
+      "purpose": "Which Slick magnetos the O-540-A1D5 takes: 6393 on the left and 6350 on the right, neither with an impulse coupling.",
+      "supports": [
+        "lycoming_o540_a1d5"
+      ],
+      "source": {
+        "landing_url": null,
+        "download_url": null,
+        "retrieved": "2026-12-29",
+        "provenance": "not recorded"
+      },
+      "file": {
+        "name": "Lycoming_SI1443T.pdf",
+        "bytes": 595041,
+        "pages": 17,
+        "sha256": "5582ff2738551c7c1fe2072590be20e16417a30c8e3c8508b5a76f615b237b00"
+      },
+      "drive": {
+        "id": "1Xl_u6G9Md3NsmR_XPeYrOnUAZ2gAiU36",
+        "path": "MEDIS/Reference/Airframe/Piper PA-24/Lycoming_SI1443T.pdf"
+      },
+      "also_at": [],
+      "integrity_check": "2026-12-30: SHA-256 of the copy read for the engine's dossier.",
+      "cited_by": [
+        "engines/lycoming_o540_a1d5/research/04_the_complete_engine.md"
+      ]
+    },
+    {
       "id": "lyc-si-1098q",
       "doc_no": "SI-1098Q",
       "title": "Service Instruction SI-1098Q, Propeller Flange Bushing Location",
@@ -615,7 +649,8 @@
         "lycoming_io320_b1a",
         "lycoming_o320_d2j",
         "lycoming_o360_a4m",
-        "lycoming_o540_a4e5"
+        "lycoming_o540_a4e5",
+        "lycoming_o540_a1d5"
       ],
       "source": {
         "landing_url": null,
@@ -654,7 +689,9 @@
         "engines/lycoming_o360_a4m/research/01_model_choice_and_differences.md",
         "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md",
         "engines/lycoming_o540_a4e5/spec.py",
-        "engines/lycoming_o540_a4e5/research/04_sizes_and_stations.md"
+        "engines/lycoming_o540_a4e5/research/04_sizes_and_stations.md",
+        "engines/lycoming_o540_a1d5/spec.py",
+        "engines/lycoming_o540_a1d5/interfaces.py"
       ]
     },
     {
@@ -2099,7 +2136,8 @@
         "lycoming_io320_b1a",
         "lycoming_o320_h2ad",
         "lycoming_o360_a4m",
-        "lycoming_o540_a4e5"
+        "lycoming_o540_a4e5",
+        "lycoming_o540_a1d5"
       ],
       "source": {
         "landing_url": "https://www.lycoming.com/service-instruction-1060-u",
@@ -2125,7 +2163,8 @@
         "engines/lycoming_io320_b1a/research/06_cylinder_assembly.md",
         "engines/lycoming_o360_a4m/research/01_model_choice_and_differences.md",
         "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md",
-        "engines/lycoming_o540_a4e5/spec.py"
+        "engines/lycoming_o540_a4e5/spec.py",
+        "engines/lycoming_o540_a1d5/spec.py"
       ]
     },
     {
@@ -2411,7 +2450,9 @@
         "engines/lycoming_o540_a1d5/research/01_differences_from_a4e5.md",
         "engines/lycoming_o540_a1d5/research/02_comanche_installation_groundwork.md",
         "engines/lycoming_o540_a1d5/research/03_standard_flange_base.md",
-        "families/lycoming_parallel_valve/cylinder_base.py"
+        "families/lycoming_parallel_valve/cylinder_base.py",
+        "engines/lycoming_o540_a1d5/research/04_the_complete_engine.md",
+        "engines/lycoming_o540_a1d5/spec.py"
       ]
     },
     {
@@ -2556,7 +2597,9 @@
       "cited_by": [
         "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md",
         "engines/lycoming_o540_a1d5/research/01_differences_from_a4e5.md",
-        "engines/lycoming_o540_a1d5/research/02_comanche_installation_groundwork.md"
+        "engines/lycoming_o540_a1d5/research/02_comanche_installation_groundwork.md",
+        "engines/lycoming_o540_a1d5/spec.py",
+        "engines/lycoming_o540_a1d5/research/04_the_complete_engine.md"
       ]
     },
     {
@@ -3340,7 +3383,8 @@
       "integrity_check": "2026-12-26: Hash computed from the copy uploaded; Drive reports the same byte count.",
       "cited_by": [
         "engines/lycoming_o540_a4e5/research/08_counterweights.md",
-        "engines/lycoming_o540_a1d5/research/01_differences_from_a4e5.md"
+        "engines/lycoming_o540_a1d5/research/01_differences_from_a4e5.md",
+        "engines/lycoming_o540_a1d5/research/04_the_complete_engine.md"
       ]
     },
     {

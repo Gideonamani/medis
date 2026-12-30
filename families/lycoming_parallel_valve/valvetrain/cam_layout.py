@@ -50,6 +50,20 @@ def cam_lobes(cylinders: Mapping[int, CylinderStation], boss_dx: tuple[float, fl
     return tuple(lobes), works
 
 
+def clear_of_feet(journals: tuple[tuple[str, float, float], ...], feet: list[float], foot_dia: float, room: float = 1.0) -> tuple[tuple[str, float, float], ...]:
+    """The same journals, each end drawn back from the foot of a flat tappet that stands beside it. `feet` are the X of the tappets' middles."""
+    out = []
+    for tag, aft, fwd in journals:
+        for x in feet:
+            near, far = x - foot_dia / 2 - room, x + foot_dia / 2 + room
+            if near < aft < far:
+                aft = far
+            if near < fwd < far:
+                fwd = near
+        out.append((tag, aft, fwd))
+    return tuple(out)
+
+
 def cam_journals(bore_front: float, bays: tuple[tuple[float, float], ...], x_rear: float) -> tuple[tuple[str, float, float], ...]:
     """(tag, aft, forward) of each journal: ahead of the first crank bay, between bays, and behind the last. `bays` are
     the (forward, aft) limits of the case's crank bays."""

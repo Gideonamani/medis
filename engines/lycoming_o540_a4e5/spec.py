@@ -27,6 +27,10 @@ SPEC.update({
     "crankpin_dia": in_claim(
         "crankpin_dia", 2.125, REC, "The O-360-A4M's, as both take rod bearing 18M26105 (PC-515-A4E5, PC-306-A4M)",
     ),
+    "piston_skirt_relief": mm_claim(
+        "piston_skirt_relief", 22.7, REC,
+        "Pin centre to the top of the skirt's relief. At bottom dead centre the opposite rod's cap comes 24.2 mm from the pin (rod, throw and the cap's rib); 1.5 mm of room is left",
+    ),
     "web_past_pin": mm_claim(
         "web_past_pin", 5.5, REC, "The O-360-A4M's: the same piston, throw, crankpin and rod, which must clear in the same way",
     ),

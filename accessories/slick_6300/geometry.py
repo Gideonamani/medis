@@ -286,6 +286,13 @@ def _coupling(theta: float, drive: float) -> list[tuple]:
             *keep("pawl_rivet_1", "pawl_rivet_2", "impulse_pawl_1", "impulse_pawl_2"), ("M3859_stop_pin", shared["M3859_stop_pin"][0], DARK_STEEL)]
 
 
+def _plain_coupling() -> list[tuple]:
+    """The drive member of a magneto without an impulse coupling: one piece with the same two lugs, keyed to the same taper. Its shape is illustrative."""
+    body = _c(HUB_D / 2, BLADE_FRONT, -6.0) + _c(17.0, SHELL_FRONT, SHELL_FRONT + 6.0)
+    body += _box(-BLADE_T / 2, BLADE_T / 2, -BLADE_L / 2, BLADE_L / 2, BLADE_FRONT, SHELL_FRONT + 0.5) & _c(BLADE_L / 2, -50, 0)
+    return [("drive_member", body - _taper(0.02) - _c(SHAFT_D / 2 + 0.02, -50, -36.9) - _box(4.0, 7.2, -1.2, 1.2, KEY_Z[0], 0.0), STEEL)]
+
+
 def _nut() -> list[tuple]:
     nut = _hex(NUT_AF, BLADE_FRONT - NUT_T, BLADE_FRONT) - _c(SHAFT_D / 2, -60, 0)
     pin = _along("x", 0.8, -7.6, 7.6, (0.0, PIN_Z))
@@ -344,10 +351,10 @@ def case_parts() -> list[bd.Shape]:
 
 
 @memo
-def drive_parts() -> list[bd.Shape]:
-    """What turns with the rotor, as far as it shows outside. The cotter pin has the engine's own part number."""
+def drive_parts(impulse: bool = True) -> list[bd.Shape]:
+    """What turns with the rotor, as far as it shows outside; the 6350 and 6393 have no `impulse` coupling. The cotter pin has the engine's own part number."""
     front = _shaft() & _c(20.0, SHAFT_FRONT - 1, 5.0)
-    coupling = [p for p in _coupling(0.0, 0.0) if p[0].startswith(("M3333", "M917", "impulse_pawl", "pawl_rivet"))]
+    coupling = [p for p in (_coupling(0.0, 0.0) if impulse else _plain_coupling()) if p[0] == "drive_member" or p[0].startswith(("M3333", "M917", "impulse_pawl", "pawl_rivet"))]
     nut, pin = _nut()
     return _styled([("drive_shaft", front, STEEL), ("M2536_woodruff_key", _key(), DARK_STEEL), *coupling, nut, ("MS29245-44_Cotter_Pin", *pin[1:])])
 
