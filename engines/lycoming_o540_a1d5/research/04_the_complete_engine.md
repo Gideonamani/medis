@@ -25,6 +25,8 @@
 - **The brackets' shape.** They are read from the figure at the scale of the bolts' spacing, then notched where a seam bolt's boss stands in the way.
 - **The starter.** Ours is Hartzell's lightweight unit on Lycoming's pad. The Comanche has a Delco-Remy 1109695 or 1109504, which is not drawn.
 - **How the housings differ.** No photograph of a `76152` was available.
+- **The paths of the oil drain tubes and primer lines.** The catalogues give the parts and, for the primer lines, their lengths, not the bends (dossier 16 of the O-540-A4E5). Cylinder 2's drain tube `71737` dips 55 mm below its fitting on the case to pass under the plug lead, then climbs to it. A real drain should fall all the way, so this path is the first to correct when a photograph shows it.
+- **Valve lift**, 9.8 mm intake and 10.0 mm exhaust, follows a camshaft lobe with no published figure. **The pushrods** are about 19 mm shorter than SI 1060U's length ([#494](https://github.com/Gideonamani/medis/issues/494)).
 
 ## Checks
 
@@ -36,6 +38,22 @@
 | `check_moving_clearance.py`, 48 positions of the crankshaft over two turns | Passes, with one listed exception: the fuel pump's plunger stands still while its eccentric turns under it |
 
 The second check is new. It found that at bottom dead centre a piston's skirt cut 1 mm into the opposite rod's cap. The relief in the skirt came from the O-320's shorter stroke. It now reaches 2.5 mm higher in the three engines with the 4.375 in stroke, which leaves 1.5 mm (`piston_skirt_relief`, `reconstructed`).
+
+## Release check
+
+30 December 2026, by an agent that did not build the engine, on the published file itself: `lycoming-o540-a1d5-operating-internals-bafa40a.glb.gz`, SHA-256 `b1c3fcf6…eeae0519`, the same as the registry's. Its meshes were read back and measured with separate scripts, not with the repository's checks. The owner looked at it on his phone and released it. The record is `releases/lycoming-o540-a1d5-0.1.0.json`.
+
+| Question | Found |
+|---|---|
+| Is every tube and lead attached? | Yes. Both ends of all 6 drain tubes, 6 primer lines and 12 plug leads sit in a fitting, within 1 mm. Seen from below, cylinder 2's drain tube seems to end in the air: that is the bend of its dip, seen end on |
+| Does anything float? | No. All 1,780 parts join up within 1.6 mm, the widest being two turns of the fuel pump's spring |
+| At rest, does any part stand in another? | 10,676 pairs measured. Only the fits `check_o540_a1d5_full_assembly.py` lists as meant |
+| Running, at 48 positions? | Only the fuel pump's plunger and its eccentric, 22 mm³, already listed above. The counterweights' bushings share up to 7 mm³, which is their round faces as meshes |
+| Taken apart, at 27 moments? | The contacts `explode.json` accepts, and the belt drawn over its pulley. The ignition leads rise in one piece, so the lower ones pass through the heads and magnetos; the exploded-view standard allows this for flexible lines on every engine |
+| Timing | Stroke 111.1 mm. The pistons and valves fire in the order 1-4-5-2-3-6, and both magnetos' leads leave their towers in that order |
+| Speeds against the crankshaft | Camshaft 0.5, magnetos 1.5, governor 0.896, vacuum drive 1.3, generator 1.91 |
+
+Not checked: the viewer on a phone beyond the owner's own look, and torque, wiring or oil flow, which the model does not claim.
 
 ## Colour
 

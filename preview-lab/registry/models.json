@@ -3889,12 +3889,12 @@
       "name": "Lycoming O-540-A1D5 Engine",
       "designation": "O-540-A1D5 · 250 HP Six-Cylinder, Standard Flange",
       "category": "Piston Engine",
-      "status": "Under Review",
+      "status": "Released",
       "evidenceTier": "reconstructed",
       "featured": false,
       "summary": "The Piper Comanche 250's engine: six standard-flange cylinders, 250 hp, a Hartzell B-4 governor, a belt-driven generator and an engine-driven fuel pump.",
       "engineeringScope": "Lycoming PC-115-1 (parts catalogue), 60297-10 (operator's manual), SI 1443T, SI-1098Q and FAA TCDS 1A15. Built on the O-540-A4E5's case, sump and crankshaft with the older cylinder flange, hold-down plates, tappets and drives.",
-      "disclaimer": "Under review. Many sizes are reconstructed from catalogue figures and photographs. The generator belt's length, its brackets, ignition lead lengths, magneto turn on its pad and main bearing walls are estimates; the starter is Lycoming's lightweight kind, not the Comanche's Delco-Remy; and the intercylinder baffles are not fitted. Not for airworthiness or maintenance certification.",
+      "disclaimer": "Released for teaching. Many sizes are reconstructed from catalogue figures and photographs. The generator belt's length, its brackets, ignition lead lengths, the paths of the oil drain tubes and primer lines, valve lift, magneto turn on its pad and main bearing walls are estimates, and the pushrods are about 19 mm shorter than the published length. The starter is Lycoming's lightweight kind, not the Comanche's Delco-Remy; the fuel pump's plunger stands still in the running view; and the intercylinder baffles are not fitted. Not for airworthiness or maintenance certification.",
       "sourcePath": "engines/lycoming_o540_a1d5/",
       "trackingIssues": [
         101,
@@ -3974,7 +3974,8 @@
           "sha256": "b1c3fcf6da7e3eb2af822d40e2951de4982269c99011b58bceb73ad9eeae0519",
           "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o540-a1d5-operating-internals-bafa40a.glb.gz",
           "publicAccess": true,
-          "note": "Baked from main bafa40a by the Preview Lab bake workflow: 1780 parts, clips operating-cycle, exploded, reassembly (reverse)."
+          "note": "Baked from main bafa40a by the Preview Lab bake workflow: 1780 parts, clips operating-cycle, exploded, reassembly (reverse).",
+          "driveId": "176ge3xX6FKMGY7PZsKVxwsS6hQpHLyKA"
         },
         {
           "revision": "rev-2026.12.30-bafa40a",
@@ -3984,7 +3985,8 @@
           "sha256": "974c3794d5cfc27f380da0657e69581d20ea9b4a5abcbc88ccf31f4c9ca62b18",
           "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o540-a1d5-operating-internals-bafa40a-contract.json",
           "publicAccess": true,
-          "note": "4212.animated-study/v1 contract hash-bound to the bafa40a GLB."
+          "note": "4212.animated-study/v1 contract hash-bound to the bafa40a GLB.",
+          "driveId": "1a5UPH3XDM3bVo6HbGyjO2qdnbZzyye1J"
         }
       ]
     }

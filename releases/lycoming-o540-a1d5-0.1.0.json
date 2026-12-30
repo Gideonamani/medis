@@ -1,0 +1,422 @@
+{
+  "schema": "lycoming.release/v1",
+  "id": "lycoming-o540-a1d5-0.1.0",
+  "title": "Lycoming O-540-A1D5, the Piper Comanche 250's engine",
+  "engine_id": "lycoming_o540_a1d5",
+  "source_commit": "bafa40af860c04adac31a1c4f09dda193a158979",
+  "toolchain": {
+    "python": "3.13.18",
+    "cad": "0.11.20",
+    "build123d": "0.13.0",
+    "cadquery-ocp-novtk": "8.0.1.1.0",
+    "lock": "requirements.lock at source_commit"
+  },
+  "optimizer": {
+    "file": "optimize_model.mjs",
+    "source_repository": "Gideonamani/4212PistonEngine",
+    "source_path": "scripts/optimize_model.mjs",
+    "source_commit": "cb7501a7a30eb95cb13d0df6f0958e2e15e6944a",
+    "sha256": "1b51145b2e1e262c62c67cf49bab6916fffedf03cf61d6cc70707667398ecc46",
+    "modified": false,
+    "why": "4212PistonEngine's viewer already loads this optimizer's output (EXT_meshopt_compression and KHR_mesh_quantization), and the optimizer proves its own result: lossless welding and sharing, bounded rounding error, and an exact round-trip. A second optimizer would need the same proof.",
+    "how_to_update": "Copy the new scripts/optimize_model.mjs from 4212PistonEngine unchanged, then update source_commit and sha256 here and run: python -m unittest scripts.test_export_web"
+  },
+  "budget": {
+    "schema": "lycoming.web-budget/v1",
+    "transfer_mib_max": 16,
+    "decoded_mib_max": 40,
+    "basis": "Starting points, not measurements. 4212PistonEngine's largest published model transfers 16.5 MiB (Merlin III, 17.28 MB gzip) and its operating cylinder 15.2 MiB; its release gate is a Samsung Galaxy A16 in Chrome. Tune these after the first physical-phone check.",
+    "transfer": "the gzip file a browser downloads",
+    "decoded": "the .glb after unpacking, which is what the browser parses and uploads to the GPU"
+  },
+  "assets": [
+    {
+      "name": "lycoming-o540-a1d5-operating-internals-bafa40a",
+      "role": "engine",
+      "engine_id": "lycoming_o540_a1d5",
+      "evidence": "reconstructed",
+      "note": "The file the Preview Lab publishes, with its clips. What is estimated is on its card and in engines/lycoming_o540_a1d5/research/04_the_complete_engine.md, with the release check.",
+      "source": {
+        "file": "lycoming-o540-a1d5-operating-internals-bafa40a.unopt.glb",
+        "built_by": "https://github.com/Gideonamani/medis/actions/runs/52692862265",
+        "note": "Built from source_commit by the bake workflow, which does not keep this file."
+      },
+      "web": {
+        "glb": {
+          "file": "lycoming-o540-a1d5-operating-internals-bafa40a.glb",
+          "bytes": 14511248,
+          "sha256": "f193377403716e5868dc9f1a6558496865bc1f33bb394c08809c50b31a026252",
+          "drive_id": null
+        },
+        "gzip": {
+          "file": "lycoming-o540-a1d5-operating-internals-bafa40a.glb.gz",
+          "bytes": 7558068,
+          "sha256": "b1c3fcf6da7e3eb2af822d40e2951de4982269c99011b58bceb73ad9eeae0519",
+          "drive_id": "176ge3xX6FKMGY7PZsKVxwsS6hQpHLyKA"
+        }
+      },
+      "optimizer": {
+        "roundTripExact": true,
+        "trianglesUnchanged": true,
+        "triangles": 2654021,
+        "evidence": "The bake run's log, beside these files' SHA-256. The bake stops when either is false or the positions move by more than 1e-5 of the model."
+      },
+      "budget": {
+        "passed": true,
+        "violations": []
+      },
+      "motion": {
+        "policy_sha256": "a89a5d6c8a69ece3b77f585ab986acac4e66b1999287981d196fa29621babb64",
+        "parts_with_meshes": 1780,
+        "requirements": {
+          "operating": {
+            "clip": "operating-cycle",
+            "present": true,
+            "duration_s": 8,
+            "parts_moved": 360,
+            "max_travel_mm": 135.382,
+            "max_turn_deg": 180,
+            "status": "met"
+          },
+          "exploded": {
+            "clip": "exploded",
+            "present": true,
+            "duration_s": 10.4,
+            "parts_moved": 1709,
+            "max_travel_mm": 1660.961,
+            "max_turn_deg": 0,
+            "status": "met"
+          },
+          "reassembly": {
+            "clip": "exploded",
+            "present": true,
+            "derived_from": "exploded",
+            "reverse": true,
+            "duration_s": 10.4,
+            "parts_moved": 1709,
+            "max_travel_mm": 1660.961,
+            "max_turn_deg": 0,
+            "status": "met"
+          }
+        },
+        "complete": true
+      },
+      "contract": {
+        "file": "lycoming-o540-a1d5-operating-internals-bafa40a-contract.json",
+        "drive_id": "1a5UPH3XDM3bVo6HbGyjO2qdnbZzyye1J",
+        "sha256": "974c3794d5cfc27f380da0657e69581d20ea9b4a5abcbc88ccf31f4c9ca62b18"
+      }
+    }
+  ],
+  "validation": {
+    "passed": true,
+    "run": "https://github.com/Gideonamani/medis/actions/runs/52691302779",
+    "checks": [
+      {
+        "name": "components-validate",
+        "outcome": "pass"
+      },
+      {
+        "name": "checkpoints",
+        "outcome": "pass"
+      },
+      {
+        "name": "spec-invariants",
+        "outcome": "pass"
+      },
+      {
+        "name": "unit-tests",
+        "outcome": "pass"
+      },
+      {
+        "name": "part-versions",
+        "outcome": "pass"
+      },
+      {
+        "name": "layers",
+        "outcome": "pass"
+      },
+      {
+        "name": "compile",
+        "outcome": "pass"
+      },
+      {
+        "name": "status-fresh",
+        "outcome": "pass"
+      },
+      {
+        "name": "build-oil-sump",
+        "outcome": "unaffected"
+      },
+      {
+        "name": "build-oil-pump-study",
+        "outcome": "unaffected"
+      },
+      {
+        "name": "geometry-cache",
+        "outcome": "pass"
+      },
+      {
+        "name": "cad-unit-tests",
+        "outcome": "pass"
+      },
+      {
+        "name": "cad-unit-tests-pa30",
+        "outcome": "pass"
+      },
+      {
+        "name": "motion-tests",
+        "outcome": "pass"
+      },
+      {
+        "name": "pa30-routes",
+        "outcome": "unaffected"
+      },
+      {
+        "name": "pa30-nacelle",
+        "outcome": "unaffected"
+      },
+      {
+        "name": "firewall-forward",
+        "outcome": "unaffected"
+      },
+      {
+        "name": "io320-plumbing",
+        "outcome": "unaffected"
+      },
+      {
+        "name": "c172p-propeller",
+        "outcome": "unaffected"
+      },
+      {
+        "name": "pa30-propeller",
+        "outcome": "unaffected"
+      },
+      {
+        "name": "d2j-castings",
+        "outcome": "pass"
+      },
+      {
+        "name": "d2j-accessories",
+        "outcome": "pass"
+      },
+      {
+        "name": "d2j-accessories-installed",
+        "outcome": "pass"
+      },
+      {
+        "name": "c172p-filler-mount",
+        "outcome": "pass"
+      },
+      {
+        "name": "d2j-ignition",
+        "outcome": "unaffected"
+      },
+      {
+        "name": "psh5bd-carburetor",
+        "outcome": "unaffected"
+      },
+      {
+        "name": "lw15472-fuel-pump",
+        "outcome": "unaffected"
+      },
+      {
+        "name": "slick-4250-4251",
+        "outcome": "unaffected"
+      },
+      {
+        "name": "slick-6351",
+        "outcome": "unaffected"
+      },
+      {
+        "name": "rem38e",
+        "outcome": "unaffected"
+      },
+      {
+        "name": "ma45",
+        "outcome": "unaffected"
+      },
+      {
+        "name": "erb8011-starter",
+        "outcome": "unaffected"
+      },
+      {
+        "name": "pcu5000-governor",
+        "outcome": "unaffected"
+      },
+      {
+        "name": "alx8521-alternator",
+        "outcome": "unaffected"
+      },
+      {
+        "name": "valvetrain-motion",
+        "outcome": "pass"
+      },
+      {
+        "name": "gear-train-motion",
+        "outcome": "pass"
+      },
+      {
+        "name": "h2ad-cranktrain",
+        "outcome": "unaffected"
+      },
+      {
+        "name": "h2ad-crankcase",
+        "outcome": "unaffected"
+      },
+      {
+        "name": "h2ad-cylinders",
+        "outcome": "unaffected"
+      },
+      {
+        "name": "h2ad-cylinders-running",
+        "outcome": "unaffected"
+      },
+      {
+        "name": "h2ad-oil-and-induction",
+        "outcome": "unaffected"
+      },
+      {
+        "name": "h2ad-electrical",
+        "outcome": "unaffected"
+      },
+      {
+        "name": "h2ad-full-assembly",
+        "outcome": "pass"
+      },
+      {
+        "name": "o540-case",
+        "outcome": "unaffected"
+      },
+      {
+        "name": "o540-sump",
+        "outcome": "unaffected"
+      },
+      {
+        "name": "o540-housing",
+        "outcome": "unaffected"
+      },
+      {
+        "name": "o540-gears",
+        "outcome": "unaffected"
+      },
+      {
+        "name": "o540-front",
+        "outcome": "unaffected"
+      },
+      {
+        "name": "o540-ignition",
+        "outcome": "unaffected"
+      },
+      {
+        "name": "o540-moving",
+        "outcome": "pass"
+      },
+      {
+        "name": "o540-a1d5-moving",
+        "outcome": "pass"
+      },
+      {
+        "name": "d2j-lower-leads",
+        "outcome": "unaffected"
+      },
+      {
+        "name": "d2j-sump-interface",
+        "outcome": "unaffected"
+      },
+      {
+        "name": "io320-full-assembly",
+        "outcome": "unaffected"
+      },
+      {
+        "name": "d2j-full-assembly",
+        "outcome": "unaffected"
+      },
+      {
+        "name": "e2d-full-assembly",
+        "outcome": "unaffected"
+      },
+      {
+        "name": "d2g-full-assembly",
+        "outcome": "unaffected"
+      },
+      {
+        "name": "e2h-full-assembly",
+        "outcome": "unaffected"
+      },
+      {
+        "name": "a4m-full-assembly",
+        "outcome": "unaffected"
+      },
+      {
+        "name": "a4e5-full-assembly",
+        "outcome": "pass"
+      },
+      {
+        "name": "a1d5-full-assembly",
+        "outcome": "pass"
+      },
+      {
+        "name": "harness-audit-d2j",
+        "outcome": "unaffected"
+      },
+      {
+        "name": "harness-audit-e2d",
+        "outcome": "pass"
+      },
+      {
+        "name": "harness-audit-io320",
+        "outcome": "unaffected"
+      },
+      {
+        "name": "c172p-part2-plumbing-exhaust",
+        "outcome": "unaffected"
+      },
+      {
+        "name": "c172p-engine-accessories",
+        "outcome": "unaffected"
+      },
+      {
+        "name": "c172p-part-roles",
+        "outcome": "pass"
+      },
+      {
+        "name": "pa30-part-roles",
+        "outcome": "pass"
+      },
+      {
+        "name": "c172p-cowl-shape",
+        "outcome": "unaffected"
+      },
+      {
+        "name": "c172p-livery",
+        "outcome": "pass"
+      },
+      {
+        "name": "web-export-smoke",
+        "outcome": "unaffected"
+      },
+      {
+        "name": "motion-inspector",
+        "outcome": "unaffected"
+      },
+      {
+        "name": "tappet-pushrod-fit",
+        "outcome": "unaffected"
+      },
+      {
+        "name": "build-cylinder-assembly",
+        "outcome": "unaffected"
+      },
+      {
+        "name": "build-accessory-housing",
+        "outcome": "unaffected"
+      },
+      {
+        "name": "change-report",
+        "outcome": "unaffected"
+      }
+    ]
+  },
+  "release_allowed": true
+}

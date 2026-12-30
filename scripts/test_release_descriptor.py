@@ -542,6 +542,19 @@ class CommittedDescriptors(unittest.TestCase):
                 d = json.loads(path.read_text(encoding="utf-8"))
                 self.assertEqual(rd.validate(d, rd.export_web.load_budget()), [])
 
+    def test_a_card_says_released_only_with_an_allowed_record_of_its_files(self):
+        # A later bake moves the card on and keeps its status, so the record may be of a file the card has archived.
+        allowed = {asset["web"]["gzip"]["sha256"]
+                   for path in (rd.ROOT / "releases").glob("*.json")
+                   for d in [json.loads(path.read_text(encoding="utf-8"))] if d.get("release_allowed") is True
+                   for asset in d["assets"]}
+        registry = json.loads((rd.ROOT / "preview-lab" / "registry" / "models.json").read_text(encoding="utf-8"))
+        for model in registry["models"]:
+            if model["status"] == "Released":
+                with self.subTest(model=model["id"]):
+                    files = {model["asset"]["sha256"], *(a.get("sha256") for a in model.get("archives", []))}
+                    self.assertTrue(files & allowed, "no record in releases/ allows any file of this model")
+
 
 class RecordDrive(unittest.TestCase):
     def test_ids_are_recorded_and_release_stays_unallowed(self):
