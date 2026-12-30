@@ -43,7 +43,11 @@ def closeup_specs() -> list[tuple[str, str, dict, list[str] | None]]:
         "Mount__J3049_35_Rubber_Aft_upper_left",
         "Mount__Y6769_1S_Spacer_upper_left",
         "Mount__AN7_27_Shock_Bolt_upper_left",
-        "Mount__AN310_7_Nut_Washers_upper_left",
+        "Mount__AN960_716_Washer_1_upper_left",
+        "Mount__AN960_716_Washer_2_upper_left",
+        "Mount__AN960_716_Washer_3_upper_left",
+        "Mount__AN310_7_Castle_Nut_upper_left",
+        "Mount__AN380_3_3_Cotter_Pin_upper_left",
         "Crankcase__12A19770_Engine_Mount_Bracket_Upper_Left",
     ]
 

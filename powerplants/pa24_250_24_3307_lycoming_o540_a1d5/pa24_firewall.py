@@ -226,57 +226,86 @@ def pa24_firewall_components(placement: H.AirframePlacement = H.TRIAL_PLACEMENT)
 
     # 6. Four structural corner engine-mount attachment fittings (Fig. 5D-30/31) + top-center 5th doubler
     pad_w = FW["fitting_pad_w"].value
-    protrusion = FW["fitting_protrusion"].value
-    foot_slv_len = EM["foot_sleeve_len"].value
+    u_prot = FW["upper_fitting_protrusion"].value
+    l_prot = FW["lower_fitting_protrusion"].value
+    c_prot = FW["center_fitting_protrusion"].value
+    u_slv_len = EM["upper_foot_sleeve_len"].value
+    l_slv_len = EM["lower_foot_sleeve_len"].value
     c_slv_len = EM["center_sleeve_len"].value
 
+    c_bolt_head_af = FW["corner_bolt_head_af"].value
+    c_bolt_head_h = FW["corner_bolt_head_h"].value
+    c_nut_af = FW["corner_nut_af"].value
+    c_nut_h = FW["corner_nut_h"].value
+
     corner_specs = (
-        ("upper_left", "20493_00_Upper_Mount_Fitting_LH", "AN6_24A_Mount_Bolt_Upper_LH"),
-        ("upper_right", "20493_01_Upper_Mount_Fitting_RH", "AN6_24A_Mount_Bolt_Upper_RH"),
-        ("lower_left", "20503_00_Lower_Mount_Fitting_LH", "AN6_22A_Mount_Bolt_Lower_LH"),
-        ("lower_right", "20503_01_Lower_Mount_Fitting_RH", "AN6_22A_Mount_Bolt_Lower_RH"),
+        ("upper_left", "20493_00_Upper_Mount_Fitting_LH", "AN6_24A_Mount_Bolt_Upper_LH", u_prot, u_slv_len, FW["upper_corner_bolt_len"].value),
+        ("upper_right", "20493_01_Upper_Mount_Fitting_RH", "AN6_24A_Mount_Bolt_Upper_RH", u_prot, u_slv_len, FW["upper_corner_bolt_len"].value),
+        ("lower_left", "20503_00_Lower_Mount_Fitting_LH", "AN6_22A_Mount_Bolt_Lower_LH", l_prot, l_slv_len, FW["lower_corner_bolt_len"].value),
+        ("lower_right", "20503_01_Lower_Mount_Fitting_RH", "AN6_22A_Mount_Bolt_Lower_RH", l_prot, l_slv_len, FW["lower_corner_bolt_len"].value),
     )
-    inside_prism = bd.extrude(inside_flange, amount=protrusion + step_d + 4.0, dir=H.X_AXIS).moved(
+    max_prot = max(u_prot, l_prot)
+    inside_prism = bd.extrude(inside_flange, amount=max_prot + step_d + 4.0, dir=H.X_AXIS).moved(
         bd.Location((-step_d - 2.0, 0.0, 0.0))
     )
-    for key, fit_label, bolt_label in corner_specs:
+    for key, fit_label, bolt_label, prot, slv_len, bolt_len in corner_specs:
         _, py, pz = feet[key]
         x_back = -step_d + 0.1
         # Structural fitting block seated cleanly on the forward face of the lower firewall panel inside perimeter flange
         z_hi = min(pz + 0.5 * pad_w, z_split - sheet_t - 0.2)
-        fit_box = _box_local(x_back, protrusion, py - 0.5 * pad_w, py + 0.5 * pad_w, pz - 0.5 * pad_w, z_hi)
+        fit_box = _box_local(x_back, prot, py - 0.5 * pad_w, py + 0.5 * pad_w, pz - 0.5 * pad_w, z_hi)
         fit_trimmed = single_solid(fit_box.intersect(inside_prism), fit_label)
-        fit_bored = fit_trimmed.cut(C.cyl_x(x_back - 2.0, protrusion + 2.0, bolt_d + 0.45, py, pz))
+        fit_bored = fit_trimmed.cut(C.cyl_x(x_back - 2.0, prot + 2.0, bolt_d + 0.45, py, pz))
         add(fit_bored, fit_label, FIREWALL_FITTING)
 
-        # AN6 bolt passing forward from aft cabin face (-step_d - sheet_t) through fitting and mount attach sleeve
-        head_h = 6.0
-        x_head_aft = -step_d - sheet_t - head_h - 0.15
-        x_tip = protrusion + foot_slv_len + 10.5
-        bolt = _bolt_with_head(x_head_aft, x_tip, bolt_d, 14.3, head_h, py, pz)
+        # Documented AN6-24A (upper) / AN6-22A (lower) bolt built to exact spec under-head length
+        x_under_head = -step_d - sheet_t - 0.10
+        x_head_aft = x_under_head - c_bolt_head_h
+        x_tip = x_under_head + bolt_len
+        bolt = _bolt_with_head(x_head_aft, x_tip, bolt_d, c_bolt_head_af, c_bolt_head_h, py, pz)
         add(bolt, bolt_label, Palette.FASTENER_CADMIUM)
 
         # AN365-624 self-locking nut seated cleanly on forward face of engine-mount attach sleeve
-        nut_x0 = protrusion + foot_slv_len + 0.35
-        nut = C.locate(hex_head(14.3, 7.6, chamfer_top=0.5), bd.Vector(nut_x0, py, pz), bd.Vector(*H.X_AXIS))
-        nut = nut.cut(C.cyl_x(nut_x0 - 1.0, nut_x0 + 9.0, bolt_d + 0.25, py, pz))
+        nut_x0 = prot + 0.15 + slv_len + 0.15
+        nut = C.locate(hex_head(c_nut_af, c_nut_h, chamfer_top=0.5), bd.Vector(nut_x0, py, pz), bd.Vector(*H.X_AXIS))
+        nut = nut.cut(C.cyl_x(nut_x0 - 1.0, nut_x0 + c_nut_h + 2.0, bolt_d + 0.25, py, pz))
         add(nut, f"AN365_624_Mount_Nut_{key}", Palette.FASTENER_CADMIUM)
 
-    # Top-center 5th mount attachment doubler pad & AN4-22A bolt (Fig. 24A-11/12)
+    # Top-center 5th mount attachment bracket/doubler, AN4-22A bolt, AN960-416 & AN960-416L washers, AN365-428 nut (Fig. 24A-11/5/6/7)
     _, cy, cz = feet["upper_center"]
-    c_pad = _box_local(0.05, protrusion, cy - 22.0, cy + 22.0, cz - 22.0, cz + 22.0)
-    c_pad = c_pad.cut(C.cyl_x(-2.0, protrusion + 2.0, c_bolt_d + 0.45, cy, cz))
+    c_pad = _box_local(0.05, c_prot, cy - 22.0, cy + 22.0, cz - 22.0, cz + 22.0)
+    c_pad = c_pad.cut(C.cyl_x(-2.0, c_prot + 2.0, c_bolt_d + 0.45, cy, cz))
     add(c_pad, "23066_Center_Mount_Doubler", FIREWALL_FITTING)
 
-    c_head_h = 4.5
-    cx_head_aft = -sheet_t - c_head_h - 0.15
-    cx_tip = protrusion + c_slv_len + 8.0
-    c_bolt = _bolt_with_head(cx_head_aft, cx_tip, c_bolt_d, 11.1, c_head_h, cy, cz)
+    cb_head_af = FW["center_bolt_head_af"].value
+    cb_head_h = FW["center_bolt_head_h"].value
+    cb_len = FW["center_bolt_len"].value
+    cx_under_head = -sheet_t - 0.10
+    cx_head_aft = cx_under_head - cb_head_h
+    cx_tip = cx_under_head + cb_len
+    c_bolt = _bolt_with_head(cx_head_aft, cx_tip, c_bolt_d, cb_head_af, cb_head_h, cy, cz)
     add(c_bolt, "AN4_22A_Mount_Bolt_Upper_Center", Palette.FASTENER_CADMIUM)
 
-    c_nut_x0 = protrusion + c_slv_len + 0.35
-    c_nut = C.locate(hex_head(11.1, 5.5, chamfer_top=0.4), bd.Vector(c_nut_x0, cy, cz), bd.Vector(*H.X_AXIS))
-    c_nut = c_nut.cut(C.cyl_x(c_nut_x0 - 1.0, c_nut_x0 + 7.0, c_bolt_d + 0.25, cy, cz))
+    cw_od = FW["center_washer_od"].value
+    cw_std_t = FW["center_washer_std_t"].value
+    cw_lgt_t = FW["center_washer_light_t"].value
+    cw1_x0 = c_prot + 0.15 + c_slv_len + 0.10
+    cw1 = C.cyl_x(cw1_x0, cw1_x0 + cw_std_t, cw_od, cy, cz).cut(
+        C.cyl_x(cw1_x0 - 1.0, cw1_x0 + cw_std_t + 1.0, c_bolt_d + 0.35, cy, cz)
+    )
+    add(cw1, "AN960_416_Mount_Washer_Upper_Center", Palette.FASTENER_CADMIUM)
+
+    cw2_x0 = cw1_x0 + cw_std_t + 0.05
+    cw2 = C.cyl_x(cw2_x0, cw2_x0 + cw_lgt_t, cw_od, cy, cz).cut(
+        C.cyl_x(cw2_x0 - 1.0, cw2_x0 + cw_lgt_t + 1.0, c_bolt_d + 0.35, cy, cz)
+    )
+    add(cw2, "AN960_416L_Mount_Washer_Upper_Center", Palette.FASTENER_CADMIUM)
+
+    cn_af = FW["center_nut_af"].value
+    cn_h = FW["center_nut_h"].value
+    c_nut_x0 = cw2_x0 + cw_lgt_t + 0.05
+    c_nut = C.locate(hex_head(cn_af, cn_h, chamfer_top=0.4), bd.Vector(c_nut_x0, cy, cz), bd.Vector(*H.X_AXIS))
+    c_nut = c_nut.cut(C.cyl_x(c_nut_x0 - 1.0, c_nut_x0 + cn_h + 2.0, c_bolt_d + 0.25, cy, cz))
     add(c_nut, "AN365_428_Mount_Nut_Upper_Center", Palette.FASTENER_CADMIUM)
 
     return parts

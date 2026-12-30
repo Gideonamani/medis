@@ -135,9 +135,10 @@ PA24_FIREWALL: dict[str, Claim] = {
     ),
     "step_aft_depth": mm_claim(
         "step_aft_depth",
-        20.0,
+        14.0,
         REC,
-        f"{_LOOSE_PH} photos 7-9 & {_INST_PH} photo 8: recessed lower panel step aft of forward crossbeam / perimeter flange plane",
+        f"{_LOOSE_PH} photos 7-9 & {_INST_PH} photo 8: recessed lower panel step aft of nominal FS 49 plane, "
+        "reconciled with documented AN6-24A / AN6-22A grip closure across fittings and mount sleeves",
     ),
     "flange_depth": mm_claim(
         "flange_depth",
@@ -229,11 +230,23 @@ PA24_FIREWALL: dict[str, Claim] = {
         REC,
         f"{_IPC5D} items 30/31 (20493-00/-01, 20503-00/-01) & {_LOOSE_PH} photo 7: corner mount attach fitting flange width",
     ),
-    "fitting_protrusion": mm_claim(
-        "fitting_protrusion",
-        16.0,
+    "upper_fitting_protrusion": mm_claim(
+        "upper_fitting_protrusion",
+        11.0,
         REC,
-        f"{_IPC5D} items 30/31 & {_LOOSE_PH} photo 7: forward pad face stand-off ahead of nominal FS 49 plane",
+        f"{_IPC5D} item 30 (20493-00/-01) & {_IPC24A} item 10 (AN6-24A grip closure): forward pad stand-off ahead of nominal FS 49 plane",
+    ),
+    "lower_fitting_protrusion": mm_claim(
+        "lower_fitting_protrusion",
+        6.65,
+        REC,
+        f"{_IPC5D} item 31 (20503-00/-01) & {_IPC24A} item 2 (AN6-22A grip closure): forward pad stand-off ahead of nominal FS 49 plane",
+    ),
+    "center_fitting_protrusion": mm_claim(
+        "center_fitting_protrusion",
+        18.0,
+        REC,
+        f"{_IPC24A} item 11 (AN4-22A grip closure) & {_LOOSE_PH} photo 7: top-center 5th mount bracket stand-off ahead of FS 49",
     ),
     "corner_bolt_dia": in_claim(
         "corner_bolt_dia",
@@ -241,23 +254,95 @@ PA24_FIREWALL: dict[str, Claim] = {
         D,
         f"{_IPC24A} items 2 (AN6-22A, qty 2) & 10 (AN6-24A, qty 2): 3/8-24 engine mount firewall corner bolts",
     ),
-    "corner_bolt_len": in_claim(
-        "corner_bolt_len",
-        2.375,
+    "upper_corner_bolt_len": in_claim(
+        "upper_corner_bolt_len",
+        2.59375,
         D,
-        f"{_IPC24A} item 10 (AN6-24A, 2-17/32 in) & item 2 (AN6-22A, 2-9/32 in): nominal 2-3/8 in firewall corner bolt length",
+        f"{_IPC24A} item 10 (AN6-24A, qty 2) & AN6/NASM6 standard: 2-19/32 in (65.881 mm) nominal under-head length (1-15/16 in grip)",
+    ),
+    "lower_corner_bolt_len": in_claim(
+        "lower_corner_bolt_len",
+        2.34375,
+        D,
+        f"{_IPC24A} item 2 (AN6-22A, qty 2) & AN6/NASM6 standard: 2-11/32 in (59.531 mm) nominal under-head length (1-11/16 in grip)",
+    ),
+    "corner_bolt_head_af": in_claim(
+        "corner_bolt_head_af",
+        0.5625,
+        D,
+        f"{_IPC24A} items 2/10 & AN6/NASM6 standard: 9/16 in hex head across flats",
+    ),
+    "corner_bolt_head_h": in_claim(
+        "corner_bolt_head_h",
+        0.234375,
+        D,
+        f"{_IPC24A} items 2/10 & AN6/NASM6 standard: 15/64 in hex head height",
+    ),
+    "corner_nut_af": in_claim(
+        "corner_nut_af",
+        0.5625,
+        D,
+        f"{_IPC24A} item 3 (AN365-624, qty 4) & MS20365/MS21044N6 standard: 9/16 in across flats",
+    ),
+    "corner_nut_h": in_claim(
+        "corner_nut_h",
+        0.453,
+        D,
+        f"{_IPC24A} item 3 (AN365-624, qty 4) & MS20365 standard: 0.453 in self-locking nut height",
     ),
     "center_bolt_dia": in_claim(
         "center_bolt_dia",
         0.250,
         D,
-        f"{_IPC24A} item 11 (AN4-22A, qty 1, 24-2299 and up): 1/4-28 top-center engine mount bolt",
+        f"{_IPC24A} item 11 (AN4-22A, Piper 400 015, qty 1, 24-2299 and up; note IPC col alignment with Code C AN4-21A): 1/4-28 top-center mount bolt",
     ),
     "center_bolt_len": in_claim(
         "center_bolt_len",
-        2.250,
+        2.28125,
         D,
-        f"{_IPC24A} item 11 (AN4-22A, 2-9/32 in nominal under-head length)",
+        f"{_IPC24A} item 11 (AN4-22A) & AN4/NASM4 standard: 2-9/32 in (57.944 mm) nominal under-head length (1-13/16 in grip)",
+    ),
+    "center_bolt_head_af": in_claim(
+        "center_bolt_head_af",
+        0.4375,
+        D,
+        f"{_IPC24A} item 11 & AN4/NASM4 standard: 7/16 in hex head across flats",
+    ),
+    "center_bolt_head_h": in_claim(
+        "center_bolt_head_h",
+        0.15625,
+        D,
+        f"{_IPC24A} item 11 & AN4/NASM4 standard: 5/32 in hex head height",
+    ),
+    "center_washer_od": in_claim(
+        "center_washer_od",
+        0.500,
+        D,
+        f"{_IPC24A} items 5 (AN960-416) & 6 (AN960-416L) & AN960 standard: 1/2 in flat washer OD",
+    ),
+    "center_washer_std_t": in_claim(
+        "center_washer_std_t",
+        0.063,
+        D,
+        f"{_IPC24A} item 5 (AN960-416) & AN960 standard: 0.063 in regular washer thickness",
+    ),
+    "center_washer_light_t": in_claim(
+        "center_washer_light_t",
+        0.032,
+        D,
+        f"{_IPC24A} item 6 (AN960-416L) & AN960 standard: 0.032 in light washer thickness",
+    ),
+    "center_nut_af": in_claim(
+        "center_nut_af",
+        0.4375,
+        D,
+        f"{_IPC24A} item 7 (AN365-428 / IPC print AN365-416L, Piper 404 888): 7/16 in across flats",
+    ),
+    "center_nut_h": in_claim(
+        "center_nut_h",
+        0.312,
+        D,
+        f"{_IPC24A} item 7 (AN365-428 / MS20365-428): 0.312 in self-locking nut height",
     ),
     "upper_opening_y": mm_claim(
         "upper_opening_y",
@@ -377,11 +462,17 @@ PA24_ENGINE_MOUNT: dict[str, Claim] = {
         REC,
         f"{_AWI} & {_INST_PH} photo 6: welded firewall corner attach sleeves for AN6 bolts",
     ),
-    "foot_sleeve_len": mm_claim(
-        "foot_sleeve_len",
-        26.0,
+    "upper_foot_sleeve_len": mm_claim(
+        "upper_foot_sleeve_len",
+        24.0,
         REC,
-        f"{_IPC24A} items 2/10 (AN6-22A/AN6-24A grip) & {_AWI}: corner attach sleeve axial length forward of fitting pad",
+        f"{_IPC24A} item 10 (AN6-24A 2-19/32 in UHL / 1-15/16 in grip closure) & {_AWI}: upper corner attach sleeve length forward of 20493-00/-01 pad",
+    ),
+    "lower_foot_sleeve_len": mm_claim(
+        "lower_foot_sleeve_len",
+        22.0,
+        REC,
+        f"{_IPC24A} item 2 (AN6-22A 2-11/32 in UHL / 1-11/16 in grip closure) & {_AWI}: lower corner attach sleeve length forward of 20503-00/-01 pad",
     ),
     "center_sleeve_od": mm_claim(
         "center_sleeve_od",
@@ -391,9 +482,9 @@ PA24_ENGINE_MOUNT: dict[str, Claim] = {
     ),
     "center_sleeve_len": mm_claim(
         "center_sleeve_len",
-        22.0,
+        25.0,
         REC,
-        f"{_IPC24A} item 11 (AN4-22A) & {_AWI}: top-center V-brace attach sleeve length",
+        f"{_IPC24A} item 11 (AN4-22A 2-9/32 in UHL / 1-13/16 in grip closure) & {_AWI}: top-center V-brace attach sleeve length",
     ),
     "trunnion_x_local": mm_claim(
         "trunnion_x_local",
@@ -557,9 +648,9 @@ PA24_SHOCK_MOUNTS: dict[str, Claim] = {
     ),
     "bolt_len": in_claim(
         "bolt_len",
-        2.875,
+        2.96875,
         D,
-        f"{_IPC24A} item 14 (AN7-27): 2-7/8 in nominal under-head length",
+        f"{_IPC24A} item 14 (AN7-27) & AN7/NASM7 standard: 2-31/32 in (75.406 mm) nominal under-head length (2-5/16 in grip)",
     ),
     "bolt_head_af": in_claim(
         "bolt_head_af",
@@ -579,11 +670,17 @@ PA24_SHOCK_MOUNTS: dict[str, Claim] = {
         D,
         f"{_IPC24A} item 15 (AN960-716, qty 12 = 3 per mount): 7/16 in flat washer OD",
     ),
+    "washer_id": in_claim(
+        "washer_id",
+        0.453,
+        D,
+        f"{_IPC24A} item 15 (AN960-716 standard 0.453 in ID)",
+    ),
     "washer_t": in_claim(
         "washer_t",
         0.063,
         D,
-        f"{_IPC24A} item 15 (AN960-716 standard 0.063 in thickness; 3 washers = 4.80 mm stack)",
+        f"{_IPC24A} item 15 (AN960-716 standard 0.063 in thickness; 3 separate washers per mount)",
     ),
     "nut_af": in_claim(
         "nut_af",
@@ -593,9 +690,33 @@ PA24_SHOCK_MOUNTS: dict[str, Claim] = {
     ),
     "nut_h": in_claim(
         "nut_h",
-        0.406,
+        0.453,
         D,
-        f"{_IPC24A} item 16 (AN310-7, qty 4): 7/16-20 castle nut height",
+        f"{_IPC24A} item 16 (AN310-7, qty 4) & AN310 standard: 0.453 in (11.506 mm) total castle nut height",
+    ),
+    "nut_slot_w": in_claim(
+        "nut_slot_w",
+        0.125,
+        D,
+        f"{_IPC24A} item 16 (AN310-7) & AN310 standard: 1/8 in (3.175 mm) castellation slot width",
+    ),
+    "nut_slot_depth": in_claim(
+        "nut_slot_depth",
+        0.156,
+        D,
+        f"{_IPC24A} item 16 (AN310-7) & AN310 standard: 5/32 in (3.962 mm) castellation slot depth",
+    ),
+    "cotter_pin_dia": in_claim(
+        "cotter_pin_dia",
+        0.09375,
+        D,
+        f"{_IPC24A} item 17 (AN380-3-3 / MS24665-283, Piper 424 059, qty 4): 3/32 in (2.381 mm) nominal cotter pin diameter",
+    ),
+    "cotter_pin_len": in_claim(
+        "cotter_pin_len",
+        0.750,
+        D,
+        f"{_IPC24A} item 17 (AN380-3-3 / MS24665-283, Piper 424 059, qty 4): 3/4 in (19.05 mm) nominal cotter pin length",
     ),
 }
 

@@ -7,8 +7,8 @@ compared with earlier mounts in `PA-24-250_Installation_Reference_Photos_2026-12
     coaxial with the O-540-A1D5's four mount bracket eyes (`case.PADS` upper, `oil_sump.PADS` lower)
     at the 1,120 mm trial placement — built rigid in airframe-local coordinates so the mount does
     not stretch during engine perturbation tests
-  - Front rectangular box frame (top cross-tube, left/right side tubes, bottom cross-tube with
-    central welded nose-gear retract/steering boss)
+  - Front rectangular box frame (top cross-tube, left/right side tubes, bottom cross-tube on the
+    lower socket-to-trunnion stubs with central welded nose-gear retract/steering boss)
   - Top-center V-brace converging to the 5th firewall attach sleeve (`AN4-22A`, Fig. 24A-11)
   - Four outer longitudinal struts from upper and lower rings to the upper firewall corner sleeves
     (`20493-00/-01`)
@@ -17,21 +17,30 @@ compared with earlier mounts in `PA-24-250_Installation_Reference_Photos_2026-12
         lower engine rings
       * Lower outer A-frame legs to the lower firewall corner sleeves (`20503-00/-01`)
       * Aft-inboard legs to paired shouldered nose-gear drag-link clevis lugs (`20803-00`,
-        Fig. 24A-1a) framing the firewall nose-wheel well opening
+        Fig. 24A-1a) framing the firewall nose-wheel well opening (both transverse 12.7 mm pivot
+        bores and 20.0 mm inner fork slots re-cut cleanly after complete truss fusion)
       * Starboard lower flat two-hole mounting strap (`AWI_21497-38.jpg`)
   - Four complete Parker LORD `J-3804-20` (Piper `475 122`, Fig. 24A-13 & SM Fig. 7A-7 Sketch A)
-    shock mount assemblies, each built as separate valid labelled solids:
+    shock mount assemblies, each built in airframe-local coordinates as separate valid labelled
+    solids and carried through `pa24_housing_datums.airframe_placement()` alongside the truss:
       * Forward `J-3049-35` bonded elastomer half
       * Aft `J-3049-35` bonded elastomer half
       * Internal `Y-6769-1-S` steel spacer sleeve
-      * `AN7-27` through-bolt
-      * Forward `AN960-716` washer stack & `AN310-7` castle nut
+      * Drilled `AN7-27` through-bolt (exact 2-31/32 in under-head length)
+      * Three separate forward `AN960-716` flat washers (Fig. 24A-15, qty 12 total)
+      * Separate castellated `AN310-7` castle nut (Fig. 24A-16, 6 radial slots)
+      * Separate `AN380-3-3` split cotter pin (Fig. 24A-17)
 
-The mount truss is built in airframe-local coordinates and carried into world coordinates through
-`pa24_housing_datums.airframe_placement()`.
+Both the mount truss and the four shock-mount assemblies are built in airframe-local coordinates
+and carried into world coordinates through `pa24_housing_datums.airframe_placement()`, so changing
+placement moves the entire airframe-side installation rigidly together. The separate seven-case
+rigid-mount sensitivity experiment holds the airframe fixed (shock mounts excluded) and moves the
+engine via `engine_trial_pose_location()`.
 """
 
 from __future__ import annotations
+
+import math
 
 import build123d as bd
 from cad import model
@@ -79,19 +88,19 @@ def _tube(p0: bd.Vector, p1: bd.Vector, od: float) -> bd.Solid:
     return C.cyl_along(p0, p1, od)
 
 
-def _clevis_lug(center: bd.Vector, od: float, bore_id: float, cheek_t: float, gap: float) -> bd.Solid:
-    """Paired vertical steel clevis cheeks with a transverse horizontal pivot bushing along Y."""
+def _clevis_lug_blank(center: bd.Vector, od: float, cheek_t: float, gap: float) -> bd.Solid:
+    """Paired vertical steel clevis cheeks united by an upper bridge clear of the pivot bore & fork slot."""
     half_span = 0.5 * gap + cheek_t
     y_dir = bd.Vector(*H.Y_AXIS)
     left_ear = C.cyl_along(center + y_dir * (0.5 * gap), center + y_dir * half_span, od)
     right_ear = C.cyl_along(center - y_dir * half_span, center - y_dir * (0.5 * gap), od)
-    # Small top bridge uniting both cheeks so tubes weld cleanly into one fork block
-    bridge = bd.Solid.make_box(od * 0.72, 2.0 * half_span, 0.45 * od).moved(
-        bd.Location((center.X - 0.36 * od, center.Y - half_span, center.Z + 0.15 * od))
+    # Upper bridge sits cleanly above the 12.7 mm bore (R=6.35) and fork slot (top at +0.34*od)
+    bridge_z0 = center.Z + 0.35 * od
+    bridge_h = 0.35 * od
+    bridge = bd.Solid.make_box(od * 0.78, 2.0 * half_span, bridge_h).moved(
+        bd.Location((center.X - 0.39 * od, center.Y - half_span, bridge_z0))
     )
-    fork = left_ear.fuse(right_ear).fuse(bridge)
-    bore = C.cyl_along(center - y_dir * (half_span + 4.0), center + y_dir * (half_span + 4.0), bore_id)
-    return single_solid(fork.cut(bore), "drag link clevis")
+    return single_solid(left_ear.fuse(right_ear).fuse(bridge), "drag link clevis blank")
 
 
 def _rubber_half(
@@ -125,12 +134,58 @@ def _rubber_half(
     return single_solid(raw.cut(bore), "J-3049-35 rubber half")
 
 
+def _castle_nut_local(af: float, total_h: float, bore_d: float, slot_w: float, slot_depth: float) -> bd.Solid:
+    """AN310-7 castellated nut centered on local +Z from z = 0 to total_h with 6 radial slots."""
+    hex_h = total_h - slot_depth
+    base_hex = hex_head(af, hex_h, chamfer_top=0.0)
+    turret_od = af * 0.94
+    turret = bd.Solid.make_cylinder(0.5 * turret_od, slot_depth + 0.5).moved(bd.Location((0.0, 0.0, hex_h - 0.5)))  # xyz-ok: local nut axis Z
+    body = base_hex.fuse(turret)
+    # Bore clean through the center
+    bore = bd.Solid.make_cylinder(0.5 * bore_d, total_h + 4.0).moved(bd.Location((0.0, 0.0, -2.0)))  # xyz-ok: local nut axis Z
+    body = body.cut(bore)
+    # Cut 3 diametral slots at 0, 60, 120 deg to create 6 radial AN310 castellation slots
+    slot_len = af * 1.4
+    for k in range(3):
+        ang = 60.0 * k
+        slot = bd.Solid.make_box(slot_len, slot_w, slot_depth + 1.5).moved(
+            bd.Location((-0.5 * slot_len, -0.5 * slot_w, hex_h))
+        )
+        slot = slot.rotate(bd.Axis.Z, ang)
+        body = body.cut(slot)
+    return single_solid(body, "AN310-7 castle nut")
+
+
+def _cotter_pin_local(dia: float, length: float) -> bd.Solid:
+    """AN380-3-3 split cotter pin aligned along local X (matching the 0-deg castellation slot)."""
+    half_l = 0.5 * length
+    x_dir = bd.Vector(*H.X_AXIS)
+    z_dir = bd.Vector(*H.Z_AXIS)
+    # Main cylindrical body passing through bolt hole & castle nut slots
+    stem = C.cyl_along(x_dir * (-half_l), x_dir * half_l, dia)
+    # Circular retention eye at -X end (outside turret radius)
+    eye_center = x_dir * (-half_l - 0.65 * dia)
+    eye_outer = C.cyl_along(eye_center - z_dir * (0.5 * dia), eye_center + z_dir * (0.5 * dia), 2.1 * dia)
+    eye_hole = C.cyl_along(eye_center - z_dir * (dia), eye_center + z_dir * (dia), 0.75 * dia)
+    eye = single_solid(eye_outer.cut(eye_hole), "cotter eye")
+    # Split slightly splayed retention legs at +X end (outside turret radius)
+    leg_len = 3.2
+    leg_a_dir = bd.Vector(math.cos(math.radians(32.0)), math.sin(math.radians(32.0)), 0.0)  # xyz-ok: local pin splay dir
+    leg_b_dir = bd.Vector(math.cos(math.radians(-32.0)), math.sin(math.radians(-32.0)), 0.0)  # xyz-ok: local pin splay dir
+    tip = x_dir * (half_l - 0.4)
+    leg_a = C.cyl_along(tip, tip + leg_a_dir * leg_len, 0.72 * dia)
+    leg_b = C.cyl_along(tip, tip + leg_b_dir * leg_len, 0.72 * dia)
+    return single_solid(stem.fuse(eye).fuse(leg_a).fuse(leg_b), "AN380-3-3 cotter pin")
+
+
 @memo
 def pa24_mount_truss_local() -> bd.Solid:
     """Build the rigid Piper 21497-38 welded steel engine mount truss in airframe-local coordinates.
 
     Sized for the 1,120 mm trial placement (`TRIAL_PLACEMENT`) so moving the engine in the
-    sensitivity study never stretches or distorts the mount.
+    sensitivity study never stretches or distorts the mount. Every functional bore (4 engine-mount
+    ring holes, 5 firewall attach sleeves, 2 nose-gear trunnions, and 2 nose-gear drag-link clevis
+    bores + fork slots) is re-cut AFTER complete truss fusion.
     """
     eyes = H.engine_mount_eyes()
     fw_feet = {k: bd.Vector(*v) for k, v in H.firewall_mount_feet_local().items()}
@@ -145,9 +200,12 @@ def pa24_mount_truss_local() -> bd.Solid:
     brace_od = EM["brace_tube_od"].value
     v_od = EM["v_brace_tube_od"].value
 
-    protrusion = FW["fitting_protrusion"].value
+    u_prot = FW["upper_fitting_protrusion"].value
+    l_prot = FW["lower_fitting_protrusion"].value
+    c_prot = FW["center_fitting_protrusion"].value
     foot_od = EM["foot_sleeve_od"].value
-    foot_len = EM["foot_sleeve_len"].value
+    u_foot_len = EM["upper_foot_sleeve_len"].value
+    l_foot_len = EM["lower_foot_sleeve_len"].value
     c_od = EM["center_sleeve_od"].value
     c_len = EM["center_sleeve_len"].value
     corner_bore = FW["corner_bolt_dia"].value + 0.45
@@ -175,23 +233,24 @@ def pa24_mount_truss_local() -> bd.Solid:
         ring_bores.append(C.cyl_along(c + ax * (s_cup_aft - 4.0), c + ax * (s_front + 4.0), bolt_hole))
         ring_bores.append(C.cyl_along(c + ax * (s_cup_aft - 4.0), c + ax * s_plate_aft, cup_od - 12.0))
 
-    # 2. Five firewall attach sleeves seated cleanly ahead of the firewall fittings (0.15 mm clearance)
+    # 2. Five firewall attach sleeves seated cleanly ahead of each reconciled firewall fitting (0.15 mm clearance)
     x_dir = bd.Vector(*H.X_AXIS)
     fw_anchors: dict[str, bd.Vector] = {}
     fw_bores: list[bd.Solid] = []
-    x_slv_aft = protrusion + 0.15
     for name, pt in fw_feet.items():
-        is_center = name == "upper_center"
-        slv_od = c_od if is_center else foot_od
-        slv_len = c_len if is_center else foot_len
-        bore_d = center_bore if is_center else corner_bore
-        nut_clear_d = 15.0 if is_center else 19.0
+        if name == "upper_center":
+            prot, slv_od, slv_len, bore_d, nut_clear_d = c_prot, c_od, c_len, center_bore, 16.0
+        elif name.startswith("upper_"):
+            prot, slv_od, slv_len, bore_d, nut_clear_d = u_prot, foot_od, u_foot_len, corner_bore, 20.0
+        else:
+            prot, slv_od, slv_len, bore_d, nut_clear_d = l_prot, foot_od, l_foot_len, corner_bore, 20.0
+        x_slv_aft = prot + 0.15
         p0 = pt + x_dir * x_slv_aft
         p1 = pt + x_dir * (x_slv_aft + slv_len)
         solids.append(C.cyl_along(p0, p1, slv_od))
-        # Through-bore for AN6/AN4 bolt plus forward wrenching pocket clearing AN365 nut & bolt tip
-        fw_bores.append(C.cyl_along(p0 - x_dir * 4.0, p1 + x_dir * 28.0, bore_d))
-        fw_bores.append(C.cyl_along(p1 + x_dir * 0.05, p1 + x_dir * 28.0, nut_clear_d))
+        # Through-bore for AN6/AN4 bolt plus forward wrenching pocket clearing washers, AN365 nut & bolt tip
+        fw_bores.append(C.cyl_along(p0 - x_dir * 4.0, p1 + x_dir * 32.0, bore_d))
+        fw_bores.append(C.cyl_along(p1 + x_dir * 0.05, p1 + x_dir * 32.0, nut_clear_d))
         fw_anchors[name] = pt + x_dir * (x_slv_aft + 0.45 * slv_len)
 
     # 3. Front rectangular box frame linking the four mount sockets (AWI_21497-38.jpg)
@@ -230,6 +289,7 @@ def pa24_mount_truss_local() -> bd.Solid:
 
     # 6. Nose landing gear trunnion blocks (17164-04), drag-link clevis lugs (20803-00), and lower A-frame legs
     y_dir = bd.Vector(*H.Y_AXIS)
+    z_dir = bd.Vector(*H.Z_AXIS)
     trun_od = EM["trunnion_od"].value
     trun_id = EM["trunnion_id"].value
     trun_len = EM["trunnion_len"].value
@@ -237,6 +297,7 @@ def pa24_mount_truss_local() -> bd.Solid:
     drag_id = EM["drag_lug_id"].value
     drag_t = EM["drag_lug_cheek_t"].value
     drag_gap = EM["drag_lug_gap"].value
+    drag_half_span = 0.5 * drag_gap + drag_t
 
     gear_bores: list[bd.Solid] = []
     for side in ("left", "right"):
@@ -248,17 +309,25 @@ def pa24_mount_truss_local() -> bd.Solid:
         # Horizontal transverse nose-gear trunnion bushing block (17164-04) + vertical stub to lower socket
         trun_slv = C.cyl_along(pt_t - y_dir * (0.5 * trun_len), pt_t + y_dir * (0.5 * trun_len), trun_od)
         solids.append(trun_slv)
-        gear_bores.append(C.cyl_along(pt_t - y_dir * (0.5 * trun_len + 4.0), pt_t + y_dir * (0.5 * trun_len + 4.0), trun_id))
+        gear_bores.append(C.cyl_along(pt_t - y_dir * (0.5 * trun_len + 6.0), pt_t + y_dir * (0.5 * trun_len + 6.0), trun_id))
         solids.append(_tube(_ring_anchor_local(*ring_axes[low_key], pt_t, cup_od), pt_t, main_od))
 
         # Lower outer A-frame struts to lower firewall corner sleeve (20503-00/-01)
         solids.append(_tube(_ring_anchor_local(*ring_axes[low_key], pf_l, cup_od), pf_l, main_od))
         solids.append(_tube(pt_t, pf_l, main_od))
 
-        # Aft-inboard nose gear drag-link leg from trunnion block to drag-link clevis lug (20803-00)
-        lug_top = pt_d + bd.Vector(0.0, 0.0, 0.25 * drag_od)  # xyz-ok: vertical offset onto clevis bridge
+        # Aft-inboard nose gear drag-link leg from trunnion block onto upper clevis bridge (20803-00)
+        lug_top = pt_d + z_dir * (0.50 * drag_od)
         solids.append(_tube(pt_t, lug_top, main_od))
-        solids.append(_clevis_lug(pt_d, drag_od, drag_id, drag_t, drag_gap))
+        solids.append(_clevis_lug_blank(pt_d, drag_od, drag_t, drag_gap))
+
+        # Re-cut BOTH the 12.7 mm transverse drag-link pivot bore AND the 20.0 mm inner fork slot AFTER fusion
+        gear_bores.append(C.cyl_along(pt_d - y_dir * (drag_half_span + 6.0), pt_d + y_dir * (drag_half_span + 6.0), drag_id))
+        slot_h = 1.0 * drag_od
+        slot_box = bd.Solid.make_box(drag_od * 1.4, drag_gap, slot_h).moved(
+            bd.Location((pt_d.X - 0.7 * drag_od, pt_d.Y - 0.5 * drag_gap, pt_d.Z - 0.66 * drag_od))
+        )
+        gear_bores.append(slot_box)
 
     # 7. Starboard lower welded two-hole strap plate bridging right outer leg & right drag-link leg (AWI_21497-38.jpg)
     pt_tr = gear_lugs["trunnion_right"]
@@ -281,7 +350,7 @@ def pa24_mount_truss_local() -> bd.Solid:
         strap = strap.cut(C.cyl_along(hole_c - x_dir * 12.0, hole_c + x_dir * 12.0, 6.5))
     solids.append(single_solid(strap, "RH lower mount strap"))
 
-    # Fuse complete welded 21497-38 truss and re-cut every functional bore cleanly
+    # Fuse complete welded 21497-38 truss and re-cut every functional bore and clevis slot cleanly
     truss: bd.Shape = solids[0]
     for s in solids[1:]:
         truss = truss.fuse(s)
@@ -291,22 +360,14 @@ def pa24_mount_truss_local() -> bd.Solid:
 
 
 @memo
-def pa24_engine_mount_components(
-    placement: H.AirframePlacement = H.TRIAL_PLACEMENT,
-    *,
-    include_shock_mounts: bool = True,
-) -> list[bd.Solid]:
-    """Build Piper 21497-38 welded engine mount (placed via `airframe_placement`) + 4x LORD J-3804-20 shock mounts."""
-    frame = H.airframe_placement(placement)
-    parts: list[bd.Solid] = []
+def _shock_mount_components_local() -> list[tuple[bd.Solid, str, str, str, str | None]]:
+    """Build the four LORD J-3804-20 shock-mount assemblies in airframe-local coordinates.
 
-    truss_world = pa24_mount_truss_local().moved(frame)
-    parts.append(with_role(styled(truss_world, "21497_38_Engine_Mount_Truss", MOUNT_BLACK), "engine_mount"))
-
-    if not include_shock_mounts:
-        return parts
-
-    # Four LORD J-3804-20 shock mounts (Piper 475 122), coaxial with the four O-540-A1D5 mount bracket eyes
+    Each corner produces 9 separate valid solids (2 rubber halves, 1 spacer sleeve, 1 drilled
+    AN7-27 bolt, 3 separate AN960-716 washers, 1 castellated AN310-7 nut, 1 AN380-3-3 cotter pin),
+    coaxial with the mount's four rings so carrying them through `airframe_placement(placement)`
+    moves the complete airframe-side mount + shock-mount assembly rigidly together.
+    """
     eyes = H.engine_mount_eyes()
     eye_half = 0.5 * SM["bracket_eye_t"].value
     loaded_t = SM["rubber_loaded_t"].value
@@ -321,15 +382,22 @@ def pa24_engine_mount_components(
     b_af = SM["bolt_head_af"].value
     b_h = SM["bolt_head_h"].value
     w_od = SM["washer_od"].value
-    w_stack_t = 3.0 * SM["washer_t"].value  # 12x AN960-716 across 4 mounts = 3 washers per mount
+    w_id = SM["washer_id"].value
+    w_t = SM["washer_t"].value
     n_af = SM["nut_af"].value
     n_h = SM["nut_h"].value
+    n_sw = SM["nut_slot_w"].value
+    n_sd = SM["nut_slot_depth"].value
+    cp_d = SM["cotter_pin_dia"].value
+    cp_l = SM["cotter_pin_len"].value
 
     s_plate_aft = H.mount_ring_front_face_offset() - EM["ring_plate_t"].value
+    castle_proto = _castle_nut_local(n_af, n_h, b_dia + 0.30, n_sw, n_sd)
+    cotter_proto = _cotter_pin_local(cp_d, cp_l)
 
+    out: list[tuple[bd.Solid, str, str, str, str | None]] = []
     for name, eye in eyes.items():
-        c = bd.Vector(*eye.center)
-        ax = bd.Vector(*eye.axis).normalized()
+        c, ax = _local_eye(eye)
 
         # 1 & 2. Forward & aft J-3049-35 rubber halves (bored cleanly for Y-6769-1-S spacer)
         fwd_rub = _rubber_half(c, ax, 1.0, eye_half, loaded_t, rub_od, neck_od, neck_len, sp_od + 0.4)
@@ -337,33 +405,82 @@ def pa24_engine_mount_components(
 
         # 3. Y-6769-1-S internal steel spacer sleeve
         sp_half = 0.5 * sp_len
-        spacer = C.cyl_along(c - ax * sp_half, c + ax * sp_half, sp_od).cut(
-            C.cyl_along(c - ax * (sp_half + 2.0), c + ax * (sp_half + 2.0), sp_id)
+        spacer = single_solid(
+            C.cyl_along(c - ax * sp_half, c + ax * sp_half, sp_od).cut(
+                C.cyl_along(c - ax * (sp_half + 2.0), c + ax * (sp_half + 2.0), sp_id)
+            ),
+            f"Y-6769-1-S spacer {name}",
         )
 
-        # 4. AN7-27 through-bolt (hex head seated aft of mount boss plate, shank running forward through stack)
+        # 4. Three separate AN960-716 flat washers (IPC Fig. 24A item 15, qty 12 = 3 per mount)
+        s_w_cur = eye_half + loaded_t + 0.05
+        washers: list[bd.Solid] = []
+        for idx in range(1, 4):
+            w_sol = single_solid(
+                C.cyl_along(c + ax * s_w_cur, c + ax * (s_w_cur + w_t), w_od).cut(
+                    C.cyl_along(c + ax * (s_w_cur - 1.0), c + ax * (s_w_cur + w_t + 1.0), w_id)
+                ),
+                f"AN960-716 washer {idx} {name}",
+            )
+            washers.append(w_sol)
+            s_w_cur += w_t + 0.05
+
+        # 5. Castellated AN310-7 castle nut (IPC Fig. 24A item 16, separate from washers)
+        s_nut0 = s_w_cur
+        nut_frame = bd.Plane(c + ax * s_nut0, z_dir=ax)
+        nut_loc = single_solid(nut_frame.location * castle_proto, f"AN310-7 castle nut {name}")
+
+        # 6. AN7-27 through-bolt (exact 2-31/32 in under-head length, cross-drilled for AN380-3-3 cotter pin)
         s_under_head = s_plate_aft - 0.05
         s_head_aft = s_under_head - b_h
         s_bolt_tip = s_under_head + b_len
+        s_cotter = s_nut0 + n_h - 0.5 * n_sd
         shank = C.cyl_along(c + ax * s_under_head, c + ax * s_bolt_tip, b_dia)
         head = C.locate(hex_head(b_af, b_h, chamfer_top=0.6), c + ax * s_head_aft, ax)
-        bolt = single_solid(shank.fuse(head), f"AN7-27 bolt {name}")
+        # Cross-drill cotter pin hole aligned with the castle nut's 0-deg slot (nut_frame.x_dir)
+        cotter_center = c + ax * s_cotter
+        cotter_dir = nut_frame.x_dir
+        cotter_hole = C.cyl_along(cotter_center - cotter_dir * b_dia, cotter_center + cotter_dir * b_dia, cp_d + 0.27)
+        bolt = single_solid(shank.fuse(head).cut(cotter_hole), f"AN7-27 bolt {name}")
 
-        # 5. Forward AN960-716 washer stack (3x) & AN310-7 castle nut (bored clear of shank)
-        s_w0 = eye_half + loaded_t + 0.05
-        s_w1 = s_w0 + w_stack_t
-        washers = C.cyl_along(c + ax * s_w0, c + ax * s_w1, w_od)
-        nut = C.locate(hex_head(n_af, n_h, chamfer_top=0.6), c + ax * s_w1, ax)
-        nut_stack = single_solid(
-            washers.fuse(nut).cut(C.cyl_along(c + ax * (s_w0 - 2.0), c + ax * (s_w1 + n_h + 2.0), b_dia + 0.3)),
-            f"AN310-7 nut & washers {name}",
-        )
+        # 7. AN380-3-3 split cotter pin (IPC Fig. 24A item 17, seated through bolt hole & opposing nut slots)
+        cotter_plane = bd.Plane(cotter_center, x_dir=cotter_dir, z_dir=ax)
+        cotter_pin = single_solid(cotter_plane.location * cotter_proto, f"AN380-3-3 cotter pin {name}")
 
-        parts.append(with_role(styled(fwd_rub, f"J3049_35_Rubber_Fwd_{name}", LORD_RUBBER), "engine_mount"))
-        parts.append(with_role(styled(aft_rub, f"J3049_35_Rubber_Aft_{name}", LORD_RUBBER), "engine_mount"))
-        parts.append(with_role(styled(single_solid(spacer), f"Y6769_1S_Spacer_{name}", SPACER_STEEL), "mount_bolts", name))
-        parts.append(with_role(styled(bolt, f"AN7_27_Shock_Bolt_{name}", CADMIUM_GOLD), "mount_bolts", name))
-        parts.append(with_role(styled(nut_stack, f"AN310_7_Nut_Washers_{name}", CADMIUM_GOLD), "mount_bolts", name))
+        out.append((fwd_rub, f"J3049_35_Rubber_Fwd_{name}", LORD_RUBBER, "engine_mount", None))
+        out.append((aft_rub, f"J3049_35_Rubber_Aft_{name}", LORD_RUBBER, "engine_mount", None))
+        out.append((spacer, f"Y6769_1S_Spacer_{name}", SPACER_STEEL, "mount_bolts", name))
+        out.append((bolt, f"AN7_27_Shock_Bolt_{name}", CADMIUM_GOLD, "mount_bolts", name))
+        for idx, w_sol in enumerate(washers, 1):
+            out.append((w_sol, f"AN960_716_Washer_{idx}_{name}", CADMIUM_GOLD, "mount_bolts", name))
+        out.append((nut_loc, f"AN310_7_Castle_Nut_{name}", CADMIUM_GOLD, "mount_bolts", name))
+        out.append((cotter_pin, f"AN380_3_3_Cotter_Pin_{name}", CADMIUM_GOLD, "mount_bolts", name))
+
+    return out
+
+
+@memo
+def pa24_engine_mount_components(
+    placement: H.AirframePlacement = H.TRIAL_PLACEMENT,
+    *,
+    include_shock_mounts: bool = True,
+) -> list[bd.Solid]:
+    """Build Piper 21497-38 welded engine mount + 4x LORD J-3804-20 shock mounts, all via `airframe_placement`."""
+    frame = H.airframe_placement(placement)
+    parts: list[bd.Solid] = []
+
+    truss_world = pa24_mount_truss_local().moved(frame)
+    parts.append(with_role(styled(truss_world, "21497_38_Engine_Mount_Truss", MOUNT_BLACK), "engine_mount"))
+
+    if not include_shock_mounts:
+        return parts
+
+    for solid_loc, label, color, role, group in _shock_mount_components_local():
+        placed = solid_loc.moved(frame)
+        if group is None:
+            parts.append(with_role(styled(placed, label, color), role))
+        else:
+            parts.append(with_role(styled(placed, label, color), role, group))
 
     return parts
 
