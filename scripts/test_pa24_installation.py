@@ -14,8 +14,10 @@ from powerplants.pa24_250_24_3307_lycoming_o540_a1d5 import pa24_housing_datums 
 from powerplants.pa24_250_24_3307_lycoming_o540_a1d5.spec import (
     ALL_CLAIMS,
     PA24_AIRFRAME_DATUMS,
+    PA24_COWLING,
     PA24_ENGINE_MOUNT,
     PA24_FIREWALL,
+    PA24_PROPELLER,
     PA24_SHOCK_MOUNTS,
 )
 
@@ -167,6 +169,41 @@ class PA24SpecAndDatumsTests(unittest.TestCase):
         # Drag-link lugs stay inboard of the nose wheel well opening width
         lugs = H.nose_gear_lugs_local()
         self.assertLess(abs(lugs["drag_link_left"][1]), PA24_FIREWALL["wheel_well_half_w"].value)
+
+    def test_propeller_and_cowling_claims_and_hinge_datums(self) -> None:
+        """Verify documented Hartzell prop envelope, separate hub shim claim, spinner dia, and all 3 door hinge lines."""
+        # Documented Hartzell HC-A2VK-1 / V8433N-7 diameter range: 76 to 77-7/16 in
+        self.assertGreaterEqual(PA24_PROPELLER["prop_diameter"].value, 76.0 * 25.4)
+        self.assertLessEqual(PA24_PROPELLER["prop_diameter"].value, (77.0 + 7.0 / 16.0) * 25.4)
+        # Hub shim B-1322 thickness lives on its own claim separate from the 1,120 mm firewall-to-crankshaft trial distance
+        self.assertIn("hub_shim_t", PA24_PROPELLER)
+        self.assertEqual(PA24_PROPELLER["hub_shim_t"].status, EvidenceStatus.RECONSTRUCTED)
+        self.assertAlmostEqual(PA24_AIRFRAME_DATUMS["firewall_to_crank_face_trial"].value, 1120.0, places=3)
+        # Spinner 16443-00 diameter reconstructed from A1 blade-tip scale (~305 mm)
+        self.assertEqual(PA24_PROPELLER["spinner_base_dia"].status, EvidenceStatus.RECONSTRUCTED)
+        self.assertAlmostEqual(PA24_PROPELLER["spinner_base_dia"].value, 305.0, delta=6.0)
+        # All three movable door hinge lines are published in pa24_housing_datums.py for Step 5 animation
+        for hinge in (H.left_cowl_hinge_line(), H.right_cowl_hinge_line(), H.nose_gear_door_hinge_line()):
+            ax_loc = hinge.axis_local()
+            ax_w = hinge.world_axis()
+            self.assertAlmostEqual(math.sqrt(sum(c * c for c in ax_loc)), 1.0, places=6, msg=hinge.name)
+            self.assertAlmostEqual(math.sqrt(sum(c * c for c in ax_w)), 1.0, places=6, msg=hinge.name)
+            span = math.dist(hinge.p0_local, hinge.p1_local)
+            self.assertGreater(span, 200.0, f"Hinge {hinge.name} span too short: {span:.1f} mm")
+        # Descending lower door rail sits higher at the nose bowl than at the firewall
+        self.assertGreater(H.cowl_door_rail_z(PA24_COWLING["nose_seam_x_local"].value), H.cowl_door_rail_z(0.0))
+
+    @unittest.skipUnless(HAS_SCIPY, "requires scipy for pinhole camera solve")
+    def test_exterior_cowling_cameras_are_non_coplanar(self) -> None:
+        """Verify all four exterior cowling/propeller camera solves use non-coplanar anchors and converge cleanly."""
+        from scripts.solve_pa24_cowling_cameras import solve_exterior_all
+
+        solved = solve_exterior_all()
+        self.assertEqual(set(solved), {"a1", "a6", "a5", "n8217p"})
+        for key, es in solved.items():
+            with self.subTest(view=key):
+                self.assertGreaterEqual(es.depth_to_width, 0.15, f"{key} anchors too flat (d/w={es.depth_to_width})")
+                self.assertLess(es.nominal.rms_px, 16.0, f"{key} RMS too large ({es.nominal.rms_px:.2f} px)")
 
 
 @unittest.skipUnless(HAS_BUILD123D, "requires build123d")
@@ -355,8 +392,66 @@ class PA24LayoutGeometryTests(unittest.TestCase):
             cad_uhl = (max(projs) - min(projs)) - spec_an7_head
             self.assertAlmostEqual(cad_uhl, spec_an7_uhl, delta=0.08, msg=f"AN7-27 {name}: CAD UHL {cad_uhl:.3f} != spec {spec_an7_uhl:.3f}")
 
+    def test_step2_propeller_spinner_and_five_piece_cowling_solids(self) -> None:
+        """Verify Hartzell prop, 16443-00 spinner, real 2-piece nose bowl, 5 cowl panels, oil plate, latches, hinges, gear door."""
+        from core.explode_paths import static_overlaps
+        from powerplants.pa24_250_24_3307_lycoming_o540_a1d5 import pa24_cowling as CW_MOD
+        from powerplants.pa24_250_24_3307_lycoming_o540_a1d5 import pa24_installation as INST
+
+        inst_no_eng = {lp.solid.label: lp.solid for lp in INST.pa24_installation_parts(include_engine=False)}
+        expected_exact = (
+            "Propeller__HC_A2VK_1_Propeller_Hub",
+            "Propeller__V8433N_7_Propeller_Blade_1",
+            "Propeller__V8433N_7_Propeller_Blade_2",
+            "Propeller__B_1322_Propeller_Hub_Shim",
+            "Propeller__16444_00_Spinner_Adapter",
+            "Propeller__16443_00_Spinner_Dome",
+            "Cowling__22039_03_Nose_Bowl_Upper_Lip",
+            "Cowling__22039_03_Nose_Bowl_Lower",
+            "Cowling__SK928_11_Top_Cowl",
+            "Cowling__SK928_12_Left_Cowl_Door",
+            "Cowling__SK928_13_Right_Cowl_Door",
+            "Cowling__22857_02_Bottom_Cowl",
+            "Cowling__18872_10_Oil_Filler_Plate",
+            "Cowling__487_583_Oil_Filler_Wing_Stud",
+            "Cowling__494_060_Oil_Filler_Washer",
+            "Cowling__21728_04_Cowl_Strap_LH",
+            "Cowling__21728_03_Cowl_Strap_RH",
+            "Cowling__23134_00_Carburetor_Air_Scoop",
+            "Cowling__22416_02_Carb_Filter_Bulkhead",
+            "Cowling__21112_00_Nose_Gear_Door",
+        )
+        for lbl in expected_exact:
+            self.assertIn(lbl, inst_no_eng, f"Missing Step 2 solid: {lbl}")
+        for prefix, cnt in (
+            ("Propeller__AN8_Propeller_Mounting_Bolt_", 6),
+            ("Cowling__12723_00_Side_Cowl_Latch_", 6),
+            ("Cowling__12707_04_Side_Latch_Cup_", 6),
+            ("Cowling__189_364_Cowl_Piano_Hinge_", 2),
+            ("Cowling__21933_00_Cabin_Air_Inlet_", 2),
+            ("Cowling__80012_97_Nose_Gear_Door_Bushing_", 2),
+        ):
+            self.assertEqual(sum(1 for k in inst_no_eng if k.startswith(prefix)), cnt, prefix)
+        # All 108 non-engine solids (airframe + propeller/spinner) have zero internal overlap
+        self.assertEqual(static_overlaps(list(inst_no_eng.items()), 1.0), [], "Non-engine installation overlap")
+
+        # Verify both side cowl doors and nose gear door articulate cleanly on their datums without internal overlap
+        opened = CW_MOD.pa24_cowling_components(left_door_open_deg=78.0, right_door_open_deg=78.0, gear_door_open_deg=0.0)
+        opened_map = {s.label: s for s in opened}
+        for s in opened:
+            self.assertTrue(s.is_valid and s.volume > 0.0, f"Invalid open-door solid: {s.label}")
+        self.assertGreater(
+            opened_map["SK928_12_Left_Cowl_Door"].bounding_box().max.Z,
+            self.by_label["Cowling__SK928_12_Left_Cowl_Door"].bounding_box().max.Z + 120.0,
+        )
+        self.assertGreater(
+            opened_map["SK928_13_Right_Cowl_Door"].bounding_box().max.Z,
+            self.by_label["Cowling__SK928_13_Right_Cowl_Door"].bounding_box().max.Z + 120.0,
+        )
+        self.assertEqual(static_overlaps(list(opened_map.items()), 1.0), [], "Open-door cowling internal overlap")
+
     def test_engine_is_built_at_zero_deg_and_placement_moves_all_installation_solids(self) -> None:
-        """Verify ALL installation solids (including all 36 shock-mount parts) move rigidly through airframe_placement()."""
+        """Verify ALL airframe solids (firewall, mount, 36 shock parts, cowling) move rigidly through airframe_placement()."""
         from core.explode_paths import static_overlaps
         from powerplants.pa24_250_24_3307_lycoming_o540_a1d5 import pa24_installation as INST
 
@@ -365,7 +460,7 @@ class PA24LayoutGeometryTests(unittest.TestCase):
             INST.pa24_installation_parts(include_engine=True)
         group.assert_called_once_with()
 
-        # Test both 1,070 mm (+50 mm shift) and 1,170 mm (-50 mm shift) with ALL solids including shock mounts
+        # Test both 1,070 mm (+50 mm shift) and 1,170 mm (-50 mm shift): airframe shifts rigidly, crankshaft-mounted prop stays put
         for target_d, expected_dx in ((1070.0, 50.0), (1170.0, -50.0)):
             shifted_p = H.AirframePlacement(firewall_to_crank_face_mm=target_d)
             shifted_map = {
@@ -373,17 +468,21 @@ class PA24LayoutGeometryTests(unittest.TestCase):
                 for lp in INST.pa24_airframe_parts(placement=shifted_p, include_shock_mounts=True)
             }
             self.assertEqual(set(shifted_map), set(self.by_label))
+            airframe_only: list[tuple[str, object]] = []
             for lbl, base_sol in self.by_label.items():
                 sh_sol = shifted_map[lbl]
                 self.assertAlmostEqual(sh_sol.volume, base_sol.volume, delta=max(0.5, 1e-4 * base_sol.volume), msg=lbl)
+                want_dx = 0.0 if lbl.startswith("Propeller__") else expected_dx
                 dx = sh_sol.bounding_box().min.X - base_sol.bounding_box().min.X
-                self.assertAlmostEqual(dx, expected_dx, places=3, msg=f"{lbl} did not move by {expected_dx} mm (got {dx:.3f})")
+                self.assertAlmostEqual(dx, want_dx, places=3, msg=f"{lbl} did not move by {want_dx} mm (got {dx:.3f})")
                 dy = sh_sol.bounding_box().min.Y - base_sol.bounding_box().min.Y
                 dz = sh_sol.bounding_box().min.Z - base_sol.bounding_box().min.Z
                 self.assertAlmostEqual(dy, 0.0, places=3, msg=lbl)
                 self.assertAlmostEqual(dz, 0.0, places=3, msg=lbl)
-            # Zero internal overlap among all installation solids at shifted placement
-            self.assertEqual(static_overlaps(list(shifted_map.items()), 1.0), [], f"Internal overlap at D={target_d}")
+                if not lbl.startswith("Propeller__"):
+                    airframe_only.append((lbl, sh_sol))
+            # Zero internal overlap among all shifted airframe solids (firewall + mount + shocks + cowling)
+            self.assertEqual(static_overlaps(airframe_only, 1.0), [], f"Airframe internal overlap at D={target_d}")
 
         # Renderer caches the O-540-A1D5 groups by name
         render_src = (Path(__file__).resolve().parent / "render_pa24_review.py").read_text(encoding="utf-8")

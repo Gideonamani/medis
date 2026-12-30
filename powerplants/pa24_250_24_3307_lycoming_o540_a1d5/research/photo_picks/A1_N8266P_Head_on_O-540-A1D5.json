@@ -1,0 +1,32 @@
+{
+  "photo": "A1_N8266P_Head_on_O-540-A1D5.jpg",
+  "source": "MEDIS/Reference/Airframe/Piper PA-24/PA-24-250 - Later aircraft photo references (N8266P 24-3519 head-on exterior)",
+  "image_size": [960, 640],
+  "focal_sweep_px": [1400.0, 2000.0, 2600.0, 3400.0, 4400.0],
+  "nominal_focal_px": 2600.0,
+  "anchors": {
+    "prop_tip_rh": [77.0, 326.0],
+    "prop_tip_lh": [860.0, 326.0],
+    "spinner_top": [468.0, 276.0],
+    "spinner_bot": [468.0, 398.0],
+    "spinner_rh": [407.0, 337.0],
+    "spinner_lh": [529.0, 337.0],
+    "spinner_tip": [468.0, 322.0],
+    "mouth_rh": [350.0, 342.0],
+    "mouth_lh": [585.0, 342.0],
+    "scoop_top": [477.0, 483.0],
+    "scoop_bot": [477.0, 518.0],
+    "scoop_rh": [435.0, 500.0],
+    "scoop_lh": [520.0, 500.0],
+    "rail_rh_fwd": [306.0, 392.0],
+    "rail_lh_fwd": [628.0, 392.0],
+    "cabin_inlet_rh": [368.0, 535.0],
+    "cabin_inlet_lh": [558.0, 535.0]
+  },
+  "targets": {
+    "cowl_top_nose": [468.0, 266.0],
+    "cowl_cheek_rh": [312.0, 342.0],
+    "cowl_cheek_lh": [626.0, 342.0],
+    "cowl_chin_bot": [477.0, 536.0]
+  }
+}

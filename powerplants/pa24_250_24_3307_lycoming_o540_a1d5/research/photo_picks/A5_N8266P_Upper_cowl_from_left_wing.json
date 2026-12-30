@@ -1,0 +1,26 @@
+{
+  "photo": "A5_N8266P_Upper_cowl_from_left_wing.jpg",
+  "source": "MEDIS/Reference/Airframe/Piper PA-24/PA-24-250 - Later aircraft photo references (N8266P 24-3519 upper cowl from left wing)",
+  "image_size": [960, 640],
+  "focal_sweep_px": [1000.0, 1400.0, 1900.0, 2600.0, 3600.0],
+  "nominal_focal_px": 1900.0,
+  "anchors": {
+    "prop_tip_lh": [40.0, 279.0],
+    "nose_top_lip": [206.0, 232.0],
+    "nose_cheek_lh": [154.0, 286.0],
+    "fw_top_center": [326.0, 226.0],
+    "fw_hinge_lh": [298.0, 250.0],
+    "fw_cheek_lh": [280.0, 306.0],
+    "fw_rail_lh": [280.0, 394.0],
+    "hinge_lh_fwd": [172.0, 260.0],
+    "rail_lh_fwd": [168.0, 318.0],
+    "cabin_inlet_lh": [238.0, 391.0]
+  },
+  "targets": {
+    "top_crown_mid": [265.0, 228.0],
+    "hinge_lh_mid": [232.0, 255.0],
+    "latch_1_lh": [274.0, 391.0],
+    "latch_2_lh": [218.0, 358.0],
+    "latch_3_lh": [176.0, 324.0]
+  }
+}
