@@ -1,0 +1,5 @@
+{
+  "purpose": "Pairs in the PA-24-250 Comanche (24-3081 to 24-3321, lookup 24-3307) + Lycoming O-540-A1D5 PR #1 static layout (engine, 4x J-3804-20 shock mounts, 21497-38 mount, 23066-00 firewall) that intentionally overlap at rest. Populated strictly from measured static_overlaps (> 1 mm3) with tight volume caps.",
+  "evidence": "reconstructed: measured with core.explode_paths.static_overlaps (> 1 mm3) on build/pa24.pkl at the 1,120 mm trial placement.",
+  "rules": []
+}
