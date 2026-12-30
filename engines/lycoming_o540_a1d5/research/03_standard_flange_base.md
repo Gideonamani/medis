@@ -19,6 +19,10 @@ All are `reconstructed`, good to about 1.5 mm. The large studs' height, ±55.8 m
 
 PC-115-1 asks for 24 nuts `71133`, 24 `71134` and 12 plates. That is four, four and two for each cylinder, and the model has exactly those. So the four through stud ends that have no cylinder carry no nut, and the photograph shows the studs ending level with their bosses there.
 
+## How to tell the two apart
+
+From the fins outward we draw the two cylinders alike. The nuts also stand almost equally high: 10.35 mm above the seat here (flange and plate), 11 mm on the wide flange. So the plates and the splined nuts are what a viewer sees. The plates are drawn in satin steel, as `o540-a-narrow-deck-photos` p. 2 shows them; the first, mirror-like finish came out nearly black against the black flange and hid them.
+
 ## Still open
 
 - **How the middle through studs hold.** `66734` is 9-7/8 in long, 21 mm shorter than the wide case's `76220`. Set centrally it stands 17.4 mm above each seat, of which flange and plate take 10.4. That leaves 7 mm of thread in the nut, which is little for a 1/2 in stud. Either the flange or the plate is thinner than read, or the studs are not central.
