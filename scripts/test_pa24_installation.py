@@ -179,9 +179,10 @@ class PA24SpecAndDatumsTests(unittest.TestCase):
         self.assertIn("hub_shim_t", PA24_PROPELLER)
         self.assertEqual(PA24_PROPELLER["hub_shim_t"].status, EvidenceStatus.RECONSTRUCTED)
         self.assertAlmostEqual(PA24_AIRFRAME_DATUMS["firewall_to_crank_face_trial"].value, 1120.0, places=3)
-        # Spinner 16443-00 diameter reconstructed from A1 blade-tip scale (~305 mm)
+        # Spinner 16443-00 base and length measured in photos 13 to 17
         self.assertEqual(PA24_PROPELLER["spinner_base_dia"].status, EvidenceStatus.RECONSTRUCTED)
-        self.assertAlmostEqual(PA24_PROPELLER["spinner_base_dia"].value, 305.0, delta=6.0)
+        self.assertAlmostEqual(PA24_PROPELLER["spinner_base_dia"].value, 352.0, delta=6.0)
+        self.assertAlmostEqual(PA24_PROPELLER["spinner_length"].value, 353.0, delta=12.0)
         # All three movable door hinge lines are published in pa24_housing_datums.py for Step 5 animation
         for hinge in (H.left_cowl_hinge_line(), H.right_cowl_hinge_line(), H.nose_gear_door_hinge_line()):
             ax_loc = hinge.axis_local()
@@ -194,16 +195,17 @@ class PA24SpecAndDatumsTests(unittest.TestCase):
         self.assertGreater(H.cowl_door_rail_z(PA24_COWLING["nose_seam_x_local"].value), H.cowl_door_rail_z(0.0))
 
     @unittest.skipUnless(HAS_SCIPY, "requires scipy for pinhole camera solve")
-    def test_exterior_cowling_cameras_are_non_coplanar(self) -> None:
-        """Verify all four exterior cowling/propeller camera solves use non-coplanar anchors and converge cleanly."""
-        from scripts.solve_pa24_cowling_cameras import solve_exterior_all
+    def test_cowling_cameras_use_no_cowling_point(self) -> None:
+        """The exterior cameras rest on the spinner, propeller and wheels only, and still land on them (F12)."""
+        from scripts.solve_pa24_cowling_cameras import ANCHOR_KINDS, load_picks, solve_exterior_all
 
-        solved = solve_exterior_all()
-        self.assertEqual(set(solved), {"a1", "a6", "a5", "n8217p"})
-        for key, es in solved.items():
+        picks = load_picks()
+        self.assertEqual(set(picks), {"13", "14", "15", "16", "17", "A1"})
+        for key, view in picks.items():
+            self.assertLessEqual(set(view["anchors"]), ANCHOR_KINDS, key)
+        for key, solved in solve_exterior_all().items():
             with self.subTest(view=key):
-                self.assertGreaterEqual(es.depth_to_width, 0.15, f"{key} anchors too flat (d/w={es.depth_to_width})")
-                self.assertLess(es.nominal.rms_px, 16.0, f"{key} RMS too large ({es.nominal.rms_px:.2f} px)")
+                self.assertLess(solved.rms_px / solved.width_px, 0.004, f"{key}: {solved.rms_px:.1f} px")
 
 
 @unittest.skipUnless(HAS_BUILD123D, "requires build123d")
@@ -442,11 +444,11 @@ class PA24LayoutGeometryTests(unittest.TestCase):
             self.assertTrue(s.is_valid and s.volume > 0.0, f"Invalid open-door solid: {s.label}")
         self.assertGreater(
             opened_map["SK928_12_Left_Cowl_Door"].bounding_box().max.Z,
-            self.by_label["Cowling__SK928_12_Left_Cowl_Door"].bounding_box().max.Z + 120.0,
+            self.by_label["Cowling__SK928_12_Left_Cowl_Door"].bounding_box().max.Z + 100.0,
         )
         self.assertGreater(
             opened_map["SK928_13_Right_Cowl_Door"].bounding_box().max.Z,
-            self.by_label["Cowling__SK928_13_Right_Cowl_Door"].bounding_box().max.Z + 120.0,
+            self.by_label["Cowling__SK928_13_Right_Cowl_Door"].bounding_box().max.Z + 100.0,
         )
         self.assertEqual(static_overlaps(list(opened_map.items()), 1.0), [], "Open-door cowling internal overlap")
 

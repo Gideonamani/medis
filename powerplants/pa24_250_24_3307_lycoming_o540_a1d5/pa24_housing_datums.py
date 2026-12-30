@@ -278,49 +278,32 @@ def nose_gear_lugs_local() -> dict[str, tuple[float, float, float]]:
 
 
 def firewall_half_width_at_z(z: float, inset: float = 0.0) -> float:
-    """Smooth symmetric firewall outer half-width |Y| (mm) at airframe-local height Z.
+    """Firewall outer half-width |Y| (mm) at airframe-local height Z: the cowling's own aft section, `inset` inside it."""
+    from powerplants.pa24_250_24_3307_lycoming_o540_a1d5 import pa24_cowl_lines as lines
 
-    Follows the PA-24-250 cross-section from Fig. 2-1, Fig. 5G, and loose firewall photos 7-9:
-    broad superelliptical domed crown above `cheek_z`, smooth convex inward curve down the lower
-    cheeks to the lower mount corner (`lower_fitting_z`), and rounded corner into the belly.
-    """
-    hw_max = max(FW["half_width_max"].value - inset, 20.0)
-    hw_low = max(FW["lower_corner_y"].value - inset, 20.0)
-    z_top = FW["top_z"].value - inset
-    z_bot = FW["bottom_z"].value + inset
-    z_cheek = FW["cheek_z"].value
-
-    if z >= z_top:
+    if inset == 0.0:
+        return lines.half_width(0.0, z)
+    pts = [(y, zz) for y, zz in firewall_outline_yz(inset) if y >= 0.0]
+    pts.sort(key=lambda p: p[1])
+    if not pts[0][1] < z < pts[-1][1]:
         return 0.0
-    if z <= z_bot:
-        return 0.0
-    if z >= z_cheek:
-        # Domed crown arch (superellipse n = 2.6 matches rounded glare-shield corners in Fig. 5G & photo 7)
-        u = (z - z_cheek) / max(z_top - z_cheek, 1.0)
-        return hw_max * max(0.0, 1.0 - min(u, 1.0) ** 2.6) ** (1.0 / 2.6)
-
-    # Lower cheek curves smoothly inward from `cheek_z` down to the lower mount corner, then turns into belly
-    z_knee = FW["lower_fitting_z"].value
-    if z >= z_knee:
-        t = (z_cheek - z) / max(z_cheek - z_knee, 1.0)
-        return hw_max - (hw_max - hw_low) * (t**1.45)
-    u = (z_knee - z) / max(z_knee - z_bot, 1.0)
-    return hw_low * max(0.0, 1.0 - min(u, 1.0) ** 2.6) ** (1.0 / 2.6)
+    return lines.lerp(z, [p[1] for p in pts], [p[0] for p in pts])
 
 
 def firewall_outline_yz(inset: float = 0.0, samples_per_half: int = 36) -> list[tuple[float, float]]:
-    """Closed counterclockwise (y, z) polygon sampling the PA-24-250 firewall outer profile."""
-    z_top = FW["top_z"].value - inset
-    z_bot = FW["bottom_z"].value + inset
-    pts_left: list[tuple[float, float]] = []
-    for i in range(samples_per_half + 1):
-        # Cosine spacing concentrates points at the top crown and lower belly corners
-        t = 0.5 * (1.0 - math.cos(math.pi * i / samples_per_half))
-        z = z_top - t * (z_top - z_bot)
-        y = firewall_half_width_at_z(z, inset=inset)
-        pts_left.append((y, z))
-    pts_right = [(-y, z) for y, z in reversed(pts_left[1:-1])]
-    return pts_left + pts_right
+    """Closed polygon (y, z) of the firewall's outer profile, from the top centre down the port side and back up."""
+    from powerplants.pa24_250_24_3307_lycoming_o540_a1d5 import pa24_cowl_lines as lines
+
+    half = list(lines.body_section(0.0))
+    port: list[tuple[float, float]] = []
+    for i, (y, z) in enumerate(half):
+        (ya, za), (yb, zb) = half[max(i - 1, 0)], half[min(i + 1, len(half) - 1)]
+        if i in (0, len(half) - 1):
+            port.append((0.0, z - inset if i == 0 else z + inset))
+            continue
+        length = math.hypot(yb - ya, zb - za)
+        port.append((y + inset * (zb - za) / length, z - inset * (yb - ya) / length))
+    return port + [(-y, z) for y, z in reversed(port[1:-1])]
 
 
 SENSITIVITY_CASES: tuple[tuple[str, float, float, float], ...] = (
@@ -365,112 +348,32 @@ class HingeLineDatum:
         return airframe_dir_to_world(self.axis_local(), placement)
 
 
-def _fritsch_carlson(xs: list[float], ys: list[float], x: float) -> float:
-    """Monotone cubic spline interpolation through `(xs[i], ys[i])`, clamped at ends."""
-    if x <= xs[0]:
-        return ys[0]
-    if x >= xs[-1]:
-        return ys[-1]
-    h = [xs[i + 1] - xs[i] for i in range(len(xs) - 1)]
-    m = [(ys[i + 1] - ys[i]) / h[i] for i in range(len(h))]
-    t = [m[0]]
-    for i in range(1, len(m)):
-        if m[i - 1] * m[i] <= 0.0:
-            t.append(0.0)
-        else:
-            w1, w2 = 2.0 * h[i] + h[i - 1], h[i] + 2.0 * h[i - 1]
-            t.append((w1 + w2) / (w1 / m[i - 1] + w2 / m[i]))
-    t.append(m[-1])
-    i = next(k for k in range(len(h)) if x <= xs[k + 1])
-    u = (x - xs[i]) / h[i]
-    return (
-        (2.0 * u**3 - 3.0 * u**2 + 1.0) * ys[i]
-        + (u**3 - 2.0 * u**2 + u) * h[i] * t[i]
-        + (-2.0 * u**3 + 3.0 * u**2) * ys[i + 1]
-        + (u**3 - u**2) * h[i] * t[i + 1]
-    )
+def cowl_center_y(x_local: float) -> float:
+    """Middle of the cowling at `x_local`: on the centreline at the firewall, drawn towards the spinner at the nose."""
+    from powerplants.pa24_250_24_3307_lycoming_o540_a1d5 import pa24_cowl_lines as lines
 
-
-def cowl_section_params(x_local: float) -> tuple[float, float, float, float, float, float, float]:
-    """Interpolated `(half_width, top_z, bottom_z, cheek_z, n_upper, n_lower, center_y)` at airframe-local `x_local`."""
-    from powerplants.pa24_250_24_3307_lycoming_o540_a1d5.spec import PA24_COWL_STATIONS
-
-    xs = [row[0] for row in PA24_COWL_STATIONS]
-    return tuple(_fritsch_carlson(xs, [row[col] for row in PA24_COWL_STATIONS], x_local) for col in range(1, 8))  # type: ignore[return-value]
+    return lines.centre_y(x_local)
 
 
 def cowl_half_width_at(x_local: float, z_local: float, inset: float = 0.0) -> float:
-    """Airframe-local half-width `|y - center_y|` of the PA-24-250 cowling skin at `(x_local, z_local)`."""
-    hw, z_top, z_bot, z_chk, n_u, n_l, _cy = cowl_section_params(x_local)
-    hw_eff = max(hw - inset, 12.0)
-    zt_eff = z_top - inset
-    zb_eff = z_bot + inset
-    if z_local >= zt_eff or z_local <= zb_eff:
-        return 0.0
-    if z_local >= z_chk:
-        u = (z_local - z_chk) / max(zt_eff - z_chk, 1.0)
-        return hw_eff * max(0.0, 1.0 - min(u, 1.0) ** n_u) ** (1.0 / n_u)
-    u = (z_chk - z_local) / max(z_chk - zb_eff, 1.0)
-    # Blend toward the firewall's slightly tucked lower cheek near x_local = 0
-    fw_blend = max(0.0, 1.0 - x_local / 260.0)
-    base = hw_eff * max(0.0, 1.0 - min(u, 1.0) ** n_l) ** (1.0 / n_l)
-    if fw_blend > 0.0:
-        fw_hw = firewall_half_width_at_z(z_local, inset=inset)
-        return (1.0 - fw_blend) * base + fw_blend * fw_hw
-    return base
+    """Half-width `|y - cowl_center_y(x)|` of the cowling skin at `(x_local, z_local)`; zero above and below it."""
+    from powerplants.pa24_250_24_3307_lycoming_o540_a1d5 import pa24_cowl_lines as lines
+
+    return max(lines.half_width(x_local, z_local) - inset, 0.0)
 
 
 def cowl_upper_z_at(x_local: float, y_local: float, inset: float = 0.0) -> float:
     """Upper cowling outer (inset=0) or inner skin Z at airframe-local `(x_local, y_local)`."""
-    hw, z_top, _z_bot, z_chk, n_u, _n_l, cy = cowl_section_params(x_local)
-    hw_eff = max(hw - inset, 12.0)
-    zt_eff = z_top - inset
-    u = min(abs(y_local - cy) / hw_eff, 1.0)
-    return z_chk + (zt_eff - z_chk) * max(0.0, 1.0 - u**n_u) ** (1.0 / n_u)
+    from powerplants.pa24_250_24_3307_lycoming_o540_a1d5 import pa24_cowl_lines as lines
+
+    return lines.upper_z(x_local, y_local) - inset
 
 
 def cowl_lower_z_at(x_local: float, y_local: float, inset: float = 0.0) -> float:
-    """Lower cowling outer (inset=0) or inner skin Z at airframe-local `(x_local, y_local)`."""
-    hw, _z_top, z_bot, z_chk, _n_u, n_l, cy = cowl_section_params(x_local)
-    hw_eff = max(hw - inset, 12.0)
-    zb_eff = z_bot + inset
-    u = min(abs(y_local - cy) / hw_eff, 1.0)
-    return z_chk - (z_chk - zb_eff) * max(0.0, 1.0 - u**n_l) ** (1.0 / n_l)
+    """Lower cowling outer (inset=0) or inner skin Z at airframe-local `(x_local, y_local)`, without the air scoop."""
+    from powerplants.pa24_250_24_3307_lycoming_o540_a1d5 import pa24_cowl_lines as lines
 
-
-def cowl_section_yz(x_local: float, inset: float = 0.0, samples_per_half: int = 36) -> list[tuple[float, float]]:
-    """Closed counterclockwise `(y_local, z_local)` cross-section ring of the PA-24-250 cowling at `x_local`."""
-    hw, z_top, z_bot, _z_chk, _n_u, _n_l, cy = cowl_section_params(x_local)
-    zt = z_top - inset
-    zb = z_bot + inset
-    pts_left: list[tuple[float, float]] = []
-    for i in range(samples_per_half + 1):
-        t = 0.5 * (1.0 - math.cos(math.pi * i / samples_per_half))
-        z = zt - t * (zt - zb)
-        w = cowl_half_width_at(x_local, z, inset=inset)
-        pts_left.append((cy + w, z))
-    pts_right = [(cy - (y - cy), z) for y, z in reversed(pts_left[1:-1])]
-    return pts_left + pts_right
-
-
-def cowl_loft_local(inset: float = 0.0, samples_per_half: int = 20) -> bd.Solid:
-    """Smooth lofted solid bounded by the PA-24-250 cowling outer skin moved inward by `inset` (outward if negative).
-
-    Uses periodic B-spline cross-section wires so the loft is a single silky-smooth NURBS surface rather than
-    faceted polygon strips, matching the smooth Comanche nose bowl and flat-sided fuselage transition.
-    """
-    import build123d as bd
-    from powerplants.pa24_250_24_3307_lycoming_o540_a1d5.spec import PA24_COWLING as CW
-
-    x_nose_lo = CW["nose_lower_x_local"].value
-    x_list = (-20.0, 0.0, 220.0, 460.0, 700.0, 860.0, 950.0, 1025.0, 1078.0, 1112.0, x_nose_lo + 4.0)
-    wires: list[bd.Wire] = []
-    for x in x_list:
-        in_x = inset + (38.0 if x > 1112.0 else 0.0)
-        ring = cowl_section_yz(min(max(x, 0.0), 1112.0), inset=in_x, samples_per_half=samples_per_half)
-        pts = [bd.Vector(x - inset, y, z) for y, z in ring]
-        wires.append(bd.Wire([bd.Edge.make_spline(pts, periodic=True)]))
-    return bd.Solid.make_loft(wires, ruled=False)
+    return lines.lower_z(x_local, y_local) + inset
 
 
 def cowl_door_rail_z(x_local: float) -> float:
@@ -484,42 +387,36 @@ def cowl_door_rail_z(x_local: float) -> float:
     return z0 + (z1 - z0) * t
 
 
-def left_cowl_hinge_line() -> HingeLineDatum:
-    """Straight piano-hinge axis (`189 364`) for the port side cowling door `SK928-12` (airframe-local)."""
+def _side_hinge_line(name: str, side: int) -> HingeLineDatum:
     from powerplants.pa24_250_24_3307_lycoming_o540_a1d5.spec import PA24_COWLING as CW
 
-    x0, x1 = 4.0, CW["nose_seam_x_local"].value - 4.0
-    y0, y1 = CW["hinge_y_aft"].value, CW["hinge_y_fwd"].value
-    z0, z1 = cowl_upper_z_at(x0, y0, inset=0.0), cowl_upper_z_at(x1, y1, inset=0.0)
-    arch = max(
-        cowl_upper_z_at(x0 + t * (x1 - x0), y0 + t * (y1 - y0), inset=0.0) - (z0 + t * (z1 - z0))
-        for t in (0.0, 0.25, 0.5, 0.75, 1.0)
-    )
-    dz = max(arch, 0.0) + 6.0
-    return HingeLineDatum(
-        name="left_cowl_door_hinge",
-        p0_local=(x0, y0 + 3.8, z0 + dz),
-        p1_local=(x1, y1 + 3.8, z1 + dz),
-    )
+    seam = CW["nose_seam_x_local"].value
+    # The pin stops 90 mm short of the seam, where the skin starts to fall away towards the nose and a straight pin would stand clear.
+    x0, x1 = 4.0, seam - 90.0
+
+    def y_at(x: float) -> float:
+        aft, fwd = CW["hinge_y_aft"].value, CW["hinge_y_fwd"].value
+        return CW["nose_seam_center_y"].value * x / seam + side * (aft + (fwd - aft) * x / seam)
+
+    # The straight line that stays closest to the slightly domed skin without dipping below it: a pin under the skin
+    # would make the opened door cut into the top cowl.
+    xs = [x0 + (x1 - x0) * i / 40 for i in range(41)]
+    skin = [cowl_upper_z_at(x, y_at(x)) for x in xs]
+    mx, mz = sum(xs) / 41, sum(skin) / 41
+    slope = sum((x - mx) * (z - mz) for x, z in zip(xs, skin)) / sum((x - mx) ** 2 for x in xs)
+    off = [z - slope * x for x, z in zip(xs, skin)]
+    base = max(off) + 0.3
+    return HingeLineDatum(name=name, p0_local=(x0, y_at(x0), base + slope * x0), p1_local=(x1, y_at(x1), base + slope * x1))
+
+
+def left_cowl_hinge_line() -> HingeLineDatum:
+    """Straight piano-hinge axis (`189 364`) for the port side cowling door `SK928-12` (airframe-local)."""
+    return _side_hinge_line("left_cowl_door_hinge", 1)
 
 
 def right_cowl_hinge_line() -> HingeLineDatum:
     """Straight piano-hinge axis (`189 364`) for the starboard side cowling door `SK928-13` (airframe-local)."""
-    from powerplants.pa24_250_24_3307_lycoming_o540_a1d5.spec import PA24_COWLING as CW
-
-    x0, x1 = 4.0, CW["nose_seam_x_local"].value - 4.0
-    y0, y1 = -CW["hinge_y_aft"].value, -CW["hinge_y_fwd"].value
-    z0, z1 = cowl_upper_z_at(x0, y0, inset=0.0), cowl_upper_z_at(x1, y1, inset=0.0)
-    arch = max(
-        cowl_upper_z_at(x0 + t * (x1 - x0), y0 + t * (y1 - y0), inset=0.0) - (z0 + t * (z1 - z0))
-        for t in (0.0, 0.25, 0.5, 0.75, 1.0)
-    )
-    dz = max(arch, 0.0) + 6.0
-    return HingeLineDatum(
-        name="right_cowl_door_hinge",
-        p0_local=(x0, y0 - 3.8, z0 + dz),
-        p1_local=(x1, y1 - 3.8, z1 + dz),
-    )
+    return _side_hinge_line("right_cowl_door_hinge", -1)
 
 
 def nose_gear_door_hinge_line() -> HingeLineDatum:

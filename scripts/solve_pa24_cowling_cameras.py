@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
-"""Solve the cameras of four exterior PA-24-250 photographs and project the CAD propeller, spinner, and cowling.
+"""Solve the cameras of six exterior PA-24-250 photographs and measure how far the modelled cowling misses each one.
 
-Uses the shared pinhole solver in `scripts/photo_camera.py` with non-coplanar anchors in `research/photo_picks/`:
-  1. `A1_N8266P_Head_on_O-540-A1D5.jpg` (front head-on)
-  2. `A6_N8266P_Right_profile.jpg` (right profile)
-  3. `A5_N8266P_Upper_cowl_from_left_wing.jpg` (upper-left from wing)
-  4. `01_N8217P_Right_front_quarter.jpg` (right front three-quarter)
+The cameras rest on things that are not cowling: the spinner's outline, base and tip, the propeller tips and the wheels
+(review finding F12). A cowling point used as an anchor would drag the camera until the cowling fits, whatever its shape.
+All six cameras are solved together, because they share the same propeller, and two or three share the same aircraft.
 
-Reports per-point reprojection errors, anchor depth-to-width non-coplanarity ratio, and quantitative outline/seam
-misses in pixels and approximate millimetres. Private overlays go only to local scratch / Google Drive, never Git.
+The picks are in `research/photo_picks/`, one file per photograph, pixels only. The photographs are private and stay in
+Google Drive; overlays go to a scratch folder, never to Git.
+
+The same photographs shaped the cowling, so a small miss shows that one shape fits every view at once. It is not an
+independent measurement. Photos A2 and A3 (doors open) are: they gave the mount, not the cowling, and their cameras rest
+on the engine's rocker cover screws.
 
 Usage:
-  .venv/bin/python scripts/solve_pa24_cowling_cameras.py
-  .venv/bin/python scripts/solve_pa24_cowling_cameras.py --photo-dir /path/to/later_photos --overlay-dir /tmp/cowl_overlays
+  .venv/bin/python scripts/solve_pa24_cowling_cameras.py --json build/pa24_photo_misses.json
+  .venv/bin/python scripts/solve_pa24_cowling_cameras.py --photo-dir /path/to/photos --overlay-dir /path/to/scratch
 """
 
 from __future__ import annotations
@@ -25,6 +27,8 @@ from pathlib import Path
 import sys
 
 import numpy as np
+from scipy.optimize import least_squares
+from scipy.spatial import ConvexHull, cKDTree
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -32,322 +36,330 @@ if str(ROOT) not in sys.path:
 
 from engines.lycoming_o540_a1d5 import interfaces as A1D5_I
 from powerplants.pa24_250_24_3307_lycoming_o540_a1d5 import pa24_housing_datums as H
-from powerplants.pa24_250_24_3307_lycoming_o540_a1d5.spec import (
-    PA24_COWLING as CW,
-    PA24_FIREWALL as FW,
-    PA24_PROPELLER as PR,
-)
-from scripts import photo_camera as pc
+from powerplants.pa24_250_24_3307_lycoming_o540_a1d5.spec import PA24_COWLING as CW, PA24_PROPELLER as PR
+from scripts.photo_camera import Camera
 
 PICKS_DIR = ROOT / "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/photo_picks"
+VIEWS = {
+    "13": "13_N8052P_Left_low_quarter_and_lower_cowl",
+    "14": "14_N8052P_Right_low_quarter_and_lower_cowl",
+    "15": "15_N8333P_Head_on",
+    "16": "16_N8333P_Right_front_quarter",
+    "17": "17_N8333P_Left_front_quarter",
+    "A1": "A1_N8266P_Head_on_O-540-A1D5",
+}
+#: What a camera may rest on. Nothing here is part of the cowling.
+ANCHOR_KINDS = frozenset(
+    ("spinner_outline", "spinner_base_rim", "spinner_tip", "prop_tip_up", "prop_tip_down", "prop_tip_left", "prop_tip_right")
+    + ("main_wheel_left", "main_wheel_right", "nose_wheel")
+)
+#: Piper PA-24 service manual, general dimensions: wheel track 117.5 in and wheelbase 78-5/8 in.
+HALF_TRACK, WHEELBASE = 117.5 * 25.4 / 2, 78.625 * 25.4
+#: The aim set in the review: this close at the nose, and this close at the firewall (mm).
+AIM_NOSE, AIM_AFT = 15.0, 25.0
+WIDE = ("13", "14", "16", "17")  # taken with one camera near its wide end: they share one lens term
 
-
-def _prop_axes_world() -> dict[str, np.ndarray]:
-    """Exact world-frame landmarks of our Hartzell HC-A2VK-1 / V8433N-7 propeller and 16443-00 spinner."""
-    x_flange = float(A1D5_I.X_PROP_FLANGE_FRONT)
-    x_ring_fwd = x_flange + PR["ring_support_land_t"].value
-    x_shim_fwd = x_ring_fwd + 0.15 + PR["hub_shim_t"].value
-    x_hub_aft = x_shim_fwd + 0.10
-    x_blade = x_hub_aft + PR["hub_blade_axis_offset"].value
-    x_dome_base = x_ring_fwd + 1.20
-    x_dome_tip = x_dome_base + PR["spinner_length"].value
-    r_prop = 0.5 * PR["prop_diameter"].value
-    r_spin = 0.5 * PR["spinner_base_dia"].value
-    return {
-        "prop_tip_rh": np.array([x_blade, -r_prop, 0.0]),
-        "prop_tip_lh": np.array([x_blade, r_prop, 0.0]),
-        "spinner_tip": np.array([x_dome_tip, 0.0, 0.0]),
-        "spinner_top": np.array([x_dome_base, 0.0, r_spin]),
-        "spinner_bot": np.array([x_dome_base, 0.0, -r_spin]),
-        "spinner_rh": np.array([x_dome_base, -r_spin, 0.0]),
-        "spinner_lh": np.array([x_dome_base, r_spin, 0.0]),
-        "spinner_center_base": np.array([x_dome_base, 0.0, 0.0]),
-    }
-
-
-def exterior_landmarks_world(placement: H.AirframePlacement = H.TRIAL_PLACEMENT) -> dict[str, np.ndarray]:
-    """Named 3D world-frame (mm) exterior landmarks of our current PA-24-250 propeller, spinner, and cowling."""
-    pts = _prop_axes_world()
-
-    def af(x: float, y: float, z: float) -> np.ndarray:
-        return np.array(H.airframe_point_to_world((x, y, z), placement), dtype=float)
-
-    cy = CW["mouth_center_y"].value
-    x_nu = CW["nose_upper_x_local"].value
-    x_nl = CW["nose_lower_x_local"].value
-    x_seam = CW["nose_seam_x_local"].value
-    z_mt, z_mb = CW["mouth_top_z"].value, CW["mouth_bot_z"].value
-    z_mm = 0.5 * (z_mt + z_mb)
-    m_hw = CW["mouth_half_w"].value
-
-    # Carb scoop & cabin inlets
-    x_sc, z_sc = CW["scoop_x_mouth"].value, CW["scoop_center_z"].value
-    sc_hw, sc_hh = 0.5 * CW["scoop_mouth_w"].value, 0.5 * CW["scoop_mouth_h"].value
-    x_ci, y_ci = CW["cabin_inlet_x"].value, CW["cabin_inlet_y"].value
-    z_ci = H.cowl_lower_z_at(x_ci, y_ci, inset=0.0) - 0.2 * CW["cabin_inlet_h"].value
-
-    # Door hinge & lower rail endpoints
-    lh_h = H.left_cowl_hinge_line()
-    rh_h = H.right_cowl_hinge_line()
-    z_rail_aft = H.cowl_door_rail_z(0.0)
-    z_rail_fwd = H.cowl_door_rail_z(x_seam)
-    y_rail_aft = H.cowl_half_width_at(0.0, z_rail_aft, inset=0.0)
-    y_rail_fwd = H.cowl_half_width_at(x_seam, z_rail_fwd, inset=0.0)
-    _, _, _, _, _, _, cy_seam = H.cowl_section_params(x_seam)
-
-    # Extended nose gear door bottom corners (hanging open at gear_door_open_deg)
-    gd_h = H.nose_gear_door_hinge_line()
-    gd_w = CW["gear_door_w"].value
-    gd_rad = math.radians(CW["gear_door_open_deg"].value)
-    yh = gd_h.p0_local[1]
-    dy_open = gd_w * math.cos(gd_rad)
-    dz_open = -gd_w * math.sin(gd_rad)
-
-    pts.update(
-        {
-            "mouth_rh": af(x_nu, cy - m_hw, z_mm),
-            "mouth_lh": af(x_nu, cy + m_hw, z_mm),
-            "nose_top_lip": af(x_nu, cy, H.cowl_upper_z_at(x_nu, cy, inset=0.0)),
-            "nose_bot_jaw": af(x_nl, cy, CW["mouth_bot_z"].value - 40.0),
-            "nose_cheek_lh": af(1040.0, H.cowl_section_params(1040.0)[6] + H.cowl_half_width_at(1040.0, 0.0, 0.0), 0.0),
-            "cowl_top_nose": af(x_nu, cy, H.cowl_upper_z_at(x_nu, cy, inset=0.0)),
-            "cowl_cheek_rh": af(950.0, cy_seam - H.cowl_half_width_at(950.0, 0.0, 0.0), 0.0),
-            "cowl_cheek_lh": af(950.0, cy_seam + H.cowl_half_width_at(950.0, 0.0, 0.0), 0.0),
-            "cowl_chin_bot": af(940.0, 0.0, H.cowl_lower_z_at(940.0, 0.0, inset=0.0)),
-            "scoop_front": af(x_sc, 0.0, z_sc),
-            "scoop_top": af(x_sc, 0.0, z_sc + sc_hh),
-            "scoop_bot": af(x_sc, 0.0, z_sc - sc_hh),
-            "scoop_rh": af(x_sc, -sc_hw, z_sc),
-            "scoop_lh": af(x_sc, sc_hw, z_sc),
-            "cabin_inlet_rh": af(x_ci, -y_ci, z_ci),
-            "cabin_inlet_lh": af(x_ci, y_ci, z_ci),
-            "fw_top_center": af(0.0, 0.0, FW["top_z"].value),
-            "fw_belly": af(0.0, 0.0, FW["bottom_z"].value),
-            "fw_cheek_lh": af(0.0, FW["half_width_max"].value, FW["cheek_z"].value),
-            "fw_cheek_rh": af(0.0, -FW["half_width_max"].value, FW["cheek_z"].value),
-            "fw_hinge_lh": af(*lh_h.p0_local),
-            "fw_hinge_rh": af(*rh_h.p0_local),
-            "hinge_lh_fwd": af(*lh_h.p1_local),
-            "hinge_rh_fwd": af(*rh_h.p1_local),
-            "hinge_lh_mid": af(*[0.5 * (a + b) for a, b in zip(lh_h.p0_local, lh_h.p1_local)]),
-            "fw_rail_lh": af(0.0, y_rail_aft, z_rail_aft),
-            "fw_rail_rh": af(0.0, -y_rail_aft, z_rail_aft),
-            "rail_lh_fwd": af(x_seam, cy_seam + y_rail_fwd, z_rail_fwd),
-            "rail_rh_fwd": af(x_seam, cy_seam - y_rail_fwd, z_rail_fwd),
-            "rail_lh_mid": af(0.5 * x_seam, H.cowl_section_params(0.5 * x_seam)[6] + H.cowl_half_width_at(0.5 * x_seam, H.cowl_door_rail_z(0.5 * x_seam), 0.0), H.cowl_door_rail_z(0.5 * x_seam)),
-            "cowl_top_mid": af(0.5 * x_nu, 0.0, H.cowl_upper_z_at(0.5 * x_nu, 0.0, inset=0.0)),
-            "top_crown_mid": af(0.5 * x_nu, 0.0, H.cowl_upper_z_at(0.5 * x_nu, 0.0, inset=0.0)),
-            "cowl_belly_mid": af(0.5 * x_nu, 0.0, H.cowl_lower_z_at(0.5 * x_nu, 0.0, inset=0.0)),
-            "nose_seam_rh": af(x_seam, cy_seam - H.cowl_half_width_at(x_seam, 0.0, 0.0), 0.0),
-            "gear_door_aft_bot": af(gd_h.p0_local[0], yh + dy_open, gd_h.p0_local[2] - 9.0 + dz_open),
-            "gear_door_fwd_bot": af(gd_h.p1_local[0], yh + dy_open, gd_h.p1_local[2] - 9.0 + dz_open),
-        }
-    )
-    for idx, k in enumerate(("latch_x_1", "latch_x_2", "latch_x_3"), 1):
-        lx = CW[k].value
-        zr = H.cowl_door_rail_z(lx)
-        _, _, _, _, _, _, cy_l = H.cowl_section_params(lx)
-        yr = H.cowl_half_width_at(lx, zr, inset=0.0)
-        pts[f"latch_{idx}_rh"] = af(lx, cy_l - yr, zr)
-        pts[f"latch_{idx}_lh"] = af(lx, cy_l + yr, zr)
-    return pts
+X_RIM = float(A1D5_I.X_PROP_FLANGE_FRONT) + PR["ring_support_land_t"].value + 1.2
+X_BLADES = X_RIM - 1.2 + 0.15 + PR["hub_shim_t"].value + 0.10 + 62.0
 
 
 @dataclass(frozen=True)
-class ExteriorSolve:
-    key: str
-    picks: pc.Picks
-    fits: list[pc.Fit]
-    depth_to_width: float
-    target_misses: dict[str, dict[str, float]]
-    cautions: list[str]
+class LensCamera(Camera):
+    """Pinhole camera with one radial lens term."""
 
-    @property
-    def nominal(self) -> pc.Fit:
-        return pc.nominal(self.picks, self.fits)
+    radial: float = 0.0
+
+    def project(self, points) -> np.ndarray:  # type: ignore[override]
+        off = super().project(points) - np.array(self.centre)
+        return np.array(self.centre) + off * (1 + self.radial * ((off / self.focal_px) ** 2).sum(1, keepdims=True))
 
 
-_EXTERIOR_VIEWS: tuple[tuple[str, str, tuple[float, float, float], tuple[float, float, float]], ...] = (
-    ("a1", "A1_N8266P_Head_on_O-540-A1D5", (4200.0, 0.0, -150.0), (-1.0, 0.0, 0.0)),
-    ("a6", "A6_N8266P_Right_profile", (-1500.0, -7000.0, -150.0), (0.0, 1.0, 0.0)),
-    ("a5", "A5_N8266P_Upper_cowl_from_left_wing", (-1200.0, 2200.0, 950.0), (0.4, -0.85, -0.35)),
-    ("n8217p", "01_N8217P_Right_front_quarter", (3200.0, -6800.0, -250.0), (-0.42, 0.90, 0.04)),
-)
+@dataclass(frozen=True)
+class Solved:
+    camera: LensCamera
+    rms_px: float
+    width_px: int
 
 
-def solve_exterior_all(placement: H.AirframePlacement = H.TRIAL_PLACEMENT) -> dict[str, ExteriorSolve]:
-    """Solve all four exterior cowling/propeller verification cameras using shared `photo_camera.py`."""
-    lm = exterior_landmarks_world(placement)
-    out: dict[str, ExteriorSolve] = {}
-    for key, stem, cam_pos, look_dir in _EXTERIOR_VIEWS:
-        picks = pc.load_picks(PICKS_DIR / f"{stem}.json")
-        pts3 = np.array([lm[k] for k in picks.anchors], dtype=float)
-        spread = np.linalg.svd(pts3 - pts3.mean(axis=0), compute_uv=False)
-        d_over_w = float(spread[2] / max(spread[0], 1e-6))
-        start = pc.start_view(cam_pos, look_dir)
-        fits = pc.solve_sweep(picks, lambda _: pts3, start)
-        nom = pc.nominal(picks, fits)
-        cam = nom.camera
-        misses: dict[str, dict[str, float]] = {}
-        for tname, tpix in picks.targets.items():
-            if tname not in lm:
+def load_picks() -> dict[str, dict]:
+    return {key: json.loads((PICKS_DIR / f"{name}.json").read_text(encoding="utf-8")) for key, name in VIEWS.items()}
+
+
+def _spinner_surface() -> np.ndarray:
+    """Points on the spinner, rows from the base to the tip."""
+    radius, length = 0.5 * PR["spinner_base_dia"].value, PR["spinner_length"].value
+    share = 1.0 - np.linspace(1, 0, 30) ** 1.6
+    r = radius * np.clip(1 - share ** PR["spinner_fullness"].value, 0, 1) ** PR["spinner_bluntness"].value
+    a = np.linspace(0, 2 * np.pi, 48, endpoint=False)
+    return np.stack([np.repeat((X_RIM + share * length)[:, None], 48, 1), np.outer(r, np.cos(a)), np.outer(r, np.sin(a))], axis=2)
+
+
+def _to_line(line: np.ndarray, points: np.ndarray) -> np.ndarray:
+    """Shortest distance from each point to a polyline."""
+    p, d = line[:-1], line[1:] - line[:-1]
+    t = np.clip(((points[:, None] - p) * d).sum(2) / np.maximum((d * d).sum(1), 1e-9), 0, 1)
+    return np.sqrt(((p + t[..., None] * d - points[:, None]) ** 2).sum(2)).min(1)
+
+
+def solve_exterior_all() -> dict[str, Solved]:
+    """Solve all six cameras together from the non-cowling anchors."""
+    picks = load_picks()
+    keys = list(picks)
+    aircraft = sorted({p["aircraft"] for p in picks.values()})
+    surface = _spinner_surface().reshape(-1, 3)
+    a = np.linspace(0, 2 * np.pi, 73)
+    radius = 0.5 * PR["spinner_base_dia"].value
+    rim = np.stack([np.full(73, X_RIM), radius * np.cos(a), radius * np.sin(a)], axis=1)
+    blade = 0.5 * PR["prop_diameter"].value
+    tip = np.array([[X_RIM + PR["spinner_length"].value, 0.0, 0.0]])
+
+    # Shared unknowns: nose wheel x; each aircraft's nose and main wheel heights; blade clock on N8052P; A1's focal; lens term.
+    n_air = len(aircraft)
+    start = [536.0, *([-1030.0] * n_air), *([-1012.0] * n_air), 0.365, 1.19, -0.11]
+    n = len(start)
+
+    def cameras(x: np.ndarray) -> dict[str, LensCamera]:
+        out = {}
+        for i, k in enumerate(keys):
+            q, (w, h) = x[n + 6 * i : n + 6 * i + 6], picks[k]["image_size"]
+            focal = picks[k]["focal_px"] or 1000.0 * x[n - 2]
+            out[k] = LensCamera(focal, (w / 2, h / 2), q[:3], q[3:] * 1000.0, x[n - 1] if k in WIDE else 0.0)
+        return out
+
+    def misses(x: np.ndarray, k: str, cam: LensCamera) -> list[tuple[np.ndarray, float]]:
+        """(pixels off, expected error in pixels) for each anchor of one photograph."""
+        view, ac = picks[k], aircraft.index(picks[k]["aircraft"])
+        out = []
+        for kind, pixels in view["anchors"].items():
+            seen = np.array(pixels, float)
+            if kind == "spinner_outline":
+                q = cam.project(surface)
+                hull = q[ConvexHull(q).vertices]
+                out.append((_to_line(np.vstack([hull, hull[:1]]), seen), 1.5))
+            elif kind == "spinner_base_rim":
+                out.append((_to_line(cam.project(rim), seen), 2.0))
+            elif kind == "spinner_tip":
+                out.append(((cam.project(tip) - seen).ravel(), 6.0 if k == "A1" else 2.5))
+            elif kind.startswith("prop_tip"):
+                angle = {"up": x[1 + 2 * n_air], "down": x[1 + 2 * n_air] + math.pi, "left": 0.0, "right": math.pi}[kind[9:]]
+                at = [(X_BLADES, blade * math.cos(angle), blade * math.sin(angle))]
+                out.append(((cam.project(at) - seen).ravel(), 5.0))
+            else:
+                if kind == "nose_wheel":
+                    local = (x[0], 0.0, x[1 + ac])
+                else:
+                    local = (x[0] - WHEELBASE, HALF_TRACK * (1 if kind.endswith("left") else -1), x[1 + n_air + ac])
+                out.append(((cam.project([H.airframe_point_to_world(local)]) - seen).ravel(), 8.0))
+        return out
+
+    def residual(x: np.ndarray) -> np.ndarray:
+        cams, out = cameras(x), []
+        for k in keys:
+            scale = picks[k]["image_size"][0] / 2560
+            out += [d / (sigma * scale) for d, sigma in misses(x, k, cams[k])]
+        priors = [(x[0] - 640) / 200, x[n - 1] / 0.05, *((x[1 : 1 + n_air] - x[1 + n_air : 1 + 2 * n_air]) / 200)]
+        return np.concatenate([*out, priors])
+
+    x0 = np.array(start + [v for k in keys for v in picks[k]["start_camera"]])
+    found = least_squares(residual, x0, x_scale="jac", loss="soft_l1", max_nfev=30).x
+    cams = cameras(found)
+    solved = {}
+    for k in keys:
+        d = np.concatenate([m for m, _ in misses(found, k, cams[k])])
+        solved[k] = Solved(cams[k], float(np.sqrt((d**2).mean())), picks[k]["image_size"][0])
+    return solved
+
+
+def _world(rows: np.ndarray) -> np.ndarray:
+    return np.array([H.airframe_point_to_world(tuple(p)) for p in rows.reshape(-1, 3)]).reshape(rows.shape)
+
+
+def _model_rows() -> dict[str, np.ndarray]:
+    """The model's outer surfaces as rows of points in world coordinates."""
+    from powerplants.pa24_250_24_3307_lycoming_o540_a1d5 import pa24_cowl_surface as Q
+
+    seam = CW["nose_seam_x_local"].value
+    return {
+        "body": _world(Q.body_rows(0.0, seam)),
+        "nose": _world(Q.nose_rows()),
+        "scoop": _world(Q.scoop_rows()),
+        "spinner": _spinner_surface(),
+    }
+
+
+def _mask(cam: LensCamera, size: tuple[int, int], rows: list[np.ndarray]) -> np.ndarray:
+    from PIL import Image, ImageDraw
+
+    image = Image.new("1", size)
+    draw = ImageDraw.Draw(image)
+    for r in rows:
+        q = cam.project(r.reshape(-1, 3)).reshape(*r.shape[:2], 2)
+        after = np.roll(q, -1, axis=1)
+        for quad in np.stack([q[:-1], after[:-1], after[1:], q[1:]], axis=2).reshape(-1, 4, 2):
+            draw.polygon([tuple(p) for p in quad], fill=1)
+    return np.array(image)
+
+
+def _edge(mask: np.ndarray) -> np.ndarray:
+    e = np.zeros_like(mask)
+    e[1:] |= mask[1:] != mask[:-1]
+    e[:, 1:] |= mask[:, 1:] != mask[:, :-1]
+    y, x = np.nonzero(e)
+    return np.stack([x, y], axis=1).astype(float)
+
+
+def model_lines(cam: LensCamera, size: tuple[int, int], rows: dict[str, np.ndarray]) -> dict[str, np.ndarray]:
+    """Pixels of the modelled outline, opening and nose seam in one photograph."""
+    seam = cam.project(rows["body"][-1])
+    seam = np.vstack([seam, seam[:1]])
+    fine = np.concatenate([seam[:-1] + (seam[1:] - seam[:-1]) * t for t in np.linspace(0, 1, 40)])
+    return {
+        "outline": _edge(_mask(cam, size, list(rows.values()))),
+        "opening": _edge(_mask(cam, size, [rows["nose"], rows["spinner"]])),
+        "seam": fine,
+    }
+
+
+def measure(solved: dict[str, Solved]) -> tuple[dict[str, dict[str, dict]], dict[str, dict[str, np.ndarray]]]:
+    """How far each picked cowling line lies from the model's, in millimetres at the nose."""
+    rows, picks = _model_rows(), load_picks()
+    at = np.array(H.airframe_point_to_world((1050.0, 0.0, -100.0)))
+    table, lines = {}, {}
+    for k, s in solved.items():
+        lines[k] = model_lines(s.camera, tuple(picks[k]["image_size"]), rows)
+        two = s.camera.project([at, at + s.camera._rotation[0] * 10.0])
+        px_per_mm = float(np.linalg.norm(two[1] - two[0])) / 10.0
+        table[k] = {}
+        for name, seen in picks[k]["cowling_lines"].items():
+            if name == "outline_with_cabin":  # from the front the wider cabin shows, not the cowling
                 continue
-            p3 = lm[tname]
-            pred = cam.project([p3])[0]
-            err_px = float(np.linalg.norm(pred - np.array(tpix)))
-            depth_mm = float(np.dot(p3 - cam.position, cam._rotation[2]))
-            err_mm = err_px * depth_mm / cam.focal_px
-            misses[tname] = {
-                "picked_u": tpix[0],
-                "picked_v": tpix[1],
-                "pred_u": round(float(pred[0]), 1),
-                "pred_v": round(float(pred[1]), 1),
-                "err_px": round(err_px, 2),
-                "err_mm": round(err_mm, 1),
+            line = lines[k][name if name in ("opening", "seam") else "outline"]
+            d = cKDTree(line).query(np.array(seen, float))[0] / px_per_mm
+            table[k][name] = {"mean_mm": round(float(d.mean()), 1), "worst_mm": round(float(d.max()), 1), "points": len(d)}
+    return table, lines
+
+
+def open_bay_lines(side: int) -> dict[str, np.ndarray]:
+    """The modelled door opening on one side (+1 port), in world coordinates: what shows when the door is up."""
+    from powerplants.pa24_250_24_3307_lycoming_o540_a1d5 import pa24_cowl_lines as L
+
+    hinge = H.left_cowl_hinge_line() if side > 0 else H.right_cowl_hinge_line()
+    x1 = CW["nose_seam_x_local"].value
+    along = np.linspace(0.0, x1, 60)
+
+    def skin_y(x: float, z: float) -> float:
+        half = np.array(L.section(x))  # one half, measured from the section's own middle
+        near = half[np.argsort(np.abs(half[:, 1] - z))[:2]]
+        dz = near[1, 1] - near[0, 1]
+        t = 0.0 if abs(dz) < 1e-6 else min(max((z - near[0, 1]) / dz, 0.0), 1.0)
+        return float(L.centre_y(x) + side * (near[0, 0] + t * (near[1, 0] - near[0, 0])))
+
+    def edge(x: float, top: float) -> np.ndarray:
+        return np.array([(x, skin_y(x, z), z) for z in np.linspace(H.cowl_door_rail_z(x), top, 40)])
+
+    x_latch = sorted((CW[f"latch_x_{i}"].value for i in (1, 2, 3)), reverse=True)  # as picked: nose first
+    drop = 0.25 * CW["latch_len"].value
+    return {
+        "hinge_line": _world(np.linspace(hinge.p0_local, hinge.p1_local, 60)),
+        "door_sill": _world(np.array([(x, skin_y(x, H.cowl_door_rail_z(x)), H.cowl_door_rail_z(x)) for x in along])),
+        "nose_seam": _world(edge(x1, hinge.p1_local[2])),
+        "firewall_edge": _world(edge(0.0, hinge.p0_local[2])),
+        "latch_cups": _world(np.array([(x, skin_y(x, z), z) for x in x_latch for z in [H.cowl_door_rail_z(x) - drop]])),
+    }
+
+
+def measure_open_bay() -> tuple[dict[str, dict[str, dict]], dict[str, tuple[Camera, dict[str, np.ndarray]]]]:
+    """Miss of the door opening in photos A2 and A3, whose cameras rest on the engine's rocker cover screws alone.
+
+    These lines did not shape the cowling. Each miss is given at the photograph's best focal length; `focal_mm` is how far
+    the mean moves over the focal lengths that fit the screws about equally well.
+    """
+    from scripts import solve_pa24_mount_cameras as mount
+
+    table, drawn = {}, {}
+    for key, stem, side in (("A2", "A2_N8266P_Right_side_open", -1), ("A3", "A3_N8266P_Left_side_open", 1)):
+        solved = mount.solve_side_photo(stem, "port" if side > 0 else "starboard")
+        seen = json.loads((PICKS_DIR / f"{stem}.json").read_text(encoding="utf-8"))["cowling_lines"]
+        lines = open_bay_lines(side)
+
+        def misses(cam: Camera, name: str) -> np.ndarray:
+            xyz = lines[name]
+            uv, pix = cam.project(xyz), np.array(seen[name], float)
+            depth = (xyz - cam.position) @ cam._rotation[2]
+            if name == "latch_cups":
+                return np.linalg.norm(uv - pix, axis=1) * depth / cam.focal_px
+            return _to_line(uv, pix) * depth[cKDTree(uv).query(pix)[1]] / cam.focal_px
+
+        best = min(solved.fits, key=lambda f: f.rms_px)
+        fair = [f for f in solved.fits if f.rms_px < best.rms_px * 1.15]
+        table[key] = {}
+        for name in lines:
+            d = misses(best.camera, name)
+            means = [float(misses(f.camera, name).mean()) for f in fair]
+            table[key][name] = {
+                "mean_mm": round(float(d.mean()), 1), "worst_mm": round(float(d.max()), 1), "points": len(d),
+                "focal_mm": [round(min(means), 1), round(max(means), 1)],
             }
-        out[key] = ExteriorSolve(key, picks, fits, round(d_over_w, 3), misses, pc.cautions(picks, fits))
-    return out
-
-
-def render_exterior_overlays(
-    solved: dict[str, ExteriorSolve],
-    photo_dir: Path,
-    overlay_dir: Path,
-    placement: H.AirframePlacement = H.TRIAL_PLACEMENT,
-) -> list[Path]:
-    """Draw CAD cowling cross-sections, nose bowl, seams, hinges, spinner, and prop over all 4 private photos."""
-    overlay_dir.mkdir(parents=True, exist_ok=True)
-    written: list[Path] = []
-    lm = exterior_landmarks_world(placement)
-
-    def af(x: float, y: float, z: float) -> np.ndarray:
-        return np.array(H.airframe_point_to_world((x, y, z), placement), dtype=float)
-
-    # Precompute smooth wireframe curves of our CAD cowling, spinner, and propeller
-    x_seam = CW["nose_seam_x_local"].value
-    x_nu = CW["nose_upper_x_local"].value
-    x_nl = CW["nose_lower_x_local"].value
-    rings_x = (0.0, 320.0, 640.0, x_seam, 1040.0, x_nu)
-    cowl_rings = [
-        [af(x, y, z) for y, z in H.cowl_section_yz(x, inset=0.0, samples_per_half=24)]
-        for x in rings_x
-    ]
-    # Longitudinal crown, belly, and cheek silhouette lines
-    xs_long = np.linspace(0.0, x_nu, 28)
-    crown_line = [af(float(x), H.cowl_section_params(float(x))[6], H.cowl_upper_z_at(float(x), H.cowl_section_params(float(x))[6], 0.0)) for x in xs_long]
-    belly_line = [af(float(x), 0.0, H.cowl_lower_z_at(float(x), 0.0, 0.0)) for x in xs_long]
-    # Door hinges & straight descending lower rails
-    lh_h, rh_h = H.left_cowl_hinge_line(), H.right_cowl_hinge_line()
-    lh_hinge_line = [af(*lh_h.p0_local), af(*lh_h.p1_local)]
-    rh_hinge_line = [af(*rh_h.p0_local), af(*rh_h.p1_local)]
-    xs_rail = np.linspace(0.0, x_seam, 16)
-    lh_rail = [af(float(x), H.cowl_section_params(float(x))[6] + H.cowl_half_width_at(float(x), H.cowl_door_rail_z(float(x)), 0.0), H.cowl_door_rail_z(float(x))) for x in xs_rail]
-    rh_rail = [af(float(x), H.cowl_section_params(float(x))[6] - H.cowl_half_width_at(float(x), H.cowl_door_rail_z(float(x)), 0.0), H.cowl_door_rail_z(float(x))) for x in xs_rail]
-    # Nose mouth loop & carb scoop loop
-    cy = CW["mouth_center_y"].value
-    m_hw = CW["mouth_half_w"].value
-    zm = 0.5 * (CW["mouth_top_z"].value + CW["mouth_bot_z"].value)
-    m_hh = 0.5 * (CW["mouth_top_z"].value - CW["mouth_bot_z"].value)
-    mouth_loop = []
-    for i in range(41):
-        a = 2.0 * math.pi * i / 40
-        ca, sa = math.cos(a), math.sin(a)
-        y = cy + math.copysign(m_hw * (abs(ca) ** (2.0 / 2.6)), ca)
-        z = zm + math.copysign(m_hh * (abs(sa) ** (2.0 / 2.5)), sa)
-        x_m = x_nu + ((x_nl - x_nu) * max(0.0, -z / 240.0))
-        mouth_loop.append(af(x_m, y, z))
-    x_sc, z_sc = CW["scoop_x_mouth"].value, CW["scoop_center_z"].value
-    sc_hw, sc_hh = 0.5 * CW["scoop_mouth_w"].value, 0.5 * CW["scoop_mouth_h"].value
-    scoop_loop = [af(x_sc, sc_hw * math.cos(2.0 * math.pi * i / 32), z_sc + sc_hh * math.sin(2.0 * math.pi * i / 32)) for i in range(33)]
-    # Spinner base circle & ogive meridians
-    x_db = float(A1D5_I.X_PROP_FLANGE_FRONT) + PR["ring_support_land_t"].value + 1.20
-    s_len = PR["spinner_length"].value
-    s_r = 0.5 * PR["spinner_base_dia"].value
-    s_exp = PR["spinner_exponent"].value
-    spin_base = [np.array([x_db, s_r * math.cos(2.0 * math.pi * i / 36), s_r * math.sin(2.0 * math.pi * i / 36)]) for i in range(37)]
-    spin_top = [np.array([x_db + t * s_len, 0.0, s_r * ((1.0 - t) ** s_exp)]) for t in np.linspace(0.0, 1.0, 20)]
-    spin_bot = [np.array([x_db + t * s_len, 0.0, -s_r * ((1.0 - t) ** s_exp)]) for t in np.linspace(0.0, 1.0, 20)]
-    # Extended nose gear door rectangle
-    gd_h = H.nose_gear_door_hinge_line()
-    gd_rect = [af(*gd_h.p0_local), af(*gd_h.p1_local), lm["gear_door_fwd_bot"], lm["gear_door_aft_bot"], af(*gd_h.p0_local)]
-
-    for key, es in solved.items():
-        photo = photo_dir / es.picks.photo
-        if not photo.exists():
-            continue
-        ov = pc.Overlay(photo, es.picks, es.nominal)
-        ov.anchors()
-        for ring in cowl_rings:
-            ov.line([*ring, ring[0]], (255, 220, 40), width=1)
-        ov.line(crown_line, (255, 220, 40), width=2)
-        ov.line(belly_line, (255, 220, 40), width=2)
-        ov.line(mouth_loop, (255, 60, 220), width=2)
-        ov.line(scoop_loop, (255, 60, 220), width=2)
-        ov.line(lh_hinge_line, (0, 220, 255), width=2)
-        ov.line(rh_hinge_line, (0, 220, 255), width=2)
-        ov.line(lh_rail, (0, 220, 255), width=2)
-        ov.line(rh_rail, (0, 220, 255), width=2)
-        ov.line(gd_rect, (80, 255, 120), width=2)
-        ov.line(spin_base, (255, 120, 40), width=2)
-        ov.line(spin_top, (255, 120, 40), width=2)
-        ov.line(spin_bot, (255, 120, 40), width=2)
-        ov.line([lm["prop_tip_rh"], lm["prop_tip_lh"]], (255, 120, 40), width=2)
-        mean_miss = np.mean([m["err_mm"] for m in es.target_misses.values()]) if es.target_misses else 0.0
-        ov.caption(
-            f"{es.picks.photo} | f={es.nominal.camera.focal_px:.0f}px rms={es.nominal.rms_px:.2f}px d/w={es.depth_to_width:.2f} | "
-            f"mean target miss={mean_miss:.1f}mm | Yellow=OML, Cyan=hinge/rail, Magenta=mouth/scoop, Orange=spinner/prop"
-        )
-        dst = overlay_dir / f"overlay_cowl_{key}.png"
-        ov.image.save(dst)
-        written.append(dst)
-        print(f"Wrote {dst}")
-    return written
+        drawn[key] = (best.camera, lines)
+    return table, drawn
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--photo-dir", type=Path, help="Local directory containing A1, A5, A6, 01_N8217P photographs")
-    ap.add_argument("--overlay-dir", type=Path, help="Private output directory for perspective overlays")
-    ap.add_argument("--json", type=Path, help="Optional JSON output path")
+    ap.add_argument("--json", type=Path)
+    ap.add_argument("--photo-dir", type=Path)
+    ap.add_argument("--overlay-dir", type=Path)
     args = ap.parse_args()
 
     solved = solve_exterior_all()
-    summary = {}
-    for key, es in solved.items():
-        nom = es.nominal
-        print(
-            f"\n=== {es.picks.photo} (f={nom.camera.focal_px:.0f} px, rms={nom.rms_px:.2f} px, max={nom.max_px:.2f} px, depth/width={es.depth_to_width:.3f}) ==="
-        )
-        print("  camera_world_mm = ({:.1f}, {:.1f}, {:.1f})".format(*nom.camera.position))
-        for c in es.cautions:
-            print(f"  CAUTION: {c}")
-        print("  Anchor errors:")
-        for (lbl, pix), pred, err in zip(es.picks.anchors.items(), nom.predicted, nom.errors):
-            print(f"    {lbl:18s} pick=({pix[0]:5.1f},{pix[1]:5.1f}) pred=({pred[0]:5.1f},{pred[1]:5.1f}) err={err:4.2f} px")
-        print("  Outline & seam target misses:")
-        for tname, m in es.target_misses.items():
-            print(
-                f"    {tname:18s} pick=({m['picked_u']:5.1f},{m['picked_v']:5.1f}) "
-                f"pred=({m['pred_u']:5.1f},{m['pred_v']:5.1f}) err={m['err_px']:4.2f} px (~{m['err_mm']:4.1f} mm)"
-            )
-        summary[key] = {
-            "photo": es.picks.photo,
-            "focal_px": nom.camera.focal_px,
-            "rms_px": round(nom.rms_px, 2),
-            "max_px": round(nom.max_px, 2),
-            "depth_to_width": es.depth_to_width,
-            "cam_pos_world": [round(float(v), 1) for v in nom.camera.position],
-            "cautions": es.cautions,
-            "target_misses": es.target_misses,
-        }
-
+    table, lines = measure(solved)
+    for k, s in solved.items():
+        x, y, z = s.camera.position
+        print(f"{k:3s} camera ({x:6.0f},{y:6.0f},{z:6.0f}) anchors {s.rms_px:4.1f} px rms")
+        for name, m in table[k].items():
+            verdict = "within aim" if m["worst_mm"] <= AIM_NOSE else ("mean within aim" if m["mean_mm"] <= AIM_NOSE else "MISSES the aim")
+            print(f"      {name:16s} mean {m['mean_mm']:5.1f}  worst {m['worst_mm']:5.1f} mm  {verdict}")
+    bay, bay_lines = measure_open_bay()
+    for k, rows in bay.items():
+        print(f"{k:3s} doors open, camera from the rocker cover screws")
+        for name, m in rows.items():
+            print(f"      {name:16s} mean {m['mean_mm']:5.1f}  worst {m['worst_mm']:5.1f} mm  (mean over focal lengths {m['focal_mm']})")
+    table |= bay
     if args.json:
         args.json.parent.mkdir(parents=True, exist_ok=True)
-        args.json.write_text(json.dumps(summary, indent=2) + "\n")
-        print(f"\nWrote {args.json}")
-
+        args.json.write_text(json.dumps(table, indent=2) + "\n")
     if args.photo_dir and args.overlay_dir:
-        render_exterior_overlays(solved, args.photo_dir, args.overlay_dir)
+        from PIL import Image, ImageDraw
+
+        args.overlay_dir.mkdir(parents=True, exist_ok=True)
+        for k, name in VIEWS.items():
+            photo = args.photo_dir / f"{name}.jpg"
+            if not photo.exists():
+                print(f"no photograph for {k}")
+                continue
+            image = Image.open(photo).convert("RGB")
+            draw = ImageDraw.Draw(image)
+            r = max(1, image.width // 1600)
+            for key, colour in (("outline", (255, 60, 60)), ("opening", (255, 210, 0)), ("seam", (0, 220, 255))):
+                for x, y in lines[k][key]:
+                    draw.ellipse((x - r, y - r, x + r, y + r), fill=colour)
+            image.save(args.overlay_dir / f"{k}_overlay.jpg", quality=88)
+        for k, stem in (("A2", "A2_N8266P_Right_side_open"), ("A3", "A3_N8266P_Left_side_open")):
+            photo = args.photo_dir / f"{stem}.jpg"
+            if not photo.exists():
+                print(f"no photograph for {k}")
+                continue
+            image = Image.open(photo).convert("RGB")
+            draw = ImageDraw.Draw(image)
+            camera, lines_3d = bay_lines[k]
+            for name, xyz in lines_3d.items():
+                uv = [tuple(p) for p in camera.project(xyz)]
+                if name == "latch_cups":
+                    for x, y in uv:
+                        draw.ellipse((x - 5, y - 5, x + 5, y + 5), outline=(255, 255, 0), width=2)
+                else:
+                    draw.line(uv, fill=(0, 255, 255), width=2)
+            image.save(args.overlay_dir / f"{k}_overlay.jpg", quality=92)
     return 0
 
 

@@ -8,7 +8,7 @@ FAA TCDS 1A15 item 3(a), and calibrated photographs A1/A6 (N8266P) and loose Pho
   -> B-1322 propeller hub shim (separate claim `hub_shim_t`, +59.0 to +61.0 mm)
   -> Hartzell HC-A2VK-1 forged steel clamping hub + 6x 1/2-20 mounting bolts
   -> Two Hartzell V8433N-7 forged aluminum constant-speed blades (77.0 in dia)
-  -> 16443-00 spun-aluminum ogive spinner dome (305 mm base dia, 360 mm long)
+  -> 16443-00 spun-aluminum ogive spinner dome (352 mm base dia, 353 mm long, measured in photos 13 to 17)
 
 All rotating parts are built in engine world coordinates on the crankshaft +X axis, tagged with
 `with_motion(..., "crank")` and canonical `core.part_roles` roles so Step 5 can spin and explode them.
@@ -19,8 +19,10 @@ from __future__ import annotations
 import math
 
 import build123d as bd
+import numpy as np
 from cad import model
 from cad.build123d import memo
+from scipy.interpolate import PchipInterpolator
 
 from core import castings as C
 from core.materials import Palette
@@ -28,6 +30,7 @@ from core.part_motion import with_motion
 from core.part_roles import with_role
 from engines.lycoming_o540_a1d5 import interfaces as A1D5_I
 from powerplants.geometry import single_solid, styled
+from powerplants.pa24_250_24_3307_lycoming_o540_a1d5.pa24_cowl_surface import skin
 from powerplants.pa24_250_24_3307_lycoming_o540_a1d5.spec import (
     PA24_BLADE_STATIONS,
     PA24_PROPELLER as P,
@@ -79,7 +82,7 @@ def spinner_radius_at(x_world: float) -> float:
     """Outer radius (mm) of the 16443-00 spinner dome at engine-world X."""
     length = P["spinner_length"].value
     t = min(max((x_world - X_DOME_BASE) / max(length, 1.0), 0.0), 1.0)
-    return DOME_RADIUS * ((1.0 - t) ** P["spinner_exponent"].value)
+    return DOME_RADIUS * (1.0 - t ** P["spinner_fullness"].value) ** P["spinner_bluntness"].value
 
 
 def _bushing_clearances(x0: float) -> list[bd.Solid]:
@@ -160,57 +163,39 @@ def _build_hub() -> bd.Solid:
     )
 
 
-def _airfoil_section_wire(radius: float, chord: float, thick: float, twist_deg: float, blade_angle_deg: float) -> bd.Wire:
-    """Create one Hartzell V8433N-7 forged-aluminum blade cross-section wire at radial station `radius`."""
-    tw = math.radians(twist_deg + P["blade_pitch_offset_deg"].value)
-    ca, sa = math.cos(tw), math.sin(tw)
+def _blade_rows(blade_angle_deg: float) -> np.ndarray:
+    """Sections of one V8433N-7 blade from the hub clamp to the tip: a round shank flowing into a rounded-edge airfoil."""
+    share, chord, thick, twist = (np.array(c) for c in zip(*PA24_BLADE_STATIONS))
+    chord_at, thick_at, twist_at = (PchipInterpolator(share, c) for c in (chord, thick, twist))
+    first = (0.5 * P["hub_blade_span"].value + 0.6) / PROP_RADIUS
+    stations = np.r_[np.linspace(first, 0.30, 8)[:-1], np.linspace(0.30, 0.94, 9)[:-1], 0.94, 0.965, 0.985, 1.0]
+    a = np.linspace(0, 2 * math.pi, 40, endpoint=False)
+    along = 0.5 * (1 - np.cos(a))  # leading edge to trailing edge and back
+    # Thickness along the chord: full near a third of it, rounded at both edges.
+    body = np.sqrt(np.clip(along * (1 - along), 0, None)) * (1.62 - 1.02 * along)
+    body /= body.max()
     ba = math.radians(blade_angle_deg)
-    cb, sb = math.cos(ba), math.sin(ba)
-
-    def _to_world(u: float, v: float) -> bd.Vector:
-        dx = -u * sa + v * ca
-        dt = -u * ca - v * sa
-        return bd.Vector(X_HUB_BLADE_AXIS + dx, radius * cb + dt * (-sb), radius * sb + dt * cb)
-
-    # Near the round clamping shank, blend toward an elliptical/circular shank section
-    if radius < 0.14 * PROP_RADIUS:
-        n_ring = 20
-        rx, rt = 0.5 * thick, 0.5 * chord
-        pts = [
-            _to_world(rt * math.cos(2.0 * math.pi * i / n_ring), rx * math.sin(2.0 * math.pi * i / n_ring))
-            for i in range(n_ring)
-        ]
-        return bd.Wire.make_polygon(pts, close=True)
-
-    n = 12
-    pts: list[bd.Vector] = []
-    # Cambered forward face LE -> TE
-    for i in range(n + 1):
-        s = 0.5 * (1.0 - math.cos(math.pi * i / n))
-        u = (s - 0.36) * chord
-        v = thick * (2.55 * math.sqrt(max(s, 0.0)) * (1.0 - s) * (0.72 + 0.35 * (1.0 - s)))
-        if i == n:
-            v = 0.4
-        pts.append(_to_world(u, v))
-    # Aft flat/slight-camber face TE -> LE
-    for i in range(n, 0, -1):
-        s = 0.5 * (1.0 - math.cos(math.pi * i / n))
-        u = (s - 0.36) * chord
-        v = -0.20 * thick * math.sin(math.pi * s)
-        if i == n:
-            v = -0.4
-        pts.append(_to_world(u, v))
-    return bd.Wire.make_polygon(pts, close=True)
+    rows = []
+    for r in stations:
+        c, t = float(chord_at(r)), float(thick_at(r))
+        front, edge = np.sin(a) >= 0, np.maximum(body, 0)
+        wing_u, wing_v = (along - 0.36) * c, np.where(front, 0.8, -0.2) * t * edge
+        round_u, round_v = -0.5 * c * np.cos(a), 0.5 * t * np.sin(a)
+        k = float(np.clip((r - 0.14) / (0.30 - 0.14), 0, 1))
+        k = k * k * (3 - 2 * k)
+        u, v = round_u + (wing_u - round_u) * k, round_v + (wing_v - round_v) * k
+        tw = math.radians(float(twist_at(r)) + P["blade_pitch_offset_deg"].value)
+        dx, dt = -u * math.sin(tw) + v * math.cos(tw), -u * math.cos(tw) - v * math.sin(tw)
+        rad = r * PROP_RADIUS
+        rows.append(np.c_[X_HUB_BLADE_AXIS + dx, rad * math.cos(ba) - dt * math.sin(ba), rad * math.sin(ba) + dt * math.cos(ba)])
+    return np.array(rows)
 
 
 def _build_blade(index: int, blade_angle_deg: float) -> bd.Solid:
-    """Loft one separate Hartzell V8433N-7 blade from hub clamp exit out to 38.5 in radius."""
-    # Start 0.6 mm outboard of hub clamp socket face (0.5 * 214 = 107.0 mm -> 107.6 mm) so zero overlap with hub
-    wires = [
-        _airfoil_section_wire(max(r_frac * PROP_RADIUS, 0.5 * P["hub_blade_span"].value + 0.6), chord, thick, twist, blade_angle_deg)
-        for r_frac, chord, thick, twist in PA24_BLADE_STATIONS
-    ]
-    blade = single_solid(bd.Solid.make_loft(wires, ruled=False), f"V8433N-7 blade {index}")
+    """One separate Hartzell V8433N-7 blade, a single smooth surface from the hub clamp to a 38.5 in radius."""
+    side = skin(_blade_rows(blade_angle_deg))
+    ends = [bd.Face(bd.Wire([e])) for e in side.edges() if e.is_closed]
+    blade = single_solid(bd.Solid(bd.Shell([side, *ends])), f"V8433N-7 blade {index}")
     return with_role(
         styled(blade, f"V8433N_7_Propeller_Blade_{index}", BLADE_ALUMINUM),
         "propeller",
@@ -264,13 +249,13 @@ def _build_spinner_adapter() -> bd.Solid:
 
 
 def _build_spinner_dome() -> bd.Solid:
-    """Piper 16443-00 spun-aluminum pointed-ogive spinner dome (305 mm OD x 360 mm long) with blade cutouts."""
+    """Piper 16443-00 spun-aluminum rounded spinner dome (352 mm across, 353 mm long) with blade cutouts."""
     n = 28
     length = P["spinner_length"].value
     pts_outer: list[tuple[float, float]] = []
     pts_inner: list[tuple[float, float]] = []
     for i in range(n + 1):
-        t = i / n
+        t = 1.0 - (1.0 - i / n) ** 1.6  # closer together towards the small rounded tip
         x = X_DOME_BASE + t * length
         r = spinner_radius_at(x)
         pts_outer.append((x, max(r, 0.6)))

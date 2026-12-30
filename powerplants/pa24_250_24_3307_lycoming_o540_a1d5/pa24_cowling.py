@@ -1,7 +1,7 @@
 """Piper Comanche 250 (PA-24-250, 24-3081 to 24-3321, lookup 24-3307) Five-Piece Cowling.
 
-Built from smooth lofted surfaces (`pa24_housing_datums.cowl_loft_local`) in airframe-local coordinates
-and carried into engine world space through ONE placement function (`H.airframe_placement`).
+Built from smooth surfaces through lines measured in photographs (`pa24_cowl_lines.py`, `pa24_cowl_surface.py`) in
+airframe-local coordinates and carried into engine world space through ONE placement function (`H.airframe_placement`).
 
 Follows the REAL aircraft parting structure verified on N8107P (24-3357), D-EHHO (24-3211), N8217P,
 and N8266P (24-3519) rather than Piper Fig. 25's schematic ring:
@@ -13,8 +13,8 @@ and N8266P (24-3519) rather than Piper Fig. 25's schematic ring:
   - Left side door `SK928-12` and right side door `SK928-13`, each hinged along its top piano hinge
     (`189 364`, datums in `pa24_housing_datums.py`) onto a straight descending lower rail with 3x
     `12723-00` latches per side
-  - Bottom cowl `22857-02` with 6x `12707-04` latch cups, oval carburetor air scoop `23134-00` (and
-    recessed `22416-02` filter bulkhead preview), paired low oval cabin fresh-air inlets `21933-00`,
+  - Bottom cowl `22857-02` with 6x `12707-04` latch cups, moulded carburetor air scoop `23134-00` screwed
+    over the joint between nose and bottom cowl (and `22416-02` filter plate inside its mouth), paired low oval cabin fresh-air inlets `21933-00`,
     aft cooling exit & nose-gear slot, and single starboard-hinged nose gear door `21112-00` with
     `80012-97` hinge bushings.
 """
@@ -31,7 +31,7 @@ from core import castings as C
 from core.materials import Palette
 from core.part_roles import with_role
 from powerplants.geometry import single_solid, styled
-from powerplants.pa24_250_24_3307_lycoming_o540_a1d5 import pa24_housing_datums as H
+from powerplants.pa24_250_24_3307_lycoming_o540_a1d5 import pa24_cowl_lines as L, pa24_cowl_surface as Q, pa24_housing_datums as H
 from powerplants.pa24_250_24_3307_lycoming_o540_a1d5.spec import PA24_COWLING as CW
 
 SYSTEM_TAG = "cowling"
@@ -43,6 +43,7 @@ LATCH_STEEL = "#8a929c"
 HINGE_ALUM = "#a5aeb8"
 FILTER_DARK = "#3a3f46"
 
+INLET_RIM = 3.0  # moulded rim of the cabin air inlets
 SKIN_T = CW["skin_t"].value
 PANEL_GAP = 0.8  # clean visible parting seam between adjacent removable cowl panels
 X_AFT_START = 1.0  # 1.0 mm clearance forward of nominal FS 49 firewall forward face
@@ -69,63 +70,68 @@ def _rotate_about_hinge(shape: bd.Solid, hinge: H.HingeLineDatum, angle_deg: flo
 
 
 @memo
-def _skin_solid(inset: float) -> bd.Solid:
-    return H.cowl_loft_local(inset=inset, samples_per_half=20)
+def _body_shell() -> bd.Solid:
+    """Uncut wall of the cowling body, from 1 mm ahead of the firewall to the nose seam."""
+    return Q.body_wall(0.0, -SKIN_T, X_AFT_START)
 
 
 @memo
-def _base_shell() -> bd.Solid:
-    """Full uncut smooth lofted PA-24-250 cowling wall (from firewall x=1 mm forward through raked nose bowl)."""
-    outer = _skin_solid(0.0)
-    inner = _skin_solid(SKIN_T)
-    shell = single_solid(outer.cut(inner), "PA24 raw cowl shell")
-    # Trim cleanly aft of FS 49 + 1 mm clearance and rake the front nose lip from nose_upper_x_local to nose_lower_x_local
-    x_hi = _v("nose_upper_x_local")
-    x_lo = _v("nose_lower_x_local")
-    poly = [
-        (X_AFT_START, -700.0),
-        (x_lo, -700.0),
-        (x_lo, -240.0),
-        (x_hi, 120.0),
-        (x_hi, 500.0),
-        (X_AFT_START, 500.0),
-    ]
-    trim_face = bd.Face(bd.Wire.make_polygon([bd.Vector(x, -700.0, z) for x, z in poly], close=True))
-    trim = bd.extrude(trim_face, 1400.0, dir=bd.Axis.Y.direction).solid()
-    return _meet(shell, trim, "PA24 base cowl shell")
+def _nose_shell() -> bd.Solid:
+    """Uncut wall of nose bowl 22039-03: full sides and chin, a rolled lip, and an opening with two low eyes."""
+    return Q.wall(Q.nose_rows(), 0.0, -SKIN_T)
 
 
-def _mouth_cutter(grow: float = 0.0) -> bd.Solid:
-    """Single wide arched oval cooling-air opening of 22039-03 centered around the spinner axis."""
-    cy = _v("mouth_center_y")
-    hw = _v("mouth_half_w") + grow
-    zt = _v("mouth_top_z") + grow
-    zb = _v("mouth_bot_z") - grow
-    zm = 0.5 * (zt + zb)
-    hh = 0.5 * (zt - zb)
-    n_pts = 32
-    pts: list[bd.Vector] = []
-    for i in range(n_pts):
-        ang = 2.0 * math.pi * i / n_pts
-        ca, sa = math.cos(ang), math.sin(ang)
-        y = cy + math.copysign(hw * (abs(ca) ** (2.0 / 2.6)), ca)
-        z = zm + math.copysign(hh * (abs(sa) ** (2.0 / 2.5)), sa)
-        pts.append(bd.Vector(820.0, y, z))
-    face = bd.Face(bd.Wire([bd.Edge.make_spline(pts, periodic=True)]))
-    return bd.extrude(face, 420.0, dir=bd.Axis.X.direction).solid()
+@memo
+def _body_volume() -> bd.Solid:
+    """Everything inside the body's skin and 0.4 mm around it: what a fitting on the outside must not enter."""
+    return Q.capped(Q.body_rows(X_AFT_START, _v("nose_seam_x_local")), 0.4)
+
+
+def _dome_heads(points: list[tuple[tuple[float, float, float], tuple[float, float, float]]], dia: float, height: float) -> list[bd.Solid]:
+    """Low screw or rivet heads standing on a skin: each a point on it and the outward direction there."""
+    heads = []
+    for p, n in points:
+        at, out = bd.Vector(*p), bd.Vector(*n).normalized()
+        heads.append(C.cyl_along(at - out * 0.8, at + out * height, dia))
+    return heads
+
+
+def _with_heads(skin: bd.Solid, heads: list[bd.Solid], what: str) -> bd.Solid:
+    """A freeform skin with its heads fused on.
+
+    `castings.fuse_all` compares volumes to a tenth of a percent, which is finer than OpenCASCADE integrates a large trimmed
+    spline wall. Here the result must be one valid solid, close in volume, with every head standing on it.
+    """
+    out = single_solid(skin.fuse(*heads), what)
+    if not out.is_valid or abs(out.volume - skin.volume) > 0.02 * skin.volume + sum(h.volume for h in heads):
+        raise ValueError(f"{what}: heads did not fuse cleanly")
+    if len(out.faces()) < len(skin.faces()) + 2 * len(heads):
+        raise ValueError(f"{what}: a head is missing")
+    return out
 
 
 def _hinge_cutter_wedge(side: int, pad: float = 0.0) -> bd.Solid:
-    """Extruded half-space on the outboard side of the left (+1) or right (-1) converging top piano hinge line."""
-    x0, x1 = -20.0, _v("nose_seam_x_local") + 30.0
-    ya = side * (_v("hinge_y_aft") + pad)
-    yf = side * (_v("hinge_y_fwd") + pad)
+    """Half-space outboard of the port (+1) or starboard (-1) top piano hinge line."""
+    x0, x1, seam = -20.0, _v("nose_seam_x_local") + 30.0, _v("nose_seam_x_local")
+
+    def y_at(x: float) -> float:
+        mid = _v("nose_seam_center_y") * x / seam
+        return mid + side * (_v("hinge_y_aft") + (_v("hinge_y_fwd") - _v("hinge_y_aft")) * x / seam + pad)
+
     y_far = side * 720.0
-    poly = [(x0, ya), (x1, yf), (x1, y_far), (x0, y_far)]
+    poly = [(x0, y_at(x0)), (x1, y_at(x1)), (x1, y_far), (x0, y_far)]
     if side < 0:
         poly.reverse()
-    face = bd.Face(bd.Wire.make_polygon([bd.Vector(x, y, -700.0) for x, y in poly], close=True))
-    return bd.extrude(face, 1200.0, dir=bd.Axis.Z.direction).solid()
+    face = bd.Face(bd.Wire.make_polygon([bd.Vector(x, y, -720.0) for x, y in poly], close=True))
+    return bd.extrude(face, 1220.0, dir=bd.Axis.Z.direction).solid()
+
+
+def _hinge_groove(side: int) -> bd.Solid:
+    """Room for a hinge barrel in the joint between top cowl and door. It is round about the pin, so the door swings in it."""
+    hinge = H.left_cowl_hinge_line() if side > 0 else H.right_cowl_hinge_line()
+    p0, p1 = bd.Vector(*hinge.p0_local), bd.Vector(*hinge.p1_local)
+    along = (p1 - p0).normalized()
+    return C.cyl_along(p0 - along * 40.0, p1 + along * 0.5, _v("hinge_barrel_dia") + 0.8)
 
 
 def _door_rail_cutter(above: bool, gap: float = 0.0) -> bd.Solid:
@@ -140,7 +146,7 @@ def _door_rail_cutter(above: bool, gap: float = 0.0) -> bd.Solid:
     poly = [(x0, za), (x1, zf), (x1, z_far), (x0, z_far)]
     if not above:
         poly.reverse()
-    face = bd.Face(bd.Wire.make_polygon([bd.Vector(x, -700.0, z) for x, z in poly], close=True))
+    face = bd.Face(bd.Wire.make_polygon([bd.Vector(x, -720.0, z) for x, z in poly], close=True))
     return bd.extrude(face, 1400.0, dir=bd.Axis.Y.direction).solid()
 
 
@@ -156,177 +162,102 @@ def _oil_plate_prism(grow: float = 0.0) -> bd.Solid:
     return bd.extrude(sk, 340.0).solid()
 
 
-def _scoop_profile_wire(x: float, half_w: float, half_h: float, z_center: float, y_center: float = 0.0) -> bd.Wire:
-    n = 20
-    pts = [
-        bd.Vector(
-            x,
-            y_center + half_w * math.cos(2.0 * math.pi * i / n),
-            z_center + half_h * math.sin(2.0 * math.pi * i / n),
-        )
-        for i in range(n)
-    ]
-    return bd.Wire([bd.Edge.make_spline(pts, periodic=True)])
-
-
 def _build_carb_scoop() -> list[bd.Solid]:
-    """Oval carburetor air scoop 23134-00 protruding smoothly from lower chin + recessed 22416-02 filter bulkhead."""
-    x_m = _v("scoop_x_mouth")
-    x_a = _v("scoop_x_aft")
-    hw = 0.5 * _v("scoop_mouth_w")
-    hh = 0.5 * _v("scoop_mouth_h")
-    zc = _v("scoop_center_z")
-    t = 3.0
+    """Moulded air scoop 23134-00 with its row of screws, and filter plate 22416-02 closing the inside of its mouth."""
+    rows = Q.scoop_rows()
+    n = rows.shape[1]
+    # One row of screws in the middle of the thin edge, evenly spread as in photos 14 to 17.
+    foot, edge = rows[-3], rows[-1]
+    mid = 0.5 * (foot + edge)
+    around = [0.0]
+    for i in range(n):
+        around.append(around[-1] + math.dist(mid[i], mid[(i + 1) % n]))
+    points = []
+    for k in range(15):
+        want = around[-1] * k / 15
+        i = min(range(n), key=lambda j: abs(around[j] - want))
+        t, o = mid[(i + 1) % n] - mid[i - 1], edge[i] - foot[i]
+        up = bd.Vector(*t).cross(bd.Vector(*o)).normalized()
+        if up.Z > 0:
+            up = -up
+        points.append((tuple(mid[i]), (up.X, up.Y, up.Z)))
+    scoop_raw = _with_heads(Q.scoop_wall(), _dome_heads(points, 8.0, 1.0), "23134-00 scoop")
+    scoop = with_role(styled(scoop_raw, "23134_00_Carburetor_Air_Scoop", COWL_WHITE), "cowl_lower")
 
-    # Smooth lofted outer teardrop hood blending back into the lower chin skin
-    w_outer = [
-        _scoop_profile_wire(x_m, hw + t, hh + t, zc),
-        _scoop_profile_wire(x_m - 48.0, hw + t + 10.0, hh + t + 8.0, zc - 18.0),
-        _scoop_profile_wire(0.5 * (x_m + x_a), hw + 4.0, hh - 4.0, zc - 44.0),
-        _scoop_profile_wire(x_a, 0.65 * hw, 0.45 * hh, zc - 72.0),
-    ]
-    w_inner = [
-        _scoop_profile_wire(x_m + 2.0, hw, hh, zc),
-        _scoop_profile_wire(x_m - 48.0, hw + 7.0, hh + 5.0, zc - 18.0),
-        _scoop_profile_wire(0.5 * (x_m + x_a), hw, hh - 7.5, zc - 44.0),
-        _scoop_profile_wire(x_a - 2.0, max(0.65 * hw - t, 12.0), max(0.45 * hh - t, 8.0), zc - 72.0),
-    ]
-    outer_loft = bd.Solid.make_loft(w_outer, ruled=False)
-    inner_loft = bd.Solid.make_loft(w_inner, ruled=False)
-    # Keep only the exterior scoop shell outside the lower cowling outer skin (zero overlap with 22857-02!)
-    scoop_shell = outer_loft.cut(inner_loft).cut(_skin_solid(-0.4))
-    scoop = with_role(
-        styled(single_solid(scoop_shell, "23134-00 scoop"), "23134_00_Carburetor_Air_Scoop", COWL_WHITE),
-        "cowl_lower",
-    )
-
-    # Recessed dark carburetor filter bulkhead preview (`22416-02`) cleanly inside the scoop cavity
-    x_filt = x_m - 52.0
-    filt_wire = _scoop_profile_wire(x_filt, hw - 2.0, hh - 2.0, zc - 16.0)
-    filt = bd.extrude(bd.Face(filt_wire), -6.0, dir=bd.Axis.X.direction).solid().cut(_skin_solid(-0.6))
-    bulkhead = with_role(
-        styled(single_solid(filt, "22416-02 filter bulkhead"), "22416_02_Carb_Filter_Bulkhead", FILTER_DARK),
-        "cowl_lower",
-    )
+    throat = rows[0]
+    middle = throat.mean(0)
+    ring = [middle + (p - middle) * (1.0 - 0.3 / max(math.dist(p, middle), 1.0)) + (6.0, 0.0, 0.0) for p in throat]  # xyz-ok: 6 mm shift along X
+    face = bd.Face.make_surface(bd.Wire([bd.Edge.make_spline([bd.Vector(*p) for p in ring], periodic=True)]))
+    plate = bd.extrude(face, 4.0, dir=-bd.Axis.X.direction).solid()
+    bulkhead = with_role(styled(single_solid(plate, "22416-02 filter plate"), "22416_02_Carb_Filter_Bulkhead", FILTER_DARK), "cowl_lower")
     return [scoop, bulkhead]
 
 
 def _build_cabin_inlets() -> list[bd.Solid]:
-    """Paired small oval cabin fresh-air inlet scoops 21933-00 flanking the nose gear opening (IPC Fig. 13B)."""
+    """Paired cabin fresh-air inlets 21933-00: short oval spouts hanging clear of the belly, turned to its slope, beside the gear opening."""
     out: list[bd.Solid] = []
-    x_lip = _v("cabin_inlet_x")
-    y_abs = _v("cabin_inlet_y")
-    hw = 0.5 * _v("cabin_inlet_w")
-    hh = 0.5 * _v("cabin_inlet_h")
     for side, tag in ((1, "LH"), (-1, "RH")):
-        yc = side * y_abs
-        z_skin = H.cowl_lower_z_at(x_lip, yc, inset=0.0)
-        zc = z_skin - 0.42 * hh
-        w_out = [
-            _scoop_profile_wire(x_lip, hw + 2.5, hh + 2.5, zc, yc),
-            _scoop_profile_wire(x_lip - 42.0, hw + 4.0, hh + 2.0, zc - 6.0, yc),
-            _scoop_profile_wire(x_lip - 108.0, 0.55 * hw, 0.45 * hh, zc + 10.0, yc),
-        ]
-        w_in = [
-            _scoop_profile_wire(x_lip + 2.0, hw, hh, zc, yc),
-            _scoop_profile_wire(x_lip - 42.0, hw + 1.0, hh - 1.0, zc - 6.0, yc),
-            _scoop_profile_wire(x_lip - 105.0, 0.40 * hw, 0.30 * hh, zc + 10.0, yc),
-        ]
-        inlet = bd.Solid.make_loft(w_out, ruled=False).cut(bd.Solid.make_loft(w_in, ruled=False)).cut(_skin_solid(-0.4))
+        outside, bore = Q.spout_rows(_v("cabin_inlet_x"), side * _v("cabin_inlet_y"), _v("cabin_inlet_w"), _v("cabin_inlet_h"), INLET_RIM)
+        inlet = Q.capped(outside).cut(Q.capped(bore)).cut(_body_volume())
         out.append(
-            with_role(
-                styled(single_solid(inlet, f"21933-00 inlet {tag}"), f"21933_00_Cabin_Air_Inlet_{tag}", COWL_WHITE),
-                "cowl_lower",
-            )
+            with_role(styled(single_solid(inlet, f"21933-00 inlet {tag}"), f"21933_00_Cabin_Air_Inlet_{tag}", COWL_WHITE), "cowl_lower")
         )
     return out
 
 
 def _build_side_latches_and_cups() -> tuple[list[bd.Solid], list[bd.Solid], list[bd.Solid]]:
-    """6x 12723-00 side cowl latches (3 per door) and 6x 12707-04 lower-rail latch cups (IPC Fig. 25 items 14/34)."""
+    """6x 12723-00 flat strap latches on the doors and 6x 12707-04 catches below the rail (IPC Fig. 25 items 14/34).
+
+    Every piece is cut from the skin's own offset, so it lies flat on the cowling whatever its curve.
+    """
     lh_latches: list[bd.Solid] = []
     rh_latches: list[bd.Solid] = []
     cups: list[bd.Solid] = []
-    outer_clear = _skin_solid(-0.5)
-    xs = (_v("latch_x_1"), _v("latch_x_2"), _v("latch_x_3"))
+    base_skin, strap_skin = Q.body_wall(3.0, 0.5), Q.body_wall(5.4, 2.9)
+    hw, reach = 0.5 * _v("latch_w"), 0.5 * _v("latch_len")
     for side, tag, target in ((1, "LH", lh_latches), (-1, "RH", rh_latches)):
-        for idx, lx in enumerate(xs, 1):
+        for idx, lx in enumerate((_v("latch_x_1"), _v("latch_x_2"), _v("latch_x_3")), 1):
             zr = H.cowl_door_rail_z(lx)
-            _, _, _, _, _, _, cy = H.cowl_section_params(lx)
-            y_out = cy + side * max(
-                H.cowl_half_width_at(lx, zr, inset=0.0),
-                H.cowl_half_width_at(lx, zr + 42.0, inset=0.0),
-            )
-            # Flush toggle plate on door conforming cleanly outside the curved skin (0.5 mm standoff)
-            y0_l = y_out - side * 12.0
-            y1_l = y_out + side * 4.0
-            latch_raw = _box(lx - 10.0, lx + 10.0, min(y0_l, y1_l), max(y0_l, y1_l), zr + 2.5, zr + 42.0).cut(outer_clear)
+            y0, y1 = (200.0, 720.0) if side > 0 else (-720.0, -200.0)
+            base = _meet(base_skin, _box(lx - hw, lx + hw, y0, y1, zr + 6.0, zr + reach), "latch base")
+            strap = _meet(strap_skin, _box(lx - 0.45 * hw, lx + 0.45 * hw, y0, y1, zr - 0.75 * reach, zr + 0.8 * reach), "latch strap")
+            z_pin = zr - 0.75 * reach + 2.0
+            # The pin lies 6 mm off the skin at both ends, measured square to it: inside the strap, clear of the catch below.
+            ends = []
+            for x in (lx - 0.7 * hw, lx + 0.7 * hw):
+                lean = (H.cowl_half_width_at(x, z_pin + 5.0) - H.cowl_half_width_at(x, z_pin - 5.0)) / 10.0
+                size = math.hypot(1.0, lean)
+                ends.append(bd.Vector(x, H.cowl_center_y(x) + side * (H.cowl_half_width_at(x, z_pin) + 6.0 / size), z_pin - 6.0 * lean / size))
+            pin = C.cyl_along(ends[0], ends[1], 4.0)
+            latch = single_solid(C.fuse_all([base, strap, pin]), f"12723-00 latch {tag}_{idx}")
             target.append(
-                with_role(
-                    styled(single_solid(latch_raw, f"12723-00 latch {tag}_{idx}"), f"12723_00_Side_Cowl_Latch_{tag}_{idx}", LATCH_STEEL),
-                    "cowl_upper",
-                    "left" if side > 0 else "right",
-                )
+                with_role(styled(latch, f"12723_00_Side_Cowl_Latch_{tag}_{idx}", LATCH_STEEL), "cowl_upper", "left" if side > 0 else "right")
             )
-            # Catch cup on bottom cowl 22857-02 conforming cleanly outside the lower cheek skin
-            y_cup = cy + side * max(
-                H.cowl_half_width_at(lx, zr - 2.5, inset=0.0),
-                H.cowl_half_width_at(lx, zr - 42.0, inset=0.0),
-            )
-            y0_c = y_cup - side * 12.0
-            y1_c = y_cup + side * 4.5
-            cup_raw = _box(lx - 13.0, lx + 13.0, min(y0_c, y1_c), max(y0_c, y1_c), zr - 42.0, zr - 2.5).cut(outer_clear)
-            cups.append(
-                with_role(
-                    styled(single_solid(cup_raw, f"12707-04 cup {tag}_{idx}"), f"12707_04_Side_Latch_Cup_{tag}_{idx}", LATCH_STEEL),
-                    "cowl_lower",
-                )
-            )
+            cup = _meet(Q.body_wall(2.6, 0.5), _box(lx - 0.8 * hw, lx + 0.8 * hw, y0, y1, zr - reach, zr - 6.0), "latch catch")
+            cups.append(with_role(styled(cup, f"12707_04_Side_Latch_Cup_{tag}_{idx}", LATCH_STEEL), "cowl_lower"))
     return lh_latches, rh_latches, cups
 
 
 def _build_hinges_and_straps() -> list[bd.Solid]:
-    """2x 189 364 top piano hinges along hinge lines + aft cowl straps 21728-04 (LH) & 21728-03 (RH)."""
+    """2x 189 364 top piano hinges, painted with the cowl and level with it, in the slot between top cowl and doors + aft cowl straps 21728-04 (LH) & 21728-03 (RH)."""
     out: list[bd.Solid] = []
     for hinge, tag in ((H.left_cowl_hinge_line(), "LH"), (H.right_cowl_hinge_line(), "RH")):
         p0 = bd.Vector(*hinge.p0_local)
         p1 = bd.Vector(*hinge.p1_local)
-        barrel = C.cyl_along(p0, p1, 3.8)
+        barrel = C.cyl_along(p0, p1, _v("hinge_barrel_dia"))
         out.append(
             with_role(
-                styled(single_solid(barrel, f"189 364 hinge {tag}"), f"189_364_Cowl_Piano_Hinge_{tag}", HINGE_ALUM),
+                styled(single_solid(barrel, f"189 364 hinge {tag}"), f"189_364_Cowl_Piano_Hinge_{tag}", COWL_WHITE),
                 "cowl_upper",
             )
         )
 
-    # Cowl attachment straps 21728-04 (LH) & 21728-03 (RH) wrapping cleanly outside the aft top-cowl skin
-    def _aft_ring(inset: float, pad_x: float = 0.0) -> bd.Solid:
-        w0 = bd.Wire(
-            [
-                bd.Edge.make_spline(
-                    [bd.Vector(X_AFT_START + 2.0 - pad_x, y, z) for y, z in H.cowl_section_yz(X_AFT_START + 2.0, inset=inset, samples_per_half=20)],
-                    periodic=True,
-                )
-            ]
-        )
-        w1 = bd.Wire(
-            [
-                bd.Edge.make_spline(
-                    [bd.Vector(X_AFT_START + 26.0 + pad_x, y, z) for y, z in H.cowl_section_yz(X_AFT_START + 26.0, inset=inset, samples_per_half=20)],
-                    periodic=True,
-                )
-            ]
-        )
-        return bd.Solid.make_loft([w0, w1], ruled=True)
-
-    strap_band = single_solid(_aft_ring(-5.4).cut(_aft_ring(-3.0, pad_x=2.0)), "strap band")
-    aft_strip = _box(X_AFT_START + 2.0, X_AFT_START + 26.0, -700.0, 700.0, H.cowl_door_rail_z(12.0) + 12.0, 500.0)
-    strap_full = _meet(strap_band, aft_strip, "strap aft ring")
+    # Cowl attachment straps 21728-04 (LH) & 21728-03 (RH), lying on the aft edge of the top cowl
+    band = Q.body_wall(3.0, 0.6)
     for side, pn, tag in ((1, "21728_04", "LH"), (-1, "21728_03", "RH")):
-        half = _box(0.0, 40.0, 4.0 if side > 0 else -700.0, 700.0 if side > 0 else -4.0, -700.0, 500.0)
-        inboard_zone = single_solid(half.cut(_hinge_cutter_wedge(side, pad=-4.0)), "inboard strap zone")
-        strap = _meet(strap_full, inboard_zone, f"{pn} strap {tag}")
-        out.append(with_role(styled(strap, f"{pn}_Cowl_Strap_{tag}", HINGE_ALUM), "cowl_upper"))
+        y_out = side * (_v("hinge_y_aft") - 9.0)
+        half = _box(X_AFT_START + 2.0, X_AFT_START + 26.0, min(4.0 * side, y_out), max(4.0 * side, y_out), 100.0, 500.0)
+        out.append(with_role(styled(_meet(band, half, f"{pn} strap {tag}"), f"{pn}_Cowl_Strap_{tag}", HINGE_ALUM), "cowl_upper"))
     return out
 
 
@@ -404,33 +335,45 @@ def pa24_cowling_components(
     if gear_door_open_deg is None:
         gear_door_open_deg = _v("gear_door_open_deg")
 
-    shell = _base_shell()
     x_seam = _v("nose_seam_x_local")
-    z_nose_split = _v("nose_split_z")
-    mouth_cut = _mouth_cutter(grow=0.0)
+    shell = _body_shell()
+    scoop_hole = Q.scoop_opening(_v("scoop_flange_w") + 2.0)
 
-    # --- 1. Nose bowl 22039-03 (real aircraft split: upper lip on top cowl, lower/cheeks on bottom cowl) ---
-    nose_ring = _meet(shell, _box(x_seam + 0.5 * PANEL_GAP, 1300.0, -700.0, 700.0, -700.0, 500.0), "nose bowl ring")
-    nose_full = single_solid(nose_ring.cut(mouth_cut), "22039-03 nose bowl")
-    nose_upper_raw = _meet(nose_full, _box(x_seam, 1300.0, -700.0, 700.0, z_nose_split + 0.5 * PANEL_GAP, 500.0), "22039-03 upper lip")
-    nose_lower_raw = _meet(nose_full, _box(x_seam, 1300.0, -700.0, 700.0, -700.0, z_nose_split - 0.5 * PANEL_GAP), "22039-03 lower nose")
+    # --- 1. Nose bowl 22039-03: the upper lip is its own piece, riveted along a line each side of the spinner ---
+    nose_full = _meet(_nose_shell(), _box(x_seam + 0.5 * PANEL_GAP, 1300.0, -720.0, 720.0, -720.0, 500.0), "22039-03 nose bowl")
+    y_joint = _v("lip_joint_y")
+    nose_upper_raw = _meet(nose_full, _box(x_seam, 1300.0, -y_joint, y_joint, 0.0, 500.0), "22039-03 upper lip")
+    lip_gap = y_joint + PANEL_GAP
+    nose_lower_raw = single_solid(
+        nose_full.cut(_box(x_seam - 5.0, 1300.0, -lip_gap, lip_gap, 0.0, 500.0)).cut(scoop_hole), "22039-03 lower nose"
+    )
+    upper_rivets, lower_rivets = [], []
+    for side in (1, -1):
+        for off, rivets in ((-9.0, upper_rivets), (9.0, lower_rivets)):
+            for k in range(6):
+                x, y = x_seam + 9.0 + 14.0 * k, side * (y_joint + off)
+                z = L.upper_z(x, y)
+                n = (L.upper_z(x - 2.0, y) - L.upper_z(x + 2.0, y), L.upper_z(x, y - 2.0) - L.upper_z(x, y + 2.0), 4.0)
+                rivets.append(((x, y, z), n))
     nose_upper = with_role(
-        styled(nose_upper_raw, "22039_03_Nose_Bowl_Upper_Lip", COWL_WHITE),
+        styled(_with_heads(nose_upper_raw, _dome_heads(upper_rivets, 5.0, 0.7), "upper lip"), "22039_03_Nose_Bowl_Upper_Lip", COWL_WHITE),
         "cowl_upper",
     )
     nose_lower = with_role(
-        styled(nose_lower_raw, "22039_03_Nose_Bowl_Lower", COWL_WHITE),
+        styled(_with_heads(nose_lower_raw, _dome_heads(lower_rivets, 5.0, 0.7), "lower nose"), "22039_03_Nose_Bowl_Lower", COWL_WHITE),
         "cowl_lower",
     )
 
     # --- 2. Aft-of-nose main body (x = 1..x_seam) split into Top SK928-11, Left/Right Doors, Bottom 22857-02 ---
-    aft_body = _meet(shell, _box(X_AFT_START, x_seam - 0.5 * PANEL_GAP, -700.0, 700.0, -700.0, 500.0), "aft cowl body")
+    aft_body = _meet(shell, _box(X_AFT_START - 1.0, x_seam - 0.5 * PANEL_GAP, -720.0, 720.0, -720.0, 500.0), "aft cowl body")
 
     # Top cowl SK928-11: strictly inboard of both converging top piano hinges, above z = 0, minus oil plate opening
-    top_upper = _meet(aft_body, _box(0.0, x_seam, -700.0, 700.0, 0.0, 500.0), "top cowl upper")
+    top_upper = _meet(aft_body, _box(0.0, x_seam, -720.0, 720.0, 0.0, 500.0), "top cowl upper")
     top_raw = (
         top_upper.cut(_hinge_cutter_wedge(1, pad=-0.5 * PANEL_GAP))
         .cut(_hinge_cutter_wedge(-1, pad=-0.5 * PANEL_GAP))
+        .cut(_hinge_groove(1))
+        .cut(_hinge_groove(-1))
         .cut(_oil_plate_prism(grow=0.4))
     )
     top_cowl = with_role(
@@ -442,7 +385,7 @@ def pa24_cowling_components(
     above_rail = _door_rail_cutter(above=True, gap=0.5 * PANEL_GAP)
     left_door_closed = with_role(
         styled(
-            _meet(_meet(aft_body, _hinge_cutter_wedge(1, pad=0.5 * PANEL_GAP), "left half"), above_rail, "SK928-12 left door"),
+            single_solid(_meet(_meet(aft_body, _hinge_cutter_wedge(1, pad=0.5 * PANEL_GAP), "left half"), above_rail, "SK928-12 left door").cut(_hinge_groove(1)), "SK928-12 left door"),
             "SK928_12_Left_Cowl_Door",
             COWL_WHITE,
         ),
@@ -451,7 +394,7 @@ def pa24_cowling_components(
     )
     right_door_closed = with_role(
         styled(
-            _meet(_meet(aft_body, _hinge_cutter_wedge(-1, pad=0.5 * PANEL_GAP), "right half"), above_rail, "SK928-13 right door"),
+            single_solid(_meet(_meet(aft_body, _hinge_cutter_wedge(-1, pad=0.5 * PANEL_GAP), "right half"), above_rail, "SK928-13 right door").cut(_hinge_groove(-1)), "SK928-13 right door"),
             "SK928_13_Right_Cowl_Door",
             COWL_WHITE,
         ),
@@ -461,10 +404,12 @@ def pa24_cowling_components(
 
     # Bottom cowl 22857-02: strictly below descending lower rail, minus aft cooling exit & nose-gear strut slot
     below_rail = _door_rail_cutter(above=False, gap=0.5 * PANEL_GAP)
-    cooling_cut = _box(-10.0, _v("gear_slot_x_aft"), -_v("cooling_exit_half_w"), _v("cooling_exit_half_w"), -700.0, -250.0)
-    gear_cut = _box(_v("gear_slot_x_aft") - 2.0, _v("gear_slot_x_fwd"), -_v("gear_slot_half_w"), _v("gear_slot_half_w"), -700.0, -250.0)
-    scoop_cut = _box(_v("scoop_x_aft") + 25.0, _v("scoop_x_mouth") - 20.0, -0.45 * _v("scoop_mouth_w"), 0.45 * _v("scoop_mouth_w"), -700.0, -340.0)
-    bottom_raw = _meet(aft_body, below_rail, "bottom cowl raw").cut(cooling_cut).cut(gear_cut).cut(scoop_cut)
+    cooling_cut = _box(-10.0, _v("gear_slot_x_aft"), -_v("cooling_exit_half_w"), _v("cooling_exit_half_w"), -720.0, -250.0)
+    gear_cut = _box(_v("gear_slot_x_aft") - 2.0, _v("gear_slot_x_fwd"), -_v("gear_slot_half_w"), _v("gear_slot_half_w"), -720.0, -250.0)
+    bottom_raw = _meet(aft_body, below_rail, "bottom cowl raw").cut(cooling_cut).cut(gear_cut).cut(scoop_hole)
+    for side in (1, -1):  # the hole behind each cabin air inlet
+        bore = Q.spout_rows(_v("cabin_inlet_x"), side * _v("cabin_inlet_y"), _v("cabin_inlet_w"), _v("cabin_inlet_h"), INLET_RIM)[1]
+        bottom_raw = bottom_raw.cut(Q.capped(bore))
     bottom_cowl = with_role(
         styled(single_solid(bottom_raw, "22857-02 bottom cowl"), "22857_02_Bottom_Cowl", COWL_WHITE),
         "cowl_lower",

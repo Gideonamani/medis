@@ -1,17 +1,13 @@
 #!/usr/bin/env python3
-"""Exact OCCT clearance audit for the PA-24-250 Comanche propeller, spinner, and five-piece cowling (Issue #682).
+"""Clearances of the PA-24-250 Comanche propeller, spinner and five-piece cowling (Issue #682).
 
-Measures exact B-Rep minimum distances from a fresh installation parts cache (`build/pa24.pkl`):
-  1. Cowling vs engine (all O-540-A1D5 solids)
-  2. Cowling vs engine mount & shock mounts
-  3. Cowling vs carburetor (`Fuel__carburetor_*`)
-  4. Cowling vs firewall (`23066-00` & fittings)
-  5. Spinner (`16443-00` / `16444-00`) vs nose bowl (`22039-03` upper lip & lower) and full cowling
-  6. Propeller blades (`V8433N_7_Propeller_Blade_1/2`) vs cowling over a full 360 deg turn (36 poses, 10 deg step)
+Reads a fresh installation parts cache (`build/pa24.pkl`) and measures the smallest gaps:
+  1. Cowling to engine, engine mount, carburetor and firewall
+  2. Spinner to nose bowl and to the whole cowling
+  3. Propeller blades to cowling over a full turn (36 poses, 10 degrees apart)
 
-Uses a fast tessellated KD-tree broad-phase (0.6 mm chord deflection) to rank solid pairs and prune distant faces,
-then evaluates exact OCCT `BRepExtrema` (`face_a.distance_to(face_b)`) on every face pair whose AABB gap is within
-the current minimum bound — achieving exact B-Rep minimum clearances in ~1 minute instead of hours on finned heads.
+Distances are between fine meshes that stay within 0.4 mm of the true surfaces, so a gap is good to about 1 mm. Exact
+distances between freeform skins took over ten minutes for one pair. Overlap volumes are exact solid intersections.
 
 Usage:
   .venv/bin/python -u scripts/check_pa24_cowling_clearances.py \
@@ -37,6 +33,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from core.explode_paths import mesh_arrays
+
 
 def _bb(shape) -> tuple[float, float, float, float, float, float]:
     b = shape.bounding_box()
@@ -50,42 +48,71 @@ def _aabb_gap(a: tuple[float, float, float, float, float, float], b: tuple[float
     return math.sqrt(dx * dx + dy * dy + dz * dz)
 
 
-def _mesh_points(s: bd.Solid, tol: float = 0.6) -> np.ndarray:
-    """Vertices plus triangle centroids of a solid's tessellation (mm) for rapid broad-phase distance bounds."""
-    verts, tris = s.tessellate(tol)
-    if not verts:
-        c = s.center()
-        return np.array([[c.X, c.Y, c.Z]], dtype=float)
-    v = np.array([[p.X, p.Y, p.Z] for p in verts], dtype=float)
-    if tris:
-        t = np.asarray(tris, dtype=int)
-        mids = v[t].mean(axis=1)
-        return np.vstack([v, mids])
-    return v
+#: Meshes keep this close to the true surfaces (mm), so a gap reported here is good to about twice this.
+CHORD = 0.4
+MESH: dict[str, np.ndarray] = {}
 
 
-def _exact_face_distance(sa: bd.Solid, sb: bd.Solid, upper_hint: float) -> float:
-    """Exact OCCT minimum distance between `sa` and `sb` via face-AABB priority queue seeded by `upper_hint`."""
-    fa = [(f, _bb(f)) for f in sa.faces()]
-    fb = [(f, _bb(f)) for f in sb.faces()]
-    best = upper_hint + 3.0
-    pairs: list[tuple[float, bd.Face, bd.Face]] = []
-    for f1, b1 in fa:
-        for f2, b2 in fb:
-            g = _aabb_gap(b1, b2)
-            if g <= best:
-                pairs.append((g, f1, f2))
-    pairs.sort(key=lambda t: t[0])
-    ans = float("inf")
-    for g, f1, f2 in pairs:
-        if g >= ans:
-            break
-        d = float(f1.distance_to(f2))
-        if d < ans:
-            ans = d
-        if ans < 1e-4:
-            return 0.0
-    return ans if math.isfinite(ans) else float(sa.distance_to(sb))
+def _triangles(s: bd.Solid) -> np.ndarray:
+    verts, tris = mesh_arrays(s, CHORD, 0.3)
+    return verts[tris]
+
+
+def _split_to(tri: np.ndarray, longest: float) -> np.ndarray:
+    """Halve every triangle across its longest edge until no edge is longer than `longest`."""
+    done = []
+    while len(tri):
+        edge = np.linalg.norm(tri - np.roll(tri, -1, axis=1), axis=2)
+        k = edge.argmax(axis=1)
+        big = edge.max(axis=1) > longest
+        done.append(tri[~big])
+        tri, k = tri[big], k[big]
+        n = np.arange(len(tri))
+        a, b, c = tri[n, k], tri[n, (k + 1) % 3], tri[n, (k + 2) % 3]
+        m = 0.5 * (a + b)
+        tri = np.concatenate([np.stack([a, m, c], axis=1), np.stack([m, b, c], axis=1)])
+    return np.concatenate(done) if done else tri
+
+
+def _points_to_triangles(p: np.ndarray, t: np.ndarray) -> np.ndarray:
+    """Distance from each point to the triangle of the same index."""
+    a, ab, ac, ap = t[:, 0], t[:, 1] - t[:, 0], t[:, 2] - t[:, 0], p - t[:, 0]
+    n = np.cross(ab, ac)
+    nn = np.maximum((n * n).sum(1), 1e-12)
+    v, w = (np.cross(ap, ac) * n).sum(1) / nn, (np.cross(ab, ap) * n).sum(1) / nn
+    inside = (v >= 0) & (w >= 0) & (v + w <= 1)
+    best = np.where(inside, np.abs((ap * n).sum(1)) / np.sqrt(nn), np.inf)
+    for q, d in ((a, ab), (a, ac), (t[:, 1], t[:, 2] - t[:, 1])):
+        k = np.clip(((p - q) * d).sum(1) / np.maximum((d * d).sum(1), 1e-12), 0, 1)
+        best = np.minimum(best, np.linalg.norm(p - q - k[:, None] * d, axis=1))
+    return best
+
+
+def _near_box(tri: np.ndarray, bb: tuple, margin: float) -> np.ndarray:
+    lo, hi = tri.min(axis=1), tri.max(axis=1)
+    keep = np.all((lo <= np.array(bb[1::2]) + margin) & (hi >= np.array(bb[0::2]) - margin), axis=1)
+    return tri[keep]
+
+
+def _surface_distance(ta: np.ndarray, tb: np.ndarray, bba: tuple, bbb: tuple, hint: float) -> float:
+    """Smallest distance between two meshes, looking only where the bounding boxes allow it to be."""
+    longest = max(4.0, hint / 12.0)
+    ta, tb = (_split_to(_near_box(t, bb, hint + 1.0), longest) for t, bb in ((ta, bbb), (tb, bba)))
+    if not len(ta) or not len(tb):
+        return hint
+    best = hint
+    for t, u in ((ta, tb), (tb, ta)):
+        pts = np.unique(t.reshape(-1, 3), axis=0)
+        d, near = cKDTree(u.mean(axis=1)).query(pts, k=min(6, len(u)), distance_upper_bound=best + longest)
+        d, near = d.reshape(len(pts), -1), near.reshape(len(pts), -1)  # a point farther off cannot be the closest
+        hit = np.isfinite(d[:, 0])
+        if not hit.any():
+            continue
+        pts, d, near = pts[hit], d[hit], np.where(near[hit] < len(u), near[hit], near[hit][:, :1])
+        pick = np.argsort(d[:, 0])[:4000]
+        for col in range(near.shape[1]):
+            best = min(best, float(_points_to_triangles(pts[pick], u[near[pick, col]]).min()))
+    return best
 
 
 def _pair_gap(
@@ -95,7 +122,7 @@ def _pair_gap(
     broad_margin_mm: float = 12.0,
     top_k_exact: int = 1,
 ) -> dict:
-    """Exact OCCT minimum distance + all pairs `< threshold_mm`, accelerated by KD-tree + face-AABB pruning."""
+    """Smallest distance and all pairs `< threshold_mm`, closest candidates first."""
     cands: list[tuple[float, str, bd.Solid, str, bd.Solid]] = []
     for la, sa, bba, pts_a, tree_a in group_a:
         for lb, sb, bbb, pts_b, tree_b in group_b:
@@ -118,13 +145,13 @@ def _pair_gap(
         if idx >= top_k_exact and d_est > max(broad_margin_mm, min_gap + 1.5):
             break
         evaluated += 1
-        d = _exact_face_distance(sa, sb, d_est)
+        d = _surface_distance(MESH[la], MESH[lb], _bb(sa), _bb(sb), d_est)
         if d < min_gap:
             min_gap = d
             min_pair = (la, lb)
         if d < threshold_mm:
             vol = 0.0
-            if d < 1e-4:
+            if d < CHORD:
                 inter = sa.intersect(sb)
                 vol = float(sum(s.volume for s in inter.solids())) if inter else 0.0
             under_threshold.append(
@@ -174,8 +201,8 @@ def main() -> int:
         if float(af[:, 0].max()) > 930.0 or float(af[:, 0].min()) < 40.0:
             return True
         for x, y, z in af:
-            xc = min(max(float(x), 0.0), 1112.0)
-            _, _, _, _, _, _, cy = H.cowl_section_params(xc)
+            xc = min(max(float(x), 0.0), 1020.0)
+            cy = H.cowl_center_y(xc)
             if z > H.cowl_upper_z_at(xc, float(y), inset=2.5) - margin_mm:
                 return True
             if z < H.cowl_lower_z_at(xc, float(y), inset=2.5) + margin_mm:
@@ -185,7 +212,8 @@ def main() -> int:
         return False
 
     def _pack(lbl: str, s: bd.Solid, bb: tuple) -> tuple:
-        pts = _mesh_points(s)
+        MESH[lbl] = _triangles(s)
+        pts = np.unique(_split_to(MESH[lbl], 12.0).reshape(-1, 3), axis=0)  # the first estimate is then under 12 mm too large
         return (lbl, s, bb, pts, cKDTree(pts))
 
     cowl, nose_bowl, mount, firewall, engine_near, carb, spinner, blades = [], [], [], [], [], [], [], []
@@ -260,13 +288,20 @@ def main() -> int:
         th = math.radians(deg)
         c_th, s_th = math.cos(th), math.sin(th)
         r_mat = np.array([[1.0, 0.0, 0.0], [0.0, c_th, -s_th], [0.0, s_th, c_th]])
-        best_m = (float("inf"), "", "")
+        rough = []
         for bl, _, _, bpts, _ in blades:
             rb = bpts @ r_mat.T
-            for cl, _, _, _, ctree in cowl:
-                d_m = float(ctree.query(rb, workers=1)[0].min())
-                if d_m < best_m[0]:
-                    best_m = (d_m, bl, cl)
+            rough += [(float(ctree.query(rb, workers=1)[0].min()), bl, cl) for cl, _, _, _, ctree in cowl]
+        rough.sort()
+        best_m = rough[0]
+        for d_m, bl, cl in rough:
+            if d_m > best_m[0] + 12.0:
+                break
+            turned = MESH[bl] @ r_mat.T
+            box = tuple(v for lo, hi in zip(turned.min(axis=(0, 1)), turned.max(axis=(0, 1))) for v in (lo, hi))
+            d_m = _surface_distance(turned, MESH[cl], box, _bb(cowl_by_label[cl]), d_m)
+            if d_m < best_m[0]:
+                best_m = (d_m, bl, cl)
         mesh_poses.append((deg, best_m[0], best_m[1], best_m[2]))
 
     # Verify the tightest 4 poses AND every pose with mesh distance < 12 mm via exact OCCT boolean overlap check

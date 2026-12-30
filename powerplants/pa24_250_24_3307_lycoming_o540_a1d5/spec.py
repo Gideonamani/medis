@@ -101,21 +101,21 @@ PA24_AIRFRAME_DATUMS: dict[str, Claim] = {
 PA24_FIREWALL: dict[str, Claim] = {
     "half_width_max": mm_claim(
         "half_width_max",
-        545.0,
-        M,
-        f"{_SM2} plan & front views (150 in tailplane & 117.5 in gear track scale: ~1,100 mm fuselage width at STA 49 inside cowl flange)",
+        526.0,
+        REC,
+        "photo measurement: widest point, at z=-60 mm, from N8266P photos A2 and A3 (doors open), where the skin passes close outside the mount foot; photo 15 shows the wider cabin behind it (range 490 to 555 mm)",
     ),
     "top_z": mm_claim(
         "top_z",
-        355.0,
-        M,
-        f"{_SM2} front & side views (firewall crown arch at STA 49 above thrust line)",
+        244.0,
+        REC,
+        "photo measurement of N8333P and N8052P, photos 13 to 17: top edge (range 235 to 252 mm)",
     ),
     "bottom_z": mm_claim(
         "bottom_z",
-        -565.0,
-        M,
-        f"{_SM2} side view at STA 49 (78-5/8 in wheelbase scale: ~-571 mm below thrust line) & front view; clears lowered 20503-00/-01 fittings at Z = -495 mm",
+        -632.0,
+        REC,
+        "photo measurement of N8333P and N8052P, photos 13 to 17: belly line (range -645 to -575 mm)",
     ),
     "cheek_z": mm_claim(
         "cheek_z",
@@ -125,9 +125,9 @@ PA24_FIREWALL: dict[str, Claim] = {
     ),
     "lower_corner_y": mm_claim(
         "lower_corner_y",
-        488.0,
+        491.0,
         REC,
-        f"{_IPC5G} item 33, {_SM2} front view, {_LOOSE_PH} photos 7 & 9 & {_AWI}: smooth inward-curving lower firewall cheek half-width at lower_fitting_z (-495 mm), clearing 20503-00/-01 fittings (Y = +/-450 mm) inside the 18 mm perimeter flange",
+        "photo measurement of N8333P and N8052P, photos 13 to 17: half width at the lower mount fittings (range 475 to 505 mm)",
     ),
     "sheet_t": mm_claim(
         "sheet_t",
@@ -841,9 +841,9 @@ PA24_PROPELLER: dict[str, Claim] = {
     ),
     "adapter_od": mm_claim(
         "adapter_od",
-        300.0,
+        345.0,
         REC,
-        f"{_IPC24A} p. 3 (16444-00) & {_SM7A3} para 7A-17a-b: spinner bulkhead adapter mating to LW-16064 starter ring support (300 mm OD) inside 16443-00 dome (range 296 to 303 mm)",
+        "sized to fit inside the measured spinner rim (range 335 to 350 mm)",
     ),
     "adapter_id": mm_claim(
         "adapter_id",
@@ -871,15 +871,15 @@ PA24_PROPELLER: dict[str, Claim] = {
     ),
     "spinner_base_dia": mm_claim(
         "spinner_base_dia",
-        305.0,
+        352.0,
         REC,
-        f"{_IPC24A} p. 3 (16443-00) & {_N8266P_EXT} A1 (122 px spinner / 783 px across 77 in Hartzell tips = 304.7 mm; range 300.8 to 306.5 mm across 76 to 77-7/16 in)",
+        "spinner outline in photos 13 to 17, scaled by the propeller, track and wheelbase (range 345 to 369 mm)",
     ),
     "spinner_length": mm_claim(
         "spinner_length",
-        360.0,
+        353.0,
         REC,
-        f"{_IPC24A} p. 3 (16443-00), {_N8266P_EXT} A6 & {_LOOSE_PH} photo 14 (L/D ~ 1.18 on 305 mm base; range 340 to 375 mm)",
+        "spinner outline in photos 13 to 17 (range 345 to 365 mm)",
     ),
     "spinner_skin_t": mm_claim(
         "spinner_skin_t",
@@ -887,12 +887,19 @@ PA24_PROPELLER: dict[str, Claim] = {
         ILL,
         f"{_IPC24A} p. 3 (16443-00): watertight CAD spun-aluminum dome wall thickness",
     ),
-    "spinner_exponent": scalar_claim(
-        "spinner_exponent",
-        0.62,
-        "1",
+    "spinner_fullness": Claim(
+        "spinner_fullness",
+        2.3,
+        "ratio",
         REC,
-        f"{_LOOSE_PH} photo 14 & {_N8266P_EXT} A6: pointed-ogive power-law exponent r(t) = R*(1-t)^0.62 (range 0.56 to 0.68)",
+        "spinner outline in photos 13 to 17: radius = base radius * (1 - t^fullness)^bluntness, t from rim to tip (range 2.0 to 2.4)",
+    ),
+    "spinner_bluntness": Claim(
+        "spinner_bluntness",
+        0.88,
+        "ratio",
+        REC,
+        "spinner outline in photos 13 to 17: radius = base radius * (1 - t^fullness)^bluntness, t from rim to tip (range 0.75 to 0.9)",
     ),
     "spinner_cutout_r": mm_claim(
         "spinner_cutout_r",
@@ -938,95 +945,59 @@ PA24_COWLING: dict[str, Claim] = {
         ILL,
         f"{_IPC25} (SK928-11/-12/-13, 22857-02, 22039-03): watertight CAD aluminum cowling shell thickness (actual sheet ~0.040-0.050 in)",
     ),
-    "nose_upper_x_local": mm_claim(
-        "nose_upper_x_local",
-        1104.0,
-        REC,
-        f"{_N8266P_EXT} A6 & {_N8217P} 01: forwardmost station of 22039-03 upper nose lip aft of 16443-00 spinner base (~1,130 mm local, ~24 mm axial gap; range 1,090 to 1,115 mm)",
-    ),
-    "nose_lower_x_local": mm_claim(
-        "nose_lower_x_local",
-        1124.0,
-        REC,
-        f"{_N8266P_EXT} A6, {_N8217P} 01, {_COWL_V2} p. 4 & 360-deg V8433N-7 blade-sweep clearance: forwardmost station of raked lower 22039-03 chin jaw below spinner (range 1,115 to 1,135 mm)",
-    ),
     "nose_seam_x_local": mm_claim(
         "nose_seam_x_local",
-        940.0,
+        1020.0,
         REC,
-        f"{_COWL_V2} pp. 1, 4 (N8107P) & {_N8266P_EXT} A6: riveted parting station between nose bowl 22039-03 and top/side/bottom cowl panels (range 915 to 965 mm)",
-    ),
-    "nose_split_z": mm_claim(
-        "nose_split_z",
-        28.0,
-        REC,
-        f"{_COWL_V2} pp. 1, 4 (N8107P UPPER 02 & BOTTOM 01/02): horizontal height where 22039-03 upper lip (riveted to SK928-11) meets lower/side nose bowl (riveted to 22857-02) (range +5 to +50 mm)",
+        "photo measurement of N8333P and N8052P, photos 13 to 17: seam between nose bowl and cowl (range 1005 to 1030 mm)",
     ),
     "mouth_center_y": mm_claim(
         "mouth_center_y",
-        -15.0,
-        DRV,
-        f"{_N8266P_EXT} A1 & Part A 3.2 deg right-thrust solve: nose opening centered around spinner axis in airframe-local frame (y_local = -15.1 mm at spinner base)",
-    ),
-    "mouth_half_w": mm_claim(
-        "mouth_half_w",
-        290.0,
+        -12.0,
         REC,
-        f"{_N8266P_EXT} A1 (235 px / 783 px * 1,955.8 mm = 587 mm across mouth) & {_COWL_V2} p. 5: half-width of single wide 22039-03 cooling mouth (range 275 to 305 mm)",
-    ),
-    "mouth_top_z": mm_claim(
-        "mouth_top_z",
-        168.0,
-        REC,
-        f"{_N8266P_EXT} A1 & {_COWL_V2} p. 1: inner upper arch height of 22039-03 mouth clearing 305 mm spinner (R = 152.5 mm) by ~15 mm (range 162 to 176 mm)",
-    ),
-    "mouth_bot_z": mm_claim(
-        "mouth_bot_z",
-        -178.0,
-        REC,
-        f"{_N8266P_EXT} A1 & {_COWL_V2} p. 5: inner lower sill height of 22039-03 mouth clearing 305 mm spinner & starter ring gear (range -192 to -168 mm)",
+        "photo measurement of N8333P and N8052P, photos 13 to 17: middle of the opening (range -18 to -5 mm)",
     ),
     "hinge_y_aft": mm_claim(
         "hinge_y_aft",
-        332.0,
+        362.0,
         REC,
-        f"{_COWL_V2} pp. 1-2 (N8107P & Fig. 2-1 plan) & {_N8266P_EXT} A5: lateral |Y| of top piano hinges 189 364 at firewall (range 310 to 355 mm)",
+        "photo measurement of N8333P and N8052P, photos 13 to 17: hinge line at the firewall (range 345 to 384 mm)",
     ),
     "hinge_y_fwd": mm_claim(
         "hinge_y_fwd",
-        278.0,
+        297.0,
         REC,
-        f"{_COWL_V2} pp. 1-2 (N8107P UPPER 02) & {_N8266P_EXT} A5: lateral |Y| of top piano hinges 189 364 at nose-bowl joint (converging forward; range 255 to 300 mm)",
+        "photo measurement of N8333P and N8052P, photos 13 to 17: hinge line at the seam (range 282 to 326 mm)",
     ),
     "door_rail_z_aft": mm_claim(
         "door_rail_z_aft",
-        -335.0,
+        -422.0,
         REC,
-        f"{_COWL_V2} pp. 3, 4, 8 (D-EHHO 24-3211 & N8107P) & {_N8266P_EXT} A4/A5/A6: straight lower door rail height at firewall (range -355 to -315 mm)",
+        "photo measurement of N8333P and N8052P, photos 13 to 17: lower door edge at the firewall (range -455 to -345 mm: three aircraft disagree, section 4 of research/02)",
     ),
     "door_rail_z_fwd": mm_claim(
         "door_rail_z_fwd",
-        -145.0,
+        -150.0,
         REC,
-        f"{_COWL_V2} pp. 3, 4, 8 (D-EHHO 24-3211 & N8107P) & {_N8266P_EXT} A4/A5/A6: straight lower door rail height at nose-bowl joint (descending aft; range -165 to -125 mm)",
+        "photo measurement of N8333P and N8052P, photos 13 to 17: lower door edge at the seam (range -173 to -113 mm: three aircraft disagree, section 4 of research/02)",
     ),
     "latch_x_1": mm_claim(
         "latch_x_1",
-        140.0,
+        82.0,
         REC,
-        f"{_IPC25} items 14/34 (12707-04 / 12723-00) & {_N8266P_EXT} A4/A5/A6: aft side-cowl latch station along lower rail (range 115 to 165 mm)",
+        "photo measurement of N8333P and N8052P, photos 13 to 17: aft latch (range 70 to 95 mm)",
     ),
     "latch_x_2": mm_claim(
         "latch_x_2",
-        475.0,
+        538.0,
         REC,
-        f"{_IPC25} items 14/34 & {_N8266P_EXT} A4/A5/A6: middle side-cowl latch station along lower rail (range 445 to 505 mm)",
+        "photo measurement of N8333P and N8052P, photos 13 to 17: middle latch (range 520 to 555 mm)",
     ),
     "latch_x_3": mm_claim(
         "latch_x_3",
-        795.0,
+        962.0,
         REC,
-        f"{_IPC25} items 14/34 & {_N8266P_EXT} A4/A5/A6: forward side-cowl latch station along lower rail (range 765 to 825 mm)",
+        "photo measurement of N8333P and N8052P, photos 13 to 17: front latch, read at 980 mm and kept clear of the seam (range 950 to 990 mm)",
     ),
     "oil_plate_x_center": mm_claim(
         "oil_plate_x_center",
@@ -1054,57 +1025,51 @@ PA24_COWLING: dict[str, Claim] = {
     ),
     "scoop_x_mouth": mm_claim(
         "scoop_x_mouth",
-        1048.0,
+        1042.0,
         REC,
-        f"{_IPC25} item 23 (23134-00) & {_N8266P_EXT} A6 / {_N8217P} 01: carburetor air scoop forward lip X (range 1,025 to 1,075 mm)",
-    ),
-    "scoop_x_aft": mm_claim(
-        "scoop_x_aft",
-        815.0,
-        REC,
-        f"{_IPC25} item 23 (23134-00) & {_COWL_V2} p. 5: carburetor air scoop aft blend station on lower chin (range 785 to 845 mm)",
+        "photo measurement of N8333P and N8052P, photos 13 to 17: middle of the mouth (range 1030 to 1055 mm)",
     ),
     "scoop_mouth_w": mm_claim(
         "scoop_mouth_w",
-        190.0,
+        226.0,
         REC,
-        f"{_N8266P_EXT} A1 (85 px / 783 px * 1,955.8 mm = 212 mm outer fairing, ~190 mm oval mouth) & {_COWL_V2} p. 5 (range 170 to 210 mm)",
+        "photo measurement of N8333P and N8052P, photos 13 to 17: mouth inside the rolled lip (range 214 to 236 mm)",
     ),
     "scoop_mouth_h": mm_claim(
         "scoop_mouth_h",
-        92.0,
+        102.0,
         REC,
-        f"{_N8266P_EXT} A1 & {_N8217P} 01: carburetor air scoop oval mouth height (range 80 to 105 mm)",
+        "photo measurement of N8333P and N8052P, photos 13 to 17: mouth inside the rolled lip (range 92 to 110 mm)",
     ),
     "scoop_center_z": mm_claim(
         "scoop_center_z",
-        -408.0,
+        -434.0,
         REC,
-        f"{_N8266P_EXT} A1/A6 & {_N8217P} 01: carburetor air scoop oval mouth center Z below thrust line (range -430 to -385 mm)",
+        "photo measurement of N8333P and N8052P, photos 13 to 17: middle of the mouth (range -445 to -425 mm)",
     ),
     "cabin_inlet_x": mm_claim(
         "cabin_inlet_x",
-        695.0,
+        640.0,
         REC,
-        f"{_IPC13B} items 1-3 (21933-00 / 21932-00), {_COWL_V2} p. 5, {_N8266P_EXT} A1/A5 & 18_N8333P: paired small oval cabin fresh-air inlet forward lip X (range 665 to 730 mm)",
+        "photo measurement of N8333P and N8052P, photos 13 to 17: front of the spout; its middle reads x=602 mm (range 615 to 660 mm)",
     ),
     "cabin_inlet_y": mm_claim(
         "cabin_inlet_y",
-        248.0,
+        267.0,
         REC,
-        f"{_IPC13B}, {_N8266P_EXT} A1/A5 & 18_N8333P: paired lower-cheek cabin air inlet lateral |Y| flanking nose gear opening (range 225 to 268 mm)",
+        "photo measurement of N8333P and N8052P, photos 13 to 17: both inlets (range 255 to 280 mm)",
     ),
     "cabin_inlet_w": mm_claim(
         "cabin_inlet_w",
-        64.0,
+        54.0,
         REC,
-        f"{_IPC13B} (21933-00) & 18_N8333P: small oval cabin air inlet mouth width (range 54 to 74 mm)",
+        "photo measurement of N8333P and N8052P, photos 13 to 17: photo 15 (range 48 to 62 mm)",
     ),
     "cabin_inlet_h": mm_claim(
         "cabin_inlet_h",
-        38.0,
+        29.0,
         REC,
-        f"{_IPC13B} (21933-00) & 18_N8333P: small oval cabin air inlet mouth height (range 32 to 46 mm)",
+        "photo measurement of N8333P and N8052P, photos 13 to 17: photo 15 (range 25 to 36 mm)",
     ),
     "gear_slot_x_aft": mm_claim(
         "gear_slot_x_aft",
@@ -1161,53 +1126,11 @@ PA24_COWLING: dict[str, Claim] = {
         REC,
         f"{_N8266P_EXT} A6, {_N8217P} 01/07 & 18_N8333P: extended-gear ground resting angle of 21112-00 hanging slightly outward below starboard slot edge (0 deg = retracted/closed flush)",
     ),
-}
-
-# Reconstructed airframe-local OML cross-section loft stations for PA-24-250 cowling:
-# (x_local_mm, half_width_mm, top_z_mm, bottom_z_mm, cheek_z_mm, n_upper, n_lower, center_y_mm)
-# Exact match to 23066-00 firewall edge at x_local = 0; smooth flat-sided taper clearing all six O-540 cylinders
-# (Cyl 6 +448.7 mm at x=550, Cyl 1 -428.7 mm at x=800..940, Cyl 2 +423.3 mm at x=940..980) and MA-4-5 carburetor
-# (-465.2 mm at x=600..800), curving into the wide single-mouth Comanche nose bowl 22039-03 and full rounded chin.
-PA24_COWL_STATIONS: tuple[tuple[float, float, float, float, float, float, float, float], ...] = (
-    (0.0, 545.0, 355.0, -565.0, 63.0, 2.55, 2.38, 0.0),
-    (220.0, 524.0, 330.0, -556.0, 54.0, 2.40, 2.25, -1.0),
-    (460.0, 496.0, 302.0, -540.0, 44.0, 2.30, 2.15, -2.5),
-    (700.0, 472.0, 274.0, -514.0, 34.0, 2.25, 2.10, -5.0),
-    (860.0, 456.0, 254.0, -486.0, 26.0, 2.22, 2.08, -8.0),
-    (950.0, 448.0, 242.0, -460.0, 18.0, 2.20, 2.05, -10.5),
-    (1025.0, 408.0, 226.0, -422.0, 6.0, 2.18, 2.02, -13.0),
-    (1078.0, 364.0, 208.0, -366.0, -6.0, 2.15, 2.00, -14.5),
-    (1112.0, 326.0, 192.0, -304.0, -16.0, 2.12, 2.00, -15.0),
-)
-
-ALL_CLAIMS: dict[str, Claim] = {
-    **{f"datum.{k}": v for k, v in PA24_AIRFRAME_DATUMS.items()},
-    **{f"firewall.{k}": v for k, v in PA24_FIREWALL.items()},
-    **{f"mount.{k}": v for k, v in PA24_ENGINE_MOUNT.items()},
-    **{f"shock.{k}": v for k, v in PA24_SHOCK_MOUNTS.items()},
-    **{f"propeller.{k}": v for k, v in PA24_PROPELLER.items()},
-    **{f"cowling.{k}": v for k, v in PA24_COWLING.items()},
-}
-
-# Outer shape of the cowling measured again from photographs, replacing PA24_COWL_STATIONS once the owner has approved it.
-PA24_COWL_SHAPE: dict[str, Claim] = {
-    "nose_seam_x_local": mm_claim(
-        "nose_seam_x_local",
-        1020.0,
-        REC,
-        "photo measurement of N8333P and N8052P, photos 13 to 17: seam between nose bowl and cowl (range 1005 to 1030 mm)",
-    ),
     "nose_seam_center_y": mm_claim(
         "nose_seam_center_y",
         -22.0,
         REC,
         "photo measurement of N8333P and N8052P, photos 13 to 17: middle of the seam, to starboard like the spinner it follows (range -30 to -12 mm)",
-    ),
-    "mouth_center_y": mm_claim(
-        "mouth_center_y",
-        -12.0,
-        REC,
-        "photo measurement of N8333P and N8052P, photos 13 to 17: middle of the opening (range -18 to -5 mm)",
     ),
     "lip_crest_x": mm_claim(
         "lip_crest_x",
@@ -1223,9 +1146,15 @@ PA24_COWL_SHAPE: dict[str, Claim] = {
     ),
     "lip_end_x": mm_claim(
         "lip_end_x",
-        1040.0,
+        1066.0,
         REC,
-        "photo measurement of N8333P and N8052P, photos 13 to 17: the lip runs about 45 mm straight back inside, photos 10 and 13 (range 1025 to 1060 mm)",
+        "photos 10 and 13 show the lip turning straight back inside but not where it ends; it has to stop ahead of the propeller governor's cover (range 1060 to 1078 mm)",
+    ),
+    "lip_joint_y": mm_claim(
+        "lip_joint_y",
+        277.0,
+        REC,
+        "photo measurement of N8333P and N8052P, photos 13 to 17: rivet line each side of the separate upper lip (range 268 to 285 mm)",
     ),
     "scoop_center_y": mm_claim(
         "scoop_center_y",
@@ -1233,23 +1162,17 @@ PA24_COWL_SHAPE: dict[str, Claim] = {
         REC,
         "photo measurement of N8333P and N8052P, photos 13 to 17: middle of the scoop mouth (range 5 to 30 mm)",
     ),
-    "scoop_center_z": mm_claim(
-        "scoop_center_z",
-        -436.0,
+    "scoop_lip_r": mm_claim(
+        "scoop_lip_r",
+        2.6,
         REC,
-        "photo measurement of N8333P and N8052P, photos 13 to 17: middle of the scoop mouth (range -445 to -425 mm)",
+        "photo measurement of N8333P and N8052P, photos 13 to 17: thin edge of the scoop mouth (range 2 to 5 mm)",
     ),
-    "spinner_base_dia": mm_claim(
-        "spinner_base_dia",
-        352.0,
+    "scoop_flange_w": mm_claim(
+        "scoop_flange_w",
+        16.0,
         REC,
-        "photo measurement of N8333P and N8052P, photos 13 to 17: spinner outline in photos 13 to 17, scaled by the propeller, track and wheelbase (range 345 to 369 mm)",
-    ),
-    "spinner_length": mm_claim(
-        "spinner_length",
-        353.0,
-        REC,
-        "photo measurement of N8333P and N8052P, photos 13 to 17: spinner outline in photos 13 to 17 (range 345 to 365 mm)",
+        "photo measurement of N8333P and N8052P, photos 13 to 17: flat edge with one row of screws (range 12 to 22 mm)",
     ),
     "chin_sweep": Claim(
         "chin_sweep",
@@ -1258,14 +1181,29 @@ PA24_COWL_SHAPE: dict[str, Claim] = {
         REC,
         "photo measurement of N8333P and N8052P, photos 13 to 17: how early the chin sweeps up ahead of the seam; 1 is a plain quarter ellipse (range 0.6 to 0.85)",
     ),
+    "scoop_lean": Claim(
+        "scoop_lean",
+        0.32,
+        "ratio",
+        REC,
+        "photo measurement of N8333P and N8052P, photos 13 to 17: lean of the scoop mouth, mm of x per mm of z (range 0.25 to 0.4)",
+    ),
+    "hinge_barrel_dia": mm_claim(
+        "hinge_barrel_dia",
+        4.8,
+        REC,
+        "photos 13, 14 and A4: thin piano hinge lying almost flush along the top of the side doors (range 4 to 6 mm)",
+    ),
+    "latch_w": mm_claim("latch_w", 20.0, REC, "photos 13, 14 and A4: flat strap latch across the lower door edge (range 16 to 24 mm)"),
+    "latch_len": mm_claim("latch_len", 84.0, REC, "photos 13, 14 and A4: strap plus its catch (range 70 to 95 mm)"),
 }
 
 PA24_COWL_CURVES: dict[str, tuple[tuple[float, ...], ...]] = {
     # Half sections (y, z) from the top centre to the bottom centre, airframe-local mm; mirrored for starboard.
-    "firewall": ((0, 244), (150, 239), (289, 226), (373, 212), (440, 192), (505, 146), (548, 92), (574, 20), (584, -60), (582, -150),
-                 (572, -260), (553, -350), (524, -439), (484, -505), (420, -560), (330, -600), (200, -624), (0, -632)),
-    "middle": ((0, 228), (140, 221), (270, 200), (380, 165), (445, 120), (490, 55), (515, -25), (522, -110), (515, -210), (500, -300),
-               (478, -375), (440, -450), (380, -515), (300, -560), (180, -589), (0, -599)),
+    "firewall": ((0, 244), (150, 239), (289, 226), (355, 212), (399, 192), (454, 146), (493, 92), (517, 20), (526, -60), (524, -150),
+                 (518, -260), (509, -350), (499, -439), (484, -505), (420, -560), (330, -600), (200, -624), (0, -632)),
+    "middle": ((0, 228), (140, 221), (270, 200), (376, 165), (436, 120), (480, 55), (505, -25), (512, -110), (505, -210),
+                 (490, -300), (470, -375), (438, -450), (380, -515), (300, -560), (180, -589), (0, -599)),
     "seam": ((0, 207), (150, 196), (297, 153), (361, 119), (413, 76), (448, 34), (464, -20), (467, -75), (461, -125), (446, -175),
              (413, -230), (367, -276), (290, -330), (190, -370), (0, -395)),
     # Inner edge of the cooling opening, about its own centre: an arch over the spinner between two low eyes.
@@ -1274,9 +1212,22 @@ PA24_COWL_CURVES: dict[str, tuple[tuple[float, ...], ...]] = {
     # Front crest of the rolled lip, about the opening's centre: thin over the spinner, about 42 mm outside the opening elsewhere.
     "crest": ((0, 192), (70, 184), (130, 162), (185, 132), (240, 109), (295, 92), (345, 69), (385, 36), (411, -4), (424, -50),
               (421, -92), (406, -136), (376, -177), (332, -208), (277, -231), (210, -246), (120, -255), (0, -259)),
-    # Scoop fairing 23134-00: x, half width, top z, bottom z, corner power, lean (mm of x per mm of z), from inside the mouth to the belly.
-    "scoop": ((985, 112, -388, -484, 2.2, 0.1), (1038, 114, -386, -486, 2.2, 0.32), (1048, 117, -382, -490, 2.25, 0.32),
-              (1050, 123, -375, -496, 2.35, 0.32), (1046, 138, -355, -510, 2.6, 0.32), (1040, 158, -330, -521, 2.9, 0.3),
-              (1022, 178, -306, -533, 3.2, 0.24), (985, 192, -292, -547, 3.4, 0.12), (900, 202, -300, -566, 3.6, 0.0),
-              (800, 210, -330, -583, 3.6, 0.0), (690, 214, -400, -593, 3.4, 0.0), (590, 216, -480, -598, 3.2, 0.0)),
+    # Height of the skin over the centreline (x, z).
+    "crown": ((0, 244), (250, 243), (453, 240), (704, 231), (886, 221), (972, 214), (1020, 208)),
+    # Height of the skin under the centreline (x, z), as if the scoop were not there.
+    "keel": ((0, -636), (250, -636), (510, -618), (654, -590), (800, -533), (900, -476), (1020, -397)),
+    # Extra room on the port side (x, mm). No photograph pins the width between the middle and seam sections; cylinder no. 2's
+    # rocker cover does, because it has to fit. It starts at the firewall so that the side stays one straight line, no bulge (section 5 of research/02_propeller_and_cowling.md).
+    "port_flank": ((0, 0), (250, 6), (510, 12), (700, 17), (820, 19), (900, 17), (960, 9), (1020, 0)),
+    # Thin edge of scoop 23134-00 in plan (x, y), from the front middle to the tail, port half; from its row of screws.
+    "scoop_edge": ((1100, 0), (1097, 90), (1090, 155), (1073, 203), (1045, 224), (1005, 230), (945, 219), (833, 192), (745, 155), (690, 108), (662, 55), (654, 0)),
+}
+
+ALL_CLAIMS: dict[str, Claim] = {
+    **{f"datum.{k}": v for k, v in PA24_AIRFRAME_DATUMS.items()},
+    **{f"firewall.{k}": v for k, v in PA24_FIREWALL.items()},
+    **{f"mount.{k}": v for k, v in PA24_ENGINE_MOUNT.items()},
+    **{f"shock.{k}": v for k, v in PA24_SHOCK_MOUNTS.items()},
+    **{f"propeller.{k}": v for k, v in PA24_PROPELLER.items()},
+    **{f"cowling.{k}": v for k, v in PA24_COWLING.items()},
 }

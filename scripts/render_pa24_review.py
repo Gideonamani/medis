@@ -196,6 +196,10 @@ def export(out: Path, pickle_path: Path | None = None, skip_cutaway: bool = Fals
     solids_closed = [plain_colour(lp.solid) for lp in items_closed]
     solids_open = [plain_colour(lp.solid) for lp in items_open]
 
+    from powerplants.pa24_250_24_3307_lycoming_o540_a1d5.pa24_cowl_surface import mesh_skins
+
+    for solids in (solids_closed, solids_open):
+        mesh_skins(s for s in solids if s.label.startswith(("Cowling__", "Propeller__")))
     paths: dict[str, Path] = {
         "closed": out / "pa24_closed.glb",
         "open": out / "pa24_open_doors.glb",
@@ -219,6 +223,7 @@ def export(out: Path, pickle_path: Path | None = None, skip_cutaway: bool = Fals
 
     if not skip_cutaway:
         cut_solids = _section_cut_centerline([lp.solid for lp in items_closed], H.TRIAL_PLACEMENT)
+        mesh_skins(s for s in cut_solids if s.label.startswith(("Cowling__", "Propeller__")))
         paths["cutaway"] = out / "pa24_cutaway.glb"
         bd.export_gltf(
             bd.Compound(label="PA24_250_Centerline_Cutaway", children=cut_solids),
