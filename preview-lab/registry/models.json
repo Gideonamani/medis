@@ -3974,7 +3974,8 @@
           "sha256": "b1c3fcf6da7e3eb2af822d40e2951de4982269c99011b58bceb73ad9eeae0519",
           "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o540-a1d5-operating-internals-bafa40a.glb.gz",
           "publicAccess": true,
-          "note": "Baked from main bafa40a by the Preview Lab bake workflow: 1780 parts, clips operating-cycle, exploded, reassembly (reverse)."
+          "note": "Baked from main bafa40a by the Preview Lab bake workflow: 1780 parts, clips operating-cycle, exploded, reassembly (reverse).",
+          "driveId": "176ge3xX6FKMGY7PZsKVxwsS6hQpHLyKA"
         },
         {
           "revision": "rev-2026.12.30-bafa40a",
@@ -3984,7 +3985,8 @@
           "sha256": "974c3794d5cfc27f380da0657e69581d20ea9b4a5abcbc88ccf31f4c9ca62b18",
           "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o540-a1d5-operating-internals-bafa40a-contract.json",
           "publicAccess": true,
-          "note": "4212.animated-study/v1 contract hash-bound to the bafa40a GLB."
+          "note": "4212.animated-study/v1 contract hash-bound to the bafa40a GLB.",
+          "driveId": "1a5UPH3XDM3bVo6HbGyjO2qdnbZzyye1J"
         }
       ]
     }

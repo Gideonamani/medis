@@ -52,7 +52,7 @@
           "file": "lycoming-o540-a1d5-operating-internals-bafa40a.glb.gz",
           "bytes": 7558068,
           "sha256": "b1c3fcf6da7e3eb2af822d40e2951de4982269c99011b58bceb73ad9eeae0519",
-          "drive_id": null
+          "drive_id": "176ge3xX6FKMGY7PZsKVxwsS6hQpHLyKA"
         }
       },
       "optimizer": {
@@ -418,5 +418,5 @@
       }
     ]
   },
-  "release_allowed": false
+  "release_allowed": true
 }
