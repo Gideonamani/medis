@@ -86,6 +86,16 @@ MEDIS makes good models of engines, powerplants and accessories. What people do 
    - Archive a new version in Drive, verify SHA-256 hashes, and record the source commit, Drive IDs and hashes in the manifest and Preview Lab registry. Publish the matching assets together and verify the deployed library card and viewer. Prevent older runs from overwriting newer revisions.
    - Track preview publication separately from engineering CI. If automation is unavailable, fails or awaits review, keep the last verified preview, report the stale revision and pending step, and complete the same checks before publishing. A green engineering build alone does not establish preview freshness.
 
+## Tracking design review findings
+
+Record the review on the pull request and track unfinished work in its parent issue. Cite the tested commit, configuration and checks from Principle 7. Give each finding a short ID that stays the same across both records and any re-review.
+
+- **Blocking** — Resolve and verify the finding before merging the current PR. Link the fix and the result of repeating the failing check in the review thread.
+- **Deferred** — State why the current milestone can proceed. Before merging, add an unchecked item to the parent issue with the finding ID, target PR or milestone and a specific check that will demonstrate resolution.
+- **Evidence pending** — Identify the missing drawing, measurement or photograph, the assumption it affects and the decision that must wait. Track it in the parent issue before merging and keep the assumption provisional. If the current milestone depends on that evidence, the finding also blocks this PR.
+
+Link the review and issue to each other. At the start of each follow-up PR, check which findings are due. Update the existing checklist items in place. Mark an item complete only after linking the resolving commit or new evidence and recording the verification result. Merging a PR leaves unresolved items open.
+
 ## Working with several agents (cloud only)
 
 Claude Code, OpenAI Codex and Google Antigravity all work on this repository, each in its own cloud container. Nothing lives on a local machine, and a container is thrown away after its session: anything left only there is lost.
