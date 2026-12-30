@@ -1,4 +1,4 @@
-"""O-320-H2AD oil pump and vacuum pump drive, filter and adapter, filler and fuel pump cover (PC-122-H Figs. 13, 15, 16)."""
+"""O-320-H2AD oil pump and vacuum pump drive, filter and adapter, filler, breather elbow and fuel pump cover (PC-122-H Figs. 5, 13, 15, 16)."""
 
 from __future__ import annotations
 
@@ -13,6 +13,8 @@ from core.shared_parts import shared
 from engines.lycoming_o320_h2ad import interfaces as I
 from engines.lycoming_o320_h2ad.spec import S
 from families.lycoming_76_series import oil_system as K
+from families.lycoming_76_series.crankcase import NPT_3_4
+from families.lycoming_76_series.engine_dress import breather_elbow_parts
 
 TEETH = int(S.oil_impeller_teeth)
 MODULE = S.pump_idler_offset / TEETH
@@ -74,6 +76,11 @@ def build_filler() -> bd.Compound:
     return bd.Compound(label="oil_filler", children=with_role(shared(K.filler_parts, *I.FILLER_XY, I.FILLER_BOSS_Z, I.GAGE_PATH_YZ), "oil_filler"))
 
 
+def build_breather() -> bd.Compound:
+    parts = shared(breather_elbow_parts, I.X_CRANKCASE_REAR, I.BREATHER_YZ, NPT_3_4, I.BREATHER_BEND, I.BREATHER_END)
+    return bd.Compound(label="crankcase_breather", children=with_role(parts, "breather"))
+
+
 def build_fuel_pump_cover() -> bd.Compound:
     parts = shared(K.fuel_pump_cover_parts, I.FUEL_PUMP_PAD_XZ, I.FUEL_PUMP_WINDOW, I.FUEL_PUMP_FACE_Y, I.FUEL_PUMP_BOLTS_XZ)
     return bd.Compound(label="fuel_pump_cover", children=with_role(parts, "crankcase_half", "left"))
@@ -81,7 +88,7 @@ def build_fuel_pump_cover() -> bd.Compound:
 
 @model
 def oil_system() -> bd.Compound:
-    return bd.Compound(label="oil_system", children=[build_pump_shaft(), build_driven_impeller(), build_pump_body(), build_filter(), build_filler(), build_fuel_pump_cover()])
+    return bd.Compound(label="oil_system", children=[build_pump_shaft(), build_driven_impeller(), build_pump_body(), build_filter(), build_filler(), build_breather(), build_fuel_pump_cover()])
 
 
 if __name__ == "__main__":

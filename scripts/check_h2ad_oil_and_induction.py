@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the O-320-H2AD sump, carburettor, intake pipes, oil pump, filter and filler (issue #450, slice 7).
+"""Check the O-320-H2AD sump, carburettor, intake pipes, oil pump, filter, filler and breather (issue #450, slice 7).
 
     python scripts/check_h2ad_oil_and_induction.py [--json OUT.json] [--part solids|pump|installed|running ...]
 
@@ -37,8 +37,9 @@ from engines.lycoming_o320_h2ad.subassemblies import cylinder as Y  # noqa: E402
 from engines.lycoming_o320_h2ad.subassemblies import induction as N  # noqa: E402
 from engines.lycoming_o320_h2ad.subassemblies import oil_system as O  # noqa: E402
 
-# Units per engine in PC-122-H Figs. 12 to 17. Lock and plain washers are one ring each.
+# Units per engine in PC-122-H Figs. 5 and 12 to 17. Lock and plain washers are one ring each.
 COUNTS = {
+    "AN844_12D": 1,  # Fig. 5
     "70485": 4, "LW18101": 4, "LW15592_8_32": 4, "LW15592_8_28": 4, "73346": 4, "LW25_1_25": 8,  # Fig. 12
     "70457": 1, "75675": 1, "72220": 1, "LW14784": 1,  # Fig. 13
     "LW15071": 1, "LW14293": 1, "31C_15": 4, "LW25_5_63": 5, "LW25_0_94": 7, "LW25_2_56": 2, "STD551": 1, "61378": 1, "06E19769_": 1, "61358": 1,  # Fig. 14
@@ -54,7 +55,7 @@ PRINT = "spin_on_canister_label"  # the filter's printed label: many small lette
 
 def fixed() -> list:
     out = [N.build_sump(), N.build_carburetor(), *(N.build_intake_pipe(n) for n in I.CYLINDERS), O.build_pump_body(), O.build_filter(),
-           O.build_filler(), O.build_fuel_pump_cover()]
+           O.build_filler(), O.build_breather(), O.build_fuel_pump_cover()]
     return [p for group in out for p in cylinders._loose(group)]
 
 

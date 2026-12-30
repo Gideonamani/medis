@@ -41,6 +41,7 @@ BOM = [
     BomRule("magneto gear", r"^Ignition__magneto_gear_LW15659", 1),
     BomRule("oil sump", r"^Sump__.*sump", 1),
     BomRule("oil filter", r"^OilSystem__.*filter", 1),
+    BomRule("breather elbow", r"^OilSystem__breather_elbow_AN844_12D", 1),
     BomRule("carburetor", r"^Fuel__", 5),
     BomRule("intake pipes", r"^Induction__.*pipe", 4),
     BomRule("drain tubes", r"^Drains__.*tube", 4),
@@ -52,6 +53,7 @@ BOM = [
 
 CONTACTS = [
     PairContactRule("sump gasket <-> crankcase", r"^Sump__.*gasket", r"^Crankcase__crankcase_half", 1.0),
+    PairContactRule("breather elbow <-> crankcase", r"^OilSystem__breather_elbow", r"^Crankcase__crankcase_half_left", 1.0),
     PairContactRule("sump gasket <-> sump", r"^Sump__.*gasket", r"^Sump__oil_sump", 1.0),
     PairContactRule("carburetor <-> sump", r"^Fuel__", r"^Sump__", 1.0),
     PairContactRule("starter <-> crankcase", r"^Starting__starter_", r"^Crankcase__crankcase_half", 1.0),

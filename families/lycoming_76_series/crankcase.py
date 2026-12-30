@@ -33,6 +33,7 @@ STUD_HOLE = 13.1
 CRUMB = 5.0  # mm3; a larger piece left loose by the cuts means that something is not attached
 GUIDE_END, LIFTER_REACH = 66.0, 76.0  # from the parting face: the lifter guide inside the case; the lifter's end at full lift
 SUMP_FLANGE, OIL_HOLE = 16.0, 14.5
+NPT_3_4 = 26.7  # outside diameter of a 3/4 NPT thread
 FILTER_PAD = ((20.0, 96.0), (28.0, 100.0))  # (|y|, z), Fig. 2 rear view by proportion
 
 # Half sections, (|y|, z), upwards round the outside. The nose is lofted through curves.
@@ -311,7 +312,7 @@ def _outside(v, side: int) -> list[bd.Shape]:
                 *(_cyl_y(x, -74.0, 24.0, 112.0, 19.0) for x in (-76.0, -114.0)), _cyl_y(-145.0, -64.0, 38.0, 97.0, 18.0),
                 *(_box((x - 4.0, x + 4.0), (30.0, 110.0), (v.starter_z + 5.0, -74.0)) for x in (-76.0, -114.0)),
                 _pad_x((x_rear - 6.0, x_wall), (v.pump[0] - 48.0, v.pump[0] + 50.0), (v.pump[1] - 51.0, v.pump[1] + 51.0), 14.0),
-                C.cyl_x(x_rear - 4.0, x_wall, 32.0, *v.breather),
+                C.cyl_x(x_rear - 4.0, x_wall, 36.0, *v.breather),
                 C.cyl_x(v.strut_boss[0] - 32.0, v.strut_boss[0], 16.0, *v.strut_boss[1:])]
     else:
         (my, mz), ((fy0, fy1), (fz0, fz1)) = v.magneto, FILTER_PAD
@@ -336,7 +337,15 @@ def _hollows(v, side: int) -> list[bd.Shape]:
             _box((-490.5, -330.0), (-1.0, 92.0), (v.sump_z - 1.0, -133.0)),  # open across the parting face
             _housing(face_y, pad, HOUSING_WALL, 40.0, 0.5 if side > 0 else 10.0),
             *(_box(x, (24.0, 72.0), (-121.0, -103.0)) for x in v.drains),  # crank bay to sump, through its sloping floor
-            _box((a, f), (-1.0, 84.0), (v.sump_z - 1.0, -130.0))]
+            _rear_opening(v, side)]
+
+
+def _rear_opening(v, side: int) -> bd.Shape:
+    """The rear chamber's opening down to the sump, on this side: `rear_opening` starts and ends on the chamber's front wall."""
+    front = v.rear_opening[0][0]
+    face = bd.make_face(bd.Polyline(*[(x, side * y, v.sump_z - 1.0) for x, y in v.rear_opening], close=True))
+    face = bd.fillet([p for p in face.vertices() if p.X < front - 0.1], 6.0)
+    return bd.extrude(face, amount=-130.0 - (v.sump_z - 1.0), dir=(0, 0, 1)) & _box((-700.0, 0.0), (-1.0, 200.0), (-300.0, 0.0))
 
 
 def _inside(v, side: int) -> list[bd.Shape]:
@@ -416,7 +425,7 @@ def _cuts(v, side: int) -> list[bd.Shape]:
                 C.cyl_x(x_rear - 8.0, x_rear + 10.0, v.pump_idler_dia + 0.1, py + idler, pz),
                 *(C.cyl_x(x_rear - 8.0, x_rear + 8.0, 6.35, y, z) for y, z in v.pump_dowels),
                 *(C.cyl_x(x_rear - 8.0, x_rear + 9.0, 8.0, y, z) for y, z in v.pump_studs),
-                C.cyl_x(x_rear - 5.0, v.rear_chamber[1] + 3.0, 21.0, *v.breather),
+                C.cyl_x(x_rear - 5.0, v.rear_chamber[1] + 3.0, NPT_3_4, *v.breather),
                 C.cyl_x(v.strut_boss[0] - 19.0, v.strut_boss[0] + 1.0, 8.0, *v.strut_boss[1:])]
     else:
         my, mz = v.magneto
