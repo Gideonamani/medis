@@ -3,49 +3,49 @@
   "note": "Pictures on the Home page: renders of the published models. The bake retakes them (scripts/capture-home-pictures.mjs) when a model in madeFrom, or the recipe, changes; do not edit by hand.",
   "pictures": {
     "closed": {
-      "file": "home-closed-249394c3.webp",
-      "bytes": 30168,
-      "sha256": "249394c3f3a0a96cfe9c240904be385db182c5c362293cf0e46ef228aa8df486",
+      "file": "home-closed-dd66f90b.webp",
+      "bytes": 30148,
+      "sha256": "dd66f90baf51801f3bf5c84c690fbd3b9a4f880991ce59b1a7d07caf8f8f8544",
       "width": 848,
       "height": 1040,
       "madeFrom": {
         "recipe": "f85c6c1b2c0b",
         "models": {
-          "c172p-o320-d2j-installation": "476547d22f87"
+          "c172p-o320-d2j-installation": "6daa651501ea"
         }
       },
-      "sourceCommit": "e8cabae7ecb3cd475d9a427ec746a15401dcd39e",
-      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-closed-249394c3.webp"
+      "sourceCommit": "428dcf72b3f82a45aa5fed40c01472c950dfcb11",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-closed-dd66f90b.webp"
     },
     "open": {
-      "file": "home-open-acbada12.webp",
-      "bytes": 43936,
-      "sha256": "acbada12e261811fc1d3c392273da308a7f3aa1e5e3be373430294fbee900578",
+      "file": "home-open-5daa304f.webp",
+      "bytes": 43864,
+      "sha256": "5daa304f730c61e3dd24bf6e281e723ba722601b786dfb28fa1d7f4e7214e902",
       "width": 848,
       "height": 1040,
       "madeFrom": {
         "recipe": "d8c4bc8e588b",
         "models": {
-          "c172p-o320-d2j-installation": "476547d22f878e5a6547816a0ffe0067a87075e4feb6303aaedb5177cd075d6e"
+          "c172p-o320-d2j-installation": "6daa651501ea"
         }
       },
-      "sourceCommit": "82afdf2c93cd122b7da643a77d1e5f8748626ea1",
-      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-open-acbada12.webp"
+      "sourceCommit": "428dcf72b3f82a45aa5fed40c01472c950dfcb11",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-open-5daa304f.webp"
     },
     "xray": {
-      "file": "home-xray-f3406478.webp",
-      "bytes": 146502,
-      "sha256": "f34064786d464774ed36f7b3af4b28834df1cd4edf793e32e397acd2861c6bc4",
+      "file": "home-xray-bff8c68e.webp",
+      "bytes": 146524,
+      "sha256": "bff8c68e98ed697cb749790402745b9df75a31eaeed6f27bed231494e396c63b",
       "width": 848,
       "height": 1040,
       "madeFrom": {
         "recipe": "f7807b2be7f2",
         "models": {
-          "c172p-o320-d2j-installation": "476547d22f87"
+          "c172p-o320-d2j-installation": "6daa651501ea"
         }
       },
-      "sourceCommit": "e8cabae7ecb3cd475d9a427ec746a15401dcd39e",
-      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-xray-f3406478.webp"
+      "sourceCommit": "428dcf72b3f82a45aa5fed40c01472c950dfcb11",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-xray-bff8c68e.webp"
     },
     "cut": {
       "file": "home-cut-d8211c4a.webp",
@@ -449,19 +449,19 @@
       "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-figure-lycoming-o320-d2j-accessory-section-assembly-a2b84391.webp"
     },
     "model-lycoming-o320-h2ad": {
-      "file": "home-model-lycoming-o320-h2ad-20f45c59.webp",
-      "bytes": 37384,
-      "sha256": "20f45c59c2db078ef71d43215b3a81d5bb42fa6cdcdbc43f2343ecc908939672",
+      "file": "home-model-lycoming-o320-h2ad-b16344ef.webp",
+      "bytes": 37464,
+      "sha256": "b16344ef65680ced449198ed16ee0cedc77bc16156743786ba83529eea01de91",
       "width": 640,
       "height": 491,
       "madeFrom": {
         "recipe": "661793624de6",
         "models": {
-          "lycoming-o320-h2ad": "963b427d72d0"
+          "lycoming-o320-h2ad": "4b4ae69a7fe1"
         }
       },
-      "sourceCommit": "ca69cd2d1e91914dc61adab057c0d6b9411dde66",
-      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-lycoming-o320-h2ad-20f45c59.webp"
+      "sourceCommit": "428dcf72b3f82a45aa5fed40c01472c950dfcb11",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-lycoming-o320-h2ad-b16344ef.webp"
     },
     "figure-lycoming-o320-d2j-cylinder-piston-valve": {
       "file": "home-figure-lycoming-o320-d2j-cylinder-piston-valve-56c909bd.webp",
