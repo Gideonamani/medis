@@ -90,11 +90,15 @@ MEDIS makes good models of engines, powerplants and accessories. What people do 
 
 Record the review on the pull request and track unfinished work in its parent issue. Cite the tested commit, configuration and checks from Principle 7. Give each finding a short ID that stays the same across both records and any re-review.
 
+Only the reviewer sets or changes a finding's class. The PR author may challenge the classification but must never change it. If the reviewer and author disagree, Gideon decides.
+
 - **Blocking** — Resolve and verify the finding before merging the current PR. Link the fix and the result of repeating the failing check in the review thread.
 - **Deferred** — State why the current milestone can proceed. Before merging, add an unchecked item to the parent issue with the finding ID, target PR or milestone and a specific check that will demonstrate resolution.
 - **Evidence pending** — Identify the missing drawing, measurement or photograph, the assumption it affects and the decision that must wait. Track it in the parent issue before merging and keep the assumption provisional. If the current milestone depends on that evidence, the finding also blocks this PR.
 
-Link the review and issue to each other. At the start of each follow-up PR, check which findings are due. Update the existing checklist items in place. Mark an item complete only after linking the resolving commit or new evidence and recording the verification result. Merging a PR leaves unresolved items open.
+Link the review and issue to each other. At the start of each follow-up PR, check which findings are due. Update the existing checklist items in place. Mark an item complete only after linking the resolving commit or new evidence and recording the verification result.
+
+While any parent issue items remain open, use `Part of #<issue>` in PR descriptions and commit messages. Avoid closing keywords such as `Closes #<issue>` and `Fixes #<issue>` so GitHub keeps the issue open when the PR merges.
 
 ## Working with several agents (cloud only)
 
