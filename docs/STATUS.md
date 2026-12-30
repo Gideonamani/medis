@@ -229,6 +229,7 @@ The nine characteristics are in `AGENTS.md` (What every model must have). For ea
 | `lycoming-o320-e2h` | yes | yes | no | no |
 | `lycoming-o320-h2ad` | yes | yes | no | no |
 | `lycoming-o360-a4m` | yes | yes | no | no |
+| `lycoming-o540-a1d5` | yes | yes | no | no |
 | `lycoming-o540-a4e5` | yes | yes | no | no |
 | `marvel-schebler-ma45-carburetor` | yes | yes | no | no |
 | `pa30-io320-b1a-left` | yes | yes | no | no |

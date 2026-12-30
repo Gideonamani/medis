@@ -1503,6 +1503,21 @@
       },
       "sourceCommit": "df8e6e8d35f3b4cff3c978ee29f364d72e0dd3f6",
       "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-lycoming-o540-a4e5-acc14e6f.webp"
+    },
+    "model-lycoming-o540-a1d5": {
+      "file": "home-model-lycoming-o540-a1d5-bc723250.webp",
+      "bytes": 47568,
+      "sha256": "bc72325034212ca8c3f61fd7f5bf236abcd7606ac30d253fa7101eef90d39c03",
+      "width": 700,
+      "height": 526,
+      "madeFrom": {
+        "recipe": "a11af92b13e8",
+        "models": {
+          "lycoming-o540-a1d5": "b1c3fcf6da7e"
+        }
+      },
+      "sourceCommit": "bafa40af860c04adac31a1c4f09dda193a158979",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-lycoming-o540-a1d5-bc723250.webp"
     }
   }
 }

@@ -1,6 +1,6 @@
 {
   "schema": "medis.preview-registry/v1",
-  "generatedAt": "2026-12-30T05:41:20Z",
+  "generatedAt": "2026-12-30T06:17:40Z",
   "repository": "Gideonamani/medis",
   "releaseTag": "preview-latest",
   "assetBaseUrl": "./assets/models/",
@@ -3793,30 +3793,30 @@
         "elevationDeg": 22,
         "distanceScale": 2.45
       },
-      "revision": "rev-2026.12.30-df8e6e8",
-      "sourceCommit": "df8e6e8d35f3b4cff3c978ee29f364d72e0dd3f6",
+      "revision": "rev-2026.12.30-bafa40a",
+      "sourceCommit": "bafa40af860c04adac31a1c4f09dda193a158979",
       "lastUpdated": "2026-12-30",
       "asset": {
-        "file": "lycoming-o540-a4e5-operating-internals-df8e6e8.glb.gz",
+        "file": "lycoming-o540-a4e5-operating-internals-bafa40a.glb.gz",
         "transferBytes": 7530217,
         "decodedBytes": 14579600,
         "sha256": "afea8e06883b6af7445d277c5d1803c1a2073570bb261dead2a1d0cfe8a9317f",
         "decodedSha256": "e3e3fe5247d8afb1e934884d34707f9c1eacb554416f142e33d59097c3a21234",
         "encoding": "gzip",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o540-a4e5-operating-internals-df8e6e8.glb.gz"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o540-a4e5-operating-internals-bafa40a.glb.gz"
       },
       "contract": {
-        "file": "lycoming-o540-a4e5-operating-internals-df8e6e8-contract.json",
+        "file": "lycoming-o540-a4e5-operating-internals-bafa40a-contract.json",
         "bytes": 739485,
         "sha256": "a1b6c5d73cdcadd0031ce1701a520599203aa172ac7e3278fcb45c8c20dec882",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o540-a4e5-operating-internals-df8e6e8-contract.json"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o540-a4e5-operating-internals-bafa40a-contract.json"
       },
-      "thumbnail": "./thumbnails/lycoming-o540-a4e5-df8e6e8.png",
+      "thumbnail": "./thumbnails/lycoming-o540-a4e5-bafa40a.png",
       "thumbnailAsset": {
-        "file": "lycoming-o540-a4e5-df8e6e8.png",
+        "file": "lycoming-o540-a4e5-bafa40a.png",
         "bytes": 257149,
         "sha256": "027f5f85a86344b21f6df98e61e928a59fdb145433317d2a5f69399fa5e5d600",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o540-a4e5-df8e6e8.png"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o540-a4e5-bafa40a.png"
       },
       "metrics": {
         "nodeCount": 1769,
@@ -3854,24 +3854,24 @@
       },
       "archives": [
         {
-          "revision": "rev-2026.12.30-df8e6e8",
-          "label": "Web model (1769 parts, df8e6e8)",
+          "revision": "rev-2026.12.30-bafa40a",
+          "label": "Web model (1769 parts, bafa40a)",
           "format": "GLB.gz",
           "bytes": 7530217,
           "sha256": "afea8e06883b6af7445d277c5d1803c1a2073570bb261dead2a1d0cfe8a9317f",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o540-a4e5-operating-internals-df8e6e8.glb.gz",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o540-a4e5-operating-internals-bafa40a.glb.gz",
           "publicAccess": true,
-          "note": "Baked from main df8e6e8 by the Preview Lab bake workflow: 1769 parts, clips operating-cycle, exploded, reassembly (reverse)."
+          "note": "Baked from main bafa40a by the Preview Lab bake workflow: 1769 parts, clips operating-cycle, exploded, reassembly (reverse)."
         },
         {
-          "revision": "rev-2026.12.30-df8e6e8",
+          "revision": "rev-2026.12.30-bafa40a",
           "label": "Animated study contract",
           "format": "Contract JSON",
           "bytes": 739485,
           "sha256": "a1b6c5d73cdcadd0031ce1701a520599203aa172ac7e3278fcb45c8c20dec882",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o540-a4e5-operating-internals-df8e6e8-contract.json",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o540-a4e5-operating-internals-bafa40a-contract.json",
           "publicAccess": true,
-          "note": "4212.animated-study/v1 contract hash-bound to the df8e6e8 GLB."
+          "note": "4212.animated-study/v1 contract hash-bound to the bafa40a GLB."
         }
       ],
       "look": {
@@ -3883,6 +3883,110 @@
           "reassembly (reverse)": "b54930558fb0"
         }
       }
+    },
+    {
+      "id": "lycoming-o540-a1d5",
+      "name": "Lycoming O-540-A1D5 Engine",
+      "designation": "O-540-A1D5 · 250 HP Six-Cylinder, Standard Flange",
+      "category": "Piston Engine",
+      "status": "Under Review",
+      "evidenceTier": "reconstructed",
+      "featured": false,
+      "summary": "The Piper Comanche 250's engine: six standard-flange cylinders, 250 hp, a Hartzell B-4 governor, a belt-driven generator and an engine-driven fuel pump.",
+      "engineeringScope": "Lycoming PC-115-1 (parts catalogue), 60297-10 (operator's manual), SI 1443T, SI-1098Q and FAA TCDS 1A15. Built on the O-540-A4E5's case, sump and crankshaft with the older cylinder flange, hold-down plates, tappets and drives.",
+      "disclaimer": "Under review. Many sizes are reconstructed from catalogue figures and photographs. The generator belt's length, its brackets, ignition lead lengths, magneto turn on its pad and main bearing walls are estimates; the starter is Lycoming's lightweight kind, not the Comanche's Delco-Remy; and the intercylinder baffles are not fitted. Not for airworthiness or maintenance certification.",
+      "sourcePath": "engines/lycoming_o540_a1d5/",
+      "trackingIssues": [
+        101,
+        618
+      ],
+      "productionTarget": "4212PistonEngine / lycoming-o540-a1d5",
+      "defaultView": {
+        "azimuthDeg": 42,
+        "elevationDeg": 22,
+        "distanceScale": 2.45
+      },
+      "revision": "rev-2026.12.30-bafa40a",
+      "sourceCommit": "bafa40af860c04adac31a1c4f09dda193a158979",
+      "lastUpdated": "2026-12-30",
+      "asset": {
+        "file": "lycoming-o540-a1d5-operating-internals-bafa40a.glb.gz",
+        "transferBytes": 7558068,
+        "decodedBytes": 14511248,
+        "sha256": "b1c3fcf6da7e3eb2af822d40e2951de4982269c99011b58bceb73ad9eeae0519",
+        "decodedSha256": "f193377403716e5868dc9f1a6558496865bc1f33bb394c08809c50b31a026252",
+        "encoding": "gzip",
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o540-a1d5-operating-internals-bafa40a.glb.gz"
+      },
+      "contract": {
+        "file": "lycoming-o540-a1d5-operating-internals-bafa40a-contract.json",
+        "bytes": 745241,
+        "sha256": "974c3794d5cfc27f380da0657e69581d20ea9b4a5abcbc88ccf31f4c9ca62b18",
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o540-a1d5-operating-internals-bafa40a-contract.json"
+      },
+      "thumbnail": "./thumbnails/lycoming-o540-a1d5-bafa40a.png",
+      "thumbnailAsset": {
+        "file": "lycoming-o540-a1d5-bafa40a.png",
+        "bytes": 258352,
+        "sha256": "697058fe1ee4343463b390773eb747e38421c1cc6a128942a0a1b5d88ff1adb3",
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o540-a1d5-bafa40a.png"
+      },
+      "metrics": {
+        "nodeCount": 1780,
+        "meshCount": 1780,
+        "triangleCount": 2654021,
+        "materialCount": 162,
+        "textureCount": 0,
+        "partsCount": 1780
+      },
+      "animations": [
+        {
+          "name": "operating-cycle",
+          "role": "operating",
+          "durationSec": 8,
+          "channels": 548
+        },
+        {
+          "name": "exploded",
+          "role": "exploded",
+          "durationSec": 10.4,
+          "channels": 1709
+        },
+        {
+          "name": "reassembly (reverse)",
+          "role": "reassembly",
+          "durationSec": 10.4,
+          "reverseOf": "exploded"
+        }
+      ],
+      "completeness": {
+        "operating": "present",
+        "exploded": "present",
+        "reassembly": "reverse",
+        "complete": true
+      },
+      "archives": [
+        {
+          "revision": "rev-2026.12.30-bafa40a",
+          "label": "Web model (1780 parts, bafa40a)",
+          "format": "GLB.gz",
+          "bytes": 7558068,
+          "sha256": "b1c3fcf6da7e3eb2af822d40e2951de4982269c99011b58bceb73ad9eeae0519",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o540-a1d5-operating-internals-bafa40a.glb.gz",
+          "publicAccess": true,
+          "note": "Baked from main bafa40a by the Preview Lab bake workflow: 1780 parts, clips operating-cycle, exploded, reassembly (reverse)."
+        },
+        {
+          "revision": "rev-2026.12.30-bafa40a",
+          "label": "Animated study contract",
+          "format": "Contract JSON",
+          "bytes": 745241,
+          "sha256": "974c3794d5cfc27f380da0657e69581d20ea9b4a5abcbc88ccf31f4c9ca62b18",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o540-a1d5-operating-internals-bafa40a-contract.json",
+          "publicAccess": true,
+          "note": "4212.animated-study/v1 contract hash-bound to the bafa40a GLB."
+        }
+      ]
     }
   ]
 }
