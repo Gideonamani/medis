@@ -34,14 +34,18 @@ When a path is wrong, change the template and re-sweep only the parts concerned 
 - A parked part is in the way of anything that later moves through where it sits. Park beyond the last part to move there, or ride with the parent.
 - When two parts each lie in the other's exit path, no ordering of straight moves works. Report it as a design issue instead of hiding it in the schedule.
 
-Report each finding with its file and line, what goes wrong and a concrete failure, and its severity: **important** (wrong geometry, a broken clip or a broken rule), **nit**, or **pre-existing**. Confirm geometry findings by building the geometry, not by reading the code alone, and say which findings were confirmed that way.
+Follow [Tracking design review findings](../../AGENTS.md#tracking-design-review-findings). Report each finding's stable ID, file and line, concrete failure and class. Build the geometry to confirm geometry findings and say which checks you ran.
+
+- **Blocking** covers an **important** failure of the current milestone, such as wrong geometry, a broken clip or a rule violation.
+- **Deferred** covers a **nit** or a **pre-existing** defect that can wait. Record the target milestone and verification check in the parent issue. A pre-existing defect that prevents the current milestone is **Blocking**.
+- **Evidence pending** applies when a missing drawing, measurement or photograph prevents a decision. For an installation, link to the relevant row in that installation's groundwork checklist (`research/00_groundwork.md`) instead of repeating it. If the milestone depends on the evidence, hold the merge.
 
 If the user only asked for a review, stop here and report. The scheduled watch also stops here (see step 6).
 
 ## 3. Fix in a follow-up pull request
 
 - Branch from the pull request's head: `git fetch origin <head> && git checkout -B <your branch> FETCH_HEAD`. Use your agent's branch prefix, or the branch the session assigns. Never push to the other agent's branch.
-- Fix the important findings first. Fix a nit when it is cheap or when the fix for an important finding touches it. List the nits you left in the pull request.
+- Fix **Blocking** findings first. Fix a nit when it is cheap or when a blocking fix touches it. Keep the same IDs and link outstanding **Deferred** and **Evidence pending** items to the parent issue.
 - Turn each finding into something a check can catch, so it does not come back:
   - replace `.solids()[0]` with `single_solid(result, what)`, which raises on a second solid;
   - add a path sweep, or an assertion in the check script, for the motion that was wrong.
