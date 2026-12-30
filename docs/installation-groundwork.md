@@ -4,6 +4,18 @@ Fill one copy of this before modelling an engine on its aircraft. It has two job
 
 First copy in use: [the O-540-A1D5 in the Piper PA-24-250 Comanche](../engines/lycoming_o540_a1d5/research/02_comanche_installation_groundwork.md).
 
+## Choosing the aircraft
+
+Do this in step 2 of [the process](ROADMAP.md#from-family-to-installation-four-steps), before any accessories. Give each candidate aircraft one column. The owner chooses.
+
+| Question | Where the answer is | Example: Comanche 250, 29 December 2026 |
+|---|---|---|
+| Is this engine approved on it? | The aircraft's type certificate | Yes, the O-540-A1D5 is an optional engine (1A15 item 109(d)) |
+| Which manuals and photographs do we have? | The evidence rows below | 7 ready, 5 part, 1 missing |
+| How much can we reuse? | The roadmap's [reuse score](ROADMAP.md#effort-novelty-and-reuse) and our accessory library | 4 of 5 |
+| What is new work? | The roadmap's scores for effort and new ideas | Effort 3, which may be low; new ideas 4 |
+| Why this aircraft? | The family dossier and the roadmap | Six cylinders and dynamic counterweights. Whether it flies in Tanzania is not recorded |
+
 ## How to use it
 
 1. Copy the tables below to `research/00_groundwork.md` in the powerplant's folder. If that folder does not exist yet, put the copy in the engine's `research/` folder and move it later.
