@@ -2,7 +2,7 @@
 
 30 December 2026 · [Installation #682](https://github.com/Gideonamani/medis/issues/682) · [Bare O-540-A1D5](../../../engines/lycoming_o540_a1d5/research/04_the_complete_engine.md) · [Reference register](../../../references/register.json)
 
-**8 ready for their stated use, 4 partial, 1 missing.** Start an educational layout at **1,120 mm forward of nominal FS 49** to the bare crankshaft face. [Placement and validation](00_placement_and_validation.md) gives the calculation, its limits and the checks to run before freezing geometry. Final pose and installation validation remain open.
+**9 ready for their stated use, 3 partial, 1 missing.** Start an educational layout at **1,120 mm forward of nominal FS 49** to the bare crankshaft face. [Placement and validation](00_placement_and_validation.md) gives the calculation, its limits and the checks to run before freezing geometry. Final pose and installation validation remain open.
 
 **Target: L2, classroom ready** ([the levels](../../../docs/ROADMAP.md#how-finished-a-model-is)). The owner's decision, 30 December 2026. Google Antigravity models the installation, also his choice. A different agent checks each pull request.
 
@@ -71,8 +71,8 @@ Use the registered Drive copies under `MEDIS/Reference/Airframe/Piper PA-24/` ex
 | 6 | Accessories | **Partial** | MA-4-5 and B-4-2 dossiers, B-4 photos, Hartzell 159 Rev 82 extract p. 3, and the missing accessories dossier of 30 December, [checked below](#the-missing-accessories-dossier-checked). Part numbers and mating faces are settled. Outside sizes are not published for the governor, hub, spinner, Delco starter, Slick magnetos and shock mounts |
 | 7 | Piper parts | **Ready** | 752-464 March 2009, both extracts above. The IPC identifies drawings 22028, 21688 and 23068. Their dimensioned originals remain unavailable |
 | 8 | Piper service manual | **Ready** | 753-516 April 2009 extract, especially Fig. 7A-7 on p. 13 |
-| 9 | Closed exterior | **Partial** | Installation photos 2026-12-28 no. 1, N8060P right. Cowling v2 p. 8 adds left and right examples. Need front, quarters, top and underside plus scale. [New photographs are arriving](#later-aircraft-photographs) |
-| 10 | Open bay | **Partial** | Installation photos 2, 12–14 show a 1959 donor, including a dual exhaust. Loose parts 2026-12-29 photos 11–13 show tail pipe and shrouds. Need later right and underside, mount feet and connections. [New photographs are arriving](#later-aircraft-photographs) |
+| 9 | Closed exterior | **Ready** | For shape. [Later aircraft photographs](#later-aircraft-photographs), with installation photos 2026-12-28 no. 1 (N8060P right) and cowling v2 p. 8. No scale, no square view from above and none straight up at the whole lower cowl: fit the size to the engine, firewall and propeller |
+| 10 | Open bay | **Partial** | Installation photos 2, 12–14 show a 1959 donor, including a dual exhaust. Loose parts 2026-12-29 photos 11–13 show tail pipe and shrouds. [Later aircraft photographs](#later-aircraft-photographs) add both open sides of N8266P and N8217P. Need the bay from below, mount feet on an unmodified aircraft, and connections |
 | 11 | Detached cowl shapes | **Ready** | 24-3357 original and `PA24_3357_Cowling_References_v2.pdf` pp. 1–9, loose parts photos 1–6. No reliable scale. Verify scoop and door separately |
 | 12 | Firewall and mount layout | **Ready** | Systems pp. 6, 10, 13–14, AWI 21497-38 photo, earlier mounts in installation photos 5–10 and firewall in loose parts 7–9. Need foot coordinates, offsets and loaded isolator geometry |
 | 13 | Measured firewall to flange | **Missing** | [Provisional placement only](00_placement_and_validation.md). Two separate axial distances and the full pose need independent evidence |
@@ -99,7 +99,21 @@ The dossier's section 8 is a bench list of the outside sizes nobody publishes. U
 
 ## Later aircraft photographs
 
-A photo set for rows 9 and 10 is being filed in Drive, under `Piper PA-24/PA-24-250 - Later aircraft photo references/`. By the morning of 30 December it held closed, open, top and low views of N8217P, N8052P, N8266P, N8333P, N8107P (24-3357) and G-ODAL, with more being added. The file names give N8266P an O-540-A1D5. The two rows stay partial until the set is complete and registered with each aircraft's serial, source and permission. N8333P shows two extra inlets and two exhaust pipes low on the cowl, so use it for the nose and spinner only.
+The set is complete and registered as `pa-24-250-later-aircraft-photos`: 34 photographs of seven aircraft, with an index that gives each one's source. It is in Drive under `Piper PA-24/PA-24-250 - Later aircraft photo references/`. Fig. 25 gives the same five main cowl pieces to all of these serials, so their closed views apply to our block.
+
+| Aircraft | Use | Limits |
+|---|---|---|
+| **N8266P**, 24-3519, photos A1 to A6 | **Start here.** Front, both open sides, right profile. Its listing names an O-540-A1D5 | Later than our block: check the tail pipe support, stack shrouds, oil filler plate and left strap against the serial breaks above |
+| N8217P, 24-3470, 01 to 07 | Both quarters closed and both sides open on one aircraft | O-540, suffix not stated |
+| G-ODAL, 24-3364, 08 | A second look at the open right side | Three-blade propeller and speed kits |
+| N8052P, 24-3298, 10 to 14 | Nose contour, upper seams and low quarters, at high resolution | The only one inside our block, but listed with a fuel-injected IO-540-C1B5. Shape only |
+| N8333P, 24-3586, 15 to 18 | Head-on, and the chin and nose gear from below | Fuel injected, two exhaust pipes, a repaired lower right cowl |
+| N8107P, 24-3357, 20 to 25 | The bare cowl, larger than in the cowling dossier | Scoop and gear door missing |
+| N8351P, 24-3608, 19 and 26 to 29 | How the mount, firewall and engine sit together, seen bare from the front and from above | Heavily modified. Take the arrangement, never a size, a fitting or its exhaust |
+
+- **The two small oval inlets low on the cowl belong.** They are on N8266P, on N8333P and on the bare N8107P cowl. Match them to fresh air tubes `21932-00`. Two exhaust pipes do not belong: N8266P has one, low on its left.
+- **Both sides open the same way:** a door hinged along the top, a straight lower rail with three latches, orange duct to the firewall, and one collector per side. The shroud is on the right.
+- **Still missing for row 10:** the bay from below without the lower cowl, the four mount feet close up on an unmodified aircraft, and the ends of the hoses and cables.
 
 ## What can start now
 
@@ -118,7 +132,7 @@ A photo set for rows 9 and 10 is being filed in Drive, under `Piper PA-24/PA-24-
 ## Remaining job cards
 
 - **A — completed.** Four extracts, 76 pages, registered with source maps. See the powerplant folder in [Drive layout](../../../docs/drive-layout.md) for `PA24_250_Design_Evidence.json` and `PA24_250_Firewall_Measurement.pdf`.
-- **B — photographs.** Find the missing views in rows 9–10 on a later carburetted example, preferably within the block. Record aircraft, serial, modifications, camera side, scale, permission and source. Keep permitted copies in the private airframe folder.
+- **B — partial.** 34 photographs closed row 9. For row 10, find the bay from below, the four mount feet and the hose and cable ends on an unmodified carburetted example, preferably within the block. Record aircraft, serial, modifications, camera side, scale, permission and source. Keep permitted copies in the private airframe folder.
 - **C — dimensions.** The living document has a Piper enquiry drafted; the owner sends it. Use Piper 1753-755 for publication enquiries. Seek effective sections of 22028, 21688 and 23068, or the two measured faces, axis and feet. Also close rows 5–6; the dossier's section 8 lists what to measure for row 6. File manufacturer sheets with their maker and aircraft measurements with the study.
 - **D — comparison.** Once modelled, compare 21497-38 with AWI first, then earlier mounts. Record tube, foot and lug differences by donor. Verify differences against Fig. 24A before changing geometry.
 - **E — partial.** Cowling v2 records the split and closed views. Collect in-plane dimensions at the p. 7 endpoints and verified photographs of the scoop and gear door. Keep both prior editions.

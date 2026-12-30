@@ -5815,6 +5815,228 @@
       "cited_by": [
         "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_groundwork.md"
       ]
+    },
+    {
+      "id": "pa-24-250-later-aircraft-photos",
+      "doc_no": "PA-24-250 later aircraft photos",
+      "title": "Comanche 250 powerplant photographs of later aircraft, 34 photographs with an index",
+      "publisher": "Compiled for MEDIS from sale listings and a parts dealer",
+      "kind": "photo-set",
+      "edition": "30 December 2026",
+      "applicability": "N8266P (24-3519), N8217P (24-3470), G-ODAL (24-3364), N8052P (24-3298), N8333P (24-3586), N8107P cowling (24-3357) and N8351P (24-3608, modified). Only N8052P is inside the 24-3081 to 24-3321 study block, and it is fuel injected",
+      "purpose": "The closed cowl from the front, both quarters, above and below, and the open bay on both sides, for shape and layout. N8266P is the engine match: its listing names an O-540-A1D5. No photograph carries a scale.",
+      "supports": [
+        "pa24_250_24_3307_lycoming_o540_a1d5"
+      ],
+      "source": {
+        "landing_url": null,
+        "retrieved": "2026-12-30",
+        "provenance": "The index file lists each photograph's own page and image address; a single landing page is not recorded. Third-party photographs, kept for private reference only: ask the photographer or seller before any is published."
+      },
+      "file": {
+        "name": "00_START_HERE_Comanche_250_photo_index.txt",
+        "bytes": 10068,
+        "sha256": "6f369091490b5b34f381fb5caf715640c8c1004a9eb991c16f4ddc1ca07ea794"
+      },
+      "drive": {
+        "id": "1tdS9dhZfhJr2eqA39jOssRf5019LWNHw",
+        "path": "MEDIS/Reference/Airframe/Piper PA-24/PA-24-250 - Later aircraft photo references/00_START_HERE_Comanche_250_photo_index.txt"
+      },
+      "members": [
+        {
+          "name": "01_N8217P_Right_front_quarter.jpg",
+          "drive_id": "1EC3v4HQ3PluJLl30LFRAu0sUrOQOTe10",
+          "bytes": 72542,
+          "sha256": "adff4644688520106e66ebe00ec83586b22ddd4faccf5ab9af4ae53b115306be"
+        },
+        {
+          "name": "02_N8217P_Left_front_quarter.jpg",
+          "drive_id": "1VGrQLFr8IDKL1M_8dXkEQ8y8OP7NjVPA",
+          "bytes": 69616,
+          "sha256": "dd56f20d4dd0472776fe6594ac2a1801a3605fa41837f26498e5b8dc903f8ae5"
+        },
+        {
+          "name": "03_N8217P_Right_side_open.jpg",
+          "drive_id": "15O7icdHFkfCUGroNdv7OeFHq2PWg4ngZ",
+          "bytes": 70488,
+          "sha256": "594f490aef8ff1f6c9433b2759a9521275d4358e4be161f3f4ed6cc40a4f6af4"
+        },
+        {
+          "name": "04_N8217P_Left_side_open.jpg",
+          "drive_id": "1aJAlKiof-PFDHKIl3kc8tfqPa6yxZ5S7",
+          "bytes": 70466,
+          "sha256": "388cf8bee6970d2a6f0855d4ace81dc742138e264733ffa37a32c6219ccc1335"
+        },
+        {
+          "name": "05_N8217P_Belly_and_main_gear.jpg",
+          "drive_id": "1ktdNC8O6nt7DxnVhsVYEQf4_tInB4RcL",
+          "bytes": 50784,
+          "sha256": "ba04c67e5c2808a714763670d4f6b3d882541b7893e35557384dbec569c72e78"
+        },
+        {
+          "name": "06_N8217P_Underwing_main_gear_well.jpg",
+          "drive_id": "1D4dFbBQ3BmmkDS25IHqhysNwdOwFbrOc",
+          "bytes": 53803
+        },
+        {
+          "name": "07_N8217P_Wheel_strut_and_door.jpg",
+          "drive_id": "1k8xQECr_r60A6X7JwQGwxrDergkeiodA",
+          "bytes": 70518
+        },
+        {
+          "name": "08_G-ODAL_Right_side_open_detail.webp",
+          "drive_id": "1f00BwXZw4fxXO7XSLW3Vk-jyodo493ES",
+          "bytes": 74218,
+          "sha256": "6f3cd291b5e312fe8aea665898e5bd406891fea303b3908fecf12567be844577"
+        },
+        {
+          "name": "10_N8052P_Front_upper_cowl.jpg",
+          "drive_id": "1NfgPSAbAGDTnLzzn7RnYfkeWkCy5vhUG",
+          "bytes": 5151991,
+          "sha256": "d68f9508dcdc338a585753a9fc5bb73a7ab2bdd7a6150eda92555af3d3a76bb9"
+        },
+        {
+          "name": "11_N8052P_Top_right_hinge_and_windscreen.jpg",
+          "drive_id": "1_Mi_njhjFL5rzIJOREqflEy8mQJIJWp6",
+          "bytes": 4298572
+        },
+        {
+          "name": "12_N8052P_Top_left_hinge_and_windscreen.jpg",
+          "drive_id": "1qSNYykoL7eyfx7HXu0xd9EpZWJ8fH-7b",
+          "bytes": 4316890
+        },
+        {
+          "name": "13_N8052P_Left_low_quarter_and_lower_cowl.jpg",
+          "drive_id": "1pEDx1EKjx6bn8G3lRMtCP3IvhEZZ4c-f",
+          "bytes": 4782572
+        },
+        {
+          "name": "14_N8052P_Right_low_quarter_and_lower_cowl.jpg",
+          "drive_id": "1DOeSSL2n0kwmme0HPharjm9IQXL-UP9z",
+          "bytes": 5435538
+        },
+        {
+          "name": "15_N8333P_Head_on.jpg",
+          "drive_id": "1h3HBmTbA9o8NnCKbEgk5DrzBZjx5OmA-",
+          "bytes": 454252,
+          "sha256": "6cf937487d21f64742f4bcfb0d2903db38676517c63c1e2a725becd39d3e40c2"
+        },
+        {
+          "name": "16_N8333P_Right_front_quarter.jpg",
+          "drive_id": "1GGdKIOhJBkT-Oq8Oj6qcQpg6ybScsPC6",
+          "bytes": 483590
+        },
+        {
+          "name": "17_N8333P_Left_front_quarter.jpg",
+          "drive_id": "1zC1BdnZ-N9dFO_ylp-OIMMcbJU-LQ1s2",
+          "bytes": 360727
+        },
+        {
+          "name": "18_N8333P_Underside_lower_cowl_and_nose_gear.jpg",
+          "drive_id": "1nE4qljvy8UqZoaJg163Zy2iprltbu5Bg",
+          "bytes": 792154,
+          "sha256": "550c565cc544ecd94538ae89510040fa97892ef62010c3a9e01fc48d5763077d"
+        },
+        {
+          "name": "19_N8351P_Upper_cowl_aerial_modified.jpg",
+          "drive_id": "1rP36Yexel2C7Zf-hxNO0v5xy2HtaXU44",
+          "bytes": 41526
+        },
+        {
+          "name": "20_N8107P_Top_cowl_removed_front_above.jpg",
+          "drive_id": "163vbBPlA9q4j6ciLkI0BgLGAEUobsjlY",
+          "bytes": 221430
+        },
+        {
+          "name": "21_N8107P_Top_cowl_removed_right_quarter.jpg",
+          "drive_id": "1RVrkc30dNPODgK1RPTMH8C_KQuyoethN",
+          "bytes": 178228
+        },
+        {
+          "name": "22_N8107P_Top_cowl_removed_left_quarter.jpg",
+          "drive_id": "1KxWTysNnLxktmhqORqxARFUDShY-3mfQ",
+          "bytes": 167468
+        },
+        {
+          "name": "23_N8107P_Underside_removed_lower_nose.jpg",
+          "drive_id": "1xRGf_mD26g_OBBytZRAUL5Ir2pwxvcwD",
+          "bytes": 182770,
+          "sha256": "11bb8d9b129bf915b0813978ba3651425642289d82f4ba68103ae33c6924dc2e"
+        },
+        {
+          "name": "24_N8107P_Underside_removed_gear_opening.jpg",
+          "drive_id": "1yc1zTWc_xHXcvhiA1dxCnN-k97dR0JyF",
+          "bytes": 174585
+        },
+        {
+          "name": "25_N8107P_Lower_cowl_removed_inside.jpg",
+          "drive_id": "1SKN1Mg4XLsldtx51Ar8Kx4Izs8whdwXd",
+          "bytes": 237942
+        },
+        {
+          "name": "26_N8351P_Top_down_uncowled_modified.jpg",
+          "drive_id": "1XlD2I2D4ylceLJkbPCWreU81gwCG9YJ6",
+          "bytes": 67703,
+          "sha256": "bf757bd84c4f1f7d5198c3ca67ecf155a3ed4c7782f94a2a8cd43f57b1b194f4"
+        },
+        {
+          "name": "27_N8351P_Firewall_and_bare_mount_modified.jpg",
+          "drive_id": "1XjI6JHF7-lYuFnSbwNfcmV6XZYPIQ-7r",
+          "bytes": 77916,
+          "sha256": "af1ad0ea6c65f6bcde504d85bc9a4651b383c0db70be45e723ff03c316aea00c"
+        },
+        {
+          "name": "28_N8351P_Lower_mount_and_exhaust_modified.jpg",
+          "drive_id": "1nbZW1lkkQOHXHIr3AhFbmPBj2VxgLy0c",
+          "bytes": 60265,
+          "sha256": "595123fe5fa153978612e65d19c2c78ccc489fd6e6fcf79be5bf9640a2b7abb3"
+        },
+        {
+          "name": "29_N8351P_Engine_and_mount_left_modified.jpg",
+          "drive_id": "1eZoBKgYsdkPGL-b_qnlysA-2Zu6pVylW",
+          "bytes": 63173
+        },
+        {
+          "name": "A1_N8266P_Head_on_O-540-A1D5.jpg",
+          "drive_id": "1mB5hotPapGrJwoEhIPv6KZB95ZF47gt0",
+          "bytes": 75385,
+          "sha256": "3d48e814092f60bdc8156800be3862e9336e32833d5160c98164efc70e4a60cc"
+        },
+        {
+          "name": "A2_N8266P_Right_side_open_O-540-A1D5.jpg",
+          "drive_id": "1gEBLhWWgbDvI4grwcDR1uednAfw9X3Mg",
+          "bytes": 86340,
+          "sha256": "8417da2d43f54db8e08f0e3bf99691cbc426987bc963fbdbe285bc920e6dcbe1"
+        },
+        {
+          "name": "A3_N8266P_Left_side_open_O-540-A1D5.jpg",
+          "drive_id": "1sX1dXm2IoMvTEp8fbXfElsniHR-EHvfM",
+          "bytes": 81538,
+          "sha256": "e12f288549c8d439f0ff69f8664c9f558ffe6133e07e71dcc3e95083011332d0"
+        },
+        {
+          "name": "A4_N8266P_Right_cowl_seams_and_latches.jpg",
+          "drive_id": "14Tm5kXM5TUGFmukKTk8zLp3p4td-MMAk",
+          "bytes": 47204,
+          "sha256": "522b17b60760a702897e58b2b48ab51009be4cc8d6b8a72fa23d0c275bbfbbb3"
+        },
+        {
+          "name": "A5_N8266P_Upper_cowl_from_left_wing.jpg",
+          "drive_id": "1IQSU14N5Fsg1_rSRw5KCsVsynYQy0hiG",
+          "bytes": 74231,
+          "sha256": "40a7eb50342e3cb014881142cbbae55e537d616317edcb8e01aab70b1562553e"
+        },
+        {
+          "name": "A6_N8266P_Right_profile.jpg",
+          "drive_id": "1bjkHPybaNrRBXOtzUGOf2qsj_zinBXu2",
+          "bytes": 75390,
+          "sha256": "31197ab2dd3ba20e3c1fc267e8d9298207570fb9c2c8d313e5ecd544b4f070da"
+        }
+      ],
+      "integrity_check": "2026-12-30: the hash is the index file's. Each photograph has Drive's byte count, and a SHA-256 where it was opened for the checklist.",
+      "cited_by": [
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_groundwork.md"
+      ]
     }
   ]
 }
