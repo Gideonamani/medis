@@ -20,6 +20,7 @@ that only Quick Fire has says what the game takes it for: when that is not what 
 | Lycoming O-320-H2AD Engine | 2 of 34 | 76 | no record |
 | Lycoming O-360-A4M Engine | 27 of 34 | 52 | 0 |
 | Lycoming O-540-A4E5 Engine | 2 of 34 | 137 | 1 |
+| Lycoming O-540-A1D5 Engine | 2 of 34 | 134 | 2 |
 
 ## Cessna 172P Powerplant Installation
 
@@ -1048,3 +1049,182 @@ that only Quick Fire has says what the game takes it for: when that is not what 
 ### On record, not on the model
 
 - Jihostroj propeller governor (PCU5000)
+
+## Lycoming O-540-A1D5 Engine
+
+### Questions with no part
+
+- Alternator
+- Starter motor
+- Starter ring gear
+- Magnetos
+- Spark plugs
+- Ignition leads
+- Carburetor
+- Intake pipes
+- Oil sump
+- Cylinders
+- Rocker box covers
+- Push rod shroud tubes
+- Oil return lines
+- Oil filter
+- Oil dipstick and filler
+- Vacuum pump
+- Accessory housing
+- Crankcase breather
+- Crankshaft
+- Connecting rods
+- Pistons
+- Piston pins
+- Piston rings
+- Timing idler gears
+- Camshaft
+- Pushrods
+- Rocker arms
+- Rocker shaft
+- Valve springs
+- Oil pump
+- Oil suction screen
+- Crankshaft timing gear
+
+### Parts with no question
+
+- piston (42 pieces)
+- LW-15472 Fuel pump (33 pieces)
+- Slick (32 pieces)
+- conrod (30 pieces)
+- carburetor (25 pieces)
+- starter (14 pieces)
+- generator (13 pieces)
+- 76734 Zip Strap (12 pieces)
+- ferrule (12 pieces)
+- governor (12 pieces)
+- Lead (12 pieces)
+- spark plug insert (12 pieces)
+- LW-16266-25-44 Three Wire Clip (10 pieces)
+- LW-14060 Two Wire Clip (8 pieces)
+- LW-16266-25-25 One Wire Clip (8 pieces)
+- 67542 Ball Bearing (6 pieces)
+- 69603 Intake Hose (6 pieces)
+- 70485 Intake Pipe (6 pieces)
+- 71699 Intake Pipe Connection (6 pieces)
+- 73346 Intake Pipe Flange (6 pieces)
+- cast head LW-12416 (6 pieces)
+- exhaust inner spring (6 pieces)
+- exhaust outer spring (6 pieces)
+- exhaust valve 17B23936 (6 pieces)
+- intake inner spring (6 pieces)
+- intake outer spring (6 pieces)
+- intake valve 17A23938 (6 pieces)
+- lower shell (6 pieces)
+- lower terminal (6 pieces)
+- nitrided barrel (6 pieces)
+- STD-684 Nipple (6 pieces)
+- upper shell (6 pieces)
+- upper terminal (6 pieces)
+- 53E22144 Bypass Valve (4 pieces)
+- 63D21408 Primer Nozzle (4 pieces)
+- 68H22624 Cushion (4 pieces)
+- 72815 Bracket (4 pieces)
+- LW-12598 Sleeve (4 pieces)
+- STD-1173 Heli Coil (4 pieces)
+- STD-670 Locknut (4 pieces)
+- LW-12098-0-130 Primer Line (3 pieces)
+- 12A19770 Engine Mount Bracket Lower (2 pieces)
+- 67530 Idler Bushing (2 pieces)
+- 70419 Generator Bracket (2 pieces)
+- cap (2 pieces)
+- LW-12707 Magneto Adapter (2 pieces)
+- LW-13795 Idler Shaft (2 pieces)
+- LW-16266-10-75 Six Wire Clip crossover (2 pieces)
+- LW-19096 Magneto Gear (2 pieces)
+- LW-M-2376 Three Wire Plate (2 pieces)
+- Plug (2 pieces)
+- Primer Line (2 pieces)
+- Primer Plug (2 pieces)
+- STD-853 Primer Tee (2 pieces)
+- Accessory Housing
+- Breather Fitting
+- Camshaft
+- canister base
+- canister base hub
+- Crankshaft Gear
+- filter anti drainback
+- filter closed end cap
+- filter dome spring
+- filter inlet end cap
+- Fuel pump plunger
+- Generator Adjusting Link
+- Generator Belt
+- Governor Drive Gear
+- Governor Idler Gear
+- Governor Idler Shaft
+- Governor Pad Cover
+- Idler Gear Left
+- Idler Gear Right
+- Induction Plug
+- Key Governor Idler
+- Oil Breather Shield
+- Oil Cooler Bypass Plug
+- Oil Filter Base
+- Oil Pump Body
+- Oil Pump Drive Shaft
+- Oil Pump Driven Impeller
+- Oil Pump Driving Impeller
+- Oil Suction Screen
+- Oil Sump
+- perforated center tube envelope
+- Pin
+- Plug Governor Idler Shaft
+- Primer Cap
+- Primer Line Left
+- Primer Union Tee
+- spin on canister
+- spin on canister base seam
+- spin on canister tab plate
+- Starter Ring Gear
+- Starter Ring Support
+- Suction Screen Plug
+- Tachometer Shaft
+- Tachometer Shaft Spacer
+- Vacuum Drive Cover
+- Vacuum Drive Gear
+- Vacuum Pump Adapter
+- 71903 Counterweight Bushing (8 pieces): only in Quick Fire, as Crankshaft
+- prop bushing (6 pieces): only in Quick Fire, as Crankshaft
+- 73810 Crankshaft Ear Bushing (4 pieces): only in Quick Fire, as Crankshaft
+- 70416 Counterweight Roller (2 pieces): only in Quick Fire, as Crankshaft
+- 72022 Counterweight Roller (2 pieces): only in Quick Fire, as Crankshaft
+- LW-19225 Counterweight (2 pieces): only in Quick Fire, as Crankshaft
+- crankshaft forging: only in Quick Fire, as Crankshaft
+- hydraulic (24 pieces): only in Quick Fire, as Hydraulic tappet
+- pushrod socket 78524 (12 pieces): only in Quick Fire, as Hydraulic tappet
+- exhaust lower spring seat (6 pieces): only in Quick Fire, as Valve seat
+- exhaust seat (6 pieces): only in Quick Fire, as Valve seat
+- intake lower spring seat (6 pieces): only in Quick Fire, as Valve seat
+- intake seat (6 pieces): only in Quick Fire, as Valve seat
+- LW-15472 Fuel pump (2 pieces): only in Quick Fire, as Valve seat
+- exhaust guide (6 pieces): only in Quick Fire, as Valve guide
+- intake guide (6 pieces): only in Quick Fire, as Valve guide
+- exhaust rotator cap (6 pieces): only in Quick Fire, as Valve spring retainer
+- exhaust upper retainer (6 pieces): only in Quick Fire, as Valve spring retainer
+- intake upper retainer (6 pieces): only in Quick Fire, as Valve spring retainer
+- rocker support bushing 66610 (24 pieces): only in Quick Fire, as Rocker shaft
+- rocker thrust button (12 pieces): only in Quick Fire, as Rocker shaft
+- rocker shaft LW-13790 (6 pieces): only in Quick Fire, as Rocker shaft
+- rocker (12 pieces): only in Quick Fire, as Rocker arm
+- rocker arm bushing (12 pieces): only in Quick Fire, as Rocker arm
+- Fuel pump rocker arm: only in Quick Fire, as Rocker arm
+- pushrod shroud 68987 (12 pieces): only in Quick Fire, as Push rod tube
+- pushrod (12 pieces): only in Quick Fire, as Push rod
+- rocker oil drain elbow MS20823-6D (6 pieces): only in Quick Fire, as Oil return line
+- rocker cover 61247 (6 pieces): only in Quick Fire, as Rocker box cover
+- STD-1821 Drain Hose (6 pieces): only in Quick Fire, as Oil drain plug
+- 68761 Drain Tube (4 pieces): only in Quick Fire, as Oil drain plug
+- Drain Tube (2 pieces): only in Quick Fire, as Oil drain plug
+- STD-551 Drain Plug (2 pieces): only in Quick Fire, as Oil drain plug
+
+### On record, not on the model
+
+- Hartzell propeller governor (B-4-2)
+- Delco-Remy generator, 12 V 50 A (1101915)
