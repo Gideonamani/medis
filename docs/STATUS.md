@@ -222,6 +222,7 @@ The nine characteristics are in `AGENTS.md` (What every model must have). For ea
 | `electro-mz-6222-starter` | yes | yes | Electro MZ-6222 starter | yes |
 | `hartzell-alx8521-alternator` | yes | yes | no | no |
 | `hartzell-erb8011-starter` | yes | yes | no | no |
+| `jihostroj-pcu5000-governor` | yes | yes | no | no |
 | `lycoming-io320-b1a` | yes | yes | no | no |
 | `lycoming-lw15472-fuel-pump` | yes | yes | Lycoming LW-15472 fuel pump | yes |
 | `lycoming-o320-d2g` | yes | yes | no | no |

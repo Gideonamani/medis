@@ -1,6 +1,6 @@
 {
   "schema": "medis.preview-registry/v1",
-  "generatedAt": "2026-12-30T06:17:40Z",
+  "generatedAt": "2026-12-30T21:36:21Z",
   "repository": "Gideonamani/medis",
   "releaseTag": "preview-latest",
   "assetBaseUrl": "./assets/models/",
@@ -3793,38 +3793,38 @@
         "elevationDeg": 22,
         "distanceScale": 2.45
       },
-      "revision": "rev-2026.12.30-bafa40a",
-      "sourceCommit": "bafa40af860c04adac31a1c4f09dda193a158979",
+      "revision": "rev-2026.12.30-39497d8",
+      "sourceCommit": "39497d878ec077411821bbcaa3641749cc41befd",
       "lastUpdated": "2026-12-30",
       "asset": {
-        "file": "lycoming-o540-a4e5-operating-internals-bafa40a.glb.gz",
-        "transferBytes": 7530217,
-        "decodedBytes": 14579600,
-        "sha256": "afea8e06883b6af7445d277c5d1803c1a2073570bb261dead2a1d0cfe8a9317f",
-        "decodedSha256": "e3e3fe5247d8afb1e934884d34707f9c1eacb554416f142e33d59097c3a21234",
+        "file": "lycoming-o540-a4e5-operating-internals-39497d8.glb.gz",
+        "transferBytes": 7636122,
+        "decodedBytes": 14752680,
+        "sha256": "b3f955224a725bdcf9e4cc8953960d6669ff892afec3879a0e55ea22e98b1834",
+        "decodedSha256": "f6e5bf6e23cc5936c4f0f8e639cac585dc5ed5093470c450718951e3165814cc",
         "encoding": "gzip",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o540-a4e5-operating-internals-bafa40a.glb.gz"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o540-a4e5-operating-internals-39497d8.glb.gz"
       },
       "contract": {
-        "file": "lycoming-o540-a4e5-operating-internals-bafa40a-contract.json",
-        "bytes": 739485,
-        "sha256": "a1b6c5d73cdcadd0031ce1701a520599203aa172ac7e3278fcb45c8c20dec882",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o540-a4e5-operating-internals-bafa40a-contract.json"
+        "file": "lycoming-o540-a4e5-operating-internals-39497d8-contract.json",
+        "bytes": 743022,
+        "sha256": "633eec345cabf2429a0c744b6f109699a3f7f20bd4709e75ec3536635466ebbd",
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o540-a4e5-operating-internals-39497d8-contract.json"
       },
-      "thumbnail": "./thumbnails/lycoming-o540-a4e5-bafa40a.png",
+      "thumbnail": "./thumbnails/lycoming-o540-a4e5-39497d8.png",
       "thumbnailAsset": {
-        "file": "lycoming-o540-a4e5-bafa40a.png",
-        "bytes": 257149,
-        "sha256": "027f5f85a86344b21f6df98e61e928a59fdb145433317d2a5f69399fa5e5d600",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o540-a4e5-bafa40a.png"
+        "file": "lycoming-o540-a4e5-39497d8.png",
+        "bytes": 258973,
+        "sha256": "180e1d17fbc3515c8dd59d307c324b5876f1eff5ca69e30057e276f2ec4ac25c",
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o540-a4e5-39497d8.png"
       },
       "metrics": {
-        "nodeCount": 1769,
-        "meshCount": 1769,
-        "triangleCount": 2638093,
+        "nodeCount": 1778,
+        "meshCount": 1778,
+        "triangleCount": 2657901,
         "materialCount": 147,
         "textureCount": 0,
-        "partsCount": 1769
+        "partsCount": 1778
       },
       "animations": [
         {
@@ -3837,7 +3837,7 @@
           "name": "exploded",
           "role": "exploded",
           "durationSec": 10.4,
-          "channels": 1698
+          "channels": 1707
         },
         {
           "name": "reassembly (reverse)",
@@ -3854,32 +3854,31 @@
       },
       "archives": [
         {
-          "revision": "rev-2026.12.30-bafa40a",
-          "label": "Web model (1769 parts, bafa40a)",
+          "revision": "rev-2026.12.30-39497d8",
+          "label": "Web model (1778 parts, 39497d8)",
           "format": "GLB.gz",
-          "bytes": 7530217,
-          "sha256": "afea8e06883b6af7445d277c5d1803c1a2073570bb261dead2a1d0cfe8a9317f",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o540-a4e5-operating-internals-bafa40a.glb.gz",
+          "bytes": 7636122,
+          "sha256": "b3f955224a725bdcf9e4cc8953960d6669ff892afec3879a0e55ea22e98b1834",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o540-a4e5-operating-internals-39497d8.glb.gz",
           "publicAccess": true,
-          "note": "Baked from main bafa40a by the Preview Lab bake workflow: 1769 parts, clips operating-cycle, exploded, reassembly (reverse)."
+          "note": "Baked from main 39497d8 by the Preview Lab bake workflow: 1778 parts, clips operating-cycle, exploded, reassembly (reverse)."
         },
         {
-          "revision": "rev-2026.12.30-bafa40a",
+          "revision": "rev-2026.12.30-39497d8",
           "label": "Animated study contract",
           "format": "Contract JSON",
-          "bytes": 739485,
-          "sha256": "a1b6c5d73cdcadd0031ce1701a520599203aa172ac7e3278fcb45c8c20dec882",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o540-a4e5-operating-internals-bafa40a-contract.json",
+          "bytes": 743022,
+          "sha256": "633eec345cabf2429a0c744b6f109699a3f7f20bd4709e75ec3536635466ebbd",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o540-a4e5-operating-internals-39497d8-contract.json",
           "publicAccess": true,
-          "note": "4212.animated-study/v1 contract hash-bound to the bafa40a GLB."
+          "note": "4212.animated-study/v1 contract hash-bound to the 39497d8 GLB."
         }
       ],
       "look": {
-        "files": "afea8e06883b",
-        "model": "afea8e06883b",
+        "files": "b3f955224a72",
+        "model": "b3f955224a72",
         "clips": {
           "operating-cycle": "7598a03ec44c",
-          "exploded": "7598a03ec44c",
           "reassembly (reverse)": "b54930558fb0"
         }
       }
@@ -3987,6 +3986,109 @@
           "publicAccess": true,
           "note": "4212.animated-study/v1 contract hash-bound to the bafa40a GLB.",
           "driveId": "1a5UPH3XDM3bVo6HbGyjO2qdnbZzyye1J"
+        }
+      ]
+    },
+    {
+      "id": "jihostroj-pcu5000-governor",
+      "name": "Jihostroj PCU5000 Propeller Governor",
+      "designation": "Jihostroj PCU5000 · constant-speed governor, oil pressure to coarse pitch",
+      "category": "Accessory Component",
+      "status": "Under Review",
+      "evidenceTier": "reconstructed",
+      "featured": false,
+      "summary": "The unit that holds a propeller at the speed the pilot asks for: gear pump, relief valve, flyweights, hollow pilot valve, speeder spring and lever, shown on speed, too fast, too slow and with a failed drive, in section, and taken apart.",
+      "engineeringScope": "Outside to the maker's outline drawing; inside read from the maker's scaled section, pad face picture and pilot valve diagram. The drillings' routes and the gear tooth counts are reconstructed. No dash number is approved for the engine it is shown on.",
+      "disclaimer": "Educational reconstruction for maintenance training. Motions are illustrative teaching overviews; not for airworthiness, overhaul or maintenance certification.",
+      "sourcePath": "accessories/jihostroj_pcu5000/",
+      "trackingIssues": [
+        693
+      ],
+      "productionTarget": "4212PistonEngine / jihostroj-pcu5000-governor",
+      "defaultView": {
+        "azimuthDeg": 55,
+        "elevationDeg": 18,
+        "distanceScale": 2.6
+      },
+      "revision": "rev-2026.12.30-39497d8",
+      "sourceCommit": "39497d878ec077411821bbcaa3641749cc41befd",
+      "lastUpdated": "2026-12-30",
+      "asset": {
+        "file": "jihostroj-pcu5000-governor-39497d8.glb.gz",
+        "transferBytes": 905686,
+        "decodedBytes": 1705368,
+        "sha256": "76a786bcb89560a8b5c65ede03f0a67d4ec11df9cc0db705991651fd2c0304d7",
+        "decodedSha256": "ec0190ae10af4bb1b16010456dd84da8d9d234bb33b3314f5576ef6bb6711bd4",
+        "encoding": "gzip",
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/jihostroj-pcu5000-governor-39497d8.glb.gz"
+      },
+      "contract": {
+        "file": "jihostroj-pcu5000-governor-39497d8-contract.json",
+        "bytes": 25444,
+        "sha256": "d8d8e4125e6e2fd5fa8f274402c8c7ab253b266bf9443a1b0d8635401fb7c1be",
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/jihostroj-pcu5000-governor-39497d8-contract.json"
+      },
+      "thumbnail": "./thumbnails/jihostroj-pcu5000-governor-39497d8.png",
+      "thumbnailAsset": {
+        "file": "jihostroj-pcu5000-governor-39497d8.png",
+        "bytes": 133827,
+        "sha256": "42c08500bed698c13fa8c87693806765bfc3558e4847e6a5652cf310c8c020af",
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/jihostroj-pcu5000-governor-39497d8.png"
+      },
+      "metrics": {
+        "nodeCount": 159,
+        "meshCount": 92,
+        "triangleCount": 178068,
+        "materialCount": 23,
+        "textureCount": 0,
+        "partsCount": 75
+      },
+      "animations": [
+        {
+          "name": "operating-cycle",
+          "role": "operating",
+          "durationSec": 79,
+          "channels": 231
+        },
+        {
+          "name": "exploded",
+          "role": "exploded",
+          "durationSec": 16,
+          "channels": 77
+        },
+        {
+          "name": "reassembly (reverse)",
+          "role": "reassembly",
+          "durationSec": 16,
+          "reverseOf": "exploded"
+        }
+      ],
+      "completeness": {
+        "operating": "present",
+        "exploded": "present",
+        "reassembly": "reverse",
+        "complete": true
+      },
+      "archives": [
+        {
+          "revision": "rev-2026.12.30-39497d8",
+          "label": "Web model (75 parts, 39497d8)",
+          "format": "GLB.gz",
+          "bytes": 905686,
+          "sha256": "76a786bcb89560a8b5c65ede03f0a67d4ec11df9cc0db705991651fd2c0304d7",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/jihostroj-pcu5000-governor-39497d8.glb.gz",
+          "publicAccess": true,
+          "note": "Baked from main 39497d8 by the Preview Lab bake workflow: 75 parts, clips operating-cycle, exploded, reassembly (reverse)."
+        },
+        {
+          "revision": "rev-2026.12.30-39497d8",
+          "label": "Animated study contract",
+          "format": "Contract JSON",
+          "bytes": 25444,
+          "sha256": "d8d8e4125e6e2fd5fa8f274402c8c7ab253b266bf9443a1b0d8635401fb7c1be",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/jihostroj-pcu5000-governor-39497d8-contract.json",
+          "publicAccess": true,
+          "note": "4212.animated-study/v1 contract hash-bound to the 39497d8 GLB."
         }
       ]
     }
