@@ -1,6 +1,6 @@
 # O-540-A1D5 against the O-540-A4E5
 
-The second O-540 of the library ([#618](https://github.com/Gideonamani/medis/issues/618)), 27 December 2026. Research only: no part is modelled yet.
+The second O-540 of the library ([#618](https://github.com/Gideonamani/medis/issues/618)), 27 December 2026. The model's progress is in [#618](https://github.com/Gideonamani/medis/issues/618).
 
 **Why this engine.** Lycoming lists the O-540-A1D5 for the Piper PA-24-250 Comanche (SSP-110-3, application table). It names no aircraft for the O-540-A4E5. So the Comanche installation takes the A1D5, and the A4E5 stays in the library as an engine on its own.
 
@@ -57,11 +57,11 @@ Oil sump `LW-13901`, carburetor MA-4-5 (10-4404-1), intake pipes `70485` with th
 
 ## Open, in the order that helps most
 
-1. **The standard flange itself:** the cylinder's base outline, stud circle and hold-down plate `69531`. A square-on photograph of one narrow-deck cylinder base with a ruler would settle most of it. Since 28 December 2026 `o540-a-narrow-deck-photos` has the plates beside a ruler and a case with its pads in view, both at an angle.
+1. ~~The standard flange itself~~ Built 30 December 2026 from three photographs: [dossier 03](03_standard_flange_base.md).
 2. ~~Type certificate data sheet 1A15 revision 34~~ Read 27 December 2026. It lists the O-540-A1D5 by name as an optional engine (item 109(d)) with one of three flight manuals (items 401(f), (n) and (s)), each for its own serial range. *Corrected 28 December 2026:* 24-2563 and 24-2844 to 24-3687 is the range of manual 1179, item 401(s), not a limit on the engine. The serial block proposed for the model is in [the installation groundwork](02_comanche_installation_groundwork.md). The propeller is settled for that block: Piper's catalogue (`piper-752-464-powerplant`, Fig. 24A) fits the Hartzell `HC-A2VK-1` and a Hartzell governor there, and lists the McCauley only to 24-1796. Still open: the governor's outside sizes.
 3. The governor gears' tooth counts at 0.895 to 1.
 4. How crankshaft `13E17648` and housing `76152` differ in shape from the A4E5's.
-5. Whether the standard-flange case is a different length or height. Part numbers cannot say.
+5. ~~Whether the standard-flange case is a different length.~~ It is not: PC-115-1 Fig. 8, at the scale of its main bearings, is 716 mm from nose to rear face, and the A4E5's case is 717. *Read 30 December 2026.*
 6. ~~Piper's service manual 753-516 and parts catalogue~~ In Drive and registered, 28 December 2026 (`piper-753-516`, `piper-752-464`), with first photographs. What the installation still needs is in [its groundwork checklist](02_comanche_installation_groundwork.md).
 
 ## Seen in the owner's photographs, 29 December 2026

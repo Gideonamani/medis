@@ -2409,7 +2409,9 @@
       "integrity_check": "2026-12-27: Hash computed from the copy read; the Drive copy reports the same byte count and was not hashed separately.",
       "cited_by": [
         "engines/lycoming_o540_a1d5/research/01_differences_from_a4e5.md",
-        "engines/lycoming_o540_a1d5/research/02_comanche_installation_groundwork.md"
+        "engines/lycoming_o540_a1d5/research/02_comanche_installation_groundwork.md",
+        "engines/lycoming_o540_a1d5/research/03_standard_flange_base.md",
+        "families/lycoming_parallel_valve/cylinder_base.py"
       ]
     },
     {
@@ -3867,8 +3869,43 @@
       },
       "integrity_check": "2026-12-28: hash computed from the file uploaded; Drive reports the same byte count.",
       "cited_by": [
+        "engines/lycoming_o540_a1d5/research/01_differences_from_a4e5.md",
         "engines/lycoming_o540_a1d5/research/02_comanche_installation_groundwork.md",
-        "engines/lycoming_o540_a1d5/research/01_differences_from_a4e5.md"
+        "engines/lycoming_o540_a1d5/research/03_standard_flange_base.md",
+        "families/lycoming_parallel_valve/cylinder_base.py"
+      ]
+    },
+    {
+      "id": "lw-12425-listing-photo",
+      "doc_no": "LW-12425 listing photo",
+      "title": "Lycoming LW-12425 nitrided cylinder assembly with its piston, one photograph beside a ruler",
+      "publisher": "An eBay seller",
+      "kind": "photo-set",
+      "edition": "Listing ended 25 February (year not shown)",
+      "applicability": "Sold as LW-12425 from an O-540 of a Piper PA-24-250, the A1D5's own cylinder number (PC-115-1 Fig. 16)",
+      "purpose": "The standard base flange's thickness and width, the barrel's fin count and its lowest fin's height above the seat.",
+      "supports": [
+        "lycoming_o540_a1d5"
+      ],
+      "source": {
+        "landing_url": null,
+        "retrieved": "2026-12-30",
+        "provenance": "The owner uploaded it on 30 December 2026 with a screen copy of the listing; the listing's address was not recorded. Third-party photograph, kept for private reference only."
+      },
+      "file": {
+        "name": "LW-12425_narrow_deck_cylinder_listing_photo.png",
+        "bytes": 400303,
+        "pages": 1,
+        "sha256": "be030fafc5a8afe74722f682a1f78fca46511794eb0ddacc471599eddd2b67be"
+      },
+      "drive": {
+        "id": "1jBthNqh1KvY_F7j5u0GS5YK75DzC_REO",
+        "path": "MEDIS/Reference/Lycoming/LW-12425_narrow_deck_cylinder_listing_photo.png"
+      },
+      "integrity_check": "2026-12-30: hash computed from the file uploaded; Drive reports the same byte count.",
+      "cited_by": [
+        "families/lycoming_parallel_valve/cylinder_base.py",
+        "engines/lycoming_o540_a1d5/research/03_standard_flange_base.md"
       ]
     },
     {

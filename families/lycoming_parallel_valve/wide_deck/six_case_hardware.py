@@ -13,6 +13,7 @@ import build123d as bd
 from core import castings as C, materials as M
 from core.part_roles import with_role
 from families.lycoming_parallel_valve import crankcase as K, hardware as H
+from families.lycoming_parallel_valve.cylinder_base import NARROW_BASE, THROUGH_STUD_66734, CylinderBase, base_of
 from families.lycoming_parallel_valve.datums import REAR_JOINT_DOWELS_YZ
 from families.lycoming_parallel_valve.reference_spec import R
 
@@ -63,6 +64,8 @@ def _bolt(size: str, x: float, y: float, z: float, side: int, length: float, lab
 def _cylinder_studs(I, deck: float) -> list[bd.Shape]:
     """The 8 through studs, the 36 in the decks, and the nuts of all 52 ends; a spacer where a through stud ends in a boss of its own.
     A nut on a cylinder's flange leaves with that cylinder; the through studs stay in the left half."""
+    if base_of(I).plate:
+        return _standard_flange_studs(I, deck, base_of(I))
     flange = deck + R.cylinder_flange_thickness
     out, large, small = [], 0, 0
     for k, x in enumerate(I.THRU_STUD_BULKHEAD_XS, 1):
@@ -90,6 +93,62 @@ def _cylinder_studs(I, deck: float) -> list[bd.Shape]:
             large, small = large + big, small + (not big)
             out += _on_half([_stud(x, z, side * (deck - TAPPED), side * (deck - TAPPED + length), 12.6 if big else 9.4, f"{number}_Stud_{large if big else small}")], side)
             out += with_role([_nut("1/2" if big else "3/8", x, side * flange, z, side, f"STD-2090_Nut_{large}" if big else f"383-B_Nut_{small}")], "cylinder", str(n))
+    return out
+
+
+# reconstructed (PC-115-1 Fig. 18, which draws a plain collar under a splined head; heads as large as the plate leaves room for):
+# collar diameter and height, head diameter and height
+SPLINED_NUTS = {"71133": (12.7, 19.0, 6.0, 21.0, 9.0), "71134": (9.53, 14.6, 5.0, 16.4, 7.0)}
+
+
+def splined_nut(number: str) -> bd.Solid:
+    """A standard-flange cylinder's nut, standing on z = 0: a plain collar under a head with twelve splines."""
+    d, collar_d, collar_h, head_d, head_h = SPLINED_NUTS[number]
+    points = [bd.Vector(head_d / 2 * (1.0 if k % 2 else 0.9), 0).rotate(bd.Axis.Z, 15.0 * k) for k in range(24)]
+    head = bd.Solid.extrude(bd.Face(bd.Wire.make_polygon(points, close=True)), bd.Vector(0, 0, head_h)).moved(bd.Location((0, 0, collar_h)))
+    return H.one_solid(H.cyl(collar_d, 0.0, collar_h).fuse(head).cut(H.cyl(d + 0.1, -1.0, collar_h + head_h + 2.0)))
+
+
+def hold_down_plate(base: CylinderBase = NARROW_BASE) -> bd.Solid:
+    """The upper plate over one cylinder's studs, its lower face on z = 0 and its y up the engine: the lower one is it turned round."""
+    p, w, kx, kz, h = base.plate, base.half_width, base.corner_x, base.corner_z, base.half_height
+    blank = bd.Solid.extrude(bd.Face(bd.Wire.make_polygon([(-w, p.end_z), (0, 0), (w, p.end_z), (w, kz), (kx, h), (-kx, h), (-w, kz)], close=True)), bd.Vector(0, 0, p.thickness))
+    n, top = p.notch_half, p.notch_z
+    notch = bd.Solid.extrude(bd.Face(bd.Wire.make_polygon([(-n - 2.0, top - 13.0), (n + 2.0, top - 13.0), (n, top - 7.0), (0.62 * n, top), (-0.62 * n, top), (-n, top - 7.0)], close=True)), bd.Vector(0, 0, p.thickness))
+    cut = [H.cyl(2 * p.inner_radius, -1.0, p.thickness + 2.0), notch, *(bd.Pos(x, z, 0) * H.cyl(d + 0.8, -1.0, p.thickness + 2.0) for x, z, d in base.studs if z > 0)]
+    return H.one_solid(blank.cut(*cut))
+
+
+def _standard_flange_studs(I, deck: float, base: CylinderBase) -> list[bd.Shape]:
+    """The same 8 and 36 studs under the thin flange, two plates on each cylinder and a splined nut on each of the 48 ends that hold
+    one (PC-115-1 Figs. 1 and 18). The catalogue has no nut for the four ends without a cylinder, so there the stud ends in its boss."""
+    seat, out, count = deck + base.nut_seat, [], {"71133": 0, "71134": 0, "50-15": 0, "38-13": 0}
+
+    def numbered(number: str, what: str) -> str:
+        count[number] += 1
+        return f"{number}_{what}_{count[number]}"
+
+    last = len(I.THRU_STUD_BULKHEAD_XS)
+    for k, x in enumerate(I.THRU_STUD_BULKHEAD_XS, 1):
+        # reconstructed: flush with the boss at the end without a cylinder, 0.5 mm inside it; in the middle, as far out on each side
+        left = {1: deck - 0.5, last: THROUGH_STUD_66734 - deck + 0.5}.get(k, THROUGH_STUD_66734 / 2)
+        for tag, z in (("top", I.THRU_STUD_Z), ("bottom", -I.THRU_STUD_Z)):
+            out += _on_half([_stud(x, z, left - THROUGH_STUD_66734, left, 12.6, f"66734_Through_Stud_{k}_{tag}")], 1)
+    plate = M.style(hold_down_plate(base), base.plate.number, "plated_bolt_steel")
+    nuts = {number: M.style(splined_nut(number), number, "fastener_cadmium") for number in SPLINED_NUTS}
+    for n, cylinder in I.CYLINDERS.items():
+        side, held = cylinder.bank_sign, []
+        for where, turn in (("Upper", 0.0), ("Lower", 180.0)):
+            pose = bd.Location(bd.Plane((cylinder.x, side * (deck + base.thickness + 0.02), 0), x_dir=(-side, 0, 0), z_dir=(0, side, 0))) * bd.Location((0, 0, 0), (0, 0, turn))
+            held.append(M.style(plate.moved(pose), f"{base.plate.number}_Hold_Down_Plate_{n}_{where}", "plated_bolt_steel"))
+        for dx, z, d in base.studs:
+            x, big = cylinder.x + dx, d > 11.0
+            if not any(abs(x - bx) < 3.0 and abs(abs(z) - I.THRU_STUD_Z) < 3.0 for bx in I.THRU_STUD_BULKHEAD_XS):
+                number, length = ("50-15", 1.875 * INCH) if big else ("38-13", 1.625 * INCH)
+                out += _on_half([_stud(x, z, side * (deck - TAPPED), side * (deck - TAPPED + length), 12.6 if big else 9.4, numbered(number, "Stud"))], side)
+            number = "71133" if big else "71134"
+            held.append(M.style(H.place(nuts[number], (x, side * (seat + 0.04), z), LONG_WAY[side]), numbered(number, "Nut"), "fastener_cadmium"))
+        out += with_role(held, "cylinder", str(n))
     return out
 
 
