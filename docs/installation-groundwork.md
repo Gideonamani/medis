@@ -11,7 +11,7 @@ Do this in step 2 of [the process](ROADMAP.md#from-family-to-installation-four-s
 | Question | Where the answer is | Example: Comanche 250, 30 December 2026 |
 |---|---|---|
 | Is this engine approved on it? | The aircraft's type certificate | Yes, the O-540-A1D5 is an optional engine (1A15 item 109(d)) |
-| Which manuals and photographs do we have? | The evidence rows below | 8 ready for the stated use, 4 partial, 1 missing |
+| Which manuals and photographs do we have? | The evidence rows below | 9 ready for the stated use, 3 partial, 1 missing |
 | How much can we reuse? | The roadmap's [reuse score](ROADMAP.md#effort-novelty-and-reuse) and our accessory library | 4 of 5 |
 | What is new work? | The roadmap's scores for effort and new ideas | Effort 3, which may be low; new ideas 4 |
 | How finished should it be? | The roadmap's [levels](ROADMAP.md#how-finished-a-model-is); the owner chooses | L2, classroom ready |
