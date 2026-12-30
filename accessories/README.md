@@ -22,6 +22,7 @@ Vendor accessories such as magnetos, starters, alternators and oil filters fit m
 | `charging_units/` | Delco-Remy 1101900 and 1101915 generators, Prestolite ALX-8403 and InterAv A-152A alternators, photo-informed with illustrative internals | IO-320-B1A (1101915), O-320-D2J and O-320-H2AD (ALX-8403) |
 | `plane_power_10_1051/` | Plane-Power 10-1051 alternator: `geometry.py` and the photo-led `photo.py` | Standalone studies |
 | `hartzell_b4/` | Hartzell B-4 propeller governor, outside only, read from five square-on photographs of one off an O-540-A1D5; `research/` record and `spec.py` | O-540-A1D5 |
+| `jihostroj_pcu5000/` | Jihostroj PCU5000 propeller governor, inside and out, from the maker's outline drawing and scaled section; `research/` record, `spec.py`, and `operation/index.html`, an animated diagram of how it works | O-540-A4E5 |
 | `delco_remy_1101915/` | Delco-Remy 1101915 belt-driven generator, 12 V 50 A, outside only, from a photograph and the engine's own hinge brackets; `research/` record and `spec.py` | O-540-A1D5 |
 | [`champion_oil_filter/`](champion_oil_filter/README.md) | Champion spin-on oil filters, CH48111-1 and CH48110-1: `spec.py`, `geometry.py` and the `models.py` entry points | O-320-D2J (CH48111-1), IO-320-B1A (CH48110-1) |
 
