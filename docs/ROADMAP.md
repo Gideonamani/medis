@@ -40,7 +40,9 @@ Where each living document is filed is in the [Drive layout](drive-layout.md#liv
 
 **What the Archers taught.** The Archer III's exhaust was modelled wrongly because its parts catalogue arrived after the model did (stage 1). Its shape came right only when three photographs were solved together (stage 4), and that code was never kept. A leaning firewall touches the mount, both cowlings and every firewall part (stage 3).
 
-## The nine powerplants
+## The eleven powerplants
+
+Nine at first; the owner added the two turbocharged Continentals, and put the Baron 55 in place of the G58, on 30 December 2026.
 
 | # | Aircraft | Engine | What it adds | Priority | State on 27 December 2026 |
 |---|---|---|---|---|---|
@@ -49,19 +51,22 @@ Where each living document is filed is in the [Drive layout](drive-layout.md#liv
 | 3 | Piper Archer II | O-360-A4M | Displacement: a 172P with a bigger engine | Immediate | Under way ([#589](https://github.com/Gideonamani/medis/issues/589), pull request #594) |
 | 4 | EM-11C Orka | IO-320-B1A | A pusher, and how it is cooled | Immediate | Under way ([#608](https://github.com/Gideonamani/medis/issues/608), pull request #614) |
 | 5 | Robinson R22 Beta | O-320-B2C | A helicopter drive, and forced-air cooling | Immediate | Started: branch `antigravity/r22-powerplant-o320-b2c` |
-| 6 | Piper PA-24-250 Comanche | O-540-A1D5 | Six cylinders and dynamic counterweights | High | Engine built and checked; the installation is next ([#618](https://github.com/Gideonamani/medis/issues/618)) |
+| 6 | Piper PA-24-250 Comanche | O-540-A1D5 | Six cylinders and dynamic counterweights | High | Engine approved for release; the installation is next ([#618](https://github.com/Gideonamani/medis/issues/618)) |
 | 7 | Super Decathlon | AEIO-360-H1B | Oil supply when inverted | High | Not started |
 | 8 | Cessna U206G Stationair | IO-520-F | Continental's way of building an engine | Strategic | Not started |
-| 9 | Beechcraft Baron G58 | IO-550-C | A high-performance twin | Strategic | Not started |
+| 9 | Cessna 402B | TSIO-520-E | Turbocharging, on a working twin | Strategic | Not started; engine manuals in Drive |
+| 10 | To settle; the Cessna 404 (GTSIO-520-M) is suggested | GTSIO-520 | A geared propeller drive | Strategic | Not started; engine manuals in Drive |
+| 11 | Beechcraft Baron 55; model to settle | IO-470-L (B55) or IO-520-C (C55, D55, E55) | A twin without turbochargers | Strategic | Not started |
 
-Lycoming's own application table (SSP-110-3) confirms rows 4 to 7: the engine and aircraft are listed together (it says R-22, without naming the Beta). Rows 8 and 9 are Continental's and are not checked yet. Each aircraft's serial number and modification state still has to be chosen before its installation starts.
+Lycoming's own application table (SSP-110-3) confirms rows 4 to 7: the engine and aircraft are listed together (it says R-22, without naming the Beta). Rows 8 to 11 are Continental's. For row 9, Cessna's 1973 402B owner's manual gives the TSIO-520-E at 300 hp; Continental's TSIO-520 parts catalogue (X-30043A) and overhaul manual (X-30042A) both cover the -E. Rows 8, 10 and 11 still need their aircraft's type certificate read. The owner named the 206 for the GTSIO-520, but our sources put that engine in the Cessna 404 and 421; the turbocharged 206 has the direct-drive TSIO-520, so row 10's aircraft is open. Each aircraft's serial number and modification state still has to be chosen before its installation starts.
 
-**Build order:** 172P and PA-30 refinement, Archer II, Orka, R22, O-540-A4E5, Comanche 250, Super Decathlon, IO-520-F, Stationair, IO-550-C, Baron.
+**Build order:** 172P and PA-30 refinement, Archer II, Orka, R22, O-540-A4E5, Comanche 250, Super Decathlon, IO-520-F, Stationair, TSIO-520-E, Cessna 402B, GTSIO-520 and its aircraft, Baron 55.
 
 ## Decisions
 
 - **The Orka stays as the pusher.** It uses the LIO-320-B1A in one nacelle and the IO-320-B1A in the other.
 - **The special 360 is the aerobatic AEIO-360**, not the AEO-360. It gets a demonstrator of the inverted oil system.
+- **Continentals after the Super Decathlon** (30 December 2026): IO-520-F, TSIO-520-E, GTSIO-520, then the Baron 55's engine.
 - **Two O-540s.** Finish the O-540-A4E5, which establishes the six-cylinder family. Then derive the O-540-A1D5 from it, and install the A1D5 in the Comanche.
 
 ## Settle first
@@ -95,7 +100,9 @@ The owner's estimates out of 5. They are not calibrated: correct them when a mod
 | Comanche 250 | 3 | 4 | 4 |
 | Super Decathlon | 4 | 5 | 3 |
 | Stationair | 5 | 5 | 2 |
-| Baron | 4, if the IO-520 is finished | 4 | 3 |
+| Cessna 402B | Not estimated | | |
+| GTSIO-520 and its aircraft | Not estimated | | |
+| Baron 55 | 4, if the IO-520 is finished | 4 | 3 |
 
 The Comanche's effort was set before the A1D5 was compared with the A4E5. The [comparison](../engines/lycoming_o540_a1d5/research/01_differences_from_a4e5.md) shows another case, other cylinders and another governor drive, so 3 may be low.
 
@@ -106,7 +113,7 @@ The Comanche's effort was set before the A1D5 was compared with the A4E5. The [c
 | 1. Consolidate | 27 to 29 December | #602, #575, a configuration matrix, the O-540-A4E5; collect R22, Super Decathlon and Continental references |
 | 2. Immediate models | 30 December to 3 January | Archer II, Orka right nacelle, the R22's engine and datums, a standalone six |
 | 3. Widen | 4 to 10 January | R22 installation, O-540-A1D5, start the Comanche, inverted-oil demonstrator, IO-520 research |
-| 4. After classes resume | Later | Super Decathlon, IO-520-F, Stationair, IO-550-C, Baron |
+| 4. After classes resume | Later | Super Decathlon, IO-520-F, Stationair, TSIO-520-E, Cessna 402B, GTSIO-520, Baron 55 |
 
 ## Four streams of work
 
@@ -133,7 +140,7 @@ The owner is chief engineer and technical director. The working rules:
 | L3 | Systems ready |
 | L4 | Detailed reference |
 
-Targets: 172P L4; Twin Comanche L3; Archer II, Orka and R22 L2; Comanche L1 to L2; Super Decathlon L1 with the oil demonstrator; Stationair and Baron research only.
+Targets: 172P L4; Twin Comanche L3; Archer II, Orka and R22 L2; Comanche L1 to L2; Super Decathlon L1 with the oil demonstrator; Stationair, 402B, the GTSIO-520 and Baron 55 research only.
 
 These levels say how much detail a model has. They do not replace [Principle 6](../AGENTS.md): at any level, a model is released only when it operates, explodes and goes back together, or has a written waiver. At every level, guessed shapes and unresolved evidence are marked as such.
 
@@ -148,7 +155,9 @@ These levels say how much detail a model has. They do not replace [Principle 6](
 | Archer II and Comanche | Four cylinders against six |
 | Archer II and Super Decathlon | Normal against inverted oil supply |
 | Comanche and Stationair | Lycoming against Continental |
-| Stationair and Baron | One engine family, single against twin |
+| Stationair and 402B | One engine family without and with a turbocharger |
+| 402B and the GTSIO-520 | Direct against geared propeller drive |
+| Stationair and Baron 55 | Continental power, single against twin |
 
 MEDIS supplies the models and the side-by-side viewer, so the [compare switcher (#141)](https://github.com/Gideonamani/medis/issues/141) moves up. The lessons and practicals themselves belong to teaching sites such as 4212PistonEngine.
 
