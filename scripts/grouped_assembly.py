@@ -140,8 +140,9 @@ def bake_checks(engine_id: str, model: str, parts: list, meshes: dict) -> list[t
             ("the engine can run", not still, "no part states: " + ", ".join(still))]
 
 
-def run(doc: str, *, engine_id: str, standalone_groups, store: str, rest_crank_deg: float, bom, contacts_wanted, kinematics, more_gates=(), slow_first=None) -> int:
-    """`more_gates`: functions of (parts, meshes) that each give one more gate. `slow_first`: see `build_ahead`, which runs when it is given."""
+def run(doc: str, *, engine_id: str, standalone_groups, store: str, rest_crank_deg: float, bom, contacts_wanted, kinematics, more_gates=(), slow_first=None,
+        contact_tol_mm: float = 1.5) -> int:
+    """`contact_tol_mm`: how far apart two parts may stand and still hold each other. `more_gates`: functions of (parts, meshes) that each give one more gate. `slow_first`: see `build_ahead`, which runs when it is given."""
     from core.engine_registry import engine
 
     e = engine(engine_id)
@@ -169,7 +170,7 @@ def run(doc: str, *, engine_id: str, standalone_groups, store: str, rest_crank_d
         again = stats["misses"]
     print(f"{len(parts)} parts, {again} meshed again, {time.monotonic() - t0:.0f} s", flush=True)
     names = list(meshes)
-    ground = audit_gate2_grounding(meshes, root_pattern=r"^Crankcase__crankcase_half_left", contact_tol_mm=1.5, remember=contacts)
+    ground = audit_gate2_grounding(meshes, root_pattern=r"^Crankcase__crankcase_half_left", contact_tol_mm=contact_tol_mm, remember=contacts)
     confirm_floaters(ground, parts, meshes, touches)
     report = AuditReport(target=f"{e.model} at {args.crank_deg:g} deg", part_count=len(parts), gates=[
         audit_gate1_bom(names, bom),

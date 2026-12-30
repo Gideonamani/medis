@@ -80,7 +80,7 @@ def lids() -> list:
     for _, at, way, size, _, deep in A.studs():
         p, n = k.point(at), C.bd.Vector(*way)
         shapes.append(C.cyl_along(p - n * (deep + 0.3), p, HW.SIZE[size][0] + 0.4))
-    for _, at, way, d in A.plugs():
+    for _, at, way, d in A.plugs("21C21539-02"):
         p, n = k.point(at), C.bd.Vector(*way)
         shapes.append(C.cyl_along(p - n * (A.PLUG_IN + 0.3), p, d + 0.4))
     shapes += [k.bar(yz, H.FUEL_PUMP_DEPTH - 14.0, H.FUEL_PUMP_DEPTH + 5.0, 10.4) for yz in A.FUEL_PUMP_SCREWS_YZ]

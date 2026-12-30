@@ -5,7 +5,10 @@ A spur gear on the camshaft's front end turns the idler `LW-10541`, which carrie
 the bevel gear `LW-10442`, whose hollow shaft runs out through the case to the governor's pad. The idler runs on a shaft put
 in from the front of the case, held by a set screw and closed off by a plug.
 
-The bores, rooms and stations are the case's (`six_case`). Tooth counts are in `six_gear_train`.
+The older drive (PC-115-1 Fig. 6) has other numbers and teeth, no bushings and no set screw: a Woodruff key holds the idler `70388` to its
+shaft `70384`, and the two turn in the case together.
+
+The bores, rooms and stations are the case's (`six_case`). Tooth counts are in `six_gear_train`; `drive` is one of its two.
 """
 
 from __future__ import annotations
@@ -35,6 +38,8 @@ CAM_SPUR_X = (SPUR_X[0] + 0.4, SPUR_X[1] - 0.4)
 HUB_END, HUB_D, BUSH_D, BUSH_T = -74.6, 20.0, 15.9, 9.5
 SHAFT_FACE = K.GEAR_ROOM[1]                    # the driven gear's back runs against the room's outer wall
 SHAFT_END, SHAFT_BORE = K.GOV_Y - K.GOV_PILOT - 1.0, 14.6      # clear of the bottoms of the governor's splines
+KEY_T, KEY_D, KEY_X = 3 / 32 * 25.4, 0.5 * 25.4, -86.0             # STD-737, a Woodruff key; its place along the gear is illustrative
+KEY_MIDDLE, KEY_TOP = 8.46, 7.1                                   # of its round edge and its flat, from the shaft's axis: the standard seat for this size
 SPLINE_T, SPLINE_OD, SPLINE_WIDTH = 12, 16.8, 2.2                # for a governor's 12 splines, 16.4 across (Jihostroj PCU5000 section)
 
 
@@ -90,32 +95,36 @@ def _x(x0: float, x1: float, d: float) -> bd.Solid:
     return C.cyl_x(x0, x1, d, y=Y0, z=Z0)
 
 
-def phases() -> dict[str, float]:
+def phases(drive: T.GovernorDrive) -> dict[str, float]:
     """Where a tooth stands on the camshaft's front gear and the idler's spur gear, from +Y; the bevel gears start tooth in gap."""
-    return {"cam": 0.0, "idler": mesh_phase(0.0, T.GOV_DRIVER_T, T.CAM_YZ, T.GOV_IDLER_T, T.GOV_IDLER_YZ)}
+    return {"cam": 0.0, "idler": mesh_phase(0.0, drive.driver_teeth, T.CAM_YZ, drive.idler_teeth, T.GOV_IDLER_YZ)}
 
 
-def _spur(teeth: int, yz, x0: float, x1: float, phase: float) -> bd.Solid:
-    face = C.yz_plane(x0) * involute_face(teeth, T.GOV_MODULE, phase_deg=phase)
+def _spur(teeth: int, module: float, yz, x0: float, x1: float, phase: float) -> bd.Solid:
+    face = C.yz_plane(x0) * involute_face(teeth, module, phase_deg=phase)
     return bd.extrude(face, amount=x1 - x0).moved(bd.Location((0.0, *yz))).solid()
 
 
-def with_front_gear(cam: bd.Shape) -> bd.Shape:
+def with_front_gear(cam: bd.Shape, drive: T.GovernorDrive = T.GOVERNOR_0947) -> bd.Shape:
     """A camshaft with the spur gear that is one piece with it, ahead of its front journal."""
     y, z = T.CAM_YZ
-    gear = _spur(T.GOV_DRIVER_T, T.CAM_YZ, *CAM_SPUR_X, phases()["cam"])
+    gear = _spur(drive.driver_teeth, drive.module, T.CAM_YZ, *CAM_SPUR_X, phases(drive)["cam"])
     dish = C.cyl_x(CAM_SPUR_X[1] - 2.0, CAM_SPUR_X[1] + 1.0, 64.0, y=y, z=z).cut(C.cyl_x(CAM_SPUR_X[1] - 3.0, CAM_SPUR_X[1] + 2.0, 34.0, y=y, z=z))
     neck = C.cyl_x(-106.0, CAM_SPUR_X[0] + 1.0, 30.0, y=y, z=z)
     return single_solid(cam.fuse(neck, gear.cut(dish)), "camshaft with the governor's gear")
 
 
-def idler() -> list[bd.Shape]:
-    """`LW-10541` with its two bushings and the two dowels that keep them."""
+def idler(drive: T.GovernorDrive) -> list[bd.Shape]:
+    """The idler; `LW-10541` with its two bushings and the two dowels that keep them."""
     tooth = 0.0                                                    # a tooth points at the driven gear, +Y
     # The gear's own +Z looks away from the apex, which on the idler is aft.
     at = bd.Plane(APEX, x_dir=(0, 1, 0), z_dir=(-1, 0, 0))
     bevel = at * _mitre(tooth, APEX.X - SPUR_X[1] + 0.5)
-    gear = bevel.fuse(_spur(T.GOV_IDLER_T, (Y0, Z0), *SPUR_X, phases()["idler"]), _x(SPUR_X[1], HUB_END, HUB_D))
+    gear = bevel.fuse(_spur(drive.idler_teeth, drive.module, (Y0, Z0), *SPUR_X, phases(drive)["idler"]), _x(SPUR_X[1], HUB_END, HUB_D))
+    if not drive.bushed:
+        way = bd.Solid.make_box(HUB_END - SPUR_X[0] + 2.0, KEY_T + 0.04, 6.0, bd.Plane((SPUR_X[0] - 1.0, Y0 - KEY_T / 2 - 0.02, Z0 + KEY_TOP - 5.98)))
+        gear = single_solid(gear.cut(_x(SPUR_X[0] - 1, HUB_END + 1, K.IDLER_SHAFT_D + 0.04), way), drive.idler)
+        return with_motion([styled(gear, f"{drive.idler}_Governor_Idler_Gear", STEEL)], "gear", "gov_idler")
     gear = single_solid(gear.cut(_x(SPUR_X[0] - 1, HUB_END + 1, BUSH_D)), "LW-10541")
     bushes, pins = [], []
     ends = ((SPUR_X[0] + 0.1, SPUR_X[0] + 0.1 + BUSH_T), (HUB_END - 0.1 - BUSH_T, HUB_END - 0.1))
@@ -132,8 +141,8 @@ def idler() -> list[bd.Shape]:
     return with_motion(parts, "gear", "gov_idler")
 
 
-def driven_gear() -> bd.Shape:
-    """`LW-10442`: the bevel gear and its hollow shaft, with an oil groove round the middle and splines for the governor."""
+def driven_gear(drive: T.GovernorDrive) -> bd.Shape:
+    """The bevel gear and its hollow shaft, with an oil groove round the middle and splines for the governor."""
     gap = 180.0 / T.GOV_BEVEL_T                                    # a gap faces the idler's tooth, aft
     at = bd.Plane(APEX, x_dir=(-1, 0, 0), z_dir=(0, 1, 0))
     gear = at * _mitre(gap, SHAFT_FACE - 0.1 - Y0)
@@ -145,11 +154,11 @@ def driven_gear() -> bd.Shape:
     deep = (SPLINE_OD - SHAFT_BORE) / 2
     keys = [bd.Rot(0, 360.0 / SPLINE_T * k, 0) * bd.Pos(SHAFT_BORE / 2 + deep / 2 - 0.2, 0, 0) * bd.Box(deep + 0.4, 16.0, SPLINE_WIDTH) for k in range(SPLINE_T)]
     body = body.cut(*(bd.Pos(K.GOV_X, SHAFT_END - 7.0, K.GOV_Z) * key for key in keys))
-    return with_motion(styled(single_solid(body, "LW-10442"), "LW-10442_Governor_Drive_Gear", STEEL), "gear", "governor")
+    return with_motion(styled(single_solid(body, drive.driven), f"{drive.driven}_Governor_Drive_Gear", STEEL), "gear", "governor")
 
 
-def idler_shaft() -> list[bd.Shape]:
-    """The idler's shaft, the bushing its rear end stands in, thrust washer, set screw, plug and gasket."""
+def idler_shaft(drive: T.GovernorDrive) -> list[bd.Shape]:
+    """The idler's shaft, thrust washer, plug and gasket, with the bushing the shaft's rear end stands in and its set screw, or its key."""
     rear, shoulder, front = K.IDLER_SHAFT_X
     face = K.GOV_X + K.GOV_OUTLINE[1][0]
     shaft = _x(rear + 0.1, shoulder + 0.5, K.IDLER_SHAFT_D).fuse(_x(shoulder, front, K.IDLER_SHAFT_HEAD_D))
@@ -163,15 +172,21 @@ def idler_shaft() -> list[bd.Shape]:
     gasket = _x(face, face + 1.6, 1.125 * 25.4).cut(_x(face - 1, face + 3, 25 / 32 * 25.4))
     plug = _x(face - K.IDLER_PLUG_DEPTH + 0.5, face + 1.6, K.IDLER_PLUG_D - 0.02).fuse(_x(face + 1.6, face + 3.6, 28.0))
     plug = plug.fuse(bd.Plane((face, Y0, Z0), z_dir=(1, 0, 0)) * HW.hex_solid(22.2, 3.5, 5.0)).cut(_x(face - 20, face - 2.0, 12.0))
-    out = [styled(single_solid(shaft.cut(*oil, seat), "LW-14021"), "LW-14021_Governor_Idler_Shaft", STEEL),
-           styled(single_solid(bushing, "72158"), "72158_Bushing_Governor_Idler_Shaft", BRONZE),
-           styled(single_solid(washer, "73249"), "73249_Governor_Idler_Thrust_Washer", BRONZE),
-           styled(single_solid(screw.cut(socket), "AN565B1032H5"), "AN565B1032H5_Set_Screw_Governor_Idler", HW.BLACK_STEEL),
+    if drive.bushed:
+        held = [styled(single_solid(shaft.cut(*oil, seat), drive.shaft), f"{drive.shaft}_Governor_Idler_Shaft", STEEL),
+                styled(single_solid(bushing, "72158"), "72158_Bushing_Governor_Idler_Shaft", BRONZE),
+                styled(single_solid(screw.cut(socket), "AN565B1032H5"), "AN565B1032H5_Set_Screw_Governor_Idler", HW.BLACK_STEEL)]
+    else:
+        disc = C.cyl_along((KEY_X, Y0 - KEY_T / 2, Z0 + KEY_MIDDLE), (KEY_X, Y0 + KEY_T / 2, Z0 + KEY_MIDDLE), KEY_D)
+        key = disc.cut(bd.Solid.make_box(40.0, 40.0, 20.0, bd.Plane((KEY_X - 20.0, Y0 - 20.0, Z0 + KEY_TOP)))).solid()
+        held = with_motion([styled(single_solid(shaft.cut(oil[0], disc), drive.shaft), f"{drive.shaft}_Governor_Idler_Shaft", STEEL),
+                            styled(key, "STD-737_Key_Governor_Idler", STEEL)], "gear", "gov_idler")
+    out = [*held, styled(single_solid(washer, "73249"), "73249_Governor_Idler_Thrust_Washer", BRONZE),
            styled(single_solid(gasket, "70455"), "70455_Gasket_Governor_Plug", "#b87333"),
            styled(single_solid(plug, "LW-13896"), "LW-13896_Plug_Governor_Idler_Shaft", HW.CAD_STEEL)]
     return out
 
 
-def governor_drive() -> list[bd.Shape]:
+def governor_drive(drive: T.GovernorDrive = T.GOVERNOR_0947) -> list[bd.Shape]:
     """All of it sits inside the case's left half and stays there when the governor comes off."""
-    return with_role([driven_gear(), *idler(), *idler_shaft()], "crankcase_half", "left")
+    return with_role([driven_gear(drive), *idler(drive), *idler_shaft(drive)], "crankcase_half", "left")

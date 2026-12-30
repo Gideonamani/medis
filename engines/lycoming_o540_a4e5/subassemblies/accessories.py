@@ -34,7 +34,7 @@ def carburetor_parts() -> list[bd.Shape]:
 
 @memo
 def magneto_parts() -> list[bd.Shape]:
-    return magnetos.magneto_parts("66LC35SDNN_Slick_6351", slick.case_parts(), slick.drive_parts(), (slick.BLADE_T, slick.HUB_D), (slick.FLANGE_R, slick.FLANGE_T))
+    return magnetos.magneto_parts(dict.fromkeys((1, -1), "66LC35SDNN_Slick_6351"), slick.case_parts(), slick.drive_parts(), (slick.BLADE_T, slick.HUB_D), (slick.FLANGE_R, slick.FLANGE_T))
 
 
 @memo

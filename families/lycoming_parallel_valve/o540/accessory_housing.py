@@ -1,5 +1,6 @@
 """The carbureted O-540s' accessory housing with its gasket, studs, plugs, breather shield and elbow (PC-515-A4E5
-Fig. 15), the twelve bolts that hold it to the crankcase (Fig. 16) and the covers on its three pads (Fig. 17).
+Fig. 15), the twelve bolts that hold it to the crankcase (Fig. 16) and the covers on its three pads (Fig. 17). The older housing `76152`
+carries the fuel pump and a vacuum pump's drive instead of two of the covers, and plugs in its oil cooler ports (PC-115-1 Figs. 9 to 13).
 
 The casting is the wide-deck engines' (`wide_deck/rear_housing.py`) with this one's stations (`housing_stations_six`) and a
 foot that follows the six's own sump. See dossier 06 of the O-540-A4E5.
@@ -9,6 +10,7 @@ from __future__ import annotations
 
 import copy
 from math import atan2, degrees
+from types import ModuleType
 
 import build123d as bd
 from cad.build123d import memo
@@ -16,12 +18,15 @@ from cad.build123d import memo
 from core import castings as C
 from core.cast_part import CastPart, inset, turned
 from core.materials import Palette
+from core.gears import involute_face
+from core.part_motion import with_motion
 from core.part_roles import with_role
 from core.shape_ops import single_solid, styled
 from families.lycoming_parallel_valve import hardware as HW
 from families.lycoming_parallel_valve.accessory_housing import PUMP_MOUNT_YZ
 from families.lycoming_parallel_valve.o540 import harness_routes as HR, oil_sump, stations as I
-from families.lycoming_parallel_valve.wide_deck import housing_stations_six as H, rear_housing, rear_joint
+from families.lycoming_parallel_valve.valvetrain.camshaft import _mesh_phase as mesh_phase
+from families.lycoming_parallel_valve.wide_deck import six_gear_train as T, six_gears as G, housing_stations_six as H, housing_stations_six_76152, rear_housing, rear_joint
 
 FACE_X = I.X_CRANKCASE_REAR - I.REAR_CASTING_GASKET
 PUMP_DEPTH = 40.46  # the four's: the same pump body 78531 on the same gear train
@@ -34,6 +39,8 @@ INCH = 25.4
 PLUG_1102, PLUG_784, PLUG_IN = 10.2, 17.0, 9.0
 # Threaded holes for the oil cooler bypass's plug and the breather's bushing: place, depth of the boss's face, and size.
 FITTINGS = ((H.BYPASS_YZ, H.BYPASS_DEPTH, 16.0), (H.BREATHER_YZ, H.BREATHER_DEPTH, 21.0))
+STATIONS: dict[str, ModuleType] = {"21C21539-02": H, "76152": housing_stations_six_76152}   # one of each housing: the same pads, bolts and studs
+OLDER = "76152"
 THREAD = 0.1  # a threaded hole is drawn this much wider than what is screwed into it
 
 
@@ -49,20 +56,20 @@ def studs() -> list[tuple[str, tuple[float, float, float], tuple[float, float, f
     ]
 
 
-def plugs() -> list[tuple[str, tuple[float, float, float], tuple[float, float, float], float]]:
-    return [*(("1102", at, way, PLUG_1102) for at, way in H.PLUGS_1102), ("STD-784", *H.PLUG_STD784, PLUG_784)]
+def plugs(number: str) -> list[tuple[str, tuple[float, float, float], tuple[float, float, float], float]]:
+    return [*(("1102", at, way, PLUG_1102) for at, way in STATIONS[number].PLUGS_1102), ("STD-784", *H.PLUG_STD784, PLUG_784)]
 
 
 @memo
 def build_casting(number: str) -> bd.Solid:
     fit = rear_housing.Fit(FACE_X, I.SUMP_FLANGE_Z, I.ACCESSORY_SUMP_BOLT_XY, I.SUMP_PICKUP_XY, PUMP_DEPTH, I.REAR_CASTING_BOLT_CLEARANCE, MAGNETOS_YZ, sump_hole=14.6)
     foot = rear_housing.sump_foot(oil_sump.gasket(), FACE_X, I.SUMP_FLANGE_Z)
-    body = rear_housing.build(fit, foot, number, H)
+    body = rear_housing.build(fit, foot, number, STATIONS[number])
     holes = []
     for _, at, way, size, _, deep in studs():
         p, n = K.point(at), bd.Vector(*way)
         holes.append(C.cyl_along(p - n * (deep + 0.3), p + n * 2.0, HW.SIZE[size][0] + THREAD))
-    for _, at, way, d in plugs():
+    for _, at, way, d in plugs(number):
         p, n = K.point(at), bd.Vector(*way)
         holes.append(C.cyl_along(p - n * (PLUG_IN + 0.3), p + n * 6.0, d + THREAD))
     holes += [K.bar(yz, H.FUEL_PUMP_DEPTH - 14.0, H.FUEL_PUMP_DEPTH + 2.0, HW.SIZE["3/8"][0] + THREAD) for yz in FUEL_PUMP_SCREWS_YZ]
@@ -101,14 +108,14 @@ def _elbow() -> bd.Solid:
     return styled(single_solid(body, "elbow"), "MS20822-8_Elbow", Palette.MACHINED_ALUMINUM)
 
 
-def _studs_and_plugs() -> list[bd.Shape]:
+def _studs_and_plugs(number: str) -> list[bd.Shape]:
     out = []
-    for n, (number, at, way, size, length, deep) in enumerate(studs(), 1):
+    for n, (stud, at, way, size, length, deep) in enumerate(studs(), 1):
         p, v = K.point(at), bd.Vector(*way)
-        out.append(styled(C.cyl_along(p - v * deep, p + v * (length - deep), HW.SIZE[size][0]), f"{number}_Stud_{n}", HW.STUD_STEEL))
-    for n, (number, at, way, d) in enumerate(plugs(), 1):
+        out.append(styled(C.cyl_along(p - v * deep, p + v * (length - deep), HW.SIZE[size][0]), f"{stud}_Stud_{n}", HW.STUD_STEEL))
+    for n, (plug, at, way, d) in enumerate(plugs(number), 1):
         shape = HW.cyl(d, -PLUG_IN, PLUG_IN) - HW.hex_solid(d * 0.48, -PLUG_IN * 0.55, PLUG_IN)
-        out.append(styled(HW.one_solid(HW.place(shape, K.point(at), way)), f"{number}_Plug_{n}", HW.BLACK_STEEL))
+        out.append(styled(HW.one_solid(HW.place(shape, K.point(at), way)), f"{plug}_Plug_{n}", HW.BLACK_STEEL))
     return out
 
 
@@ -157,27 +164,42 @@ def _stack(size: str, names: tuple[str, str], at, depth: float, n: int) -> tuple
     return [styled(HW.one_solid(HW.place(q, K.point((*at, depth + lift)), AFT)), f"{name}_{n}", HW.CAD_STEEL) for q, name, lift in rings], depth + HW.WASHER_T + l_t + 0.06
 
 
-def covers() -> list[bd.Shape]:
-    """The three pads' covers and gaskets, Fig. 17. Their outlines are the pads'; thicknesses are `illustrative`."""
-    out, gasket = [], 0.5
+PAD_GASKET = 0.5
+
+
+def governor_cover() -> list[bd.Shape]:
+    """The covers' outlines, here and below, are their pads'; thicknesses are `illustrative`."""
+    out, gasket = [], PAD_GASKET
     governor = turned(H.GOVERNOR_STUDS, H.GOVERNOR_YZ, H.GOVERNOR_TILT_DEG)
-    pump = FUEL_PUMP_SCREWS_YZ
     d = H.GOVERNOR_DEPTH
     out += [_plate("69551_Governor_Pad_Gasket", H.GOVERNOR_PAD, governor, 8.4, d, d + gasket, HW.GASKET_TAN, K.bar(H.GOVERNOR_YZ, d - 1, d + 2, H.GOVERNOR_BORE_D)),
             _plate("69106_Governor_Pad_Cover", inset(H.GOVERNOR_PAD, 1.0), governor, 8.4, d + gasket, d + 8.0, Palette.MACHINED_ALUMINUM, edge=1.5, bosses=(d + 10.0, 15.0))]
     for n, yz in enumerate(governor, 1):
         rings, top = _stack("5/16", ("STD-35_Washer", "STD-475_Lock_Washer"), yz, d + 10.0 + (HR.CLIP_T if n == HR.PAD_NUT else 0.0), n)
         out += [*rings, _nut("STD-1410_Nut", "5/16", yz, top, n)]
+    return out
+
+
+def _vacuum_studs_reach() -> float:
+    """How far behind the vacuum pad its studs' washers sit: the studs' length, less 3 mm of thread past the nut."""
+    return 2.625 * INCH - 12.0 - 3.0 - HW.SIZE["1/4"][3] - HW.WASHER_T - HW.SIZE["1/4"][6]
+
+
+def vacuum_cover() -> list[bd.Shape]:
+    """The studs are long enough for a vacuum pump's drive, so a spacer takes up what the cover leaves of each: its length is `derived` from the stud's."""
+    out, gasket, reach = [], PAD_GASKET, _vacuum_studs_reach()
     d = H.VACUUM_DEPTH
     out += [_plate("61183_Vacuum_Pad_Gasket", H.VACUUM_PAD, H.VACUUM_STUDS_YZ, 6.9, d, d + gasket, HW.GASKET_TAN, K.bar(H.VACUUM_YZ, d - 1, d + 2, H.VACUUM_BORE_D)),
             _plate("60430_Vacuum_Pad_Cover", VACUUM_COVER, H.VACUUM_STUDS_YZ, 6.9, d + gasket, d + 5.5, Palette.MACHINED_ALUMINUM, edge=0.8)]
-    # The studs are long enough for a vacuum pump's drive, so a spacer takes up what the cover leaves of each: its length
-    # is `derived` from the stud's, with 3 mm of thread past the nut.
-    reach = 2.625 * INCH - 12.0 - 3.0 - HW.SIZE["1/4"][3] - HW.WASHER_T - HW.SIZE["1/4"][6]
     for n, yz in enumerate(H.VACUUM_STUDS_YZ, 1):
         spacer = K.bar(yz, d + 5.52, d + reach, 11.0).cut(K.bar(yz, d, d + reach + 1.0, 6.9))
         rings, top = _stack("1/4", ("STD-8_Washer", "STD-160_Lock_Washer"), yz, d + reach, n)
         out += [styled(HW.one_solid(spacer), f"68593_Spacer_{n}", HW.CAD_STEEL), *rings, _nut("STD-1411_Nut", "1/4", yz, top, n)]
+    return out
+
+
+def fuel_pump_cover() -> list[bd.Shape]:
+    out, gasket, pump = [], PAD_GASKET, FUEL_PUMP_SCREWS_YZ
     d = H.FUEL_PUMP_DEPTH
     opening = K.block(H.FUEL_PUMP_OPENING, d - 1.0, d + 2.0, edge=0.0)
     out += [_plate("60096_Fuel_Pump_Pad_Gasket", H.FUEL_PUMP_PAD, pump, 10.0, d, d + gasket, HW.GASKET_TAN, opening),
@@ -190,6 +212,49 @@ def covers() -> list[bd.Shape]:
     return out
 
 
+VACUUM_SHAFT_D, VACUUM_SEAL_D, VACUUM_SEAL_T = 0.875 * INCH, 1.5 * INCH, 5 / 16 * INCH     # documented: seal 06A19956
+
+
+def vacuum_drive() -> list[bd.Shape]:
+    """A vacuum pump's drive with its opening covered (PC-115-1 Fig. 13): adapter `67536` on the four studs, its seal, and gear `72974`, which the
+    camshaft's gear turns. The studs' length gives the adapter's thickness; its inside is `illustrative`."""
+    y, z = H.VACUUM_YZ
+    d0, d1 = H.VACUUM_DEPTH + PAD_GASKET, H.VACUUM_DEPTH + _vacuum_studs_reach() - PAD_GASKET - 5.0
+    gasket = _plate("61183_Vacuum_Adapter_Gasket", H.VACUUM_PAD, H.VACUUM_STUDS_YZ, 6.9, H.VACUUM_DEPTH, d0, HW.GASKET_TAN, K.bar(H.VACUUM_YZ, d0 - 3, d0 + 2, H.VACUUM_BORE_D))
+    body = K.block(VACUUM_COVER, d0, d1, corner=6.0, edge=1.0)
+    waist = K.block(VACUUM_COVER, d0 + 8.0, d1 - 9.0, corner=6.0, edge=0.0).cut(K.bar(H.VACUUM_YZ, d0, d1, 49.0), *(K.bar(yz, d0, d1, 15.0) for yz in H.VACUUM_STUDS_YZ))
+    cuts = [*(K.bar(yz, d0 - 1.0, d1 + 1.0, 6.9) for yz in H.VACUUM_STUDS_YZ), K.bar(H.VACUUM_YZ, d0 - 1.0, d1 + 1.0, VACUUM_SHAFT_D + 0.1),
+            K.bar(H.VACUUM_YZ, d1 - VACUUM_SEAL_T - 3.0, d1 + 1.0, VACUUM_SEAL_D), K.bar(H.VACUUM_YZ, d0 - 1.0, d0 + 5.0, 30.0)]
+    adapter = styled(single_solid(body.cut(waist).cut(*cuts), "67536"), "67536_Vacuum_Pump_Adapter", Palette.ALODINE_TAN)
+    seal = K.bar(H.VACUUM_YZ, d1 - VACUUM_SEAL_T - 2.9, d1 - 2.9, VACUUM_SEAL_D - 0.05).cut(K.bar(H.VACUUM_YZ, d0, d1 + 1, VACUUM_SHAFT_D + 0.05))
+    cover_gasket = _plate("8313_Vacuum_Drive_Cover_Gasket", VACUUM_COVER, H.VACUUM_STUDS_YZ, 6.9, d1, d1 + PAD_GASKET, HW.GASKET_TAN, K.bar(H.VACUUM_YZ, d1 - 1, d1 + 2, VACUUM_SEAL_D))
+    cover = _plate("60430_Vacuum_Drive_Cover", VACUUM_COVER, H.VACUUM_STUDS_YZ, 6.9, d1 + PAD_GASKET, d1 + PAD_GASKET + 5.0, Palette.MACHINED_ALUMINUM, edge=0.8)
+    out = [gasket, adapter, styled(seal.solids()[0], "06A19956_Vacuum_Drive_Seal", HW.RUBBER), cover_gasket, cover]
+    for n, yz in enumerate(H.VACUUM_STUDS_YZ, 1):
+        rings, top = _stack("1/4", ("STD-8_Washer", "STD-160_Lock_Washer"), yz, d1 + PAD_GASKET + 5.0, n)
+        out += [*rings, _nut("STD-1411_Nut", "1/4", yz, top, n)]
+    first, last = G.CAM_GEAR_X                       # from the case's rear wall, forward positive
+    phase = mesh_phase(G.phases()["cam"], T.CAM_T, T.CAM_YZ, T.VACUUM_TEETH, H.VACUUM_YZ)
+    teeth = G.ring(T.VACUUM_TEETH, T.MODULE, H.VACUUM_YZ, first, last, phase)
+    ends = I.X_REAR_WALL + first, FACE_X - (d1 - 1.0)
+    shaft = C.cyl_x(ends[1], ends[0] + 0.5, VACUUM_SHAFT_D, y, z)
+    spline = bd.extrude(C.yz_plane(ends[1] - 1.0) * involute_face(12, 1.27, phase_deg=0.0), amount=24.0).moved(bd.Location((0, y, z)))
+    gear = single_solid(teeth.fuse(shaft).cut(spline), "72974")
+    washer = K.bar(H.VACUUM_YZ, d0 - 2.0, d0 - 0.4, 34.0).cut(K.bar(H.VACUUM_YZ, 0, d1, VACUUM_SHAFT_D + 0.3))
+    return [*out, with_motion(styled(gear, "72974_Vacuum_Drive_Gear", Palette.MACHINED_STEEL), "gear", "vacuum"),
+            styled(washer.solids()[0], "71596_Vacuum_Drive_Washer", Palette.MACHINED_STEEL)]
+
+
+def cooler_plugs() -> list[bd.Shape]:
+    """A plug in each oil cooler port, as the engine is sold (PC-115-1 Fig. 13, item 17)."""
+    out = []
+    for n, (yz, depth) in enumerate(((H.COOLER_SUPPLY_YZ, H.COOLER_SUPPLY_DEPTH), (H.COOLER_RETURN_YZ, H.COOLER_RETURN_DEPTH)), 1):
+        d = H.COOLER_PORT_D - THREAD
+        shape = HW.cyl(d, -PLUG_IN, PLUG_IN - 0.5) - HW.hex_solid(d * 0.5, -PLUG_IN * 0.55, PLUG_IN)
+        out.append(styled(HW.one_solid(HW.place(shape, K.point((*yz, depth)), AFT)), f"STD-784_Plug_Cooler_Port_{n}", HW.BLACK_STEEL))
+    return out
+
+
 def _nut(name: str, size: str, at, depth: float, n: int) -> bd.Shape:
     d, af, _, high, *_ = HW.SIZE[size]
     nut = HW.one_solid(HW.hex_solid(af, 0.0, high) - HW.cyl(d + THREAD, -1.0, high + 2.0))
@@ -199,5 +264,6 @@ def _nut(name: str, size: str, at, depth: float, n: int) -> bd.Shape:
 def housing_parts(number: str) -> list[bd.Shape]:
     """Housing `number` with everything fixed to it, its gasket and its bolts."""
     gasket = styled(rear_joint.make_gasket(FACE_X, I.X_CRANKCASE_REAR, I.REAR_CASTING_BOLT_CLEARANCE), "73818_Accessory_Housing_Gasket", HW.GASKET_TAN)
-    fixed: list[bd.Shape] = [build_casting(number), _shield(), _elbow(), *_studs_and_plugs(), *case_bolts(), *covers()]
+    on_pads = [*vacuum_drive(), *cooler_plugs()] if number == OLDER else [_elbow(), *vacuum_cover(), *fuel_pump_cover()]
+    fixed: list[bd.Shape] = [build_casting(number), _shield(), *_studs_and_plugs(number), *case_bolts(), *governor_cover(), *on_pads]
     return [*with_role(fixed, "accessory_housing"), with_role(gasket, "accessory_gasket")]

@@ -191,15 +191,17 @@ def _clamps(I) -> list[bd.Shape]:
 
 
 def _bearings_and_seal(I) -> list[bd.Shape]:
+    """`I.MAIN_BEARINGS`: another engine's numbers of the front bearing and of the others, for the same journals."""
+    front, others = getattr(I, "MAIN_BEARINGS", ("18A26093", "18D26098"))
     wall = K.rear_wall_x(I)
     mains = [(f"Center_{k}", round(0.5 * (a + b), 1), -19.9, 20.0) for k, (a, b) in enumerate(K.center_mains(I), 1)] + [("Rear", wall + 27.0, -20.0, 19.9)]
     out = []
     for side, half in ((1, "Left"), (-1, "Right")):
         dowels = (I.X_FRONT_MAIN_END + 26.87, I.X_FRONT_MAIN_END + 51.56) if side > 0 else ()
         shells = [K._make_bearing_shell_half(side=side, x_aft=-139.5, x_fwd=I.X_FRONT_MAIN_START - 1.0, od=65.0, id_=60.55, groove_x0=-84.0, groove_x1=-60.0,
-                                              groove_id=62.3, oil_hole_x=-72.0, oil_hole_d=5.0, dowel_xs=dowels, label=f"18A26093_Bearing_{half}_Front")]
+                                              groove_id=62.3, oil_hole_x=-72.0, oil_hole_d=5.0, dowel_xs=dowels, label=f"{front}_Bearing_{half}_Front")]
         shells += [K._make_bearing_shell_half(side=side, x_aft=x + aft, x_fwd=x + fwd, od=68.05, id_=60.55, groove_x0=x - 3.0, groove_x1=x + 3.0, groove_id=62.8,
-                                           oil_hole_x=x, oil_hole_d=4.5, label=f"18D26098_Bearing_{half}_{where}") for where, x, aft, fwd in mains]
+                                           oil_hole_x=x, oil_hole_d=4.5, label=f"{others}_Bearing_{half}_{where}") for where, x, aft, fwd in mains]
         out += _on_half(shells, side)
     out += _on_half([M.style(K._make_chamfered_pin((x, 30.7, 0.0), (x, 40.5, 0.0), 6.15, chamfer=0.5), f"69796_Dowel_{k}", "dark_steel")
             for k, x in enumerate((I.X_FRONT_MAIN_END + 26.87, I.X_FRONT_MAIN_END + 51.56), 1)], 1)

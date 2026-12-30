@@ -15,7 +15,7 @@ Points are given as (X, outboard, Z): `outboard` is Y on the port side and -Y on
 from __future__ import annotations
 
 from dataclasses import dataclass
-from math import cos, radians, sin
+from math import cos, radians, sin, tan
 
 import numpy as np
 
@@ -34,7 +34,7 @@ OUTLET_X, OUTLET_R = -836.5, 17.0
 FIRING_ORDER = (1, 4, 5, 2, 3, 6)
 NUMBER_ONE_DEG = 150.0          # reconstructed: the diagram draws 120, and the magneto's outlets stand 30 off that
 LAYER_X = {"near": -900.0, "far": -915.0}     # how far aft the leads bend up or down
-SLANT = np.array([0.0, sin(radians(30)), cos(radians(30))])
+SLANT_DEG = 30.0               # how far their way down leans inboard
 NEAR = {-1: (3, 4), 1: (6, 5)}  # the leads of each cap that bend nearest to it, by side; the others pass behind them
 
 PLUG_AXIS = np.array([0.0, 0.755, 0.656])  # xyz-ok: the plug's own direction; the check compares it with the cylinder. upper; the lower plug's points down
@@ -55,12 +55,27 @@ BANKS = {-1: (5, 3, 1), 1: (6, 4, 2)}  # xyz-ok: cylinder numbers. rear to front
 COVER_SCREW = (-58.0, 390.9, 57.0)  # xyz-ok: where the cylinder has it. from the plug's X: a rocker cover's upper rear screw
 UPPER_RUN = (396.0, 106.0)
 PLATE = (-750.0, 186.0, 126.0)  # xyz-ok: reconstructed route (dossier 15)
-CROSSOVER_X, CROSSOVER_Z = -800.0, -143.0
-CROSSOVER_IN, CROSSOVER_OUT = 86.0, 34.0     # the leads come down outside where the others turn away
 SLANT_END_Z = -46.0
 LOWER_RUN = tuple(np.array([PLUG_TIP[0], -PLUG_TIP[1]]) + (PLUG_REACH + 4.0) * np.array([PLUG_AXIS[1], -PLUG_AXIS[2]]))
 LOWER_REAR = {-1: (-688.0, 214.0, -138.0), 1: (-716.0, 214.0, -146.0)}  # xyz-ok: reconstructed route (dossier 15)
 LOWER_OUT_X = {-1: -612.0, 1: -660.0}         # where the lower leads reach the line outside the pipes
+
+
+@dataclass(frozen=True)
+class Crossing:
+    """Where the six lower leads cross under the accessory housing: their row's X and Z, how far outboard on each side (starboard, port) the leads
+    of that side's magneto come down to it, and how far outboard they stay level before they turn up to that side's cylinders."""
+
+    x: float
+    z: float
+    down: tuple[float, float]
+    level: tuple[float, float]
+    slant_end: float = SLANT_END_Z      # the height where they leave the slant behind the magnetos
+    lean: tuple[float, float] = (SLANT_DEG, SLANT_DEG)      # that slant, on each side
+
+
+CLOSE = Crossing(-800.0, -143.0, (86.0, 86.0), (34.0, 34.0))             # the leads come down outside where the others turn away
+UNDER_FUEL_PUMP = Crossing(-800.0, -172.0, (86.0, 130.0), (34.0, 104.0), -56.0, (SLANT_DEG, 12.0))  # reconstructed: round and under a fuel pump on the port side of the housing
 
 
 @dataclass(frozen=True)
@@ -85,12 +100,12 @@ def outlet(side: int, cylinder: int) -> np.ndarray:
     return np.array([OUTLET_X, CAP_AXIS[0] - side * OUTLET_R * cos(a), CAP_AXIS[1] + OUTLET_R * sin(a)])
 
 
-def _leave(side: int, cylinder: int, z: float) -> list[np.ndarray]:
+def _leave(side: int, cylinder: int, z: float, lean: float = SLANT_DEG) -> list[np.ndarray]:
     """From the outlet aft, then along the slant to height `z`."""
     a = outlet(side, cylinder)
     b = a.copy()
     b[0] = LAYER_X["near" if cylinder in NEAR[side] else "far"]
-    return [a, b, b + SLANT * ((z - b[2]) / SLANT[2])]
+    return [a, b, b + np.array([0.0, tan(radians(lean)), 1.0]) * (z - b[2])]
 
 
 def _triangle(side: int, inner, phase_deg: float, turn: int) -> dict[int, np.ndarray]:
@@ -155,29 +170,29 @@ def upper_lead(side: int, cylinder: int) -> Fillet:
     return fillet([*start, *lead[1:], *_to_plug(cylinder, True)], [CAP_R] * 2 + [OVER_R, *radii[1:-1], BEND_R] + [BEND_R] * 2)
 
 
-def lower_lead(side: int, cylinder: int) -> Fillet:
+def lower_lead(side: int, cylinder: int, crossing: Crossing = CLOSE) -> Fillet:
     """A lower lead of the bank on `side`, from the other side's magneto."""
     row, phase, turn = LOWER_PLACES[side]
     place = np.array([(row[BANKS[side].index(cylinder)] - 1) * SIX_PITCH[0], 0.0, -side * SIX_PITCH[1] / 2])      # the starboard bank's leads lie over the port's
     slot = _triangle(side, (-PLUG_AXIS[1], PLUG_AXIS[2]), phase, turn)[cylinder]
     rear, line = np.array(LOWER_REAR[side]), np.array([0.0, *LOWER_RUN])
     middle = _triangle(side, (-PLUG_AXIS[1], PLUG_AXIS[2]), phase + LOWER_TWIST[side], turn)[cylinder]
-    lead, radii = _bundle(([(CROSSOVER_X, -CROSSOVER_IN, CROSSOVER_Z), (CROSSOVER_X, CROSSOVER_OUT, CROSSOVER_Z)], place, REAR_R),
+    lead, radii = _bundle(([(crossing.x, -crossing.down[side < 0], crossing.z), (crossing.x, crossing.level[side > 0], crossing.z)], place, REAR_R),
                           ([rear + (-34, 0, 0), rear + (34, 0, 0)], middle, REAR_R), ([line + (LOWER_OUT_X[side], 0, 0), line + (PLUG_X[cylinder] - 44, 0, 0)], slot, REAR_R))  # xyz-ok: straight runs either side of the clip
     lead[0][1] -= place[0]                    # those further aft come down first, so none passes close over another
     if cylinder == BANKS[side][0]:
         lead, radii = lead[:-1], [*radii[:-2], radii[-1]]       # the rear plug is too near the bundle's last bend to run on first
         radii[-1] = REAR_R
-    start = [p * (1, -1, 1) for p in _leave(-side, cylinder, SLANT_END_Z)]  # xyz-ok: a mirror. as seen from the bank it goes to
+    start = [p * (1, -1, 1) for p in _leave(-side, cylinder, crossing.slant_end, crossing.lean[side < 0])]  # xyz-ok: a mirror. as seen from the bank it goes to
     return fillet([*start, *lead, *_to_plug(cylinder, False)], [CAP_R] * 2 + [CAP_R, CAP_R] + radii[1:-1] + [radii[-1] if cylinder == BANKS[side][0] else BEND_R] + [BEND_R] * 2)
 
 
-def leads() -> list[Lead]:
+def leads(crossing: Crossing = CLOSE) -> list[Lead]:
     out = []
     for side in (-1, 1):
         for n in BANKS[side]:
             for upper in (True, False):
-                f = (upper_lead if upper else lower_lead)(side, n)
+                f = upper_lead(side, n) if upper else lower_lead(side, n, crossing)
                 f = fillet([world(side, p) for p in f.points], _radii(f))
                 out.append(Lead(n, upper, side if upper else -side, f))
     return out

@@ -8,6 +8,7 @@ Tooth counts and shafts are in `six_gear_train`; sources in dossier 07 of the O-
 from __future__ import annotations
 
 from collections.abc import Callable
+from dataclasses import dataclass
 from math import cos, hypot, radians, sin
 
 import build123d as bd
@@ -41,6 +42,19 @@ FLANGE_X = (-0.4, 4.95)
 FRONT_ROW, REAR_ROW, IDLER_HUB_X, IDLER_SHAFT_X = (-10.2, 1.4), (-19.6, -13.4), -32.9, -43.1
 IDLER_HUB_D, IDLER_BORE_D, IDLER_SHAFT_D = (27.0, 24.0), 19.0, 15.5  # the hub at its root and its end
 
+
+@dataclass(frozen=True)
+class Eccentric:
+    """What works the fuel pump's plunger, on the left idler's hub behind its rows: from the wall, its two ends; its radius, its throw, and
+    where the throw points at 0 degrees of crank, from +Y."""
+
+    x0: float
+    x1: float
+    radius: float
+    throw: float
+    points: float
+
+
 # --- the camshaft's rear end, Fig. 6 ---
 CAM_GEAR_X = (-7.5, -0.5)
 CUP_R, CUP_X, PIN_X = 30.0, -15.7, -8.5  # the 2-21/64 in pin lies across the cup, which keeps it in
@@ -71,7 +85,7 @@ def phases() -> dict[str, float]:
     return p
 
 
-def crank_gear() -> list[bd.Shape]:
+def crank_gear(bolt_number: str = "STD-2247") -> list[bd.Shape]:
     """`13S19647` with its lockplate and the bolt that goes in from behind."""
     flange_t, root = 0.151 * INCH, T.CRANK_T * T.MODULE - 2.3 * T.MODULE
     flange = disc(SEAT - flange_t, SEAT, S.crank_gear_flange_od - 0.12)
@@ -91,12 +105,12 @@ def crank_gear() -> list[bd.Shape]:
     bolt = HW.place(HW.one_solid(HW.hex_solid(af, 0.0, head) + HW.cyl(7.0, -1.75 * INCH, 1.75 * INCH + 0.5)), (x(HUB_X - plate_t - 0.06), 0, 0), AFT)
     return with_motion([
         styled(single_solid(body, "13S19647"), "13S19647_Crankshaft_Gear", STEEL),
-        styled(single_solid(plate, "LW-18638"), "LW-18638_Lockplate", HW.CAD_STEEL), styled(bolt, "STD-2247_Bolt_Crankshaft_Gear", HW.CAD_STEEL),
+        styled(single_solid(plate, "LW-18638"), "LW-18638_Lockplate", HW.CAD_STEEL), styled(bolt, f"{bolt_number}_Bolt_Crankshaft_Gear", HW.CAD_STEEL),
     ], "crank")
 
 
-def idler(left: bool) -> list[bd.Shape]:
-    """One `71668`: two rows of teeth on one hub, turning on a shaft whose flange bolts to the case."""
+def idler(left: bool, number: str = "71668", eccentric: Eccentric | None = None) -> list[bd.Shape]:
+    """One idler: two rows of teeth on one hub, turning on a shaft whose flange bolts to the case. `71652` has the fuel pump's eccentric too."""
     yz, side = (T.IDLER_LEFT_YZ, "Left") if left else (T.IDLER_RIGHT_YZ, "Right")
     key = "idler_ul" if left else "idler_lr"
     phase = phases()[key]
@@ -106,9 +120,13 @@ def idler(left: bool) -> list[bd.Shape]:
         disc(REAR_ROW[1] - 0.5, FRONT_ROW[0] + 0.5, front_root - 1.0, yz), ring(T.IDLER_MAGNETO_T, T.MAGNETO_MODULE, yz, *REAR_ROW, phase))
     hollow = [disc(-8.0, FRONT_ROW[1] + 1, front_root - 4.0, yz), disc(REAR_ROW[0] - 1, -14.0, rear_root - 8.0, yz)]
     cone = bd.Solid.make_cone(IDLER_HUB_D[0] / 2, IDLER_HUB_D[1] / 2, 18.0, bd.Plane((x(-13.0), *yz), z_dir=AFT))
-    gear = gear.cut(*hollow).fuse(disc(IDLER_HUB_X, FLANGE_X[0] - 0.5, IDLER_HUB_D[1], yz), cone).cut(disc(IDLER_HUB_X - 1, 5, IDLER_BORE_D + 0.2, yz))
+    gear = gear.cut(*hollow).fuse(disc(IDLER_HUB_X, FLANGE_X[0] - 0.5, IDLER_HUB_D[1], yz), cone)
+    if eccentric:
+        e, a = eccentric, radians(eccentric.points)
+        gear = gear.fuse(disc(e.x0, e.x1, 2 * e.radius, (yz[0] + e.throw * cos(a), yz[1] + e.throw * sin(a))))
+    gear = gear.cut(disc(IDLER_HUB_X - 1, 5, IDLER_BORE_D + 0.2, yz))
     bush = disc(IDLER_HUB_X, FLANGE_X[0] - 0.6, IDLER_BORE_D, yz).cut(disc(IDLER_HUB_X - 1, 5, IDLER_SHAFT_D + 0.3, yz))
-    turning = with_motion([styled(single_solid(gear, "71668"), f"71668_Idler_Gear_{side}", STEEL), styled(bush, f"67530_Idler_Bushing_{side}", BRONZE)], "gear", key)
+    turning = with_motion([styled(single_solid(gear, number), f"{number}_Idler_Gear_{side}", STEEL), styled(bush, f"67530_Idler_Bushing_{side}", BRONZE)], "gear", key)
 
     # The shaft's flange has an ear each way, on the case's own pad (`crankcase._build_rear_bosses`).
     turn, reach = (108.0, 24.0) if left else (180.0 - 24.0, 25.0)
@@ -135,7 +153,7 @@ def idler(left: bool) -> list[bd.Shape]:
     return with_role(out, "timing_idler")
 
 
-def camshaft(body: bd.Shape, number: str, tach_end: float) -> list[bd.Shape]:
+def camshaft(body: bd.Shape, number: str, tach_end: float, ring_number: str = "STD-2231") -> list[bd.Shape]:
     """An engine's camshaft `body` with the gear that is one piece with it, and the tachometer's shaft pinned in its end
     and running back to `tach_end`."""
     at = T.CAM_YZ
@@ -150,7 +168,7 @@ def camshaft(body: bd.Shape, number: str, tach_end: float) -> list[bd.Shape]:
     parts = [
         styled(single_solid(whole, number), f"{number}_Camshaft", STEEL), styled(spacer, "76118_Tachometer_Shaft_Spacer", STEEL),
         styled(single_solid(shaft, "76155"), "76155_Tachometer_Shaft", STEEL), styled(pin, "LW-18667_Pin", STEEL),
-        styled(single_solid(snap, "STD-2231"), "STD-2231_Retaining_Ring", HW.BLACK_STEEL),
+        styled(single_solid(snap, ring_number), f"{ring_number}_Retaining_Ring", HW.BLACK_STEEL),
     ]
     return with_motion(with_role(parts, "camshaft"), "cam")
 
@@ -192,7 +210,8 @@ def oil_pump(face: float, inlet_yz, inlet_d: float) -> list[bd.Shape]:
     return with_role(out, "accessory_housing")
 
 
-def rear_gears(cam_body: Callable[[], bd.Shape], cam_number: str, tach_end: float, pump_face: float, inlet_d: float) -> list[bd.Shape]:
-    """Everything that turns behind the crankcase, with what holds it."""
-    return [*with_role(crank_gear(), "crankshaft"), *idler(True), *idler(False), *camshaft(cam_body(), cam_number, tach_end),
+def rear_gears(cam_body: Callable[[], bd.Shape], cam_number: str, tach_end: float, pump_face: float, inlet_d: float, *,
+               fuel_pump_idler: tuple[str, Eccentric] | None = None, bolt_number: str = "STD-2247", ring_number: str = "STD-2231") -> list[bd.Shape]:
+    """Everything that turns behind the crankcase, with what holds it. `fuel_pump_idler` is the left idler's number and eccentric, if it works a pump."""
+    return [*with_role(crank_gear(bolt_number), "crankshaft"), *idler(True, *(fuel_pump_idler or ())), *idler(False), *camshaft(cam_body(), cam_number, tach_end, ring_number),
             *oil_pump(pump_face, (-13.0, -40.0), inlet_d)]

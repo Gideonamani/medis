@@ -1,4 +1,4 @@
-"""Dynamic counterweight LW-19227 on its rollers, and the ears of the crankshaft web that carry two of them.
+"""Dynamic counterweight LW-19227, or the older LW-19225, on its rollers, and the ears of the crankshaft web that carry two of them.
 
 Each weight hangs on two rollers, loose in bushed holes that are larger than the rollers. Turning throws it outward; a change
 of speed lets it swing a little along the crankshaft's rim, and it swings back in step with the vibration it is there to absorb.
@@ -29,6 +29,7 @@ HOLES_TO_FLAT = 0.740 * INCH    # documented: SI 1012L Table A-2, LW-19227D
 LEAST_WEIGHT_KG = 1.846 * 0.45359237  # documented: the same table
 ROLLER_D = {"72797": 0.69125 * INCH, "72965": 0.65995 * INCH}  # documented: SI 1535
 ORDER = {"72797": 6.3, "72965": 5.1}                            # documented: PC-515-A4E5 Fig. 5
+SAME_ORDER = {"70416": "72797", "72022": "72965"}               # documented: PC-115-1 Fig. 4 gives the older pair the same two orders, so the same swing
 STEEL_KG_MM3 = 7.85e-6
 
 
@@ -140,19 +141,20 @@ def _snap_ring(x0: float, x1: float, y: float, z: float) -> bd.Solid:
     return single_solid(C.fuse_all([ring.cut(gap), *eyes]))
 
 
-def hung_weight(place: int, roller: str) -> list[bd.Shape]:
+def hung_weight(place: int, roller: str, weight: str = "LW-19227", ear_bushing: str = "73810", bushing: str = "71903-A") -> list[bd.Shape]:
     """One counterweight at place 1 (+Z) or 2 (-Z) of SI 1012L Fig. 2, with what holds it, thrown out as when running."""
+    number, roller = roller, SAME_ORDER.get(roller, roller)
     grey, dark = Palette.FORGED_STEEL, Palette.MACHINED_STEEL
-    out = [styled(counterweight().moved(bd.Location((0, 0, EAR_HOLES_Z + swing(roller) - WEIGHT_HOLES_Z))), f"LW-19227_Counterweight_{place}", grey)]
+    out = [styled(counterweight().moved(bd.Location((0, 0, EAR_HOLES_Z + swing(roller) - WEIGHT_HOLES_Z))), f"{weight}_Counterweight_{place}", grey)]
     weight_z, roller_z = EAR_HOLES_Z + swing(roller), EAR_HOLES_Z + swing(roller) / 2
     for n, (y, _) in enumerate(_holes(0.0), 1):
         at = f"{place}{'AB'[n - 1]}"
-        out += [styled(_ring(BUSHING_OD, BORE, -EAR_T / 2, EAR_T / 2, y, EAR_HOLES_Z), f"73810_Crankshaft_Ear_Bushing_{at}", dark),
-                styled(_ring(ROLLER_D[roller], 9.5, -RING_X + WASHER_T + 0.1, RING_X - WASHER_T - 0.1, y, roller_z), f"{roller}_Counterweight_Roller_{at}", dark)]
+        out += [styled(_ring(BUSHING_OD, BORE, -EAR_T / 2, EAR_T / 2, y, EAR_HOLES_Z), f"{ear_bushing}_Crankshaft_Ear_Bushing_{at}", dark),
+                styled(_ring(ROLLER_D[roller], 9.5, -RING_X + WASHER_T + 0.1, RING_X - WASHER_T - 0.1, y, roller_z), f"{number}_Counterweight_Roller_{at}", dark)]
         for s, end in ((-1, "Aft"), (1, "Fwd")):
             def between(a: float, b: float) -> tuple[float, float]:
                 return min(s * a, s * b), max(s * a, s * b)
-            out += [styled(_ring(BUSHING_OD, BORE, *between(SLOT / 2, BUSHING_X), y, weight_z), f"71903-A_Counterweight_Bushing_{at}_{end}", dark),
+            out += [styled(_ring(BUSHING_OD, BORE, *between(SLOT / 2, BUSHING_X), y, weight_z), f"{bushing}_Counterweight_Bushing_{at}_{end}", dark),
                     styled(_washer(*between(RING_X - WASHER_T, RING_X - 0.02), y, weight_z), f"71907_Counterweight_Washer_{at}_{end}", dark),
                     styled(_snap_ring(*between(RING_X + 0.02, RING_X + RING_T - 0.02), y, weight_z), f"LW-14820_Retaining_Ring_{at}_{end}", dark)]
     if place == 2:

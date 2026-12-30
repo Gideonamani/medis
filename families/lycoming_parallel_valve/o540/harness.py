@@ -44,9 +44,9 @@ def wire(lead: HR.Lead) -> bd.Wire:
 # --- the leads and their ends ----------------------------------------------------------------------------------------
 
 @memo
-def lead_solids(numbers: tuple[str, str]) -> list[bd.Shape]:
+def lead_solids(numbers: tuple[str, str], crossing: HR.Crossing = HR.CLOSE) -> list[bd.Shape]:
     out = []
-    for lead in HR.leads():
+    for lead in HR.leads(crossing):
         path = wire(lead)
         tag = f"{numbers[lead.magneto > 0]}_Lead_{'T' if lead.upper else 'B'}{lead.cylinder}"      # the maker stamps T1 or B1 on the nut
         cable = bd.Solid.sweep(bd.Wire.make_circle(R, bd.Plane(path @ 0, z_dir=path % 0)), path)
@@ -201,10 +201,10 @@ def _rear_clips(leads: list[HR.Lead], side: int) -> list[bd.Shape]:
     return with_role(_clip(here, at, X, foot, way.cross(Z), (seat, Z, HOLE["1/4"]), (THREE, f"B_rear_{CORNER_NAMES[side]}")), "harness")
 
 
-def _crossover_clip(leads: list[HR.Lead]) -> list[bd.Shape]:
+def _crossover_clip(leads: list[HR.Lead], crossing: HR.Crossing) -> list[bd.Shape]:
     """All six lower leads, under the accessory housing."""
     seat = accessory_housing.governor_nut_seat(HR.PAD_NUT)
-    at = bd.Vector(HR.CROSSOVER_X, seat.Y, HR.CROSSOVER_Z)
+    at = bd.Vector(crossing.x, seat.Y, crossing.z)
     x = seat.X - T / 2
     foot = [bd.Vector(x, seat.Y, seat.Z + 8), bd.Vector(x, seat.Y, at.Z + 11.0), bd.Vector(at.X, seat.Y, at.Z + 11.0)]
     return with_role(_clip([q for q in leads if not q.upper], at, Y, foot, Y, (seat, X, HOLE["5/16"]), (SIX, "crossover"), bore=19.3), "harness")
@@ -281,9 +281,9 @@ def _ties(leads: list[HR.Lead]) -> list[bd.Shape]:
 
 # --- the lot ---------------------------------------------------------------------------------------------------------
 
-def harness_parts(numbers: tuple[str, str], cap: list[bd.Shape]) -> list[bd.Shape]:
-    leads = HR.leads()
-    out = with_role([*caps(numbers, cap), *lead_solids(numbers)], "harness")
+def harness_parts(numbers: tuple[str, str], cap: list[bd.Shape], crossing: HR.Crossing = HR.CLOSE) -> list[bd.Shape]:
+    leads = HR.leads(crossing)
+    out = with_role([*caps(numbers, cap), *lead_solids(numbers, crossing)], "harness")
     for side in (-1, 1):
         out += [*_plate(leads, side), *_cover_clips(leads, side), *_pipe_clips(leads, side), *_rear_clips(leads, side)]
-    return [*out, *_crossover_clip(leads), *_ties(leads)]
+    return [*out, *_crossover_clip(leads, crossing), *_ties(leads)]

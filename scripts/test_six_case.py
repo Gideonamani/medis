@@ -23,15 +23,18 @@ class SixCaseTest(unittest.TestCase):
         cls.housing = X._governor_housing()
 
     def test_the_governor_pad_drives_square_studs_round_an_open_bore(self) -> None:
+        from families.lycoming_parallel_valve.wide_deck import six_gear_train as T
+
         X = self.X
-        body = self.housing.cut(*X._governor_cuts())
-        self.assertTrue(body.is_valid)
-        self.assertEqual(len(body.solids()), 1)
-        for x, z in X.governor_studs():
-            wall = math.dist((x, z), (X.GOV_X, X.GOV_Z)) - X.GOV_BORE / 2 - X.STUD_D / 2
-            self.assertGreater(wall, 6.0)
-            ring = X._drill_y(x, z, X.GOV_Y - X.STUD_SET, X.GOV_Y, X.STUD_D + 6.0) - X._drill_y(x, z, 0.0, 200.0, X.STUD_D)
-            self.assertAlmostEqual(_volume(body & ring), ring.volume, delta=1.0)  # metal all round
+        for drive in (X.GOVERNOR_0947, T.GOVERNOR_0895):
+            body = self.housing.cut(*X._governor_cuts(drive))
+            self.assertTrue(body.is_valid)
+            self.assertEqual(len(body.solids()), 1)
+            for x, z in X.governor_studs():
+                wall = math.dist((x, z), (X.GOV_X, X.GOV_Z)) - X.GOV_BORE / 2 - X.STUD_D / 2
+                self.assertGreater(wall, 6.0)
+                ring = X._drill_y(x, z, X.GOV_Y - X.STUD_SET, X.GOV_Y, X.STUD_D + 6.0) - X._drill_y(x, z, 0.0, 200.0, X.STUD_D)
+                self.assertAlmostEqual(_volume(body & ring), ring.volume, delta=1.0, msg=drive.idler)  # metal all round
 
     def test_the_housing_stays_clear_of_the_front_main_bearing(self) -> None:
         from core import castings as C
@@ -43,7 +46,7 @@ class SixCaseTest(unittest.TestCase):
         self.assertEqual(len(parts), 18)
         self.assertEqual(len({p.label for p in parts}), 18)
         self.assertTrue(all(p.is_valid and len(p.solids()) == 1 for p in parts))
-        case = self.housing.cut(*self.X._governor_cuts())
+        case = self.housing.cut(*self.X._governor_cuts(self.X.GOVERNOR_0947))
         for i, a in enumerate(parts):
             self.assertLess(_volume(a & case), 0.5, a.label)
             box = a.bounding_box()

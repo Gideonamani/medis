@@ -90,16 +90,27 @@ class RollerCam:
         return _lift(round((self.lobes[self.works[(cyl, index)]][3] + 0.5 * self.I.CRANK_ROTATION_SIGN * crank_deg) % 360.0, 6), guide)
 
 
-def tappets(interfaces, crank_deg: float) -> list[bd.Shape]:
-    """Every tappet of the engine where the lobes hold it."""
-    cam, out = RollerCam(interfaces), []
+class FlatCam(RollerCam):
+    """The same lobes under flat tappets: the foot lies on the lobe's farthest point along its guide."""
+
+    def tappet_lift(self, cyl: int, index: int, crank_deg: float) -> float:
+        d = self.I.tappet_guide(cyl, index).direction
+        lobe = self.lobes[self.works[(cyl, index)]][3] + 0.5 * self.I.CRANK_ROTATION_SIGN * crank_deg
+        along = d[1] * cos(radians(lobe)) + d[2] * sin(radians(lobe))
+        return max(0.0, (K.LOBE_R_BASE + K.LOBE_LIFT - K.LOBE_R_NOSE) * along + K.LOBE_R_NOSE - K.LOBE_R_BASE)
+
+
+def tappets(interfaces, crank_deg: float, flat: bool = False) -> list[bd.Shape]:
+    """Every tappet of the engine where the lobes hold it: this roller tappet, or the `flat` 72877."""
+    cam, out = (FlatCam if flat else RollerCam)(interfaces), []
+    local = H.tappet_parts() if flat else tappet_parts()
     for cyl, station in interfaces.CYLINDERS.items():
         for index in (0, 1):
             guide = interfaces.tappet_guide(cyl, index)
             at = K.LOBE_R_BASE + K.TAPPET_LASH + cam.tappet_lift(cyl, index, crank_deg)
             place = C.frame(guide.point(at), guide.direction, (1, 0, 0)).location
             valve = SIDES[index if station.bank_sign > 0 else 1 - index]
-            parts = [M.style(p.moved(place), f"{p.label}_cyl{cyl}_{valve}", M.finish_of(p) or "machined_steel") for p in tappet_parts()]
+            parts = [M.style(p.moved(place), f"{p.label}_cyl{cyl}_{valve}", M.finish_of(p) or "machined_steel") for p in local]
             out += with_role(with_motion(parts, "tappet", str(cyl), valve), "crankcase_half", "left" if station.bank_sign > 0 else "right")
     return out
 

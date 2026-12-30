@@ -6,8 +6,9 @@ from __future__ import annotations
 
 from core.engine_interface import CylinderStation, PropFlangeBushingSpec, TappetGuide
 from engines.lycoming_o540_a4e5.spec import S
+from families.lycoming_parallel_valve.wide_deck import six_gear_train
 from families.lycoming_parallel_valve.wide_deck.six_interfaces import *  # noqa: F403
-from families.lycoming_parallel_valve.wide_deck.six_interfaces import X_PROP_FLANGE_FRONT, cylinders, tappet_guide_at
+from families.lycoming_parallel_valve.wide_deck.six_interfaces import CRANK_ROTATION_SIGN, X_PROP_FLANGE_FRONT, cylinders, tappet_guide_at
 
 _FT = S.prop_flange_thickness
 # SI-1098Q Table 1, going round from the indexed hole: the table's F, A, B, C, D and E.
@@ -23,6 +24,8 @@ X_PROP_FLANGE_BACK = X_PROP_FLANGE_FRONT - _FT
 CYLINDERS: dict[int, CylinderStation] = cylinders(S.crank_radius, S.cylinder_head_lift)
 # reconstructed: the two bolts at the front of the ridge that carries the governor (`six_case.NOSE_BOLT_XZS`, dossier 03)
 NOSE_SLOPE_BOLT_XZS = ((-72.0, 160.0), (-118.0, 140.0))
+
+GEAR_TRAIN = six_gear_train.gear_train(CRANK_ROTATION_SIGN)
 
 
 def tappet_guide(cylinder: int, index: int) -> TappetGuide:

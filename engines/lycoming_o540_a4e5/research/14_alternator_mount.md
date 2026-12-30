@@ -42,7 +42,7 @@ Service Instruction 1531's newer bracket `07A26688` is for the TIO-540-AE2A and 
 | Alternator's shaft | Y -125.0, Z -168.6, 210 mm from the crankshaft | `derived` from the hinge, the ears and the belt; 60297-43 Fig. 1 has Y -124.6, Z -175.5 |
 
 The case had the fours' pads: two flat ones with two holes each, and a link boss that faced sideways. Fig. 1 draws the six's tipped, the rear one with three holes, and the boss drilled
-from the front. Nothing in Fig. 1 bolts to the rear pad. The fours give no `ALT_PADS` and keep theirs.
+from the front. Nothing in Fig. 1 bolts to the rear pad. *Settled 30 December 2026:* it is for the generators of older engines, whose second bracket `70419` stands there (PC-115-1 Fig. 27A). The fours give no `ALT_PADS` and keep theirs.
 
 ## Hanging the alternator
 
@@ -79,5 +79,5 @@ side pad, which the six adds after the drilling, filled the end of the link boss
 - The alternator's outside sizes are read from a small figure; a real one with a ruler would settle them.
 - Which way its hose elbow and terminals face, and the hose and leads.
 - The strut, as above.
-- The rear pad's use, and both pads' tilt, from a photograph.
+- Both pads' tilt, from a photograph.
 - The fours' pads are worth reading again from their own figures.

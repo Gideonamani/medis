@@ -409,13 +409,16 @@ def _build_split_piston_ring(
 # Variant piston and rod values (plain tuples, so `@memo` can key them by value)
 # ---------------------------------------------------------------------------
 
-# (od_skirt, od_crown, compression_height, height, pin_bore, pin_dia, pin_id, bore, ring_belt_height)
-PistonValues = tuple[float, float, float, float, float, float, float, float, float]
+# (od_skirt, od_crown, compression_height, height, pin_bore, pin_dia, pin_id, bore, ring_belt_height, skirt_relief)
+PistonValues = tuple[float, float, float, float, float, float, float, float, float, float]
 _PISTON_FIELDS = (
     "piston_od_skirt", "piston_od_crown", "piston_compression_height", "piston_height",
     "piston_pin_bore", "piston_pin_dia", "piston_pin_id", "bore",
 )
 # The 8.5:1 piston and its oil-regulating ring (IO-320-B1A and O-320-D2J).
+# How far below the pin the skirt's relief on the pin's flanks reaches up. A longer stroke brings the opposite rod's cap into it: such a spec
+# claims a smaller `piston_skirt_relief`.
+B1A_SKIRT_RELIEF = 25.2
 B1A_PISTON_PART_NUMBER = "14D23912"
 B1A_OIL_RING_PART_NUMBER = "14H29884"
 
@@ -428,13 +431,13 @@ def _pick(spec, name: str) -> float:
 def piston_values(spec=S_B1A) -> PistonValues:
     """Piston values of a variant (`compression_height` is the pin-centre-to-crown distance that sets the ratio).
 
-    The last value places the ring belt: `piston_ring_belt_height`, the pin-centre height the three grooves are laid
+    The ninth value places the ring belt: `piston_ring_belt_height`, the pin-centre height the three grooves are laid
     out from. A spec that does not claim it lays them out from its own crown (as the 14D23912 does); a low-compression
     piston that keeps the 14D23912's rings claims the 14D23912's height, so only its top land is shorter.
     """
     values = tuple(_pick(spec, name) for name in _PISTON_FIELDS)
     ring_belt = float(getattr(spec, "piston_ring_belt_height", values[2]))
-    return (*values, ring_belt)  # type: ignore[return-value]
+    return (*values, ring_belt, float(getattr(spec, "piston_skirt_relief", B1A_SKIRT_RELIEF)))  # type: ignore[return-value]
 
 
 def piston_part_number(interfaces=I) -> str:
@@ -461,7 +464,7 @@ def build_piston_unit(
     Centered on wrist pin axis at (0, 0, 0), crown facing +Y (`piston_compression_height`).
     `piston` comes from `piston_values(spec)`; a low-compression piston is a smaller compression height.
     """
-    od_skirt, od_crown, h_comp, height, pin_bore, pin_dia, pin_id, bore, h_belt = piston
+    od_skirt, od_crown, h_comp, height, pin_bore, pin_dia, pin_id, bore, h_belt, h_relief = piston
     r_skirt = od_skirt / 2.0                # 64.884 mm
     r_crown = od_crown / 2.0                # 64.503 mm
     h_skirt = height - h_comp               # 39.0 mm (pin center -> skirt bottom); h_comp 43.0 mm pin -> crown
@@ -579,9 +582,9 @@ def build_piston_unit(
                 with bd.BuildLine():
                     p0 = (sx * 20.0, -h_skirt - 1.0)
                     p1 = (sx * 26.5, -h_skirt + 2.5)
-                    p2 = (sx * 33.5, -26.5)
-                    p3 = (sx * 36.5, -25.2)
-                    p4 = (sx * 70.0, -25.2)
+                    p2 = (sx * 33.5, -h_relief - 1.3)
+                    p3 = (sx * 36.5, -h_relief)
+                    p4 = (sx * 70.0, -h_relief)
                     p5 = (sx * 70.0, -h_skirt - 12.0)
                     p6 = (sx * 20.0, -h_skirt - 12.0)
                     bd.Spline([p0, p1, p2, p3])

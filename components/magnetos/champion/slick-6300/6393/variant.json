@@ -1,0 +1,43 @@
+{
+  "id": "champion:6393",
+  "category": "magnetos",
+  "manufacturer_id": "champion",
+  "manufacturer": "Champion Aerospace",
+  "family": "Slick 6300",
+  "model": "Champion Slick 6393",
+  "part_number": "6393",
+  "aliases": [],
+  "model_status": "catalog_only",
+  "draft_model": {
+    "module": "accessories.slick_6300.geometry",
+    "entrypoint": "build_magneto",
+    "family_builder": "build_magneto",
+    "evidence": "SI 1443T Table 1; the Slick 6351's own dossier",
+    "limitations": "The Slick 6351's outside without its impulse coupling; what else sets this number apart is not drawn. Not for fit or maintenance."
+  },
+  "identity_source": {
+    "publication": "Lycoming Service Instruction 1443T",
+    "locator": "Table 1, O-540-A1D5, left magneto"
+  },
+  "dossier": "accessories/slick_6300/research/01_slick_6351.md",
+  "interfaces": {
+    "mount": {
+      "type": "mechanical",
+      "geometry": "unresolved"
+    },
+    "drive": {
+      "type": "rotational",
+      "form": "Shaft without an impulse coupling",
+      "geometry": "unresolved"
+    },
+    "p_lead": {
+      "type": "electrical",
+      "form": "Ground terminal"
+    },
+    "high_voltage_outputs": {
+      "type": "electrical",
+      "count": 6,
+      "cylinder_mapping": null
+    }
+  }
+}
