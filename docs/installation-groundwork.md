@@ -2,16 +2,16 @@
 
 Fill one copy of this before modelling an engine on its aircraft. It has two jobs: it sends the collecting to the right Drive folder, and it tells the modeller which file answers which question. Modelling a part starts when that part's rows are ready, so one open row does not hold up the rest.
 
-First copy in use: [the O-540-A1D5 in the Piper PA-24-250 Comanche](../engines/lycoming_o540_a1d5/research/02_comanche_installation_groundwork.md).
+First copy in use: [the O-540-A1D5 in the Piper PA-24-250 Comanche](../powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_groundwork.md).
 
 ## Choosing the aircraft
 
 Do this in step 2 of [the process](ROADMAP.md#from-family-to-installation-four-steps), before any accessories. Give each candidate aircraft one column. The owner chooses.
 
-| Question | Where the answer is | Example: Comanche 250, 29 December 2026 |
+| Question | Where the answer is | Example: Comanche 250, 30 December 2026 |
 |---|---|---|
 | Is this engine approved on it? | The aircraft's type certificate | Yes, the O-540-A1D5 is an optional engine (1A15 item 109(d)) |
-| Which manuals and photographs do we have? | The evidence rows below | 7 ready, 5 part, 1 missing |
+| Which manuals and photographs do we have? | The evidence rows below | 8 ready for the stated use, 4 partial, 1 missing |
 | How much can we reuse? | The roadmap's [reuse score](ROADMAP.md#effort-novelty-and-reuse) and our accessory library | 4 of 5 |
 | What is new work? | The roadmap's scores for effort and new ideas | Effort 3, which may be low; new ideas 4 |
 | Why this aircraft? | The family dossier and the roadmap | Six cylinders and dynamic counterweights. Whether it flies in Tanzania is not recorded |
@@ -80,7 +80,7 @@ One line for each choice that changes a part number. Use the aircraft's own docu
 | 10 | Cowling-off photographs: both sides, top, underside | Routing and clearances | Airframe | | | |
 | 11 | Detached cowling, inside and outside of each piece. Sellers' pages for loose parts are a good source | Edges, joints and stiffeners | Airframe | | | |
 | 12 | Firewall and engine mount with the engine out | Tube layout, mount feet, firewall openings | Airframe | | | |
-| 13 | One known length between firewall and propeller flange | Fixes the engine in the aircraft; photographs cannot | Airframe | | | |
+| 13 | Identify the firewall datum, crank face and installed hub seat separately. Record axial distances, axis direction and offsets | Constrains the engine pose. Keep any proxy layout separate from final dimensions | Airframe | | | |
 
 For each photograph, record the aircraft and serial, its known modifications, what it can settle and what it must not be used for. A row for photographs is ready only when the listed views are there.
 

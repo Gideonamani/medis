@@ -45,6 +45,7 @@ MEDIS/                                           1GrCqNphvxalx5ckXIOEJApEjdh9tuZ
       Cessna 172P/                                      1ev3Eb63VmFelmnwxwQY9QOSkf2YdKrX7
       Piper PA-28-181/                                  1iJO7mjpNZJhK-9ZhXIBYZGUNvGk2LQG9
       Piper PA-24/                                      1zt_kU5nACYHlIu61Ej4f9VYU05c2ueAw
+        Archive - cross-filed manual copies/            1uGZbTYYL4fVkovRdkaje-fScskBTzdTA
     Accessory makers/                                   1f7fvz0PmyntA7WGQmNLb6GNi7tTOrUqc  Precision Airmotive, Slick, Bendix, Parker LORD …
       Starting system/                                  1AT9dNSpxVaqJtpN6IBtL3oQsQKHyf7jZ  starters and ring gear drives
       Charging system/                                  1luATerngFb8f2XkP2xofSU34AVcVZ6x8  alternators, generators, belts and regulators
@@ -73,6 +74,7 @@ MEDIS/                                           1GrCqNphvxalx5ckXIOEJApEjdh9tuZ
       Exports_STEP/                                     1rjHxcoaIHMhRQeA8RKGIJazRD--NTSDR
       Exports_GLB/                                      1JQtoQRKkkIENY0OjK_nWnJsJjxJRxkPm
       QA_Renders/                                       1vUayzQZDUNWMqFuKUyLWaXS5-YRIblvk
+    Piper PA-24-250 24-3081 to 24-3321 – O-540-A1D5/     1zK0Q_HyGpLoxPIYc2sYeI8wOyO_8L0bd
     Piper PA-30 30-1231 left – IO-320-B1A/              1C4ZoGe05RkJV8rGeILHBH85l7XlvkDMX
       Research_Photos/                                  1gA1ok_onvAKwl75xDCPGi0tFKxOdlhCj
       Exports_STEP/                                     1YQ3UvKx8DJ1PMAVmp4CJJA3ujqsc_HkL
