@@ -14,6 +14,7 @@ Do this in step 2 of [the process](ROADMAP.md#from-family-to-installation-four-s
 | Which manuals and photographs do we have? | The evidence rows below | 8 ready for the stated use, 4 partial, 1 missing |
 | How much can we reuse? | The roadmap's [reuse score](ROADMAP.md#effort-novelty-and-reuse) and our accessory library | 4 of 5 |
 | What is new work? | The roadmap's scores for effort and new ideas | Effort 3, which may be low; new ideas 4 |
+| How finished should it be? | The roadmap's [levels](ROADMAP.md#how-finished-a-model-is); the owner chooses | L2, classroom ready |
 | Why this aircraft? | The family dossier and the roadmap | Six cylinders and dynamic counterweights. Whether it flies in Tanzania is not recorded |
 
 ## How to use it
@@ -111,4 +112,6 @@ Write a line the day it happens, with the change that would have prevented it. B
 - **The type certificate says what is approved; the aircraft's parts catalogue says what was fitted, by serial number.** Read them side by side, with their notes. Our dossier offered a starter approved only on another model, and left a propeller open that the catalogue settles (Comanche, 28 December 2026).
 - **A seller's part number is a lead.** Two sellers gave different mount numbers for one aircraft; the catalogue's serial column decided it (Comanche, 28 December 2026).
 - **A real part shows joints that a parts figure simplifies.** Piper draws the Comanche's nose bowl as one ring; two real cowls show it split between top and bottom (Comanche, 29 December 2026).
+- **Check a part's equivalent in both makers' lists.** A dossier had the Comanche's shock mount right, and a neighbouring part's equivalent that the makers' charts do not support (Comanche, 30 December 2026).
+- **Look a document number up in the register before filing.** One service instruction reached Drive twice under two names (Comanche, 30 December 2026).
 - **Check whether a site allows its photographs to be copied.** Where it does not, record the address and what the photo shows, and take nothing (Comanche, 28 December 2026).

@@ -623,7 +623,7 @@
       "kind": "service-instruction",
       "edition": "revision T",
       "applicability": "exact-model (magnetos by engine dash number)",
-      "purpose": "Which Slick magnetos the O-540-A1D5 takes: 6393 on the left and 6350 on the right, neither with an impulse coupling.",
+      "purpose": "Which magnetos the O-540-A1D5 takes: Slick 6393 on the left and 6350 on the right, neither with an impulse coupling, or Hartzell's ES-600616-3 left and ES-600646-1 right.",
       "supports": [
         "lycoming_o540_a1d5",
         "pa24_250_24_3307_lycoming_o540_a1d5"
@@ -644,7 +644,13 @@
         "id": "1Xl_u6G9Md3NsmR_XPeYrOnUAZ2gAiU36",
         "path": "MEDIS/Reference/Airframe/Piper PA-24/Lycoming_SI1443T.pdf"
       },
-      "also_at": [],
+      "also_at": [
+        {
+          "drive_id": "1zqf2LJSPBed9i-r_eihFGw3qxyLUVbob",
+          "path": "MEDIS/Reference/Accessory makers/Ignition system/Lycoming_SI1443T_2025-11_Approved_Slick_Hartzell_Magnetos.pdf",
+          "note": "Second copy, filed 2026-12-30. SHA-256 matches. Lycoming publishes it, so by the filing rule one copy belongs in Lycoming/."
+        }
+      ],
       "integrity_check": "2026-12-30: SHA-256 of the copy read for the engine's dossier.",
       "cited_by": [
         "engines/lycoming_o540_a1d5/research/04_the_complete_engine.md",
@@ -4902,6 +4908,13 @@
       "integrity_check": "2026-12-30: SHA-256, bytes and PDF page count from the Drive copy.",
       "cited_by": [
         "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_groundwork.md"
+      ],
+      "also_at": [
+        {
+          "drive_id": "1uky_8OD5UhC7gl7L3-uyA70tsYBTaEVv",
+          "path": "MEDIS/Reference/Airframe/Piper PA-24/Archive - cross-filed manual copies/Piper_753-516_Rev2009-04_PA-24_Service_Manual_duplicate.pdf",
+          "note": "Archived second copy, 2026-12-30. Same byte count; too large for the connector to hash."
+        }
       ]
     },
     {
@@ -5301,7 +5314,7 @@
       "source": {
         "landing_url": null,
         "retrieved": "2026-12-30",
-        "provenance": "Project Drive copy filed 2026-12-29. Original download address not recorded."
+        "provenance": "Project Drive copy filed 2026-12-29. Original download address not recorded. The whole guide, Hartzell_Manual_159_Rev82_Application_Guide.pdf (12,455,168 bytes), was filed beside it on 2026-12-30; it is over the connector's 10 MB limit, so it is not hashed or registered."
       },
       "file": {
         "name": "Hartzell_159_Rev82_PA24-250_Application_Extract.pdf",
@@ -5540,6 +5553,263 @@
       "drive": {
         "id": "1B1wScmW9zYObtLH6ex75o_6swNEVflYF",
         "path": "MEDIS/Reference/Airframe/Piper PA-24/Piper_1753-755.pdf"
+      },
+      "integrity_check": "2026-12-30: SHA-256, bytes and PDF page count from the Drive copy.",
+      "cited_by": [
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_groundwork.md"
+      ]
+    },
+    {
+      "id": "medis-pa24-250-missing-accessories",
+      "doc_no": "MEDIS PA-24-250 missing accessories",
+      "title": "Component Research Dossier: Piper PA-24-250 (O-540-A1D5) Missing Accessories",
+      "publisher": "MEDIS",
+      "kind": "research-dossier",
+      "edition": "30 December 2026",
+      "applicability": "PA-24-250 with the O-540-A1D5: governor, propeller and spinner, starter, magnetos, generator bracket and shock mounts",
+      "purpose": "A compiled guide, not a primary source: part numbers and a bench list of the outside sizes nobody publishes. The groundwork checklist says which of its claims were read in the makers' documents and which need care.",
+      "supports": [
+        "lycoming_o540_a1d5",
+        "pa24_250_24_3307_lycoming_o540_a1d5"
+      ],
+      "source": {
+        "landing_url": null,
+        "retrieved": "2026-12-30",
+        "provenance": "Project Drive copy filed 2026-12-30. Compiled for the project from public documents; who compiled it was not recorded."
+      },
+      "file": {
+        "name": "MEDIS_PA-24-250_O-540-A1D5_Missing_Accessories_Dossier.pdf",
+        "bytes": 1257544,
+        "pages": 10,
+        "sha256": "ba03a8c5ba29009b38812cc7ad47222ae9de2f68dc14cf037fcf87c87a101960"
+      },
+      "drive": {
+        "id": "1kEbjb-gYbnhvPc1ORJxuFLvzrL_EOOBa",
+        "path": "MEDIS/Reference/Accessory makers/MEDIS_PA-24-250_O-540-A1D5_Missing_Accessories_Dossier.pdf"
+      },
+      "integrity_check": "2026-12-30: SHA-256, bytes and PDF page count from the Drive copy.",
+      "cited_by": [
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_groundwork.md"
+      ]
+    },
+    {
+      "id": "faa-tcds-p24ea-r7",
+      "doc_no": "P24EA Rev 7",
+      "title": "Type certificate data sheet for Hartzell HC-A2V and HC-A2MV propellers",
+      "publisher": "FAA",
+      "kind": "type-certificate-data-sheet",
+      "edition": "Revision 7, 19 November 1998",
+      "applicability": "HC-A2V steel hub propellers with V8433 blades",
+      "purpose": "The hub's flange, bolts and bushings, the blades' diameter range and weight. Its engine table lists the O-540-A1D5 only with the 75 in V8433( )-9Q.",
+      "supports": [
+        "pa24_250_24_3307_lycoming_o540_a1d5"
+      ],
+      "source": {
+        "landing_url": "http://tctcds.seaplaneops.com/p24ear7.pdf",
+        "retrieved": "2026-12-30",
+        "provenance": "Project Drive copy filed 2026-12-30. Source address as printed in the missing accessories dossier; not opened here."
+      },
+      "file": {
+        "name": "FAA_TCDS_P24EA_Rev7_Hartzell_HC-A2VK.pdf",
+        "bytes": 17307,
+        "pages": 7,
+        "sha256": "858e08c2bf79f096d5267b31ee7ded3aa0372fc1ee8fcd7b9b663e818809e2c7"
+      },
+      "drive": {
+        "id": "1gBBUkNf28GB6ecR6OeLiEpQJ-BUWkvES",
+        "path": "MEDIS/Reference/Accessory makers/Propeller and governor/FAA_TCDS_P24EA_Rev7_Hartzell_HC-A2VK.pdf"
+      },
+      "integrity_check": "2026-12-30: SHA-256, bytes and PDF page count from the Drive copy.",
+      "cited_by": [
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_groundwork.md"
+      ]
+    },
+    {
+      "id": "hartzell-168-r3",
+      "doc_no": "Manual 168 Rev 3",
+      "title": "Propeller Owner's Manual: steel hub reciprocating propellers with aluminum blades",
+      "publisher": "Hartzell Propeller",
+      "kind": "accessory-manual",
+      "edition": "Revision 3, March 2011",
+      "applicability": "HC-A2(MV,V)K-1 and the other steel hub models",
+      "purpose": "The order of parts between crankshaft flange and hub on a -1 propeller, their part numbers, and the model code. It prints no hub outline. Revision 11 on the maker's site is newer.",
+      "supports": [
+        "pa24_250_24_3307_lycoming_o540_a1d5"
+      ],
+      "source": {
+        "landing_url": "https://hartzellprop.com/wp-content/uploads/2012/12/168-0000-R03-AW.pdf",
+        "retrieved": "2026-12-30",
+        "provenance": "Project Drive copy filed 2026-12-30. Source address as printed in the missing accessories dossier; not opened here."
+      },
+      "file": {
+        "name": "Hartzell_Manual_168_Rev3_Steel_A_Hub_Owners_Manual.pdf",
+        "bytes": 4986511,
+        "pages": 386,
+        "sha256": "f22133bb2caa0f5028255431f84de675f7f049bd1e03455fe87498ad77a8d012"
+      },
+      "drive": {
+        "id": "1752Yn4IMJqobixqbgNXUzGxLvvlYhJR3",
+        "path": "MEDIS/Reference/Accessory makers/Propeller and governor/Hartzell_Manual_168_Rev3_Steel_A_Hub_Owners_Manual.pdf"
+      },
+      "integrity_check": "2026-12-30: SHA-256, bytes and PDF page count from the Drive copy.",
+      "cited_by": [
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_groundwork.md"
+      ]
+    },
+    {
+      "id": "hartzell-193-v2-r1",
+      "doc_no": "Manual 193 Vol 2 Rev 1",
+      "title": "Information Manual for Experimental Aircraft, Volume 2: Integration Guide",
+      "publisher": "Hartzell Propeller",
+      "kind": "accessory-manual",
+      "edition": "Revision 1, May 2024",
+      "applicability": "Hartzell S-series governors on an AND20010 pad; not the B-4-2",
+      "purpose": "How a governor's lever angle and relief port are set out from the drive pad. General to later governors, so a guide to the layout only.",
+      "supports": [
+        "pa24_250_24_3307_lycoming_o540_a1d5"
+      ],
+      "source": {
+        "landing_url": "https://hartzellprop.com/EXP-AIRCRAFT/Man-193-Vol-02.pdf",
+        "retrieved": "2026-12-30",
+        "provenance": "Project Drive copy filed 2026-12-30. Source address as printed in the missing accessories dossier; not opened here."
+      },
+      "file": {
+        "name": "Hartzell_Manual_193_Vol2_Rev1_Prop_Gov_Install.pdf",
+        "bytes": 1443139,
+        "pages": 78,
+        "sha256": "f53abdc3b2c0175bfb33dec35895e48984be7cbaac0864d9931f3236acd9eda2"
+      },
+      "drive": {
+        "id": "1s3d5KIwpulCOXo9B3hSxsXARIWW8r6l9",
+        "path": "MEDIS/Reference/Accessory makers/Propeller and governor/Hartzell_Manual_193_Vol2_Rev1_Prop_Gov_Install.pdf"
+      },
+      "integrity_check": "2026-12-30: SHA-256, bytes and PDF page count from the Drive copy.",
+      "cited_by": [
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_groundwork.md"
+      ]
+    },
+    {
+      "id": "barry-ga-application-chart",
+      "doc_no": "BCAPP 201203",
+      "title": "BarryMounts for your Aircraft",
+      "publisher": "Barry Controls Aerospace",
+      "kind": "product-brochure",
+      "edition": "BCAPP #201203, 2012",
+      "applicability": "Engine isolators by aircraft; four 94110-01 on the PA-24-250",
+      "purpose": "Names Barry's alternative to the LORD kit on the Comanche, for reading photographs of mounts that carry it.",
+      "supports": [
+        "pa24_250_24_3307_lycoming_o540_a1d5"
+      ],
+      "source": {
+        "landing_url": "https://www.aircraftspruce.com/catalog/pdf/BarryMountApps.pdf",
+        "retrieved": "2026-12-30",
+        "provenance": "Project Drive copy filed 2026-12-30. Source address as printed in the missing accessories dossier; not opened here."
+      },
+      "file": {
+        "name": "Barry_Controls_Engine_Mount_Application_Chart.pdf",
+        "bytes": 420176,
+        "pages": 1,
+        "sha256": "d39253fa84ef237ed7d73d3c7b768844ac9b381ab89e0ba2dccd9620b9c4c190"
+      },
+      "drive": {
+        "id": "1bbG6WLoKXU2hGvORF0kyai0ZPmdTTUwy",
+        "path": "MEDIS/Reference/Accessory makers/Engine mounts/Barry_Controls_Engine_Mount_Application_Chart.pdf"
+      },
+      "integrity_check": "2026-12-30: SHA-256, bytes and PDF page count from the Drive copy.",
+      "cited_by": [
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_groundwork.md"
+      ]
+    },
+    {
+      "id": "lord-ga-rev6",
+      "doc_no": "PB6304 Rev 6",
+      "title": "LORD Products for General Aviation",
+      "publisher": "LORD Corporation",
+      "kind": "product-brochure",
+      "edition": "Rev. 6, July 2019",
+      "applicability": "Bonded sandwich engine mounts; application list by aircraft",
+      "purpose": "An older edition of the brochure registered as rev 9, with the same inspection table and the same Comanche rows. Cite rev 9.",
+      "supports": [
+        "pa24_250_24_3307_lycoming_o540_a1d5"
+      ],
+      "source": {
+        "landing_url": "https://www.aircraftspruce.com/catalog/pdf/lordbrochure.pdf",
+        "retrieved": "2026-12-30",
+        "provenance": "Project Drive copy filed 2026-12-30. Source address as printed in the missing accessories dossier; not opened here."
+      },
+      "file": {
+        "name": "Lord_Engine_Mounts_Brochure.pdf",
+        "bytes": 504918,
+        "pages": 8,
+        "sha256": "668fdba14ef375d51287c7a391d1735fa0c4ae21fc3250fe14ea057f95027d8d"
+      },
+      "drive": {
+        "id": "1I5FRVXo9G0JHgbhjHgXhq5abm566OM0-",
+        "path": "MEDIS/Reference/Accessory makers/Engine mounts/Lord_Engine_Mounts_Brochure.pdf"
+      },
+      "integrity_check": "2026-12-30: SHA-256, bytes and PDF page count from the Drive copy.",
+      "cited_by": [
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_groundwork.md"
+      ]
+    },
+    {
+      "id": "lord-ga-application-chart-2012",
+      "doc_no": "PB6304 application chart 2012",
+      "title": "LORD engine mounts for your aircraft application",
+      "publisher": "LORD Corporation",
+      "kind": "product-brochure",
+      "edition": "26 April 2012",
+      "applicability": "PA-24-250 from 24-103 up: four J-3804-20; J-3804-41 with the McCauley propeller conversion",
+      "purpose": "Confirms the four shock mount kits on the PA-24-250 and keeps the conversion's kit apart from them.",
+      "supports": [
+        "pa24_250_24_3307_lycoming_o540_a1d5"
+      ],
+      "source": {
+        "landing_url": "https://www.aircraftspruce.com/catalog/pdf/LordEngineMount-Application.pdf",
+        "retrieved": "2026-12-30",
+        "provenance": "Project Drive copy filed 2026-12-30. Source address as printed in the missing accessories dossier; not opened here."
+      },
+      "file": {
+        "name": "Lord_GA_Engine_Mount_Application_Chart.pdf",
+        "bytes": 158649,
+        "pages": 3,
+        "sha256": "b559c0517313a0f8b3a3ccf30ce293f6a61b7739ad86686c4c0ee160d63786d0"
+      },
+      "drive": {
+        "id": "1ATzma9CSQ4iDbnpA2eNutjML1ATdrIeB",
+        "path": "MEDIS/Reference/Accessory makers/Engine mounts/Lord_GA_Engine_Mount_Application_Chart.pdf"
+      },
+      "integrity_check": "2026-12-30: SHA-256, bytes and PDF page count from the Drive copy.",
+      "cited_by": [
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_groundwork.md"
+      ]
+    },
+    {
+      "id": "sky-tec-application-guide-2022",
+      "doc_no": "Sky-Tec application guide 2022",
+      "title": "Starter application guide by aircraft",
+      "publisher": "Sky-Tec (Hartzell Engine Technologies)",
+      "kind": "product-brochure",
+      "edition": "PDF made 24 October 2022",
+      "applicability": "Lightweight replacement starters; lists the PA-24-250 with the O-540-A1A only",
+      "purpose": "Recognise replacement starters in photographs of Comanches. It names no sizes, and the Delco numbers it gives differ from the type certificate's.",
+      "supports": [
+        "pa24_250_24_3307_lycoming_o540_a1d5"
+      ],
+      "source": {
+        "landing_url": "https://media.mcfarlaneaviation.com/documents/documents/sky-tec-application-information--sky-tec.pdf",
+        "retrieved": "2026-12-30",
+        "provenance": "Project Drive copy filed 2026-12-30. Source address as printed in the missing accessories dossier; not opened here."
+      },
+      "file": {
+        "name": "Sky-Tec_Starter_Application_Guide.pdf",
+        "bytes": 267540,
+        "pages": 6,
+        "sha256": "af7222674420b41654d29cfce447ba8f5814e8250a127b260a9d330dd733f866"
+      },
+      "drive": {
+        "id": "1cxpqHdXAK5QH3ijYEk5f-HTt4NisvxI2",
+        "path": "MEDIS/Reference/Accessory makers/Starting system/Sky-Tec_Starter_Application_Guide.pdf"
       },
       "integrity_check": "2026-12-30: SHA-256, bytes and PDF page count from the Drive copy.",
       "cited_by": [
