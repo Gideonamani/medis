@@ -1,0 +1,31 @@
+{
+  "photo": "A3_N8266P_Left_side_open.jpg",
+  "note": "Port bank, open bay: cylinder 2 forward, 4 middle, 6 aft. Anchors are the rocker cover screws.",
+  "image_size": [960, 640],
+  "focal_sweep_px": [1400, 1600, 1800, 2000],
+  "nominal_focal_px": 1600,
+  "anchors": {
+    "cyl2_s6_top": [205, 224],
+    "cyl2_s3_upper_fwd": [153, 255],
+    "cyl2_s4_upper_aft": [257, 251],
+    "cyl2_s1_lower_fwd": [156, 314],
+    "cyl2_s2_lower_aft": [258, 307],
+    "cyl2_s5_bottom": [208, 333],
+    "cyl4_s6_top": [353, 217],
+    "cyl4_s3_upper_fwd": [305, 249],
+    "cyl4_s4_upper_aft": [399, 244],
+    "cyl4_s1_lower_fwd": [304, 303],
+    "cyl4_s2_lower_aft": [397, 297],
+    "cyl4_s5_bottom": [351, 323],
+    "cyl6_s6_top": [484, 214],
+    "cyl6_s3_upper_fwd": [442, 244],
+    "cyl6_s4_upper_aft": [524, 239],
+    "cyl6_s1_lower_fwd": [440, 295],
+    "cyl6_s2_lower_aft": [521, 291],
+    "cyl6_s5_bottom": [480, 315]
+  },
+  "targets": {
+    "upper_left_foot": [788, 259],
+    "crossbeam_lh": [788, 228]
+  }
+}

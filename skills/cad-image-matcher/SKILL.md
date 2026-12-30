@@ -4,7 +4,7 @@ description: Quantitative visual matching and blind fresh-context critic workflo
 ---
 # CAD Image-Matcher & Blind Visual Critic Protocol
 
-Use this skill to compare castings, forgings, or machined subassemblies against applicable visual references. Follow the [photo-to-CAD registration workflow](../photo-to-cad/SKILL.md) and use the overlaid views to evaluate the features each source can show.
+Use this skill to compare castings, forgings, or machined subassemblies against applicable visual references. Follow the [photo-to-CAD registration workflow](../photo-to-cad/SKILL.md) and use the overlaid views to evaluate the features each source can show. For a photograph with visible perspective, [solve its camera](../photo-to-cad/SKILL.md#solve-the-camera-of-a-perspective-photograph) first: the scores below assume a flat view.
 
 ## Step 1: Reference Extraction & 2D Keypoint Calibration
 
