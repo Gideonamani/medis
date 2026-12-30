@@ -20,6 +20,7 @@ from powerplants.pa24_250_24_3307_lycoming_o540_a1d5.spec import (
 )
 
 HAS_BUILD123D = importlib.util.find_spec("build123d") is not None
+HAS_SCIPY = importlib.util.find_spec("scipy") is not None
 
 
 class PA24SpecAndDatumsTests(unittest.TestCase):
@@ -37,6 +38,52 @@ class PA24SpecAndDatumsTests(unittest.TestCase):
         self.assertAlmostEqual(H.station_to_engine_x(49.0), H.TRIAL_PLACEMENT.firewall_x, places=6)
         # Never substitute the +1.5 in propeller CG balance arm (47.5 in = 1,206.5 mm) for the trial distance
         self.assertNotAlmostEqual(H.TRIAL_PLACEMENT.firewall_to_crank_face_mm, 47.5 * 25.4, delta=10.0)
+
+    def test_station_to_engine_x_respects_pitch_and_yaw(self) -> None:
+        """station_to_engine_x() must apply the full AirframePlacement transform at 1 deg pitch and yaw."""
+        sta_in = 10.0  # 39 in forward of FS 49 = +990.6 mm along airframe +X
+        dx_local = (49.0 - sta_in) * 25.4
+        c1 = math.cos(math.radians(1.0))
+
+        p_pitch = H.AirframePlacement(pitch_deg=1.0)
+        p_yaw = H.AirframePlacement(yaw_deg=1.0)
+        p_both = H.AirframePlacement(pitch_deg=1.0, yaw_deg=-1.0)
+
+        for label, plc, expected_cos in (
+            ("pitch_1deg", p_pitch, c1),
+            ("yaw_1deg", p_yaw, c1),
+            ("pitch_1_yaw_neg1", p_both, c1 * c1),
+        ):
+            with self.subTest(case=label):
+                got = H.station_to_engine_x(sta_in, plc)
+                expected = plc.firewall_x + dx_local * expected_cos
+                self.assertAlmostEqual(got, expected, places=6)
+                self.assertAlmostEqual(got, H.airframe_point_to_world((dx_local, 0.0, 0.0), plc)[0], places=9)
+                self.assertLess(got, plc.firewall_x + dx_local - 0.1)
+
+    @unittest.skipUnless(HAS_SCIPY, "requires scipy for pinhole camera solve")
+    def test_firewall_feet_and_lugs_lie_inside_camera_solved_ranges(self) -> None:
+        """Verify every reconstructed foot, crossbeam, and nose-gear lug in spec.py lies inside the 3-photo solved range."""
+        from scripts.solve_pa24_mount_cameras import solved_foot_ranges
+
+        ranges = solved_foot_ranges()
+        spec_values = {
+            "upper_fitting_y": PA24_FIREWALL["upper_fitting_y"].value,
+            "upper_fitting_z": PA24_FIREWALL["upper_fitting_z"].value,
+            "crossbeam_z": PA24_FIREWALL["crossbeam_z"].value,
+            "center_fitting_z": PA24_FIREWALL["center_fitting_z"].value,
+            "lower_fitting_y": PA24_FIREWALL["lower_fitting_y"].value,
+            "lower_fitting_z": PA24_FIREWALL["lower_fitting_z"].value,
+            "trunnion_y": PA24_ENGINE_MOUNT["trunnion_y"].value,
+            "trunnion_z": PA24_ENGINE_MOUNT["trunnion_z"].value,
+            "drag_lug_y": PA24_ENGINE_MOUNT["drag_lug_y"].value,
+            "drag_lug_z": PA24_ENGINE_MOUNT["drag_lug_z"].value,
+        }
+        for key, (lo, hi) in ranges.items():
+            with self.subTest(param=key):
+                val = spec_values[key]
+                self.assertGreaterEqual(val, lo, f"{key}={val:.1f} below camera-solved range [{lo:.1f}, {hi:.1f}]")
+                self.assertLessEqual(val, hi, f"{key}={val:.1f} above camera-solved range [{lo:.1f}, {hi:.1f}]")
 
     def test_single_placement_round_trip_and_sensitivity_cases(self) -> None:
         custom = H.AirframePlacement(

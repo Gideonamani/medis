@@ -173,8 +173,8 @@ def station_to_engine_x(
     sta_in: float,
     placement: AirframePlacement = TRIAL_PLACEMENT,
 ) -> float:
-    """Convert Piper fuselage station (inches, increasing aft) to engine-world X (mm, positive forward)."""
-    return placement.firewall_x + (FIREWALL_STA_IN - sta_in) * 25.4
+    """Convert Piper fuselage station (inches, increasing aft) to engine-world X (mm) using full placement transform."""
+    return airframe_point_to_world(((FIREWALL_STA_IN - sta_in) * 25.4, 0.0, 0.0), placement)[0]
 
 
 @dataclass(frozen=True)
@@ -267,7 +267,8 @@ def firewall_half_width_at_z(z: float, inset: float = 0.0) -> float:
     """Smooth symmetric firewall outer half-width |Y| (mm) at airframe-local height Z.
 
     Follows the PA-24-250 cross-section from Fig. 2-1, Fig. 5G, and loose firewall photos 7-9:
-    broad superelliptical domed crown above `cheek_z`, gentle inward taper down to rounded belly corners.
+    broad superelliptical domed crown above `cheek_z`, smooth convex inward curve down the lower
+    cheeks to the lower mount corner (`lower_fitting_z`), and rounded corner into the belly.
     """
     hw_max = max(FW["half_width_max"].value - inset, 20.0)
     hw_low = max(FW["lower_corner_y"].value - inset, 20.0)
@@ -284,13 +285,13 @@ def firewall_half_width_at_z(z: float, inset: float = 0.0) -> float:
         u = (z - z_cheek) / max(z_top - z_cheek, 1.0)
         return hw_max * max(0.0, 1.0 - min(u, 1.0) ** 2.6) ** (1.0 / 2.6)
 
-    # Lower cheek tapers smoothly inward from `cheek_z` down to the rounded belly knee, then turns into belly
-    z_knee = FW["lower_fitting_z"].value + 25.0
+    # Lower cheek curves smoothly inward from `cheek_z` down to the lower mount corner, then turns into belly
+    z_knee = FW["lower_fitting_z"].value
     if z >= z_knee:
         t = (z_cheek - z) / max(z_cheek - z_knee, 1.0)
-        return hw_max + (hw_low - hw_max) * t
+        return hw_max - (hw_max - hw_low) * (t**1.45)
     u = (z_knee - z) / max(z_knee - z_bot, 1.0)
-    return hw_low * max(0.0, 1.0 - min(u, 1.0) ** 2.4) ** (1.0 / 2.4)
+    return hw_low * max(0.0, 1.0 - min(u, 1.0) ** 2.6) ** (1.0 / 2.6)
 
 
 def firewall_outline_yz(inset: float = 0.0, samples_per_half: int = 36) -> list[tuple[float, float]]:

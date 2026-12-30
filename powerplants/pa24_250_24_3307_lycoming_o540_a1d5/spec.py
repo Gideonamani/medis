@@ -111,21 +111,21 @@ PA24_FIREWALL: dict[str, Claim] = {
     ),
     "bottom_z": mm_claim(
         "bottom_z",
-        -550.0,
+        -565.0,
         M,
-        f"{_SM2} front & side views (lower firewall belly edge at STA 49 below thrust line)",
+        f"{_SM2} side view at STA 49 (78-5/8 in wheelbase scale: ~-571 mm below thrust line) & front view; clears lowered 20503-00/-01 fittings at Z = -495 mm",
     ),
     "cheek_z": mm_claim(
         "cheek_z",
-        85.0,
+        63.0,
         REC,
-        f"{_LOOSE_PH} photos 7-9 & {_N8266P}: maximum cheek width / shoulder break at horizontal crossbeam level",
+        f"{_LOOSE_PH} photos 7-9, {_N8266P} A2/A3 & scripts/solve_pa24_mount_cameras.py: maximum cheek width shoulder aligned with lowered horizontal crossbeam 22259-07 (solved +49.2 to +64.7 mm)",
     ),
     "lower_corner_y": mm_claim(
         "lower_corner_y",
-        505.0,
+        488.0,
         REC,
-        f"{_IPC5G} & {_LOOSE_PH} photos 7-9: lower firewall cheek half-width tapering inward to belly corners clear of 20503-00/-01 fittings",
+        f"{_IPC5G} item 33, {_SM2} front view, {_LOOSE_PH} photos 7 & 9 & {_AWI}: smooth inward-curving lower firewall cheek half-width at lower_fitting_z (-495 mm), clearing 20503-00/-01 fittings (Y = +/-450 mm) inside the 18 mm perimeter flange",
     ),
     "sheet_t": mm_claim(
         "sheet_t",
@@ -154,15 +154,16 @@ PA24_FIREWALL: dict[str, Claim] = {
     ),
     "crossbeam_z": mm_claim(
         "crossbeam_z",
-        126.0,
+        63.0,
         REC,
-        f"{_IPC5G} item 37 (channel 22259-07), {_LOOSE_PH} photo 7 & {_N8266P}: horizontal structural stiffener channel center Z (above upper corner fittings)",
+        f"{_IPC5G} item 37 (channel 22259-07), {_LOOSE_PH} photo 7, {_N8266P} & scripts/solve_pa24_mount_cameras.py "
+        "(A2 solved +49.2 to +62.9 mm, A3 solved +58.0 to +64.7 mm; combined range +49.2 to +64.7 mm, directly above upper corner fittings)",
     ),
     "crossbeam_h": mm_claim(
         "crossbeam_h",
-        42.0,
+        36.0,
         REC,
-        f"{_IPC5G} item 37 (22259-07) & {_LOOSE_PH} photo 7: horizontal crossbeam web height",
+        f"{_IPC5G} item 37 (22259-07), {_LOOSE_PH} photo 7 & {_N8266P}: horizontal crossbeam web height (Z = +45 to +81 mm, just above upper fitting pad top at +44 mm)",
     ),
     "crossbeam_depth": mm_claim(
         "crossbeam_depth",
@@ -198,31 +199,36 @@ PA24_FIREWALL: dict[str, Claim] = {
         "upper_fitting_y",
         475.0,
         REC,
-        f"{_IPC5D} item 30 (20493-00/-01), {_AWI} (f=650-800 px PnP avg ~465-483 mm), {_N8266P} & {_LOOSE_PH} photo 7; exact coords unresolved",
+        f"{_IPC5D} item 30 (20493-00/-01) & scripts/solve_pa24_mount_cameras.py "
+        "(A2 457.6 to 522.0 mm, A3 437.4 to 485.8 mm, AWI 461.0 to 486.3 mm; combined range 437.4 to 522.0 mm); exact coords unresolved",
     ),
     "upper_fitting_z": mm_claim(
         "upper_fitting_z",
-        80.0,
+        20.0,
         REC,
-        f"{_IPC5D} item 30 (20493-00/-01), {_AWI} (PnP avg +68 to +85 mm), {_N8266P} & {_LOOSE_PH} photo 7 (under crossbeam outer corner)",
+        f"{_IPC5D} item 30 (20493-00/-01) & scripts/solve_pa24_mount_cameras.py "
+        "(A2 +5.4 to +18.0 mm, A3 +18.9 to +24.5 mm, AWI +17.1 to +41.1 mm; combined range +5.4 to +41.1 mm, immediately below crossbeam 22259-07); exact coords unresolved",
     ),
     "lower_fitting_y": mm_claim(
         "lower_fitting_y",
         450.0,
         REC,
-        f"{_IPC5D} item 31 (20503-00/-01), {_AWI} (PnP avg ~447-452 mm) & {_INST_PH} photo 8; exact coords unresolved",
+        f"{_IPC5D} item 31 (20503-00/-01) & scripts/solve_pa24_mount_cameras.py "
+        "(AWI solved range 446.6 to 454.4 mm); exact coords unresolved",
     ),
     "lower_fitting_z": mm_claim(
         "lower_fitting_z",
-        -475.0,
+        -495.0,
         REC,
-        f"{_IPC5D} item 31 (20503-00/-01), {_AWI} (PnP avg -468 to -479 mm) & {_INST_PH} photo 8; exact coords unresolved",
+        f"{_IPC5D} item 31 (20503-00/-01) & scripts/solve_pa24_mount_cameras.py "
+        "(AWI solved range -500.4 to -485.7 mm); exact coords unresolved",
     ),
     "center_fitting_z": mm_claim(
         "center_fitting_z",
-        250.0,
+        210.0,
         REC,
-        f"{_IPC24A} item 11 (AN4-22A), {_AWI} (PnP +245 to +265 mm) & {_INST_PH} photos 6, 8, 12: top-center 5th mount attach point on upper firewall",
+        f"{_IPC24A} item 11 (AN4-22A) & scripts/solve_pa24_mount_cameras.py "
+        "(AWI solved range +205.5 to +223.1 mm); top-center 5th mount attach point on upper firewall; exact coords unresolved",
     ),
     "fitting_pad_w": mm_claim(
         "fitting_pad_w",
@@ -494,15 +500,15 @@ PA24_ENGINE_MOUNT: dict[str, Claim] = {
     ),
     "trunnion_y": mm_claim(
         "trunnion_y",
-        184.0,
+        188.0,
         REC,
-        f"{_AWI} PnP solve & {_INST_PH} photo 8: nose gear trunnion bushing 17164-04 lateral half-spacing",
+        f"{_AWI} & scripts/solve_pa24_mount_cameras.py (solved range 187.4 to 189.9 mm at x_local = 334 mm, |yc| < 2 mm) & {_INST_PH} photo 8",
     ),
     "trunnion_z": mm_claim(
         "trunnion_z",
-        -355.0,
+        -357.0,
         REC,
-        f"{_AWI} PnP solve & {_INST_PH} photo 8: nose gear trunnion bushing 17164-04 vertical elevation below thrust line",
+        f"{_AWI} & scripts/solve_pa24_mount_cameras.py (solved range -359.0 to -355.7 mm at x_local = 334 mm) & {_INST_PH} photo 8",
     ),
     "trunnion_od": mm_claim(
         "trunnion_od",
@@ -524,21 +530,21 @@ PA24_ENGINE_MOUNT: dict[str, Claim] = {
     ),
     "drag_lug_x_local": mm_claim(
         "drag_lug_x_local",
-        115.0,
+        40.0,
         REC,
-        f"{_AWI}, {_IPC24A} item 1a (20803-00) & {_INST_PH} photo 8: nose gear drag-link clevis forward of FS 49",
+        f"{_AWI}, {_IPC24A} item 1a (20803-00) & {_INST_PH} photo 8: nose gear drag-link clevis near firewall wheel-well cutout plane (~20 to 60 mm forward of FS 49)",
     ),
     "drag_lug_y": mm_claim(
         "drag_lug_y",
-        132.0,
+        143.0,
         REC,
-        f"{_AWI} PnP solve & {_IPC24A} item 1a (20803-00): nose gear drag-link clevis half-spacing inboard of wheel well",
+        f"{_AWI} & scripts/solve_pa24_mount_cameras.py (solved range 141.9 to 143.7 mm at x_local = 40 mm, |yc| < 1 mm; inboard of 152 mm wheel well half-width)",
     ),
     "drag_lug_z": mm_claim(
         "drag_lug_z",
-        -482.0,
+        -512.0,
         REC,
-        f"{_AWI} & {_INST_PH} photo 8: nose gear drag-link clevis elevation near lower firewall feet",
+        f"{_AWI} & scripts/solve_pa24_mount_cameras.py (solved range -517.9 to -507.9 mm at x_local = 40 mm) & {_INST_PH} photo 8",
     ),
     "drag_lug_od": mm_claim(
         "drag_lug_od",

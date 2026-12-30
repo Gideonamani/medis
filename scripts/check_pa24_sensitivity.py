@@ -43,15 +43,19 @@ SHOCK_MOUNT_TOKENS = (
     "AN380_3_3_Cotter_Pin",
 )
 
-STANDALONE_HARNESS_AND_PRIMER_TOKENS = (
+FLEXIBLE_LEAD_TOKENS = (
     "67U20609_Lead",
     "67U20612_Lead",
+    "76734_Zip_Strap",
+)
+
+RIGID_BRACKET_AND_PRIMER_TOKENS = (
     "72815_Bracket",
     "LW-16266",
-    "76734_Zip_Strap",
     "LW-12098",
     "Primer_Nut",
     "STD-853_Primer_Tee",
+    "LW-18071",
 )
 
 
@@ -66,12 +70,22 @@ def _aabb_gap(a: tuple[float, float, float, float, float, float], b: tuple[float
     return math.sqrt(dx * dx + dy * dy + dz * dz)
 
 
-def _is_standalone_harness_or_primer(label: str) -> bool:
-    return any(tok in label for tok in STANDALONE_HARNESS_AND_PRIMER_TOKENS)
+def _is_flexible_lead(label: str) -> bool:
+    return any(tok in label for tok in FLEXIBLE_LEAD_TOKENS)
+
+
+def _is_rigid_bracket_or_primer(label: str) -> bool:
+    return any(tok in label for tok in RIGID_BRACKET_AND_PRIMER_TOKENS)
 
 
 def _min_gap_face_to_face(eng_parts, air_solids, max_search_mm: float = 160.0) -> dict:
-    """Exact OCCT minimum boundary distance via face-to-face AABB priority queue."""
+    """Exact OCCT minimum boundary distance across three tiers via face-to-face AABB priority queue.
+
+    Tiers reported separately:
+      1. `all`: all engine solids (including flexible ignition leads and rigid brackets/primer fittings)
+      2. `rigid_incl_brackets_primer`: excludes flexible ignition leads/straps, keeps rigid brackets & primer fittings
+      3. `hard_structure`: excludes both flexible leads and rigid brackets/primer fittings
+    """
     air_info = []
     for an, asol in air_solids:
         abb = _bb_tuple(asol.bounding_box())
@@ -94,32 +108,41 @@ def _min_gap_face_to_face(eng_parts, air_solids, max_search_mm: float = 160.0) -
 
     best_all = float("inf")
     pair_all = ("", "")
+    best_no_flex = float("inf")
+    pair_no_flex = ("", "")
     best_hard = float("inf")
     pair_hard = ("", "")
     checked = 0
 
     for lb, en, ef, an, af in cands:
-        if lb >= best_all and lb >= best_hard:
+        if lb >= best_all and lb >= best_no_flex and lb >= best_hard:
             break
-        is_flex = _is_standalone_harness_or_primer(en)
-        if is_flex and lb >= best_all:
-            continue
-        if (not is_flex) and lb >= best_hard and lb >= best_all:
+        is_flex = _is_flexible_lead(en)
+        is_rigid_aux = _is_rigid_bracket_or_primer(en)
+        need_all = lb < best_all
+        need_no_flex = (not is_flex) and lb < best_no_flex
+        need_hard = (not is_flex) and (not is_rigid_aux) and lb < best_hard
+        if not (need_all or need_no_flex or need_hard):
             continue
         checked += 1
         d = float(ef.distance_to(af))
         if d < best_all:
             best_all = d
             pair_all = (en, an)
-        if (not is_flex) and d < best_hard:
+        if (not is_flex) and d < best_no_flex:
+            best_no_flex = d
+            pair_no_flex = (en, an)
+        if (not is_flex) and (not is_rigid_aux) and d < best_hard:
             best_hard = d
             pair_hard = (en, an)
-        if best_all < 1e-4 and best_hard < 1e-4:
+        if best_all < 1e-4 and best_no_flex < 1e-4 and best_hard < 1e-4:
             break
 
     return {
         "min_gap_mm": round(best_all, 2),
         "closest_pair": list(pair_all),
+        "rigid_bracket_primer_min_gap_mm": round(best_no_flex, 2),
+        "rigid_bracket_primer_closest_pair": list(pair_no_flex),
         "hard_min_gap_mm": round(best_hard, 2),
         "hard_closest_pair": list(pair_hard),
         "face_pairs_evaluated": checked,
@@ -179,16 +202,16 @@ def main() -> int:
         res_mnt = _min_gap_face_to_face(eng_parts, truss_moved, max_search_mm=90.0)
         res_fw = _min_gap_face_to_face(eng_parts, fw_moved, max_search_mm=220.0)
 
-        min_gap_all, pair_all = (
-            (res_mnt["min_gap_mm"], res_mnt["closest_pair"])
-            if res_mnt["min_gap_mm"] <= res_fw["min_gap_mm"]
-            else (res_fw["min_gap_mm"], res_fw["closest_pair"])
-        )
-        hard_gap_all, hard_pair_all = (
-            (res_mnt["hard_min_gap_mm"], res_mnt["hard_closest_pair"])
-            if res_mnt["hard_min_gap_mm"] <= res_fw["hard_min_gap_mm"]
-            else (res_fw["hard_min_gap_mm"], res_fw["hard_closest_pair"])
-        )
+        def _pick_min(k_val: str, k_pair: str):
+            return (
+                (res_mnt[k_val], res_mnt[k_pair])
+                if res_mnt[k_val] <= res_fw[k_val]
+                else (res_fw[k_val], res_fw[k_pair])
+            )
+
+        min_gap_all, pair_all = _pick_min("min_gap_mm", "closest_pair")
+        rigid_aux_gap, rigid_aux_pair = _pick_min("rigid_bracket_primer_min_gap_mm", "rigid_bracket_primer_closest_pair")
+        hard_gap_all, hard_pair_all = _pick_min("hard_min_gap_mm", "hard_closest_pair")
 
         min_miss = min(v["miss_mm"] for v in eye_misses.values())
         max_miss = max(v["miss_mm"] for v in eye_misses.values())
@@ -199,10 +222,14 @@ def main() -> int:
             "yaw_deg": yaw_deg,
             "min_gap_airframe_mm": min_gap_all,
             "closest_airframe_pair": pair_all,
+            "rigid_bracket_primer_min_gap_mm": rigid_aux_gap,
+            "rigid_bracket_primer_closest_pair": rigid_aux_pair,
             "hard_min_gap_airframe_mm": hard_gap_all,
             "hard_closest_airframe_pair": hard_pair_all,
             "min_gap_mount_mm": res_mnt["min_gap_mm"],
             "closest_mount_pair": res_mnt["closest_pair"],
+            "rigid_bracket_primer_mount_gap_mm": res_mnt["rigid_bracket_primer_min_gap_mm"],
+            "rigid_bracket_primer_mount_pair": res_mnt["rigid_bracket_primer_closest_pair"],
             "hard_min_gap_mount_mm": res_mnt["hard_min_gap_mm"],
             "hard_closest_mount_pair": res_mnt["hard_closest_pair"],
             "min_gap_firewall_mm": res_fw["min_gap_mm"],
@@ -217,8 +244,10 @@ def main() -> int:
         args.json.write_text(json.dumps(results, indent=2))
         print(
             f"[{case_name:16s}] D={dist_mm:.0f} p={pitch_deg:+.1f} y={yaw_deg:+.1f} | "
-            f"all_gap={min_gap_all:6.2f} ({pair_all[0]}) | hard_gap={hard_gap_all:6.2f} ({hard_pair_all[0]}) | "
-            f"fw_gap={res_fw['min_gap_mm']:6.2f} ({res_fw['closest_pair'][0]}) | "
+            f"flex_all={min_gap_all:5.2f} ({pair_all[0]}) | "
+            f"rigid_brk/prm={rigid_aux_gap:5.2f} ({rigid_aux_pair[0]}) | "
+            f"hard_core={hard_gap_all:5.2f} ({hard_pair_all[0]}) | "
+            f"fw={res_fw['min_gap_mm']:6.2f} ({res_fw['closest_pair'][0]}) | "
             f"miss={min_miss:.2f}..{max_miss:.2f} mm ({row['elapsed_s']}s)",
             flush=True,
         )
