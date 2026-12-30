@@ -23,6 +23,19 @@ Evidence goes in `Reference/`. What we make from it (renders, exports, compariso
 - **New photographs go in one labelled file per subject**, with the source, the aircraft and the limits of each photo. The older `Research_Photos` folders stay as they are.
 - What an installation needs, and which file answers it, is in its [groundwork checklist](installation-groundwork.md).
 
+### Living documents
+
+Each of the [four steps](ROADMAP.md#from-family-to-installation-four-steps) keeps one living Google Doc. It explains; the numbers a model is built from stay in GitHub.
+
+| Living document | Folder |
+|---|---|
+| Family dossier, with its PDF snapshot | `Reference/<engine maker>/`, such as `Lycoming/` or `Continental/` |
+| Engine model | `Engines/<Maker> <model>/` |
+| Accessory | `Reference/Accessory makers/`, beside its PDF dossier |
+| Powerplant installation | `Powerplants/<Airframe> <serial> – <engine model>/` |
+
+Update the same Google Doc rather than making a second one. A new PDF snapshot carries its date in the file name, and gets its own entry in the register.
+
 ```text
 MEDIS/                                           1GrCqNphvxalx5ckXIOEJApEjdh9tuZ5_
   Reference/                                            1o-Nyqmr86STIdSe8VASCbqCYnyPBfS1e  publications, each in references/register.json

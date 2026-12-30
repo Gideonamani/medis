@@ -8,6 +8,38 @@ The owner's plan of 27 December 2026, kept here so every agent works from the sa
 
 Model a machine once and explain it in a hundred different ways. So we build a **family** of machines and use their differences, rather than collecting engines.
 
+## From family to installation: four steps
+
+The owner's process, decided on 29 and 30 December 2026. The steps say what we build; the five stages below say how. **A step ends only when a different agent from the one that did it has checked it.** Steps 2, 3 and 4 also end with the owner's look on a phone and their release.
+
+| Step | What goes in | What comes out | Go on when |
+|---|---|---|---|
+| **1. Family** | The family's name and why we chose it: used in Tanzania, common, or interesting to explain | A family dossier: a living Google Doc and a dated PDF snapshot | It names every model, says why we chose the family, and lists which aircraft use each model and which of those fly in Tanzania |
+| **2. Engine model** | The family dossier and the model picked; its parts catalogue, overhaul, operator's and service manuals, service bulletins, airworthiness directives, photographs, NTSB reports | A living document with first sketches; a 3D model in GitHub and the Preview Lab | The model is released, and the owner has chosen **the aircraft** and **the target level** ([L1 to L4](#how-finished-a-model-is)) |
+| **3. Accessories** | What this engine on this aircraft needs, starting from [our own library](../accessories/README.md); makers' manuals and photographs | A living document and a 3D model for each accessory, usable alone and fitted to the engine | Each accessory is released, and the aircraft's type certificate allows it |
+| **4. Powerplant installation** | The documents of steps 1 to 3, the aircraft's manuals, a large set of photographs, and the [groundwork checklist](installation-groundwork.md) | A living document; a 3D model in the Preview Lab with its openings, configurations and motion | The installation is released |
+
+- **Set the target level at the start of step 2.** It says when there is enough research.
+- **Choose the aircraft in step 2, from the work expected in step 4.** Fill the short [comparison of candidates](installation-groundwork.md#choosing-the-aircraft) and let the owner choose. The aircraft decides which accessories are approved, so it comes before step 3.
+- **Look in the library first.** One accessory fits many engines, so step 3 can run beside step 2.
+- **Give each fact one home.** The living document explains; GitHub holds the numbers the model is built from, with their sources. When a later step finds a mistake, correct the earlier document in the same piece of work.
+- **The agent that finishes a model updates its living document** and, where it learned something about the family, the family dossier. An agent that cannot edit the Google Doc hands the owner the text to paste.
+- **A dossier points to sources.** Its numbers go into a model only after someone has read them in the maker's own document.
+
+Where each living document is filed is in the [Drive layout](drive-layout.md#living-documents).
+
+### The five stages inside steps 2, 3 and 4
+
+| Stage | What we feed it | Already here | Missing |
+|---|---|---|---|
+| 1. Collect | Family and accessory dossiers; engine and aircraft manuals, parts catalogues, bulletins, type certificates, accident reports; photographs of the exterior, cowling off, bare cowlings, firewall, spinner, single parts | [Research skill](../skills/engine-component-research/SKILL.md), [dossier template](component-research-dossier-template.md), [reference register](../references/README.md), [groundwork checklist](installation-groundwork.md) for installations | A checklist for a bare engine |
+| 2. Break down | Parts catalogue figures and tables | Part roles, part names with numbers | The parts list read from the catalogue and compared with the model's parts |
+| 3. Fit together | Mating faces, bolts, axes, hoses | `interfaces.py`, intended contacts, explode order | One list of which part joins which, and how, so a moved face shows everything that must follow |
+| 4. Shape | Dimensions and photographs | [Photo to CAD](../skills/photo-to-cad/SKILL.md), [measured casting](../skills/measured-casting/SKILL.md), evidence tag on every number | A kept tool that solves several photographs together and lays the model over them |
+| 5. Check and publish | The finished model | [Cowling-off checklist](../skills/firewall-forward-review/cowling-off-checklist.md), overlap, takedown and motion checks, visual review, release records | One command that runs the stages, stops at set points and says what it needs |
+
+**What the Archers taught.** The Archer III's exhaust was modelled wrongly because its parts catalogue arrived after the model did (stage 1). Its shape came right only when three photographs were solved together (stage 4), and that code was never kept. A leaning firewall touches the mount, both cowlings and every firewall part (stage 3).
+
 ## The nine powerplants
 
 | # | Aircraft | Engine | What it adds | Priority | State on 27 December 2026 |
@@ -120,25 +152,11 @@ These levels say how much detail a model has. They do not replace [Principle 6](
 
 MEDIS supplies the models and the side-by-side viewer, so the [compare switcher (#141)](https://github.com/Gideonamani/medis/issues/141) moves up. The lessons and practicals themselves belong to teaching sites such as 4212PistonEngine.
 
-## After the Archers: automate the design process
+## After the Archers: automate the process
 
-**When:** as soon as the Archer II and Archer III are listed in the Preview Lab. The owner asked on 28 December 2026 to be reminded then. **Status:** a draft to discuss, nothing decided.
+**When:** as soon as the Archer II and Archer III are listed in the Preview Lab. The owner asked on 28 December 2026 to be reminded then. **Status:** the four steps are decided (see [above](#from-family-to-installation-four-steps)); how much of them to automate is not.
 
-**Aim:** from an engine or aircraft designation to an accurate, good-looking 3D model, with the owner deciding only what evidence cannot.
-
-The owner's first questions: what is needed, where is it found, how is it organised, and in which ways do the parts fit together?
-
-| Stage | What we feed it | Already here | Missing |
-|---|---|---|---|
-| 1. Collect | Family and accessory dossiers; engine and aircraft manuals, parts catalogues, bulletins, type certificates, accident reports; photographs of the exterior, cowling off, bare cowlings, firewall, spinner, single parts | [Research skill](../skills/engine-component-research/SKILL.md), [dossier template](component-research-dossier-template.md), [reference register](../references/README.md) | A checklist per variant that says which documents and views are still absent **before** modelling starts |
-| 2. Break down | Parts catalogue figures and tables | Part roles, part names with numbers | The parts list read from the catalogue and compared with the model's parts |
-| 3. Fit together | Mating faces, bolts, axes, hoses | `interfaces.py`, intended contacts, explode order | One list of which part joins which, and how, so a moved face shows everything that must follow |
-| 4. Shape | Dimensions and photographs | [Photo to CAD](../skills/photo-to-cad/SKILL.md), [measured casting](../skills/measured-casting/SKILL.md), evidence tag on every number | A kept tool that solves several photographs together and lays the model over them |
-| 5. Check and publish | The finished model | [Cowling-off checklist](../skills/firewall-forward-review/cowling-off-checklist.md), overlap, takedown and motion checks, visual review, release records | One command that runs the stages, stops at set points and says what it needs |
-
-**What the Archers taught.** The Archer III's exhaust was modelled wrongly because its parts catalogue arrived after the model did (stage 1). Its shape came right only when three photographs were solved together (stage 4), and that code was never kept. A leaning firewall touches the mount, both cowlings and every firewall part (stage 3).
-
-**Suggested order:** the checklist, the photograph tool, the catalogue comparison, the joints list, then the single command. One agent working through the stages comes before several specialised agents. Try it first on the Comanche 250 with the O-540-A1D5: close enough to reuse parts, different enough to show the gaps.
+**Suggested order:** the photograph tool, the catalogue comparison, the joints list, then a single command. The checklist is done. One agent working through the stages comes before several specialised agents, and the command waits until three models have gone through by hand. The Comanche 250 with the O-540-A1D5 is the first trial: close enough to reuse parts, different enough to show the gaps.
 
 **Measure from the first run:** rounds of visual correction, times the owner had to step in, share of dimensions that are documented, and CI minutes for each release.
 
