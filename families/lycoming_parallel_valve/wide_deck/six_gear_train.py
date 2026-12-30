@@ -90,7 +90,7 @@ def gear_train(crank_sign: int, governor: GovernorDrive = GOVERNOR_0947, camshaf
         Gear("idler_lr", ("71668_idler_gear_right",), IDLER_RIGHT_YZ, IDLER_T, "crank", evidence=f"derived: {fig}; rear row 36T, counted"),
         Gear("cam", (f"{camshaft}_camshaft",), CAM_YZ, CAM_T, "idler_ul", evidence=f"derived: 0.50 to 1, {fig}"),
         Gear("gov_idler", (governor.idler.lower(),), GOV_IDLER_YZ, governor.idler_teeth, "cam", driver_teeth=governor.driver_teeth, evidence=governor.evidence),
-        *(Gear(key, (number,), (side * MAGNETO_YZ[0], MAGNETO_YZ[1]), MAGNETO_T, idler, driver_teeth=IDLER_MAGNETO_T,
+        *(Gear(key, (f"{number}_magneto_gear_{'left' if side > 0 else 'right'}",), (side * MAGNETO_YZ[0], MAGNETO_YZ[1]), MAGNETO_T, idler, driver_teeth=IDLER_MAGNETO_T,
                evidence=f"derived: 1.50 to 1 from 36T, {fig}")
           for key, number, side, idler in (("mag_left", "lw-19096", 1, "idler_ul"), ("mag_right", right_magneto, -1, "idler_lr"))),
         *([Gear("vacuum", (vacuum_drive,), VACUUM_YZ, VACUUM_TEETH, "cam", evidence="derived: 1.30 to 1, Lycoming 60297-10")] if vacuum_drive else []),

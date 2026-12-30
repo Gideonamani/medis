@@ -9,7 +9,7 @@ import unittest
 from engines.lycoming_o540_a1d5 import interfaces as I
 from engines.lycoming_o540_a1d5.spec import S, SPEC
 from families.lycoming_parallel_valve.cylinder_base import NARROW_BASE
-from families.lycoming_parallel_valve.o540 import harness_routes as HR, stations as O540
+from families.lycoming_parallel_valve.o540 import stations as O540
 from families.lycoming_parallel_valve.valvetrain.cam_layout import clear_of_feet
 from families.lycoming_parallel_valve.wide_deck import six_gear_train as T
 
@@ -34,6 +34,10 @@ class O540A1D5Test(unittest.TestCase):
         for magneto in ("mag_left", "mag_right"):
             self.assertAlmostEqual(train.speed(magneto), S.magneto_speed_ratio * I.CRANK_ROTATION_SIGN)
 
+    def test_two_magneto_gears_of_one_number_are_told_apart(self) -> None:
+        for side, key in (("Left", "mag_left"), ("Right", "mag_right")):
+            self.assertEqual(I.GEAR_TRAIN.match(f"Ignition__LW-19096_Magneto_Gear_{side}")[0].key, key)
+
     def test_every_gear_stands_in_mesh(self) -> None:
         self.assertAlmostEqual(math.dist(T.VACUUM_YZ, T.CAM_YZ), (T.CAM_T + T.VACUUM_TEETH) * T.MODULE / 2.0, delta=0.5)
         drive = I.GOVERNOR_DRIVE
@@ -44,7 +48,10 @@ class O540A1D5Test(unittest.TestCase):
         self.assertEqual(clear_of_feet(journals, [-20.0, -30.0], 21.0), (("front", -8.5, 0.0), ("rear", -60.0, -41.5)))
         self.assertEqual(clear_of_feet(journals, [-25.0], 21.0), journals)
 
+    @unittest.skipUnless(HAS_CAD, "needs numpy, which comes with the CAD tools")
     def test_the_lower_leads_pass_under_the_fuel_pump(self) -> None:
+        from families.lycoming_parallel_valve.o540 import harness_routes as HR
+
         low, high = (-854.0, 14.9, -157.0), (-772.0, 103.3, -43.0)  # xyz-ok: the pump's box where it is widest
         nearest = min(math.dist(p, [min(max(c, a), b) for c, a, b in zip(p, low, high)])
                       for lead in HR.leads(HR.UNDER_FUEL_PUMP) if not lead.upper for p in lead.fillet.samples(2.0)[0])

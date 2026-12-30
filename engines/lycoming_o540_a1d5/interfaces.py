@@ -43,5 +43,4 @@ CRANKSHAFT_LABEL = "o540_a1d5_crankshaft_13E17648"  # PC-115-1 Fig. 4
 CRANK_FORGING_LABEL = "crankshaft_forging_13E17648"
 CONROD_PART_NUMBER = "LW-11750-S"  # PC-115-1 Fig. 15
 PISTON_PART_NUMBER = "75089"  # PC-115-1 Fig. 15
-MAGNETOS = ("6350", "6393")  # right and left, SI 1443T Table 1 (dossier 04)
 GENERATOR_YZ = (-83.4867, -161.4158)  # derived: where the belt's length holds it (`subassemblies/fittings.generator_pose`, which the check compares)
