@@ -32,7 +32,7 @@ from core import castings as C  # noqa: E402
 from core.part_motion import stated_motion  # noqa: E402
 from core.shared_parts import sharing  # noqa: E402
 from engines.lycoming_o540_a4e5 import interfaces as I  # noqa: E402
-from engines.lycoming_o540_a4e5.subassemblies import magnetos as M, rear_gears as R  # noqa: E402
+from engines.lycoming_o540_a4e5.subassemblies import accessories as M, rear_gears as R  # noqa: E402
 from families.lycoming_parallel_valve import oil_pump_78528 as PUMP  # noqa: E402
 from families.lycoming_parallel_valve.wide_deck import six_gear_train as T  # noqa: E402
 from scripts.check_o540_a4e5_case import MESH_MM, arrays, as_arrays, mesh, turned  # noqa: E402

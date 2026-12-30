@@ -1,5 +1,5 @@
-"""Lycoming O-540-A4E5: the six oil drain tubes from the rocker boxes to the crankcase (PC-515-A4E5 Fig. 11) and the primer lines to
-cylinders 3 to 6 (Fig. 20). See dossier 16.
+"""The carbureted O-540s: the six oil drain tubes from the rocker boxes to the crankcase (PC-515-A4E5 Fig. 11) and the primer lines to
+cylinders 3 to 6 (Fig. 20). See dossier 16 of the O-540-A4E5.
 
 The figures give the parts, their sizes and the order they join in. Every path is `reconstructed`: found by trying routes past the engine's own
 parts and keeping the shortest with room round it. The four drain tubes the catalogue calls by one number, 68761, are one shape here too.
@@ -8,15 +8,13 @@ parts and keeping the shortest with room round it. The four drain tubes the cata
 from __future__ import annotations
 
 import build123d as bd
-from cad import model
 from cad.build123d import memo
 
 from core import castings as C, materials as M
 from core.part_roles import with_role
 from core.shape_ops import filleted_wire, single_solid
-from engines.lycoming_o540_a4e5 import interfaces as I
-from engines.lycoming_o540_a4e5.subassemblies import induction
 from families.lycoming_parallel_valve import cylinder_assembly as CA, hardware as HW, intake_pipes, six_case
+from families.lycoming_parallel_valve.o540 import intake, stations as I
 from families.lycoming_parallel_valve.placement import connector
 
 INCH = 25.4
@@ -132,7 +130,7 @@ def back_path(side: int) -> bd.Wire:
 def _pipe_clamp(n: int) -> list[tuple[bd.Shape, str, str]]:
     """LW-18959-175-25: a strap round the intake pipe and round the line's sleeve LW-12598, drawn as one band."""
     station = I.CYLINDERS[n]
-    pipe = intake_pipes.pipe_path(*induction.sump_end(n), *connector(station, CA.intake_connector()))
+    pipe = intake_pipes.pipe_path(*intake.sump_end(n), *connector(station, CA.intake_connector()))
     u = LINES[n][3]
     middle, way = pipe @ u, (pipe % u)
     corners = [bd.Vector(*p) for p in LINES[n][2]]
@@ -193,12 +191,3 @@ def _into(path: bd.Wire, port: bd.Vector, way: bd.Vector, end: bd.Vector) -> bd.
     """The line run on 2.5 mm into its nozzle."""
     del port
     return bd.Wire([*path.edges(), bd.Edge.make_line(end, end - way * 2.5)])
-
-
-@model
-def plumbing() -> bd.Compound:
-    return bd.Compound(label="O-540-A4E5 oil drain tubes and primer lines", children=[*drain_parts(), *primer_parts()])
-
-
-if __name__ == "__main__":
-    plumbing()

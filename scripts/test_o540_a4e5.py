@@ -11,6 +11,7 @@ from engines.lycoming_o360_a4m import interfaces as A4M_I
 from engines.lycoming_o360_a4m.spec import S as A4M
 from engines.lycoming_o540_a4e5 import interfaces as I
 from engines.lycoming_o540_a4e5.spec import S, SPEC
+from families.lycoming_parallel_valve.o540 import stations as O540
 from families.lycoming_parallel_valve.wide_deck import interfaces as FOUR, six_gear_train as T
 from families.lycoming_parallel_valve.wide_deck.spec import WIDE_DECK
 
@@ -27,6 +28,13 @@ class O540A4E5Test(unittest.TestCase):
     def test_the_cylinders_rods_and_throw_are_the_o_360s(self) -> None:
         for name in ("bore", "stroke", "crank_radius", "conrod_length", "crankpin_dia", "cylinder_head_lift", "overall_width"):
             self.assertEqual(getattr(S, name), getattr(A4M, name), name)
+
+    def test_the_shared_o540_parts_stand_on_this_engines_cylinders(self) -> None:
+        self.assertAlmostEqual(O540.CRANK_RADIUS, S.crank_radius)
+        self.assertEqual(O540.HEAD_LIFT, S.cylinder_head_lift)
+        for n, station in I.CYLINDERS.items():
+            self.assertAlmostEqual(O540.CYLINDERS[n].x, station.x)
+            self.assertAlmostEqual(O540.CYLINDERS[n].head_lift, station.head_lift)
 
     def test_the_cylinders_stand_one_pitch_apart_and_fire_in_order(self) -> None:
         self.assertEqual(sorted(I.CYLINDERS, key=lambda n: I.CYLINDERS[n].fire_offset_deg), [1, 4, 5, 2, 3, 6])

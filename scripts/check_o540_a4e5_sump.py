@@ -36,7 +36,8 @@ from accessories.marvel_schebler_ma45.spec import dim  # noqa: E402
 from core import castings as C  # noqa: E402
 from core.shared_parts import sharing  # noqa: E402
 from engines.lycoming_o540_a4e5 import interfaces as I  # noqa: E402
-from engines.lycoming_o540_a4e5.subassemblies import carburetor, oil_sump as O  # noqa: E402
+from engines.lycoming_o540_a4e5.subassemblies import accessories as carburetor  # noqa: E402
+from families.lycoming_parallel_valve.o540 import oil_sump as O  # noqa: E402
 from scripts.check_o540_a4e5_case import MESH_MM, arrays, as_arrays, mesh  # noqa: E402
 from scripts.part_store import once  # noqa: E402
 

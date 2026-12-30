@@ -8,9 +8,9 @@ from cad import model
 from cad.build123d import memo
 
 from engines.lycoming_o540_a4e5 import interfaces as I
-from engines.lycoming_o540_a4e5.subassemblies import accessory_housing as A
 from families.lycoming_parallel_valve import six_case
 from families.lycoming_parallel_valve.crankcase import crank_bays
+from families.lycoming_parallel_valve.o540 import accessory_housing as A
 from families.lycoming_parallel_valve.sump_interface import PICKUP_DIAMETER
 from families.lycoming_parallel_valve.valvetrain import camshaft as K
 from families.lycoming_parallel_valve.valvetrain.cam_layout import cam_journals, cam_lobes

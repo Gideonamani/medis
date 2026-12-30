@@ -17,12 +17,11 @@ from core.part_roles import with_role
 from core.shared_parts import shared
 from engines.lycoming_o540_a4e5 import interfaces as I
 from engines.lycoming_o540_a4e5.spec import S
-from engines.lycoming_o540_a4e5.subassemblies import (
-    accessory_housing, carburetor, counterweights, crankcase, fittings, ignition, induction, magnetos, oil_filter, oil_sump, plumbing, rear_gears,
-)
+from engines.lycoming_o540_a4e5.subassemblies import accessories, counterweights, crankcase, fittings, rear_gears
 from families.lycoming_parallel_valve import cylinder_assembly as CA
 from families.lycoming_parallel_valve.cranktrain.crankshaft import build_crankshaft
 from families.lycoming_parallel_valve.cranktrain.piston_rod import build_piston_rod_at_cylinder
+from families.lycoming_parallel_valve.o540 import case, harness, intake, oil_sump, plumbing
 from families.lycoming_parallel_valve.variants import variant
 from families.lycoming_parallel_valve.wide_deck import roller_tappet, six_case_hardware
 
@@ -65,7 +64,7 @@ def group_crankcase() -> list[bd.Shape]:
         half = crankcase.build_crankcase_half(side)
         half.label = f"crankcase_half_{name}_11E24101"
         halves += with_role([half], "crankcase_half", name)
-    return _named("Crankcase", *halves, *six_case_hardware.case_hardware(I, S), *fittings.case_fittings(), *crankcase.mount_parts())
+    return _named("Crankcase", *halves, *six_case_hardware.case_hardware(I, S), *fittings.case_fittings(), *case.mount_parts())
 
 
 def group_crankshaft() -> list[bd.Shape]:
@@ -88,7 +87,7 @@ def bare_cylinder() -> list[bd.Shape]:
 
 def group_cylinder(n: int) -> list[bd.Shape]:
     """A harness clip's own screw, in the ignition group, takes the place of one of the rocker cover's."""
-    gone = f"cover_screw_{ignition.cover_screw(n)[1].label.rsplit('_', 1)[1]}_STD-1925"
+    gone = f"cover_screw_{harness.cover_screw(n)[1].label.rsplit('_', 1)[1]}_STD-1925"
     pose = CA.cylinder_mount_pose(I.CYLINDERS[n])
     placed = [p.moved(pose) for p in shared(bare_cylinder) if p.label != gone]
     parts = _named(f"Cylinder{n}", *on_cylinder(with_role(placed, "cylinder", str(n)), n))
@@ -96,7 +95,7 @@ def group_cylinder(n: int) -> list[bd.Shape]:
 
 
 def group_accessory_housing() -> list[bd.Shape]:
-    return _named("AccessoryHousing", *accessory_housing.housing_parts())
+    return _named("AccessoryHousing", *accessories.housing_parts())
 
 
 def group_governor() -> list[bd.Shape]:
@@ -108,7 +107,7 @@ def group_sump() -> list[bd.Shape]:
 
 
 def group_oil_system() -> list[bd.Shape]:
-    return _named("OilSystem", *oil_filter.oil_filter_parts())
+    return _named("OilSystem", *accessories.oil_filter_parts())
 
 
 def group_drains() -> list[bd.Shape]:
@@ -116,15 +115,15 @@ def group_drains() -> list[bd.Shape]:
 
 
 def group_fuel() -> list[bd.Shape]:
-    return _named("Fuel", *carburetor.carburetor_parts(), *plumbing.primer_parts())
+    return _named("Fuel", *accessories.carburetor_parts(), *plumbing.primer_parts())
 
 
 def group_induction() -> list[bd.Shape]:
-    return _named("Induction", *induction.intake_pipe_parts())
+    return _named("Induction", *intake.intake_pipe_parts())
 
 
 def group_ignition() -> list[bd.Shape]:
-    return _named("Ignition", *magnetos.magneto_parts(), *ignition.harness_parts(), *ignition.spark_plug_parts())
+    return _named("Ignition", *accessories.magneto_parts(), *accessories.harness_parts(), *accessories.spark_plug_parts())
 
 
 def group_starting() -> list[bd.Shape]:

@@ -3,7 +3,7 @@
 Step 5 of the build order ([#655](https://github.com/Gideonamani/medis/issues/655)), 2026-12-29: harnesses `67U20638` (right, Slick M-2962) and `67U20639` (left, M-2961) with
 the clips, plates and ties of bag `01P19762-4-17`; twelve `REM38E` plugs; and the six `70485` intake pipes, which the lower leads run outside of and which the build list had missed.
 
-Code: `harness_routes.py` (where each lead runs, plain numbers), `subassemblies/ignition.py`, `accessories/slick_m2961` (the cap), `subassemblies/induction.py` and
+Code: `families/lycoming_parallel_valve/o540/harness_routes.py` (where each lead runs, plain numbers), `families/lycoming_parallel_valve/o540/harness.py`, `accessories/slick_m2961` (the cap), `families/lycoming_parallel_valve/o540/intake.py` and
 `families/lycoming_parallel_valve/intake_pipes.py`. Check: `scripts/check_o540_a4e5_ignition.py`.
 
 ## Which lead goes where

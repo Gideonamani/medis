@@ -1,7 +1,7 @@
 # O-540-A4E5 carburetor
 
 Step 5 of the build order ([#643](https://github.com/Gideonamani/medis/issues/643)), 2026-12-29. The carburetor is the Marvel-Schebler MA-4-5, setting 10-4404-1, Lycoming `61C26134`; what it
-is made of and where its sizes come from is in [its own record](../../../accessories/marvel_schebler_ma45/research/01_ma45.md). Code: `subassemblies/carburetor.py`.
+is made of and where its sizes come from is in [its own record](../../../accessories/marvel_schebler_ma45/research/01_ma45.md). Code: `families/lycoming_parallel_valve/o540/carburetor_mount.py`.
 
 ## How it is fitted
 

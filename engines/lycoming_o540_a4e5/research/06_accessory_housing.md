@@ -1,6 +1,6 @@
 # Research Dossier 06: the accessory housing
 
-Step 5 of the build order, second part ([#583](https://github.com/Gideonamani/medis/issues/583)), 2026-12-26. Code: `subassemblies/accessory_housing.py`; its sizes are in `families/lycoming_parallel_valve/wide_deck/housing_stations_six.py`.
+Step 5 of the build order, second part ([#583](https://github.com/Gideonamani/medis/issues/583)), 2026-12-26. Code: `families/lycoming_parallel_valve/o540/accessory_housing.py`; its sizes are in `families/lycoming_parallel_valve/wide_deck/housing_stations_six.py`.
 
 ## Part
 

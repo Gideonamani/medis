@@ -8,11 +8,11 @@ Step 5 ends and step 6 begins ([#663](https://github.com/Gideonamani/medis/issue
 | --- | --- | --- |
 | Governor PCU5000 on gasket `72053` | `accessories/jihostroj_pcu5000` | Outside `documented`; chosen, not approved ([dossier 11](11_aircraft_and_governor.md)) |
 | Oil filter base `77852`, bypass valve `53E22144`, spin-on filter `LW-13215` (Fig. 18) | `wide_deck/oil_filter.py` | Parts `documented`; the base's depth `reconstructed` from a photograph |
-| Oil cooler elbow, nipple, bypass plug, breather elbow | `subassemblies/oil_filter.py`, `accessory_housing.py` | Numbers `documented`, places from Figs. 15 and 18 |
+| Oil cooler elbow, nipple, bypass plug, breather elbow | `families/lycoming_parallel_valve/o540/oil_fittings.py`, `accessory_housing.py` | Numbers `documented`, places from Figs. 15 and 18 |
 | Case hardware (Figs. 3 and 4): lifting straps, seam bolts, plugs, fuel pump cover, harness clip places | `wide_deck/six_case_hardware.py` | Numbers and counts `documented` |
 | Oil pressure relief valve `77808`, spring `61084`, ball `1028-B` | same | Parts `documented`; the boss's place `reconstructed`, 76 mm ahead of the rear face |
 | Roller tappets `LRT23381`, sockets `78524` | `wide_deck/roller_tappet.py` | Lift follows the camshaft drawn; the inside `illustrative` |
-| Six drain tubes with elbows and hoses | `subassemblies/plumbing.py` | Numbers `documented`, bends `reconstructed` |
+| Six drain tubes with elbows and hoses | `families/lycoming_parallel_valve/o540/plumbing.py` | Numbers `documented`, bends `reconstructed` |
 | Primer lines to cylinders 3, 4, 5 and 6, nozzles `63D21408` | same | Lengths `documented` in the line numbers; the routes keep them within 3 % |
 
 Not fitted, because their place is not known: bolt `LW-25-1.13` on the nose's slope, `LW-31-2.75`, a fourth `1102`, and the four clamps `LW-16266-25-13` with `STD-553` and `MS21044N06`.
