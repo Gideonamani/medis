@@ -77,16 +77,18 @@ PA24_AIRFRAME_DATUMS: dict[str, Claim] = {
     ),
     "thrust_yaw_deg": scalar_claim(
         "thrust_yaw_deg",
-        0.0,
+        3.2,
         "deg",
-        UNR,
-        f"{_PLACE}: thrust-line yaw angle relative to fuselage centerline is unresolved; assumed 0 deg for trial",
+        REC,
+        f"scripts/solve_pa24_mount_cameras.py 4-photo free-focal-length solve ({_AWI}, {_N8266P} A2/A3, N8351P photo 26 arrangement, checked against N8266P A1 spinner offset): "
+        "+3.2 deg right thrust of engine nose relative to airframe centerline (range +2.8 to +3.8 deg; AWI +3.36 deg, photo 26 +3.37 deg, A2+A3+AWI +3.33 deg, A2+A3+26 +3.13 deg, 4-photo joint +3.10 deg)",
     ),
     "thrust_offset_y": mm_claim(
         "thrust_offset_y",
-        0.0,
-        UNR,
-        f"{_PLACE}: lateral thrust-line offset at FS 49 is unresolved; assumed 0 mm for trial",
+        -48.0,
+        REC,
+        f"scripts/solve_pa24_mount_cameras.py 4-photo free-focal-length solve ({_AWI}, {_N8266P} A2/A3, N8351P photo 26 arrangement, checked against N8266P A1 spinner offset): "
+        "FS 49 airframe origin lies 48.0 mm starboard (-Y) of engine centerline so right-yawed thrust line passes ~15-23 mm starboard of fuselage centerline at spinner (range -52.9 to -44.5 mm; AWI -46.8 mm, photo 26 -52.7 mm, A2+A3+AWI -44.5 mm, 4-photo joint -51.4 mm)",
     ),
     "thrust_offset_z": mm_claim(
         "thrust_offset_z",

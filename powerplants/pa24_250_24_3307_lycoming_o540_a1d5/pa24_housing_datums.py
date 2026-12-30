@@ -122,6 +122,20 @@ def world_dir_to_airframe(
     )
 
 
+def airframe_dir_to_world(
+    local_dir: tuple[float, float, float],
+    placement: AirframePlacement = TRIAL_PLACEMENT,
+) -> tuple[float, float, float]:
+    """Rotate an airframe-local direction vector into world (engine) coordinates."""
+    r = _rot_yz(placement.pitch_deg, placement.yaw_deg)
+    lx, ly, lz = local_dir
+    return (
+        r[0][0] * lx + r[0][1] * ly + r[0][2] * lz,
+        r[1][0] * lx + r[1][1] * ly + r[1][2] * lz,
+        r[2][0] * lx + r[2][1] * ly + r[2][2] * lz,
+    )
+
+
 def airframe_placement(placement: AirframePlacement = TRIAL_PLACEMENT) -> bd.Location:
     """ONE placement function carrying every airframe-local solid into the engine world frame."""
     import build123d as bd
