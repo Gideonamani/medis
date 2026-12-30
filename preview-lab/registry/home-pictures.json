@@ -1400,19 +1400,19 @@
       "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-figure-lycoming-o320-e2d-fig26-starter-motor-473d799c.webp"
     },
     "model-lycoming-o360-a4m": {
-      "file": "home-model-lycoming-o360-a4m-539bf4a7.webp",
+      "file": "home-model-lycoming-o360-a4m-139f358c.webp",
       "bytes": 36628,
-      "sha256": "539bf4a7c95ecee7353890cbd1433c6daf56da35a1cf39425617492b722c7234",
+      "sha256": "139f358c381ffdc3c42b56dc538ff26c7f017c336257be61d2e78693c0b855af",
       "width": 652,
       "height": 509,
       "madeFrom": {
         "recipe": "8647a88d370e",
         "models": {
-          "lycoming-o360-a4m": "18986f1ecc8f"
+          "lycoming-o360-a4m": "cbeee383c02b"
         }
       },
-      "sourceCommit": "ca69cd2d1e91914dc61adab057c0d6b9411dde66",
-      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-lycoming-o360-a4m-539bf4a7.webp"
+      "sourceCommit": "df8e6e8d35f3b4cff3c978ee29f364d72e0dd3f6",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-lycoming-o360-a4m-139f358c.webp"
     },
     "model-slick-6351-magneto": {
       "file": "home-model-slick-6351-magneto-f39ff331.webp",
@@ -1490,19 +1490,19 @@
       "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-hartzell-alx8521-alternator-4db87410.webp"
     },
     "model-lycoming-o540-a4e5": {
-      "file": "home-model-lycoming-o540-a4e5-4ff0e10f.webp",
-      "bytes": 47710,
-      "sha256": "4ff0e10f6156b802504618205d36ac7ae0519194be4c67a06133b70d63044728",
+      "file": "home-model-lycoming-o540-a4e5-acc14e6f.webp",
+      "bytes": 47770,
+      "sha256": "acc14e6f8f62902c7f509a5836d080121354bc94452d55025d2da669c7b0b371",
       "width": 690,
       "height": 526,
       "madeFrom": {
         "recipe": "bbcd1c7dea11",
         "models": {
-          "lycoming-o540-a4e5": "7598a03ec44c"
+          "lycoming-o540-a4e5": "afea8e06883b"
         }
       },
-      "sourceCommit": "ca69cd2d1e91914dc61adab057c0d6b9411dde66",
-      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-lycoming-o540-a4e5-4ff0e10f.webp"
+      "sourceCommit": "df8e6e8d35f3b4cff3c978ee29f364d72e0dd3f6",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-lycoming-o540-a4e5-acc14e6f.webp"
     }
   }
 }
