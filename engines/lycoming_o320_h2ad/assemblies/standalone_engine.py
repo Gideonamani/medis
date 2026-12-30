@@ -28,7 +28,7 @@ GROUPS = {
     "Valvetrain": "Camshaft and pump gear",
     **{f"Cylinder{n}": f"Cylinder {n}, piston and valve gear" for n in I.CYLINDERS},
     "Sump": "Oil sump",
-    "OilSystem": "Oil pump, filter and filler",
+    "OilSystem": "Oil pump, filter, filler and breather",
     "Drains": "Cylinder oil drain tubes",
     "Fuel": "MA-4SPA carburetor",
     "Induction": "Intake pipes",
@@ -80,7 +80,7 @@ def group_sump() -> list[bd.Shape]:
 
 def group_oil_system(crank_deg: float) -> list[bd.Shape]:
     return _named("OilSystem", oil_system.build_pump_shaft(crank_deg), oil_system.build_driven_impeller(crank_deg),
-                  oil_system.build_pump_body(), oil_system.build_filter(), oil_system.build_filler())
+                  oil_system.build_pump_body(), oil_system.build_filter(), oil_system.build_filler(), oil_system.build_breather())
 
 
 def group_drains() -> list[bd.Shape]:

@@ -27,6 +27,22 @@ def _hex_along(af: float, height: float, seat, way) -> bd.Shape:
     return C.locate(hex_head(af, height, chamfer_top=0.4), bd.Vector(*seat), bd.Vector(*way))
 
 
+# --- Fig. 5: crankcase breather ---------------------------------------------------------------------------------------
+
+def breather_elbow_parts(face: float, at: tuple[float, float], thread: float, bend: float, end: tuple[float, float, float]) -> list[bd.Shape]:
+    """The 45 degree elbow AN844-12D: pipe thread in the case's rear face at X = `face`, and a beaded tube for a 3/4 in hose.
+    `bend` is how far aft of the face it turns, `end` the way from there to the tube's end."""
+    b, way = bd.Vector(face - bend, *at), bd.Vector(*end)
+    tip, u = b + way, way.normalized()
+    root = bd.Vector(face + 11.0, *at)
+    neck = b + bd.Vector(12.0, 0, 0)
+    body = fuse_all([C.cyl_along(root, neck, thread - 0.1), _hex_along(30.0, 12.0, neck, (-1.0, 0, 0)).fuse(C.cyl_along(neck, b, 27.0)),
+                     bd.Solid.make_sphere(13.5, bd.Plane(b)), C.cyl_along(b, b + u * 15.0, 27.0), C.cyl_along(b, tip, 19.05),
+                     C.cyl_along(tip - u * 4.5, tip - u * 1.0, 20.6)])
+    bore = [C.cyl_along(root + bd.Vector(1.0, 0, 0), b, 15.5), bd.Solid.make_sphere(7.75, bd.Plane(b)), C.cyl_along(b, tip + u, 15.5)]
+    return [M.style(cut_all(body, bore), "breather_elbow_AN844_12D", "machined_steel")]
+
+
 # --- Fig. 18: magneto drive ------------------------------------------------------------------------------------------
 
 JOURNAL, BUSHING_OD, SLOT = 24.0, 28.6, 26.0

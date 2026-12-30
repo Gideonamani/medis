@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Check the O-320-H2AD crankcase against its drawing and against what turns inside it (issue #450, slice 5).
 
-    python scripts/check_h2ad_crankcase.py [--json OUT.json] [--part solids|fixed|moving ...]
+    python scripts/check_h2ad_crankcase.py [--json OUT.json] [--part solids|sump_joint|fixed|moving ...]
 
 - solids: every part is one valid solid, the halves meet at Y = 0, and their extents are PC-122-H Fig. 6's.
+- sump_joint: nothing opens past the sump gasket, where oil would run out.
 - fixed: halves, bearings, seal, studs and bolts do not cut each other. A bearing may fill its bore, not enter its wall.
 - moving: at eight crank angles nothing that turns or slides touches the case or cuts its bearings.
 
@@ -35,8 +36,10 @@ from scripts.proofs import box_of, measured  # noqa: E402
 from engines.lycoming_o320_h2ad import interfaces as I  # noqa: E402
 from engines.lycoming_o320_h2ad.spec import S  # noqa: E402
 from engines.lycoming_o320_h2ad.subassemblies import crankcase as CC  # noqa: E402
+from families.lycoming_76_series.sump import joint_face  # noqa: E402
 
 VOLUME_TOL = 0.5  # mm3
+SUMP_BAND = 5.0  # mm inside the sump joint's edge that must be solid
 NEAR = 3.0  # mm: distances above this are not reported
 _case: list = []
 
@@ -79,6 +82,25 @@ def check_solids(fails: list[str]) -> dict:
                 fails.append(f"{label} {what}: {got}, wanted {want}")
         if side * outer < deck - 0.01:
             fails.append(f"{label}: cylinder pads at {outer}, wanted {side * deck}")
+    return out
+
+
+def check_sump_joint(fails: list[str]) -> dict:
+    """Oil stays in: a band inside the edge of the sump joint, and the lobe beyond it, are solid but for their screw and blind
+    holes. The rear chamber's opening once ran 7 cm2 past the gasket at the right rear."""
+    z = S.sump_flange_z
+    face = joint_face(I.SUMP_OUTLINE_XY, z + 10.0)
+    inner = bd.offset(face, -SUMP_BAND, kind=bd.Kind.INTERSECTION)
+    lobe = bd.make_face(bd.Polyline(*[(x, y, z + 10.0) for x, y in I.SUMP_LOBE_XY], close=True))
+    lobe = bd.fillet([p for p in lobe.vertices() if p.Y < -110.0 and p.X < -570.0], 17.0) - face
+    holes = [bd.Pos(x, y, z + 10.0) * bd.Circle(d / 2 + 0.05) for x, y, d in (*((x, y, 6.35) for x, y in I.SUMP_BOLTS_XY), (*I.SUMP_OIL_HOLE_XY, 14.5))]
+    out = {}
+    for name, region in (("band", face - inner), ("lobe", lobe)):
+        slab = bd.extrude(region - holes, amount=0.5, dir=(0, 0, 1))
+        open_area = (slab.volume - sum(_overlap(slab, part) for part, _ in case() if part.label in CC.HALF_LABELS.values())) / 0.5
+        out[name] = {"area_mm2": round(slab.volume / 0.5, 1), "open_mm2": round(open_area, 2)}
+        if open_area > 1.0:
+            fails.append(f"sump joint {name}: {open_area:.0f} mm2 open")
     return out
 
 
@@ -152,7 +174,7 @@ def check_moving(fails: list[str]) -> dict:
     return out
 
 
-PARTS = {"solids": check_solids, "fixed": check_fixed, "moving": check_moving}
+PARTS = {"solids": check_solids, "sump_joint": check_sump_joint, "fixed": check_fixed, "moving": check_moving}
 
 
 def main() -> int:

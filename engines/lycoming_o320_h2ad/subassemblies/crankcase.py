@@ -48,6 +48,7 @@ def case_values() -> tuple:
         ("pump_pad", (I.FUEL_PUMP_FACE_Y, I.FUEL_PUMP_PAD_XZ, I.FUEL_PUMP_BOLTS_XZ)), ("pump_window", I.FUEL_PUMP_WINDOW),
         ("right_box", (I.RIGHT_BOX_FACE_Y, I.RIGHT_BOX_XZ, I.RIGHT_BOX_HOLES_XZ)), ("mount_pads", I.MOUNT_PADS), ("rail", I.SIDE_RAIL), ("lettering", I.CASE_LETTERING),
         ("arch", I.REAR_ARCH), ("breather", I.BREATHER_YZ), ("lobe", I.SUMP_LOBE_XY), ("lobe_hole", I.SUMP_LOBE_HOLE_XY),
+        ("rear_opening", I.SUMP_REAR_OPENING_XY),
         ("filter_holes", tuple((-y, z) for y, z in I.FILTER_HOLES_YZ)), ("tach_stud", I.TACH_STUDS_YZ[0]), ("dowels", I.CASE_DOWELS_XZ),
         ("drains", I.DRAIN_SLOTS_X), ("magneto_bushing", (*I.MAGNETO_BUSHING_X, 28.6)),
         ("alternator_z", I.ALTERNATOR_PAD_Z), ("alternator_bolts", tuple((x, -y) for x, y in I.ALTERNATOR_BOLTS_XY)),

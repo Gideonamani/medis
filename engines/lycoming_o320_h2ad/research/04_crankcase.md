@@ -64,9 +64,14 @@ CI then found the alternator bracket up to 3,800 mm3 inside the right half. OCCT
 - **The parting bolts have no nuts.** Fig. 6 lists 25 1/4 in bolts, 25 washers and no 1/4 in nut, so they are modelled as threaded into the other half.
 - **Front seal.** LW-13792 is 83.8 mm across in the D2J model. Fig. 6 draws a bore of about 72.6 mm at the nose and one groove about 90 mm across, at the oil slinger. The seal gets its own groove here. Its place is `reconstructed`.
 
+- **Two openings that should not have been there (30 December).** The owner saw them on the published engine.
+  - *Rear face.* The breather's hole had no elbow. PC-122-H Fig. 5 item 13 lists it: AN844-12D, 3/4 NPT to a 3/4 in hose, one per engine (`documented`). Photos 01 and 05, with the fitted cameras, put its axis at Y 45, Z 152, with the two rays 1 mm apart. The hole stood at Y 36 before. The bend and the tube's end come from the same two photos (`reconstructed`, about 5 mm). The thread in the photos looks nearer 20 mm than the 26.7 mm of 3/4 NPT. The catalogue is followed. Parting bolt 12 would then have run through the hole from the left. Its head is now on the right, where photo 03 shows a rib with a recess under it at that height and nothing in the way (`reconstructed`).
+  - *Lower face.* The rear chamber was cut open as a plain box, 84 mm to each side. The sump joint steps inward at the right rear, so 690 mm2 of the chamber was open beside the gasket, with a gear in view. Photo 06 shows the opening inside the joint, with solid metal all round it, and its outline is now taken from that photo (`reconstructed`, about 3 mm).
+  - *Why no check caught it.* The solids were valid and nothing overlapped. The `sump_joint` check now fails if the joint's edge or the lobe has a hole that is not a screw's. It reports 690 mm2 on the old case and 0 on the new one.
+
 ## Not modelled
 
-- The breather elbow: its hole in the rear face is open.
+- The crank bay's three drain windows a side: photo 06 shows slots with round ends close to the parting face. Ours are square and stand further out.
 - The oil suction and pressure galleries, and the second oil hole in the sump joint seen in photo 06.
 - An outline in dash-dot lines in Fig. 6, below the nose (X -3 to -43, down to Z -151). The catalogue does not say what it is.
 - The third dowel STD-557: only two holes in Fig. 6 fit one.

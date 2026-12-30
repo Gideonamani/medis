@@ -113,17 +113,18 @@ SPLIT_BOLTS_XZ = (
     (-572.1, -21.1), (-572.1, -77.6), (-572.1, -129.2), (-59.2, -91.3), (-107.0, -103.4), (-178.3, -123.7), (-239.2, -123.7),
     (-303.3, -127.5), (-376.8, -131.4), (-436.6, -131.4), (-495.9, -131.9))
 # PC-122-H Fig. 6 lists 25 bolts and no 1/4 in nuts, so each bolt is tapped into the far half. Heads on the left, but for
-# the one behind the oil pump pad, where a head could not be put in (reconstructed).
+# two whose way in is shut there: one behind the oil pump pad, and one that would cross the breather's hole, which photo 03
+# shows a recessed rib for on the right (reconstructed).
 LONG_SPLIT_BOLTS = (12, 13, 15, 16)  # item 6, LW-25-3.38, counted from 1 in SPLIT_BOLTS_XZ
 EYE_SPLIT_BOLTS = (3, 8)  # items 9 and 10, a lifting eye LW-15063 under the head
-PUMP_SPLIT_BOLT = 14
+RIGHT_SPLIT_BOLTS = (12, 14)  # heads on the right
 
 
 def split_bolt(number: int) -> tuple[str, float, int, float]:
     """(part number, length, side of the head, head seat from the parting face) of a parting bolt."""
     part, length, seat = (("LW-25-3.38", 85.73, 66.0) if number in LONG_SPLIT_BOLTS else
                           ("STD-2047", 34.93, 12.0) if number in EYE_SPLIT_BOLTS else ("LW-25-1.25", 31.75, 12.0))
-    return part, length, -1 if number == PUMP_SPLIT_BOLT else 1, seat
+    return part, length, -1 if number in RIGHT_SPLIT_BOLTS else 1, seat
 
 
 MAIN_SHELL_XS = (-49.0, -134.0, X_CENTER_MAIN_CENTER, 0.5 * (X_REAR_MAIN_START + X_REAR_MAIN_END))  # oil holes in Fig. 6
@@ -207,10 +208,17 @@ SIDE_RAIL = ((-126.0, -500.0), 90.0, 97.5, 31.0)  # the bead above the cylinders
 # Raised letters on that bead: (side, text, x of its middle). The casting number is left off, as the photographed case is an earlier one.
 CASE_LETTERING = ((1, "FIRING ORDER 1324", -190.0), (1, "2", X_CYL2), (1, "4", X_CYL4), (-1, "1", X_CYL1), (-1, "3", X_CYL3))
 REAR_ARCH = (108.0, 100.0)  # height of its centre and its radius
-BREATHER_YZ = (36.0, 152.0)  # it leaves the rear face pointing aft
+# The breather elbow AN844-12D (PC-122-H Fig. 5 item 13), from two of those photographs whose rays meet within 1 mm: its
+# hole in the rear face, how far aft of that face it bends, and from the bend to the end of its hose tube.
+BREATHER_YZ = (45.0, 152.0)
+BREATHER_BEND, BREATHER_END = 25.0, (-28.0, 30.7, -6.8)
 # The case's lower face runs past the sump gasket at the right rear, to a lobe with a blind hole of 33 mm.
 SUMP_LOBE_XY = ((-566.0, -60.0), (-566.0, -73.0), (-575.0, -96.0), (-575.0, -114.5), (-498.0, -114.5), (-514.0, -60.0))
 SUMP_LOBE_HOLE_XY = (-551.6, -93.7)
+# The rear chamber's opening down to the sump, by photo of the lower face: it stays inside the sump joint, which is solid all
+# round it, and narrows to the front beside the oil pickup's hole on the left and the lobe on the right.
+SUMP_REAR_OPENING_XY = ((-512.0, -60.0), (-526.0, -55.0), (-537.0, -39.0), (-560.0, -34.0), (-560.0, 41.0), (-540.0, 46.0), (-528.0, 71.0),
+                        (-512.0, 85.0))
 
 # Valve mechanism, one set of sizes for all eight, in the rocker box's frame: `ROCKER_BOX` is that frame's (y, z) in the
 # cylinder's. Its height is the one at which the pushrod has its published length.
