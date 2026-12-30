@@ -409,6 +409,12 @@ class Freshness(unittest.TestCase):
                 self.assertIn(path, paths, model_id)
         self.assertNotIn("scripts/family_library.py", fresh.watched_paths("lycoming-io320-b1a", {}))
 
+    def test_every_baked_model_watches_the_web_export(self):
+        for model_id in ("lycoming-o540-a4e5", "c172p-o320-d2j-installation", "slick-6351-magneto", "lycoming-o320-d2j"):
+            paths = fresh.watched_paths(model_id, {})
+            for path in fresh.WEB_EXPORT:
+                self.assertIn(path, paths, model_id)
+
     def test_markdown_and_drive_manifests_do_not_make_a_model_behind(self):
         with TemporaryDirectory() as tmp:
             run = lambda *a: subprocess.run(["git", "-C", tmp, *a], check=True, capture_output=True, text=True)

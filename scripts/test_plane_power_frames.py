@@ -24,7 +24,7 @@ class FramesTest(unittest.TestCase):
 
             moved = {"CASE_OD": nudge(G.CASE_OD), "LUGS": tuple((nudge(x), nudge(y), d) for x, y, d in G.LUGS),
                      "CLOSING_AXES": tuple((nudge(x), nudge(y)) for x, y in G.CLOSING_AXES),
-                     "cylinder": lambda d, z, h: cylinder(nudge(d), nudge(z), nudge(h))}
+                     "EAR_END": nudge(G.EAR_END), "cylinder": lambda d, z, h: cylinder(nudge(d), nudge(z), nudge(h))}
             with mock.patch.multiple(G, **moved):
                 for front in (True, False):
                     with self.subTest(front=front, nudge_mm=size):
@@ -32,6 +32,7 @@ class FramesTest(unittest.TestCase):
                         self.assertTrue(frame.is_valid)
                         self.assertEqual(len(frame.solids()), 1)
                         self.assertAlmostEqual(frame.volume, volume[front], delta=30)
+                        self.assertGreater(min(face.area for face in frame.faces()), 0.1)
 
     def test_no_face_is_a_sliver(self):
         """Two sides that almost meet leave a hair-thin face, and whether the solid is then valid depends on the machine."""

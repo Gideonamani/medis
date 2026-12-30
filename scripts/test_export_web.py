@@ -57,6 +57,28 @@ class BudgetRules(unittest.TestCase):
         self.assertGreater(budget["decoded_mib_max"], budget["transfer_mib_max"])
 
 
+class HeaviestParts(unittest.TestCase):
+    def test_parts_of_one_kind_are_counted_together(self):
+        doc = {"accessors": [{"count": 900}, {"count": 300}],
+               "meshes": [{"primitives": [{"attributes": {"POSITION": 0}, "indices": k}]} for k in (0, 1)],
+               "nodes": [{"name": "spring_cyl1", "mesh": 0}, {"name": "spring_cyl2", "mesh": 0}, {"name": "case", "mesh": 1},
+                         {"name": "group"}]}
+        self.assertEqual(export_web.heaviest(doc), [["spring_cyl#", 0.857], ["case", 0.143]])
+
+
+class PositionBits(unittest.TestCase):
+    @staticmethod
+    def doc(low, high):
+        return {"accessors": [{"min": [low, 0, 0], "max": [high, 0.1, 0.1]}], "meshes": [{"primitives": [{"attributes": {"POSITION": 0}}]}]}
+
+    def test_a_whole_engine_keeps_the_optimizers_own_precision(self):
+        self.assertEqual(export_web.position_bits(self.doc(-0.8, 0.3)), 16)
+
+    def test_small_meshes_far_from_the_origin_keep_more_bits(self):
+        """Regression: with its repeats stored once, the oil sump's rounding was over the limit by 4 percent of it."""
+        self.assertEqual(export_web.position_bits(self.doc(-0.6, -0.235)), 17)
+
+
 class OptimizeCommand(unittest.TestCase):
     def test_a_relative_output_directory_reaches_the_optimizer_as_absolute_paths(self):
         """Regression: the optimizer runs from tools/web-export, so relative paths used to be written to the wrong place."""
@@ -78,7 +100,7 @@ class OptimizeCommand(unittest.TestCase):
             os.chdir(tmp)
             try:
                 with mock.patch.object(export_web, "require_tool"), mock.patch.object(export_web.subprocess, "run", fake_run):
-                    export_web.optimize(Path("in.glb"), Path("relative/out"), "model", BUDGET)
+                    export_web.optimize(Path("in.glb"), Path("relative/out"), "model", BUDGET, shared=True)
             finally:
                 os.chdir(here)
         paths = [a for a in seen["command"][2:] if not a.startswith("--")]

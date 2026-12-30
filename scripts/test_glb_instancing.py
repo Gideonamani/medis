@@ -200,6 +200,38 @@ class TestInstancing(unittest.TestCase):
         _, stats = gi.instance_repeats(g.bytes())
         self.assertEqual(stats["copies"], 0)
 
+    def test_what_cannot_be_shared_is_left_exactly_as_it_was(self):
+        """A parent, a morphing part, a STEP clip and a texture: none is moved to another mesh, and all their data survives."""
+        pos, nrm, idx = _box()
+        glb = _Glb()
+        for k, name in enumerate(("first", "copy", "parent", "morph", "stepped")):
+            glb.part(name, pos + [0.1 * k, 0, 0], nrm, idx)
+        glb.part("child", pos + [0.7, 0, 0], nrm, idx)
+        nodes = glb.doc["nodes"]
+        nodes[2]["children"] = [5]
+        glb.doc["scenes"][0]["nodes"].remove(5)
+        glb.doc["meshes"][3]["primitives"][0]["targets"] = [{"POSITION": glb.acc(pos * 0.1, "VEC3", bounds=True)}]
+        t, v = glb.acc(np.array([0.0, 1.0]), "SCALAR", bounds=True), glb.acc(np.array([[0, 0, 0], [0, 0, 0.1]]), "VEC3")
+        glb.doc["animations"].append({"name": "step", "samplers": [{"input": t, "output": v, "interpolation": "STEP"}],
+                                      "channels": [{"sampler": 0, "target": {"node": 4, "path": "translation"}}]})
+        glb.acc(np.arange(6, dtype=float), "SCALAR")
+        glb.doc["images"] = [{"mimeType": "image/png", "bufferView": len(glb.doc["bufferViews"]) - 1}]
+        glb.doc["accessors"].pop()
+        before = glb.bytes()
+        after, stats = gi.instance_repeats(before)
+        self.assertEqual(stats["copies"], 2)  # the copy and the child
+        self.assertEqual(gi.check_instancing(before, after), {"same": 4, "moved": 2})
+        (bdoc, bbin), (adoc, abin) = gi.parse(before), gi.parse(after)
+
+        def image(doc, binary):
+            view = doc["bufferViews"][doc["images"][0]["bufferView"]]
+            return binary[view["byteOffset"]: view["byteOffset"] + view["byteLength"]]
+
+        self.assertEqual(image(bdoc, bbin), image(adoc, abin))
+        lost = json.loads(json.dumps(adoc))
+        lost["meshes"][3]["primitives"][0].pop("targets")
+        self.assertFalse(gi._unchanged(bdoc, bbin, lost, abin, 3))
+
     def test_quaternions_round_trip_at_half_turns(self):
         for r in gi._AXIS_ROTATIONS + [_rot((1, 2, 3), 180), _rot((1, 0, 0), 179.9)]:
             q = gi.quat_from_matrix(r)
