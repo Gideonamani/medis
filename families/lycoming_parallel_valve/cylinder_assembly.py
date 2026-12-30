@@ -24,6 +24,7 @@ from core.materials import Palette
 from core.part_motion import SIDES, with_motion
 from core.primitives import hex_head, label_shape
 from families.lycoming_parallel_valve import reference_interfaces as I
+from families.lycoming_parallel_valve.cylinder_base import WIDE_BASE
 from families.lycoming_parallel_valve.reference_spec import R as S
 from families.lycoming_parallel_valve.cranktrain.piston_rod import build_piston_unit
 
@@ -155,7 +156,7 @@ def cover_screw_seat(index):
 
 
 @memo
-def _barrel(head_lift=0.0):
+def _barrel(head_lift=0.0, base=WIDE_BASE):
     """The barrel up to a head `head_lift` further out. The taller barrel is another drawing, with more fins and a shorter skirt."""
     top, skirt = CHAMBER_START + head_lift, S.tall_barrel_pilot_length if head_lift else S.cylinder_pilot_length
     if head_lift:
@@ -164,21 +165,15 @@ def _barrel(head_lift=0.0):
     else:  # stacked under the head
         count = int(S.barrel_fin_count)
         fins = [S.head_joint_station - S.barrel_fin_pitch * (count - n) for n in range(count)]
-    flange_end = S.cylinder_flange_thickness
-    w, h = S.cylinder_flange_half_width, S.cylinder_flange_half_height
-    corner_x, corner_y = S.cylinder_flange_corner_x, S.cylinder_flange_corner_y
-    outline = bd.Polygon(
-        (-w, -corner_y), (-corner_x, -h), (corner_x, -h), (w, -corner_y),
-        (w, corner_y), (corner_x, h), (-corner_x, h), (-w, corner_y),
-        align=None,
-    )
+    flange_end = base.thickness
+    outline = bd.Polygon(*base.outline(), align=None)
     flange = bd.extrude(bd.fillet(outline.vertices(), radius=4), amount=flange_end)
     barrel = flange.fuse(_cylinder(PILOT_RADIUS, -skirt, top))
     for index, z in enumerate(fins):
         radius = S.barrel_fin_radius - (1 if index == 0 else 0)
         barrel = barrel.fuse(_cylinder(radius, z, z + S.barrel_fin_thickness))
     barrel = barrel - _cylinder(BORE_RADIUS, -skirt - 1, top + 1)
-    for x, y, diameter in I.WIDE_DECK_STUD_PATTERN:
+    for x, y, diameter in base.studs or I.WIDE_DECK_STUD_PATTERN:
         barrel = barrel - _cylinder(diameter / 2 + S.cylinder_fit_clearance, -1, flange_end + 1, x, y)
     # Installed seal visualization uses a stretched radial location and nominal cross-section.
     return barrel - _torus(PILOT_RADIUS, S.cylinder_base_seal_section / 2, 0, 0, -2.4)
@@ -860,11 +855,11 @@ def _named_solid(shape, name, color):
 
 
 def build_cylinder_assembly(cyl_number=None, *, cover=True, piston=True, crank_deg=0.0,
-                            hardware=True, rocker_layout=BASELINE_ROCKER_BOX, head_lift=0.0, port=BASELINE_INTAKE):
+                            hardware=True, rocker_layout=BASELINE_ROCKER_BOX, head_lift=0.0, port=BASELINE_INTAKE, base=WIDE_BASE):
     """Return a local cylinder or place it at a numbered station in engine coordinates.
 
     `head_lift` is the engine's `CylinderStation.head_lift`. The piston here is the O-320s', so an engine with another
-    stroke leaves it out and takes its own from `piston_rod.build_piston_rod_at_cylinder`."""
+    stroke leaves it out and takes its own from `piston_rod.build_piston_rod_at_cylinder`. `base` is its flange (`cylinder_base`)."""
     if head_lift and hardware and piston:
         raise ValueError("a cylinder of another height needs its engine's own piston: pass piston=False")
 
@@ -872,7 +867,7 @@ def build_cylinder_assembly(cyl_number=None, *, cover=True, piston=True, crank_d
         return [moved_leaf(part, bd.Pos(0, 0, head_lift)) for part in parts] if head_lift else list(parts)
 
     children = [
-        _named_solid(_barrel(head_lift), "nitrided_barrel", Palette.NITRIDED_BARREL),
+        _named_solid(_barrel(head_lift, base), "nitrided_barrel", Palette.NITRIDED_BARREL),
         *on_head([_named_solid(_head(rocker_layout, head_lift, port), "cast_head_LW-12416", Palette.CAST_ALUMINUM)]),
     ]
     if hardware:

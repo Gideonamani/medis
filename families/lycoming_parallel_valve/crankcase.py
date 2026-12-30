@@ -36,9 +36,9 @@ from core.part_roles import with_role
 from core.shape_ops import single_solid
 from core.shared_parts import Datums, shared
 from families.lycoming_parallel_valve import alternator_mount, mount_flange
+from families.lycoming_parallel_valve.cylinder_base import WIDE_BASE, CylinderBase
 from families.lycoming_parallel_valve.datums import REAR_JOINT_DOWELS_YZ
 from families.lycoming_parallel_valve.pushrod_line import SHROUD, shroud_line
-from families.lycoming_parallel_valve.reference_spec import R as CYLINDER
 
 
 @dataclass(frozen=True)
@@ -199,6 +199,20 @@ def _make_spline_half_face_yz(
     if face.normal_at().Z < 0:
         face = -face
     return C.yz_plane(x) * face
+
+
+def _base(I) -> CylinderBase:
+    """How the engine's cylinders sit on the case: on the wide flange unless it says otherwise."""
+    return getattr(I, "CYLINDER_BASE", WIDE_BASE)
+
+
+def _cylinder_pad_face_xz(I, cx: float, radial_pad: float) -> bd.Face:
+    """The raised pad a cylinder stands on. A standard-flange case's follows the flange and its hold-down plates."""
+    base = _base(I)
+    if base.plate is None:
+        return _make_wide_deck_pad_face_xz(cx, radial_pad=radial_pad)
+    face = bd.make_face(bd.Polyline(*((cx + x, z) for x, z in base.outline(radial_pad, 0.4 * radial_pad)), close=True).edges())
+    return bd.fillet(list(face.vertices()), radius=5.0)
 
 
 def _make_wide_deck_pad_face_xz(cx: float, radial_pad: float = 0.0) -> bd.Face:
@@ -834,8 +848,7 @@ def _build_decks_tappets_and_side_bosses(v: Variant, side: int, *, legacy_filler
     # --- 1. OEM Wide-Deck Scalloped Cylinder Pads (u = 91 -> 108.0 exact!) ---
     for st in cyls:
         cx = st.x
-        f_in = _make_wide_deck_pad_face_xz(cx, radial_pad=3.2)
-        f_out = _make_wide_deck_pad_face_xz(cx, radial_pad=0.0)
+        f_in, f_out = (_cylinder_pad_face_xz(I, cx, grow) for grow in (3.2, 0.0))
         pl_in = bd.Plane(origin=(0.0, side * 91.0, 0.0), x_dir=(1.0, 0.0, 0.0), z_dir=(0.0, -1.0, 0.0))
         pl_out = bd.Plane(origin=(0.0, side * deck_u, 0.0), x_dir=(1.0, 0.0, 0.0), z_dir=(0.0, -1.0, 0.0))
         pieces.append(bd.loft([pl_in * f_in, pl_out * f_out], ruled=True))
@@ -861,16 +874,19 @@ def _build_decks_tappets_and_side_bosses(v: Variant, side: int, *, legacy_filler
     # --- 3. Inter-Cylinder Horizontal Tie-Bars Framing Recessed Central Cast Pocket (ap_right/ap_left!) ---
     for ahead, behind in zip(cyls, cyls[1:]):
         x_mid = 0.5 * (ahead.x + behind.x)
-        pieces.append(_extrude_xz_u(
-            side,
-            [(x_mid - 26.0, +58.0), (x_mid + 26.0, +58.0), (x_mid + 26.0, +76.0), (x_mid - 26.0, +76.0)],
-            92.0, 104.0, corner_r=4.0,
-        ))
-        pieces.append(_extrude_xz_u(
-            side,
-            [(x_mid - 26.0, -76.0), (x_mid + 26.0, -76.0), (x_mid + 26.0, -58.0), (x_mid - 26.0, -58.0)],
-            92.0, 104.0, corner_r=4.0,
-        ))
+        if _base(I).plate:  # one plain web, as on the bare standard-flange case (o540-a-narrow-deck-photos p. 1)
+            pieces.append(_extrude_xz_u(side, [(x_mid - 26.0, -76.0), (x_mid + 26.0, -76.0), (x_mid + 26.0, 76.0), (x_mid - 26.0, 76.0)], 80.0, 103.0, corner_r=4.0))
+        else:
+            pieces.append(_extrude_xz_u(
+                side,
+                [(x_mid - 26.0, +58.0), (x_mid + 26.0, +58.0), (x_mid + 26.0, +76.0), (x_mid - 26.0, +76.0)],
+                92.0, 104.0, corner_r=4.0,
+            ))
+            pieces.append(_extrude_xz_u(
+                side,
+                [(x_mid - 26.0, -76.0), (x_mid + 26.0, -76.0), (x_mid + 26.0, -58.0), (x_mid - 26.0, -58.0)],
+                92.0, 104.0, corner_r=4.0,
+            ))
         pieces.append(_cone_y(x_mid, +78.0, side * 90.0, side * 106.0, 22.0, 18.0))
 
     # --- 4. Standalone Exposed Thru-Stud Bosses & Asymmetric Side Features ---
@@ -1363,17 +1379,14 @@ def _build_precision_bores(
         for sx, sz in ((+25.5, +63.0), (-25.5, +63.0), (+25.5, -63.0), (-25.5, -63.0)):
             spigot_tools.append(_cyl_y(cx + sx, sz, side * 54.0, side * (deck_u - 25.0), 18.0))
         # Spot face: the cylinder's base flange and the nuts on it stand clear of whatever rises past the deck (#535)
-        w, h = CYLINDER.cylinder_flange_half_width + _BASE_CLEARANCE, CYLINDER.cylinder_flange_half_height + _BASE_CLEARANCE
-        kx, kz = CYLINDER.cylinder_flange_corner_x + 0.5 * _BASE_CLEARANCE, CYLINDER.cylinder_flange_corner_y + 0.5 * _BASE_CLEARANCE
         spigot_tools.append(_extrude_xz_u(
-            side,
-            [(cx + x, z) for x, z in ((-w, -kz), (-kx, -h), (kx, -h), (w, -kz), (w, kz), (kx, h), (-kx, h), (-w, kz))],
+            side, [(cx + x, z) for x, z in _base(I).outline(_BASE_CLEARANCE, 0.5 * _BASE_CLEARANCE)],
             deck_u, deck_u + _BASE_NUT_ROOM, corner_r=4.0,
         ))
         primary.append(C.fuse_all(spigot_tools))
 
         # 8 wide-deck stud holes: all 24 non-thru studs are SOLID BLIND-TAPPED (14.5 mm deep, u=93.5..108 -> ZERO interior breach!)
-        for dx, dz, dia in I.WIDE_DECK_STUD_PATTERN:
+        for dx, dz, dia in _base(I).studs or I.WIDE_DECK_STUD_PATTERN:
             sx_w = cx + dx
             is_thru = any(abs(sx_w - bx) < 3.0 and abs(abs(dz) - I.THRU_STUD_Z) < 3.0 for bx in I.THRU_STUD_BULKHEAD_XS)
             if not is_thru:
@@ -2038,7 +2051,7 @@ def build_crankcase_hardware(v: Variant) -> list[bd.Solid]:
         for cyl_no, st in I.CYLINDERS.items():
             side = st.bank_sign
             side_tag = "Left" if side > 0 else "Right"
-            for si, (dx, dz, dia) in enumerate(I.WIDE_DECK_STUD_PATTERN):
+            for si, (dx, dz, dia) in enumerate(_base(I).studs or I.WIDE_DECK_STUD_PATTERN):
                 sx_w = st.x + dx
                 is_thru = any(
                     abs(sx_w - bx) < 3.0 and abs(abs(dz) - I.THRU_STUD_Z) < 3.0
@@ -2219,7 +2232,7 @@ def build_crankcase_hardware(v: Variant) -> list[bd.Solid]:
 # read another one fails until it is added here, and two engines share a half only when all of these agree.
 HALF_DATUMS = (
     "ACCESSORY_CASE_BOLT_YZ", "ALT_AFT_PAD_X_RANGE", "ALT_AFT_PAD_Z", "ALT_FWD_PAD_X_RANGE", "ALT_FWD_PAD_Z",
-    "ALT_LINK_BOSS", "ALT_PADS", "ALT_PAD_BOLT_XS", "ALT_PAD_BOLT_Y", "ALT_PAD_Y_OUTER", "CENTER_MAINS", "CLOSED_BELLY_BOLT_XZS", "CYLINDERS",
+    "ALT_LINK_BOSS", "ALT_PADS", "ALT_PAD_BOLT_XS", "ALT_PAD_BOLT_Y", "ALT_PAD_Y_OUTER", "CENTER_MAINS", "CLOSED_BELLY_BOLT_XZS", "CYLINDERS", "CYLINDER_BASE",
     "DYNAFOCAL_BARREL_AFT", "DYNAFOCAL_BARREL_FWD", "DYNAFOCAL_BORE_LAND",
     "DYNAFOCAL_COUNTERBORE", "FILLER", "FRONT_MAIN_CLAMP_BOLT_XZS", "IDLER_GEAR_CENTERS_YZ",
     "NOSE_SLOPE_BOLT_XZS", "OIL_FILLER_AXIS", "OIL_FILLER_BOSS_PROFILE", "OIL_FILLER_BOSS_XYZ", "OIL_RELIEF_X",
