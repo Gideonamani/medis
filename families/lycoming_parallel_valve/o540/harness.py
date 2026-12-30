@@ -1,5 +1,7 @@
-"""Lycoming O-540-A4E5: twelve spark plugs and the two ignition harnesses that feed them, with their clips, plates and ties (PC-515-A4E5
-Fig. 21 and bag 01P19762-4-17). The leads run where `harness_routes.py` puts them. See dossier 15."""
+"""The carbureted O-540s: the two ignition harnesses, with their clips, plates and ties (PC-515-A4E5 Fig. 21 and bag 01P19762-4-17). The leads
+run where `harness_routes.py` puts them. See dossier 15 of the O-540-A4E5.
+
+An engine gives its harnesses' part numbers as (right, left) and the parts of the cap at the magneto's end."""
 
 from __future__ import annotations
 
@@ -7,19 +9,14 @@ import copy
 from collections.abc import Iterable, Sequence
 
 import build123d as bd
-from cad import model
 from cad.build123d import memo
 
-from accessories.champion_rem38e import geometry as REM38E
-from accessories.slick_m2961 import geometry as CAP
 from core import castings as C, materials as M
 from core.part_roles import with_role
 from core.shape_ops import label_shape, single_solid
-from engines.lycoming_o540_a4e5 import harness_routes as HR, interfaces as I
-from engines.lycoming_o540_a4e5.subassemblies import accessory_housing, magnetos, oil_sump
 from families.lycoming_parallel_valve import cylinder_assembly as CA, hardware as H, intake_pipes, placement
+from families.lycoming_parallel_valve.o540 import accessory_housing, harness_routes as HR, magnetos, oil_sump, stations as I
 
-HARNESS = {-1: "67U20638", 1: "67U20639"}         # Slick M-2962 on the right magneto, M-2961 on the left
 CORNER_NAMES = {-1: "Right", 1: "Left"}
 LEAD_COLOR = {-1: "#9a3b34", 1: "#4c535b"}         # the two harnesses are told apart here; the maker sells the lead in both colours
 CUSHION, STRAP, SCREW = "rubber_seal", "plated_bolt_steel", "fastener_cadmium"
@@ -47,22 +44,22 @@ def wire(lead: HR.Lead) -> bd.Wire:
 # --- the leads and their ends ----------------------------------------------------------------------------------------
 
 @memo
-def lead_solids() -> list[bd.Shape]:
+def lead_solids(numbers: tuple[str, str]) -> list[bd.Shape]:
     out = []
     for lead in HR.leads():
         path = wire(lead)
-        tag = f"{HARNESS[lead.magneto]}_Lead_{'T' if lead.upper else 'B'}{lead.cylinder}"      # the maker stamps T1 or B1 on the nut
+        tag = f"{numbers[lead.magneto > 0]}_Lead_{'T' if lead.upper else 'B'}{lead.cylinder}"      # the maker stamps T1 or B1 on the nut
         cable = bd.Solid.sweep(bd.Wire.make_circle(R, bd.Plane(path @ 0, z_dir=path % 0)), path)
         out.append(label_shape(cable, tag, LEAD_COLOR[lead.magneto]))
         out.append(placement.lead_end(path @ 1 - (path % 1) * -1.0, -(path % 1), HR.LEAD_OD, f"{tag}_plug_nut"))
     return out
 
 
-def caps() -> list[bd.Shape]:
+def caps(numbers: tuple[str, str], cap: list[bd.Shape]) -> list[bd.Shape]:
     out = []
-    for side, number in HARNESS.items():
+    for side, number in zip((-1, 1), numbers):
         pose = magnetos.magneto_plane(side).location
-        for p in CAP.cap_parts(HR.LEAD_OD):
+        for p in cap:
             out.append(label_shape(copy.copy(p).moved(pose), f"{number}_{p.label}", p.color))
     return out
 
@@ -284,24 +281,9 @@ def _ties(leads: list[HR.Lead]) -> list[bd.Shape]:
 
 # --- the lot ---------------------------------------------------------------------------------------------------------
 
-@memo
-def harness_parts() -> list[bd.Shape]:
+def harness_parts(numbers: tuple[str, str], cap: list[bd.Shape]) -> list[bd.Shape]:
     leads = HR.leads()
-    out = with_role([*caps(), *lead_solids()], "harness")
+    out = with_role([*caps(numbers, cap), *lead_solids(numbers)], "harness")
     for side in (-1, 1):
         out += [*_plate(leads, side), *_cover_clips(leads, side), *_pipe_clips(leads, side), *_rear_clips(leads, side)]
     return [*out, *_crossover_clip(leads), *_ties(leads)]
-
-
-@memo
-def spark_plug_parts() -> list[bd.Shape]:
-    return placement.spark_plugs(I.CYLINDERS, REM38E.installed_parts())
-
-
-@model
-def ignition() -> bd.Compound:
-    return bd.Compound(label="O-540-A4E5 spark plugs and ignition harnesses", children=[*spark_plug_parts(), *harness_parts()])
-
-
-if __name__ == "__main__":
-    ignition()

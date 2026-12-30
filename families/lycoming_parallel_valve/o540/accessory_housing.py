@@ -1,8 +1,8 @@
-"""Lycoming O-540-A4E5 accessory housing `21C21539-02` with its gasket, studs, plugs, breather shield and elbow (PC-515-A4E5
+"""The carbureted O-540s' accessory housing with its gasket, studs, plugs, breather shield and elbow (PC-515-A4E5
 Fig. 15), the twelve bolts that hold it to the crankcase (Fig. 16) and the covers on its three pads (Fig. 17).
 
 The casting is the wide-deck engines' (`wide_deck/rear_housing.py`) with this one's stations (`housing_stations_six`) and a
-foot that follows the six's own sump. See dossier 06.
+foot that follows the six's own sump. See dossier 06 of the O-540-A4E5.
 """
 
 from __future__ import annotations
@@ -11,7 +11,6 @@ import copy
 from math import atan2, degrees
 
 import build123d as bd
-from cad import model
 from cad.build123d import memo
 
 from core import castings as C
@@ -19,10 +18,9 @@ from core.cast_part import CastPart, inset, turned
 from core.materials import Palette
 from core.part_roles import with_role
 from core.shape_ops import single_solid, styled
-from engines.lycoming_o540_a4e5 import harness_routes as HR, interfaces as I
-from engines.lycoming_o540_a4e5.subassemblies import oil_sump
 from families.lycoming_parallel_valve import hardware as HW
 from families.lycoming_parallel_valve.accessory_housing import PUMP_MOUNT_YZ
+from families.lycoming_parallel_valve.o540 import harness_routes as HR, oil_sump, stations as I
 from families.lycoming_parallel_valve.wide_deck import housing_stations_six as H, rear_housing, rear_joint
 
 FACE_X = I.X_CRANKCASE_REAR - I.REAR_CASTING_GASKET
@@ -56,10 +54,10 @@ def plugs() -> list[tuple[str, tuple[float, float, float], tuple[float, float, f
 
 
 @memo
-def build_casting() -> bd.Solid:
+def build_casting(number: str) -> bd.Solid:
     fit = rear_housing.Fit(FACE_X, I.SUMP_FLANGE_Z, I.ACCESSORY_SUMP_BOLT_XY, I.SUMP_PICKUP_XY, PUMP_DEPTH, I.REAR_CASTING_BOLT_CLEARANCE, MAGNETOS_YZ, sump_hole=14.6)
     foot = rear_housing.sump_foot(oil_sump.gasket(), FACE_X, I.SUMP_FLANGE_Z)
-    body = rear_housing.build(fit, foot, "21C21539-02", H)
+    body = rear_housing.build(fit, foot, number, H)
     holes = []
     for _, at, way, size, _, deep in studs():
         p, n = K.point(at), bd.Vector(*way)
@@ -79,7 +77,7 @@ def build_casting() -> bd.Solid:
         ears = turned(((reach, -wide / 2), (reach, wide / 2), (-reach, wide / 2), (-reach, -wide / 2)), yz, turn)
         gasket = turned(inset(H.MAGNETO_GASKET, -0.7), yz, turn)
         holes += [K.bar(yz, d, d + 30.0, ring), *(K.block(outline, d, d + 30.0, edge=0.0) for outline in (ears, gasket))]
-    return styled(single_solid(body.cut(*holes, _shield()), "21C21539-02"), "21C21539-02_Accessory_Housing", Palette.ALODINE_TAN)
+    return styled(single_solid(body.cut(*holes, _shield()), number), f"{number}_Accessory_Housing", Palette.ALODINE_TAN)
 
 
 def _shield() -> bd.Solid:
@@ -198,18 +196,8 @@ def _nut(name: str, size: str, at, depth: float, n: int) -> bd.Shape:
     return styled(HW.place(nut, K.point((*at, depth)), AFT), f"{name}_{n}", HW.CAD_STEEL)
 
 
-@memo
-def housing_parts() -> list[bd.Shape]:
-    """The housing with everything fixed to it, its gasket and its bolts."""
+def housing_parts(number: str) -> list[bd.Shape]:
+    """Housing `number` with everything fixed to it, its gasket and its bolts."""
     gasket = styled(rear_joint.make_gasket(FACE_X, I.X_CRANKCASE_REAR, I.REAR_CASTING_BOLT_CLEARANCE), "73818_Accessory_Housing_Gasket", HW.GASKET_TAN)
-    fixed: list[bd.Shape] = [build_casting(), _shield(), _elbow(), *_studs_and_plugs(), *case_bolts(), *covers()]
+    fixed: list[bd.Shape] = [build_casting(number), _shield(), _elbow(), *_studs_and_plugs(), *case_bolts(), *covers()]
     return [*with_role(fixed, "accessory_housing"), with_role(gasket, "accessory_gasket")]
-
-
-@model
-def accessory_housing() -> bd.Compound:
-    return bd.Compound(label="O-540-A4E5 accessory housing 21C21539-02", children=housing_parts())
-
-
-if __name__ == "__main__":
-    accessory_housing()

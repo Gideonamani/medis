@@ -1,4 +1,4 @@
-"""Lycoming O-540-A4E5 oil sump `LW-13901` with gasket `06B21326` (PC-515-A4E5 Fig. 14).
+"""The carbureted O-540s' oil sump `LW-13901` with gasket `06B21326` (PC-515-A4E5 Fig. 14).
 
 One casting that holds the oil, carries the carburetor under it, leads the mixture from there through six runners inside
 the oil to the intake pipes, and holds the two lower engine mounts. A deep tank stands under the four rear cylinders, and
@@ -7,7 +7,7 @@ a shallower pan narrows behind it to the accessory housing, with the suction scr
 Which features, how many, and their order along the flange are Fig. 14's. Sizes come from a photograph of a loose
 `LW-13901` (`lyc-540-photos-2026-12-26`, 15), measured by solving for the camera from the carburetor's published bolt
 square and the rear bolt row, and from the same figure's parallel projection: `reconstructed`, good to about 5 mm across
-and 10 mm along. Walls, radii and the shape of the runners inside are `illustrative`. See dossier 05.
+and 10 mm along. Walls, radii and the shape of the runners inside are `illustrative`. See dossier 05 of the O-540-A4E5.
 """
 
 from __future__ import annotations
@@ -16,18 +16,17 @@ import copy
 import math
 
 import build123d as bd
-from cad import model
 from cad.build123d import memo
 
 from core import castings as C
 from core.materials import Palette
 from core.part_roles import with_role
 from core.shape_ops import single_solid, styled
-from engines.lycoming_o540_a4e5 import harness_routes as HR, interfaces as I
-from engines.lycoming_o540_a4e5.spec import S
 from families.lycoming_parallel_valve import hardware as H
 from families.lycoming_parallel_valve import mount_bracket
+from families.lycoming_parallel_valve.o540 import harness_routes as HR, stations as I
 from families.lycoming_parallel_valve.six_case import SUMP_RIM_T
+from families.lycoming_parallel_valve.wide_deck.spec import S
 
 GASKET_T = I.REAR_CASTING_GASKET
 TOP = I.SUMP_FLANGE_Z - GASKET_T
@@ -387,12 +386,3 @@ def sump_parts() -> list[bd.Shape]:
         if "_Sump_" in p.label and "Under" not in p.label and p.label.startswith(("STD-8_", "STD-160_", "STD-1411_")):
             with_role(p, "crankcase_half", "left" if p.bounding_box().center().Y > 0 else "right")
     return [*(with_role(p, "sump") for p in inside), gasket()]
-
-
-@model
-def build_oil_sump() -> bd.Compound:
-    return bd.Compound(label="O-540-A4E5 LW-13901 oil sump", children=[*sump_parts(), *mount_parts()])
-
-
-if __name__ == "__main__":
-    build_oil_sump()

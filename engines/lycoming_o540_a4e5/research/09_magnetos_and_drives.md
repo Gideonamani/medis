@@ -1,6 +1,6 @@
 # O-540-A4E5 magnetos and their drives
 
-Step 5 of the build order, fifth part ([#593](https://github.com/Gideonamani/medis/issues/593)), 2026-12-26. Code: `subassemblies/magnetos.py`; the drive in `families/lycoming_parallel_valve/wide_deck/six_magneto_drive.py`, the case's bosses in `six_case.py`, the magneto in `accessories/slick_6300`.
+Step 5 of the build order, fifth part ([#593](https://github.com/Gideonamani/medis/issues/593)), 2026-12-26. Code: `families/lycoming_parallel_valve/o540/magnetos.py`; the drive in `families/lycoming_parallel_valve/wide_deck/six_magneto_drive.py`, the case's bosses in `six_case.py`, the magneto in `accessories/slick_6300`.
 
 ## Parts
 

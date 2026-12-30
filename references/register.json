@@ -4632,6 +4632,105 @@
       "cited_by": [
         "accessories/prestolite_alx8521/research/01_alx8521ls.md"
       ]
+    },
+    {
+      "id": "hartzell-b4-photos",
+      "doc_no": "B-4 photos",
+      "title": "Hartzell B-4 propeller governor off a Lycoming O-540-A1D5, five photographs",
+      "publisher": "An aircraft salvage yard",
+      "kind": "photo-set",
+      "edition": "April 2024 on the part's tag",
+      "applicability": "M/N B-4, tagged as removed from a Lycoming O-540-A1D5",
+      "purpose": "The governor's whole outside: its flange, pump plates, cover, control lever and stop.",
+      "supports": [
+        "lycoming_o540_a1d5"
+      ],
+      "source": {
+        "landing_url": null,
+        "retrieved": "2026-12-29",
+        "provenance": "The owner saved the five pictures to Drive; the seller's page address was not recorded. Third-party photographs, kept for private reference only."
+      },
+      "file": {
+        "name": "Hartzell_B-4_governor_photos.zip",
+        "bytes": 1023848,
+        "pages": 5,
+        "sha256": "18e31991e29220684e5ed23a3a2eb65c34060509bc1a28d7ce8e9494e6d1f183"
+      },
+      "drive": {
+        "id": "1lXnDbr-IO1rclv6Xx6O1Q8iZUfLY6jrg",
+        "path": "MEDIS/Reference/Accessory makers/Hartzell_B-4_governor_photos.zip"
+      },
+      "integrity_check": "2026-12-30: the owner's five files, unchanged, in one archive; hash computed from the file uploaded and Drive reports the same byte count.",
+      "cited_by": [
+        "accessories/hartzell_b4/research/01_b4.md",
+        "accessories/hartzell_b4/spec.py"
+      ]
+    },
+    {
+      "id": "delco-remy-1101915-photo",
+      "doc_no": "1101915 photo",
+      "title": "Overhauled Delco-Remy 1101915 generator, one photograph inside an earlier study of it",
+      "publisher": "A parts seller; the study is the owner's",
+      "kind": "photo-set",
+      "edition": "Not dated",
+      "applicability": "Delco-Remy 1101915, by the overhauler's label",
+      "purpose": "The generator's proportions: frame, end plates, cover band, terminals, blast tube, pulley.",
+      "supports": [
+        "lycoming_o540_a1d5"
+      ],
+      "source": {
+        "landing_url": null,
+        "retrieved": "2026-12-30",
+        "provenance": "In the owner's Drive since 28 November 2026 as the archive of the first 1101915 study; the seller's page address was not recorded. This is that archive's reference_comparison.jpg. Third-party photograph, kept for private reference only."
+      },
+      "file": {
+        "name": "Delco-Remy_1101915_study_comparison.jpg",
+        "bytes": 60929,
+        "pages": 1,
+        "sha256": "384fdbcb6dca12f5c8cef24a33a80dcdad5a482f5a522fe614e9b2bba43aa00f"
+      },
+      "drive": {
+        "id": "1VEvXbUy70WZ9laexNUzOJPMAyuTUnpPB",
+        "path": "MEDIS/Reference/Accessory makers/Delco-Remy_1101915_study_comparison.jpg"
+      },
+      "integrity_check": "2026-12-30: hash computed from the owner's copy in Drive.",
+      "cited_by": [
+        "accessories/delco_remy_1101915/research/01_1101915.md",
+        "accessories/delco_remy_1101915/spec.py"
+      ]
+    },
+    {
+      "id": "piper-sl-317",
+      "doc_no": "SL 317",
+      "title": "50 Ampere Generator Installation",
+      "publisher": "Piper Aircraft Corporation",
+      "kind": "service-letter",
+      "edition": "6 April 1959",
+      "applicability": "PA-24-180 and PA-24-250, serials 24-1, 24-103 and up",
+      "purpose": "That generator 1101915 is approved on the Comanche 250.",
+      "supports": [
+        "lycoming_o540_a1d5"
+      ],
+      "source": {
+        "landing_url": null,
+        "retrieved": "2026-12-30",
+        "provenance": "The owner's copy, saved to Drive on 29 December 2026; its web address was not recorded. The page itself names the letter."
+      },
+      "file": {
+        "name": "Piper_SL317_50A_Generator.pdf",
+        "bytes": 182318,
+        "pages": 1,
+        "sha256": "762056b81e65d85f953cb8312dc0fac5d4801ddf84f587093157d2524407777f"
+      },
+      "drive": {
+        "id": "1asX906F9ZZ7krLGDfCz-7tX1c6kbTywM",
+        "path": "MEDIS/Reference/Airframe/Piper PA-24/Piper_SL317_50A_Generator.pdf"
+      },
+      "integrity_check": "2026-12-30: hash computed from the owner's copy in Drive.",
+      "cited_by": [
+        "accessories/delco_remy_1101915/research/01_1101915.md",
+        "accessories/delco_remy_1101915/spec.py"
+      ]
     }
   ]
 }

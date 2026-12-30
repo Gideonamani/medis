@@ -34,8 +34,9 @@ import numpy as np  # noqa: E402
 from core import castings as C  # noqa: E402
 from core.leaves import placed_leaves  # noqa: E402
 from core.shared_parts import sharing  # noqa: E402
-from engines.lycoming_o540_a4e5 import harness_routes as HR, interfaces as I  # noqa: E402
-from engines.lycoming_o540_a4e5.subassemblies import ignition, induction, magnetos  # noqa: E402
+from engines.lycoming_o540_a4e5 import interfaces as I  # noqa: E402
+from engines.lycoming_o540_a4e5.subassemblies import accessories  # noqa: E402
+from families.lycoming_parallel_valve.o540 import harness, harness_routes as HR, intake, magnetos  # noqa: E402
 from accessories.slick_6300 import geometry as slick  # noqa: E402
 from families.lycoming_parallel_valve import cylinder_assembly as CA, placement  # noqa: E402
 from scripts.check_o540_a4e5_case import arrays, as_arrays, mesh  # noqa: E402
@@ -57,7 +58,7 @@ FEEDS = {1: {"T2", "T4", "T6", "B1", "B3", "B5"}, -1: {"T1", "T3", "T5", "B2", "
 
 
 def built(module: str) -> tuple[list[tuple[str, list]], list[str]]:
-    made = {"harness": ignition.harness_parts, "plugs": ignition.spark_plug_parts, "pipes": induction.intake_pipe_parts}[module]
+    made = {"harness": accessories.harness_parts, "plugs": accessories.spark_plug_parts, "pipes": intake.intake_pipe_parts}[module]
     with sharing(once):
         parts = once(made)
     return [(p.label, as_arrays(p.solids())) for p in parts], [f"{p.label}: not one sound solid" for p in parts if len(p.solids()) != 1 or not C.is_sound(p)]
@@ -70,7 +71,7 @@ def cylinders() -> list[tuple[str, list]]:
     for n, station in I.CYLINDERS.items():
         pose = CA.cylinder_mount_pose(station)
         turn = np.array([[*(pose * CA.bd.Pos(*axis)).position] for axis in np.eye(3)]) - np.array([*pose.position])
-        gone = ignition.cover_screw(n)[1].label.rsplit("_", 1)[1]
+        gone = harness.cover_screw(n)[1].label.rsplit("_", 1)[1]
         out += [(f"cylinder {n} {label}", [(v @ turn + np.array([*pose.position]), f) for v, f in data]) for label, data in parts if label != f"cover_screw_{gone}_STD-1925"]
     return out
 

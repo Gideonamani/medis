@@ -1,20 +1,17 @@
-"""Lycoming O-540-A4E5: the oil filter on its base with the bypass valve, and the oil and breather fittings of the accessory housing
-(PC-515-A4E5 Fig. 18). The elbow at the oil cooler's boss is part of the housing (`accessory_housing._elbow`). See dossier 16."""
+"""The carbureted O-540s: the oil filter on its base with the bypass valve, and the oil and breather fittings of the accessory housing
+(PC-515-A4E5 Fig. 18). The elbow at the oil cooler's boss is part of the housing (`accessory_housing._elbow`). See dossier 16 of the
+O-540-A4E5."""
 
 from __future__ import annotations
 
 import build123d as bd
-from cad import model
-from cad.build123d import memo
 
-from accessories.champion_oil_filter import geometry as champion
 from core import castings as C, materials as M
 from core.part_roles import with_role
-from engines.lycoming_o540_a4e5.subassemblies import accessory_housing as AH
 from families.lycoming_parallel_valve import hardware as HW
+from families.lycoming_parallel_valve.o540 import accessory_housing as AH
 from families.lycoming_parallel_valve.wide_deck import housing_stations_six as H, oil_filter
 
-FILTER = "CH48110-1"      # documented: Lycoming's LW-13215 (accessories/champion_oil_filter)
 AFT = AH.AFT
 
 
@@ -41,16 +38,6 @@ def _breather_elbow() -> bd.Shape:
     return M.style(HW.one_solid(body), "AN844-10D_Breather_Elbow", "machined_aluminum")
 
 
-@memo
-def oil_filter_parts() -> list[bd.Shape]:
+def oil_filter_parts(filter_parts: list[tuple[str, bd.Shape, str]]) -> list[bd.Shape]:
     plug_and_nipple, bushing = [M.style(*f) for f in _fittings()[:3]], M.style(*_fittings()[3])
-    return [*oil_filter.oil_filter_parts(AH.FACE_X, H, champion.build_filter_parts(FILTER)), *with_role(plug_and_nipple, "accessory_housing"), *with_role([bushing, _breather_elbow()], "breather")]
-
-
-@model
-def oil_filter_assembly() -> bd.Compound:
-    return bd.Compound(label="O-540-A4E5 oil filter, bypass valve and breather", children=oil_filter_parts())
-
-
-if __name__ == "__main__":
-    oil_filter_assembly()
+    return [*oil_filter.oil_filter_parts(AH.FACE_X, H, filter_parts), *with_role(plug_and_nipple, "accessory_housing"), *with_role([bushing, _breather_elbow()], "breather")]

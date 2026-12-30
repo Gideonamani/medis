@@ -30,8 +30,9 @@ import manifold3d as m3  # noqa: E402
 
 from core import castings as C  # noqa: E402
 from core.shared_parts import sharing  # noqa: E402
-from engines.lycoming_o540_a4e5 import harness_routes as HR, interfaces as I  # noqa: E402
-from engines.lycoming_o540_a4e5.subassemblies import accessory_housing as A, oil_sump as O  # noqa: E402
+from engines.lycoming_o540_a4e5 import interfaces as I  # noqa: E402
+from engines.lycoming_o540_a4e5.subassemblies import accessories  # noqa: E402
+from families.lycoming_parallel_valve.o540 import accessory_housing as A, harness_routes as HR, oil_sump as O  # noqa: E402
 from families.lycoming_parallel_valve import hardware as HW  # noqa: E402
 from families.lycoming_parallel_valve.wide_deck import housing_stations_six as H  # noqa: E402
 from scripts.check_o540_a4e5_case import MESH_MM, arrays, as_arrays, mesh  # noqa: E402
@@ -49,12 +50,12 @@ CASTING = "21C21539-02_Accessory_Housing"
 def sound() -> list[str]:
     """Slow, so on its own: whether the casting cuts itself."""
     with sharing(once):
-        return [] if C.is_sound(once(A.housing_parts)[0], True) else ["21C21539-02 is not a sound solid"]
+        return [] if C.is_sound(once(accessories.housing_parts)[0], True) else ["21C21539-02 is not a sound solid"]
 
 
 def housing() -> tuple[list[tuple[str, list]], list[str]]:
     with sharing(once):
-        parts = once(A.housing_parts)
+        parts = once(accessories.housing_parts)
     faults = [f"{p.label}: not one valid solid" for p in parts if len(p.solids()) != 1 or not p.is_valid]
     return [(p.label, as_arrays(p.solids())) for p in parts], faults
 

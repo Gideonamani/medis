@@ -1,6 +1,6 @@
 # Research Dossier 05: the oil sump
 
-Step 5 of the build order, first part ([#581](https://github.com/Gideonamani/medis/issues/581)), 2026-12-26. Code: `subassemblies/oil_sump.py`; the flange's bolts are in `families/lycoming_parallel_valve/wide_deck/six_interfaces.py`.
+Step 5 of the build order, first part ([#581](https://github.com/Gideonamani/medis/issues/581)), 2026-12-26. Code: `families/lycoming_parallel_valve/o540/oil_sump.py`; the flange's bolts are in `families/lycoming_parallel_valve/wide_deck/six_interfaces.py`.
 
 X in this dossier is measured forward from the case's rear face, which lies at engine X −699.8.
 

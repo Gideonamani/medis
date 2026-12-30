@@ -1,4 +1,4 @@
-"""Where the O-540-A4E5's twelve ignition leads run. Plain numbers: no CAD kernel.
+"""Where a carbureted O-540's twelve ignition leads run. Plain numbers: no CAD kernel.
 
 Documented: each magneto fires its own bank's upper plugs and the other bank's lower ones, and the order of the cap's outlets
 (LM-O-540, 74-30 p. 129); the harness bag's clips, screws and plates (PC-515-A4E5 Fig. 21). Reconstructed: every path, and how far the ring
@@ -20,7 +20,7 @@ from math import cos, radians, sin
 import numpy as np
 
 from core.routing.harness import Fillet, fillet, offset_lead, offset_radii
-from engines.lycoming_o540_a4e5 import interfaces as I
+from families.lycoming_parallel_valve.o540 import stations as I
 
 LEAD_OD = 5.0          # documented: the maker's 5 mm class; its true outside size is not published
 BEND_R = 20.0          # illustrative: least bend radius; the maker publishes none
