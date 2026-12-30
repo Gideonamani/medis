@@ -339,6 +339,7 @@ def bake(accessory: Accessory, name: str, out: Path, check_path: bool = True) ->
     sys.path.insert(0, str(ROOT / "scripts"))
     from web_glb_writer import GlbBake, digest, pack_glb
     from accessory_story import story_contract, story_tracks
+    from surface_normals import smooth
     from export_web import optimize
     from verify_4212_export import verify
 
@@ -372,6 +373,7 @@ def bake(accessory: Accessory, name: str, out: Path, check_path: bool = True) ->
     for part_name, shape, rgb in parts:
         linear = [c ** 2.2 for c in rgb]
         mesh = model.add_cad_mesh([shape], linear, tolerance=accessory.tolerance, angular=0.2)
+        smooth(model, mesh, [shape])
         group = _first(accessory.groups, part_name)
         gid = group[1] if group else "parts"
         if gid not in group_ids:

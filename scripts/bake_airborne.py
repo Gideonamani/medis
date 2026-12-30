@@ -10,6 +10,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from web_glb_writer import GlbBake as Bake, digest, pack_glb
 from export_web import optimize
+from surface_normals import smooth
 from accessories.airborne_211cc.kinematics import vane_radius
 from accessories.airborne_211cc.spec import DRIVE_RATIO, VANES
 
@@ -26,6 +27,7 @@ def static_model():
         if ghost:
             rgb = [.22, .42, .56]
         mesh = bake.add_cad_mesh([solid], rgb, tolerance=.08, angular=.15)
+        smooth(bake, mesh, [solid])
         if ghost:
             mat = doc["materials"][doc["meshes"][mesh]["primitives"][0]["material"]]
             mat.update(alphaMode="BLEND", doubleSided=True)
