@@ -159,21 +159,21 @@
       "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-catalogue-05e9adb6.webp"
     },
     "dissect": {
-      "file": "home-dissect-6ab5f367.webp",
-      "bytes": 54512,
-      "sha256": "6ab5f3674de47355ac2972ffa654acc60f45eded2222e2c35b578cd734304aed",
+      "file": "home-dissect-e3faec1f.webp",
+      "bytes": 54398,
+      "sha256": "e3faec1f04e7b110f045183d6659773a594a22bff6fe8fef08a5d91ddb83db5e",
       "width": 1000,
       "height": 710,
       "madeFrom": {
         "recipe": "5cd069732667",
         "models": {
-          "electro-mz-6222-starter": "b21c4b357289/exploded:0329cf54d4a9",
-          "plane-power-10-1051-alternator": "f0fd0e2f8044",
-          "slick-4251-magneto": "f804a2caa22d/exploded:7eca681915f0"
+          "electro-mz-6222-starter": "c67139cd1866/exploded:0329cf54d4a9",
+          "plane-power-10-1051-alternator": "bd3b41f5b1b1/exploded:f0fd0e2f8044",
+          "slick-4251-magneto": "7e93cf57b74f/exploded:7eca681915f0"
         }
       },
-      "sourceCommit": "ca69cd2d1e91914dc61adab057c0d6b9411dde66",
-      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-dissect-6ab5f367.webp"
+      "sourceCommit": "574f16c72bb4068644d67c28edf7ec5e08e9e951",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-dissect-e3faec1f.webp"
     },
     "quiz": {
       "file": "home-quiz-fa0b6cf2.webp",
@@ -221,109 +221,109 @@
       "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-lycoming-io320-b1a-51d0b91b.webp"
     },
     "model-airborne-211cc": {
-      "file": "home-model-airborne-211cc-00c8179b.webp",
-      "bytes": 59656,
-      "sha256": "00c8179b928f218b6fd855f1f4b5cd2823fe6d647fc74adeaff89b0cc294011a",
+      "file": "home-model-airborne-211cc-66e62a2b.webp",
+      "bytes": 62418,
+      "sha256": "66e62a2ba919c65103eaa3483a7ec39c1290294678766402386cb3808517dc6d",
       "width": 760,
       "height": 667,
       "madeFrom": {
         "recipe": "8dc759c4e983",
         "models": {
-          "airborne-211cc": "ce5df8473800e0ddd46788b1659a94878b7e92a66d9fccfc7f08efb104b70ee0"
+          "airborne-211cc": "4462bcfa993a"
         }
       },
-      "sourceCommit": "6b3996bcccc63061af4da126c1496aef655ae679",
-      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-airborne-211cc-00c8179b.webp"
+      "sourceCommit": "574f16c72bb4068644d67c28edf7ec5e08e9e951",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-airborne-211cc-66e62a2b.webp"
     },
     "model-bendix-s20-magneto": {
-      "file": "home-model-bendix-s20-magneto-b44ac11b.webp",
-      "bytes": 17360,
-      "sha256": "b44ac11bbb85f73d3d8ea1a370dccfd87dfa4e56239bda175e16e8f853213854",
+      "file": "home-model-bendix-s20-magneto-0bc32429.webp",
+      "bytes": 17176,
+      "sha256": "0bc32429dad12eaa42fba6952cd6d5ebfa72ae4b643e89608881e0eaa3f0fa93",
       "width": 662,
       "height": 760,
       "madeFrom": {
         "recipe": "a9d63b95c76b",
         "models": {
-          "bendix-s20-magneto": "6082efcc292d734bb267b6220e13628666d6018045b1500f3645ea19e391f96f"
+          "bendix-s20-magneto": "28be389edbd7"
         }
       },
-      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
-      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-bendix-s20-magneto-b44ac11b.webp"
+      "sourceCommit": "574f16c72bb4068644d67c28edf7ec5e08e9e951",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-bendix-s20-magneto-0bc32429.webp"
     },
     "model-champion-ch48110-1-oil-filter": {
-      "file": "home-model-champion-ch48110-1-oil-filter-476e8808.webp",
-      "bytes": 29504,
-      "sha256": "476e88083f90c81b8a35a439d3bc2d09390186712b6636e196beec095de3143a",
+      "file": "home-model-champion-ch48110-1-oil-filter-aecce4b3.webp",
+      "bytes": 29228,
+      "sha256": "aecce4b36ada16ca71677cacc5951939969b16e79a0e9e0e09c25fc9c8be2a2c",
       "width": 760,
       "height": 708,
       "madeFrom": {
         "recipe": "4e336c4514f0",
         "models": {
-          "champion-ch48110-1-oil-filter": "cf635f19c01dd9b302737408a0b298586df9065a97ea1ecf831a5cfd84596942"
+          "champion-ch48110-1-oil-filter": "079b3dffd305"
         }
       },
-      "sourceCommit": "82afdf2c93cd122b7da643a77d1e5f8748626ea1",
-      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-champion-ch48110-1-oil-filter-476e8808.webp"
+      "sourceCommit": "574f16c72bb4068644d67c28edf7ec5e08e9e951",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-champion-ch48110-1-oil-filter-aecce4b3.webp"
     },
     "model-champion-ch48111-1-oil-filter": {
-      "file": "home-model-champion-ch48111-1-oil-filter-992c6401.webp",
-      "bytes": 27472,
-      "sha256": "992c64012941e85ebec027f4df63404fd2cffdfbe3e263e2b79efb9d29b1268a",
+      "file": "home-model-champion-ch48111-1-oil-filter-2bd608e2.webp",
+      "bytes": 27148,
+      "sha256": "2bd608e29c9ea7b834bad9eb3372c08cccf42593e758a281775f30e88d4bf4b4",
       "width": 760,
       "height": 681,
       "madeFrom": {
         "recipe": "1dc359793226",
         "models": {
-          "champion-ch48111-1-oil-filter": "72b1e49b5844c617076ec2c03853e826334d5f083b838525e900299e0659ad05"
+          "champion-ch48111-1-oil-filter": "034251e8d86a"
         }
       },
-      "sourceCommit": "82afdf2c93cd122b7da643a77d1e5f8748626ea1",
-      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-champion-ch48111-1-oil-filter-992c6401.webp"
+      "sourceCommit": "574f16c72bb4068644d67c28edf7ec5e08e9e951",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-champion-ch48111-1-oil-filter-2bd608e2.webp"
     },
     "model-electro-mz-6222-starter": {
-      "file": "home-model-electro-mz-6222-starter-7fd78019.webp",
-      "bytes": 17054,
-      "sha256": "7fd7801959a2c17f6e3507c9cf62446d24971c2b7046f0ea46eb7cbcd40085d2",
+      "file": "home-model-electro-mz-6222-starter-08ea515a.webp",
+      "bytes": 16738,
+      "sha256": "08ea515ae0297858c69155e2ef244926c1f43a84fd8ef27668446de557b259cf",
       "width": 760,
       "height": 571,
       "madeFrom": {
         "recipe": "aa1a9153deec",
         "models": {
-          "electro-mz-6222-starter": "b21c4b357289f0a56dc9c4d871ff3cc8cfca8ef8f046ec650ee2e2e0839971a8"
+          "electro-mz-6222-starter": "c67139cd1866"
         }
       },
-      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
-      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-electro-mz-6222-starter-7fd78019.webp"
+      "sourceCommit": "574f16c72bb4068644d67c28edf7ec5e08e9e951",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-electro-mz-6222-starter-08ea515a.webp"
     },
     "model-plane-power-10-1051-alternator": {
-      "file": "home-model-plane-power-10-1051-alternator-4a5e24a4.webp",
-      "bytes": 19596,
-      "sha256": "4a5e24a488acbd084c6debc439fb9d2bf642d67021f45ae716210d737f6de188",
+      "file": "home-model-plane-power-10-1051-alternator-cb0a0fba.webp",
+      "bytes": 19384,
+      "sha256": "cb0a0fbaac06e083040dd6cea74f0e3c65b94b17648aec1f2b0d3885666bc5f6",
       "width": 751,
       "height": 743,
       "madeFrom": {
         "recipe": "5143543a8130",
         "models": {
-          "plane-power-10-1051-alternator": "f0fd0e2f8044"
+          "plane-power-10-1051-alternator": "bd3b41f5b1b1"
         }
       },
-      "sourceCommit": "ca69cd2d1e91914dc61adab057c0d6b9411dde66",
-      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-plane-power-10-1051-alternator-4a5e24a4.webp"
+      "sourceCommit": "574f16c72bb4068644d67c28edf7ec5e08e9e951",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-plane-power-10-1051-alternator-cb0a0fba.webp"
     },
     "model-slick-4373-magneto": {
-      "file": "home-model-slick-4373-magneto-77ba45a7.webp",
-      "bytes": 15796,
-      "sha256": "77ba45a71a3a7c6ade79bf6256ae9158494c494a655328c28848f2d08d9347fd",
+      "file": "home-model-slick-4373-magneto-2f66e385.webp",
+      "bytes": 15546,
+      "sha256": "2f66e385d6991c5f1c7522e70e13e003d286d3e779ede421133300fa92e369a1",
       "width": 734,
       "height": 760,
       "madeFrom": {
         "recipe": "fbb778bf6f16",
         "models": {
-          "slick-4373-magneto": "b37b1a34c8c163df98602bec1e03ab595abc0a373fd563c3e6c32ef862226956"
+          "slick-4373-magneto": "5ed9b5b58a4e"
         }
       },
-      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
-      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-slick-4373-magneto-77ba45a7.webp"
+      "sourceCommit": "574f16c72bb4068644d67c28edf7ec5e08e9e951",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-slick-4373-magneto-2f66e385.webp"
     },
     "model-lycoming-o320-e2d": {
       "file": "home-model-lycoming-o320-e2d-36dbac10.webp",
@@ -341,19 +341,19 @@
       "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-lycoming-o320-e2d-36dbac10.webp"
     },
     "model-bendix-psh5bd-carburetor": {
-      "file": "home-model-bendix-psh5bd-carburetor-de8f0f5b.webp",
-      "bytes": 29946,
-      "sha256": "de8f0f5b15001321978d0488d0e9baeaacc2d7592dc48a25e8bee8ced273f856",
+      "file": "home-model-bendix-psh5bd-carburetor-63caea43.webp",
+      "bytes": 29318,
+      "sha256": "63caea43ffb032f5a8eb75ec64d0eee7f5fe5903c9b0efb92051f4fc8dbb69a5",
       "width": 592,
       "height": 760,
       "madeFrom": {
         "recipe": "af39f940ed61",
         "models": {
-          "bendix-psh5bd-carburetor": "74031be5a88c378ba9b3ca7c871b73e4f2ab41901e9e47eb05a29de109c93caf"
+          "bendix-psh5bd-carburetor": "e340ad3982a8"
         }
       },
-      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
-      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-bendix-psh5bd-carburetor-de8f0f5b.webp"
+      "sourceCommit": "574f16c72bb4068644d67c28edf7ec5e08e9e951",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-bendix-psh5bd-carburetor-63caea43.webp"
     },
     "model-lycoming-o320-d2g": {
       "file": "home-model-lycoming-o320-d2g-73057589.webp",
@@ -386,49 +386,49 @@
       "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-lycoming-o320-e2h-178d1186.webp"
     },
     "model-lycoming-lw15472-fuel-pump": {
-      "file": "home-model-lycoming-lw15472-fuel-pump-f35f0280.webp",
-      "bytes": 12934,
-      "sha256": "f35f0280f267ff2d8fb270246abdf70aee1ca3646394cf21d727c70796abf28a",
+      "file": "home-model-lycoming-lw15472-fuel-pump-94eac89a.webp",
+      "bytes": 12976,
+      "sha256": "94eac89abae253656e0ff3325b8f5eac126388b0deb397db4ce7472186124317",
       "width": 373,
       "height": 760,
       "madeFrom": {
         "recipe": "1b8a528c8e0f",
         "models": {
-          "lycoming-lw15472-fuel-pump": "7b91a8479800e49a1e36b6216c10f713ad90603e4a14d3d2a72363465d646674"
+          "lycoming-lw15472-fuel-pump": "f630a64dd0a2"
         }
       },
-      "sourceCommit": "3e0ea46f6dd46a48bb69876616b22600cd06e9b8",
-      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-lycoming-lw15472-fuel-pump-f35f0280.webp"
+      "sourceCommit": "574f16c72bb4068644d67c28edf7ec5e08e9e951",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-lycoming-lw15472-fuel-pump-94eac89a.webp"
     },
     "model-slick-4250-magneto": {
-      "file": "home-model-slick-4250-magneto-5ddbd9db.webp",
-      "bytes": 17958,
-      "sha256": "5ddbd9dba5447b559a00183deb3384a20d151beb67c9feb76d982a50db82be97",
+      "file": "home-model-slick-4250-magneto-f7fd0949.webp",
+      "bytes": 17900,
+      "sha256": "f7fd0949b75f0d64246f996057485d5ff641d1c455a07467783ccf465caf5afb",
       "width": 632,
       "height": 760,
       "madeFrom": {
         "recipe": "4d4ecad5d080",
         "models": {
-          "slick-4250-magneto": "721af144b7c77d53c0d04acf183caf9c4ea3471927db6f0e0f6274d6b0bf555e"
+          "slick-4250-magneto": "8362893c95eb"
         }
       },
-      "sourceCommit": "e0c94d5ee1256710a107b27e73ce028384361c42",
-      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-slick-4250-magneto-5ddbd9db.webp"
+      "sourceCommit": "574f16c72bb4068644d67c28edf7ec5e08e9e951",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-slick-4250-magneto-f7fd0949.webp"
     },
     "model-slick-4251-magneto": {
-      "file": "home-model-slick-4251-magneto-cf4557aa.webp",
-      "bytes": 17264,
-      "sha256": "cf4557aade7b0e572a45ddd1d23ff2474d33ee2b26e902a656f2d4b96f650e88",
+      "file": "home-model-slick-4251-magneto-1b2af22a.webp",
+      "bytes": 17378,
+      "sha256": "1b2af22aa11c18d57059d894a135985c9bb6c79aa763b69f8909d756ba8030ce",
       "width": 568,
       "height": 760,
       "madeFrom": {
         "recipe": "42e13d676a75",
         "models": {
-          "slick-4251-magneto": "f804a2caa22d9616bd265e196cf8c541865e1e4c48122a54efe7e43535d73fe0"
+          "slick-4251-magneto": "7e93cf57b74f"
         }
       },
-      "sourceCommit": "e0c94d5ee1256710a107b27e73ce028384361c42",
-      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-slick-4251-magneto-cf4557aa.webp"
+      "sourceCommit": "574f16c72bb4068644d67c28edf7ec5e08e9e951",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-slick-4251-magneto-1b2af22a.webp"
     },
     "figure-lycoming-o320-d2j-accessory-section-assembly": {
       "file": "home-figure-lycoming-o320-d2j-accessory-section-assembly-a2b84391.webp",
@@ -1415,79 +1415,79 @@
       "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-lycoming-o360-a4m-139f358c.webp"
     },
     "model-slick-6351-magneto": {
-      "file": "home-model-slick-6351-magneto-f39ff331.webp",
-      "bytes": 19138,
-      "sha256": "f39ff3311cde0bb3e19ae7a30344b083ee65ac8e2c43386080f6eaa48284011e",
+      "file": "home-model-slick-6351-magneto-8ba4cebf.webp",
+      "bytes": 19084,
+      "sha256": "8ba4cebf8ac4e5e1b2fe115266b9a980c582263fce03a21084595bca2fbd3d7e",
       "width": 554,
       "height": 760,
       "madeFrom": {
         "recipe": "531eae6b6348",
         "models": {
-          "slick-6351-magneto": "e8bfd35c48da5d06229bbe9993c312206bb5abee95a1ad6c91193e76e5da8b15"
+          "slick-6351-magneto": "3c8c32185453"
         }
       },
-      "sourceCommit": "e0c94d5ee1256710a107b27e73ce028384361c42",
-      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-slick-6351-magneto-f39ff331.webp"
+      "sourceCommit": "574f16c72bb4068644d67c28edf7ec5e08e9e951",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-slick-6351-magneto-8ba4cebf.webp"
     },
     "model-champion-rem38e-spark-plug": {
-      "file": "home-model-champion-rem38e-spark-plug-0f2de97b.webp",
-      "bytes": 11412,
-      "sha256": "0f2de97bea5786f47361efe8ea0ed0182b3b28a11e4c2e855d6518b372fdc612",
+      "file": "home-model-champion-rem38e-spark-plug-c923fdeb.webp",
+      "bytes": 11364,
+      "sha256": "c923fdeb329303a57597ea1e7a5bdb87edbb99ad950e3cf5bbd252446fd0b51c",
       "width": 708,
       "height": 527,
       "madeFrom": {
         "recipe": "03c292dfbe1b",
         "models": {
-          "champion-rem38e-spark-plug": "94f70b4e6e8a8b6d0cba1a8c1b78443c6b05af0e402d984a5d7caa5e162985f8"
+          "champion-rem38e-spark-plug": "c60cc5a9780b"
         }
       },
-      "sourceCommit": "e0c94d5ee1256710a107b27e73ce028384361c42",
-      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-champion-rem38e-spark-plug-0f2de97b.webp"
+      "sourceCommit": "574f16c72bb4068644d67c28edf7ec5e08e9e951",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-champion-rem38e-spark-plug-c923fdeb.webp"
     },
     "model-hartzell-erb8011-starter": {
-      "file": "home-model-hartzell-erb8011-starter-0fd8597d.webp",
-      "bytes": 15378,
-      "sha256": "0fd8597db877ff27818f33cabfeaa834c39d16da888e58c0e27af9f39bb51d56",
+      "file": "home-model-hartzell-erb8011-starter-26d8d23d.webp",
+      "bytes": 14954,
+      "sha256": "26d8d23d41baf66d6734f8d377f2a93185331405a8a4ad3af5e1e2beaf91bd2e",
       "width": 735,
       "height": 679,
       "madeFrom": {
         "recipe": "57ffa9af32f7",
         "models": {
-          "hartzell-erb8011-starter": "619c8ede4369da855619db4f9f06678399c867e9b108d372ad84416c6afaed80"
+          "hartzell-erb8011-starter": "5cc348f6565a"
         }
       },
-      "sourceCommit": "468055b9870af232e5ce0ddd02f41f1557bc1762",
-      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-hartzell-erb8011-starter-0fd8597d.webp"
+      "sourceCommit": "574f16c72bb4068644d67c28edf7ec5e08e9e951",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-hartzell-erb8011-starter-26d8d23d.webp"
     },
     "model-marvel-schebler-ma45-carburetor": {
-      "file": "home-model-marvel-schebler-ma45-carburetor-119028c6.webp",
-      "bytes": 23114,
-      "sha256": "119028c6b3f70514b9b9adcef7e3ce7df58d13ac9ef6a3811835a4beb10d0d59",
+      "file": "home-model-marvel-schebler-ma45-carburetor-281daf81.webp",
+      "bytes": 22624,
+      "sha256": "281daf81c75ebb6e75a79317b219e32bdaedc4cb97109efd78e05b932ec7b187",
       "width": 588,
       "height": 760,
       "madeFrom": {
         "recipe": "6885030f1404",
         "models": {
-          "marvel-schebler-ma45-carburetor": "aa8c2d15d23e8affdf0f41c923904ba787022033b8feb94b18cea4b3a1a3bcbe"
+          "marvel-schebler-ma45-carburetor": "3794ada81050"
         }
       },
-      "sourceCommit": "084eac2905d4979e40c2750b451316d8a57fcb84",
-      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-marvel-schebler-ma45-carburetor-119028c6.webp"
+      "sourceCommit": "574f16c72bb4068644d67c28edf7ec5e08e9e951",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-marvel-schebler-ma45-carburetor-281daf81.webp"
     },
     "model-hartzell-alx8521-alternator": {
-      "file": "home-model-hartzell-alx8521-alternator-4db87410.webp",
-      "bytes": 23302,
-      "sha256": "4db87410e2da3c4011f0d753155a56823b315938976720d1f90df2f8429804e5",
+      "file": "home-model-hartzell-alx8521-alternator-5e1ae45c.webp",
+      "bytes": 22568,
+      "sha256": "5e1ae45cfa0880c17d63824a974451fc0ab619ce83dcbc09da21a4285a5979db",
       "width": 760,
       "height": 639,
       "madeFrom": {
         "recipe": "fafe81fad759",
         "models": {
-          "hartzell-alx8521-alternator": "261639298c9cf444e27517ba97b71e66c9807458f4d88a65b35268e3498612d4"
+          "hartzell-alx8521-alternator": "b36f79a89bba"
         }
       },
-      "sourceCommit": "ee23009d47532f56c1d54b9794dc13f488da7b1a",
-      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-hartzell-alx8521-alternator-4db87410.webp"
+      "sourceCommit": "574f16c72bb4068644d67c28edf7ec5e08e9e951",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-hartzell-alx8521-alternator-5e1ae45c.webp"
     },
     "model-lycoming-o540-a4e5": {
       "file": "home-model-lycoming-o540-a4e5-4f87d382.webp",
@@ -1520,19 +1520,19 @@
       "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-lycoming-o540-a1d5-bc723250.webp"
     },
     "model-jihostroj-pcu5000-governor": {
-      "file": "home-model-jihostroj-pcu5000-governor-beb098fd.webp",
-      "bytes": 22284,
-      "sha256": "beb098fd004bc1d1717ddc9e4509f33cb91da57f27cf1907c8d0250a619e6ea6",
+      "file": "home-model-jihostroj-pcu5000-governor-d1aa852b.webp",
+      "bytes": 22250,
+      "sha256": "d1aa852bcd36e0d169120d51db32374958f3d873fbe882323c9cbfed8ae7b2f3",
       "width": 760,
       "height": 562,
       "madeFrom": {
         "recipe": "1123ff15afc3",
         "models": {
-          "jihostroj-pcu5000-governor": "76a786bcb895"
+          "jihostroj-pcu5000-governor": "738c991f7af8"
         }
       },
-      "sourceCommit": "39497d878ec077411821bbcaa3641749cc41befd",
-      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-jihostroj-pcu5000-governor-beb098fd.webp"
+      "sourceCommit": "574f16c72bb4068644d67c28edf7ec5e08e9e951",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-jihostroj-pcu5000-governor-d1aa852b.webp"
     }
   }
 }
