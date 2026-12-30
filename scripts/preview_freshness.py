@@ -51,7 +51,8 @@ DATA_ONLY = (":(exclude)*.py",)
 # inside its functions, so the import closure misses them, and a change to them alone left the library as it was.
 LIBRARY_BAKE = ("scripts/family_library.py",)
 # What every web export goes through: repeated parts stored once, spring facets and finishes, and the optimizer.
-WEB_EXPORT = ("scripts/export_web.py", "scripts/glb_instancing.py", "scripts/web_finishes.py", "tools/web-export/optimize_model.mjs")
+WEB_EXPORT = ("scripts/export_web.py", "scripts/glb_instancing.py", "scripts/web_finishes.py", "tools/web-export/optimize_model.mjs",
+              "tools/web-export/optimize_precise.mjs")
 
 
 def git(*args: str, check: bool = True) -> subprocess.CompletedProcess:

@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import gzip
 import json
+import math
 import re
 import shutil
 import subprocess
@@ -32,6 +33,7 @@ BUDGET_FILE = ROOT / "releases" / "web-budget.json"
 MIB = 1048576
 # Largest error the optimizer is allowed to introduce; the optimizer enforces this itself and we re-check the report.
 MAX_POSITION_ERROR_RELATIVE = 1e-5
+OPTIMIZER_POSITION_BITS = 16  # optimize_model.mjs, DEFAULTS.positionMantissaBits
 
 
 def load_budget(path: Path = BUDGET_FILE) -> dict:
@@ -72,9 +74,22 @@ def share_repeats(source: Path, target: Path) -> dict:
     data = gzip.decompress(data) if data[:2] == b"\x1f\x8b" else data
     shared, repeats = glb_instancing.instance_repeats(data, keep=anchored_parts())
     repeats["checked"] = glb_instancing.check_instancing(data, shared)
-    repeats["heaviest"] = heaviest(glb_instancing.parse(shared)[0])
+    doc = glb_instancing.parse(shared)[0]
+    repeats["heaviest"], repeats["position_bits"] = heaviest(doc), position_bits(doc)
     target.write_bytes(shared)
     return repeats
+
+
+def position_bits(doc: dict) -> int:
+    """How many mantissa bits the positions need for their rounding to stay under the error limit. The optimizer measures that limit
+    against the box round the stored meshes; with each repeat stored once, that box can be much smaller than the model."""
+    boxes = [doc["accessors"][prim["attributes"]["POSITION"]] for mesh in doc["meshes"] for prim in mesh["primitives"]]
+    low, high = [min(b["min"][k] for b in boxes) for k in range(3)], [max(b["max"][k] for b in boxes) for k in range(3)]
+    size, farthest = max(h - lo for lo, h in zip(low, high)) or 1.0, max(abs(v) for v in (*low, *high))
+    bits = OPTIMIZER_POSITION_BITS
+    while farthest and bits < 23 and 2.0 ** (math.floor(math.log2(farthest)) - bits - 1) > MAX_POSITION_ERROR_RELATIVE * size:
+        bits += 1
+    return bits
 
 
 def heaviest(doc: dict, top: int = 6) -> list[list]:
@@ -111,7 +126,9 @@ def optimize(source: Path, out_dir: Path, name: str, budget: dict | None = None,
         if not shared:
             once = Path(tmp) / "shared.glb"
             repeats, source = share_repeats(source, once), once
-        command = ["node", str(TOOL / "optimize_model.mjs"), str(source.resolve()), str(glb), "--report", str(report_path), "--gzip", str(gz)]
+        bits = repeats["position_bits"] if repeats else OPTIMIZER_POSITION_BITS
+        tool = [str(TOOL / "optimize_model.mjs")] if bits == OPTIMIZER_POSITION_BITS else [str(TOOL / "optimize_precise.mjs"), str(bits)]
+        command = ["node", *tool, str(source.resolve()), str(glb), "--report", str(report_path), "--gzip", str(gz)]
         done = subprocess.run(command, cwd=TOOL, capture_output=True, text=True, check=False)
     if done.returncode != 0:
         sys.exit(f"The optimizer failed on {source}:\n{done.stdout}{done.stderr}")

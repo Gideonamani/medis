@@ -66,6 +66,19 @@ class HeaviestParts(unittest.TestCase):
         self.assertEqual(export_web.heaviest(doc), [["spring_cyl#", 0.857], ["case", 0.143]])
 
 
+class PositionBits(unittest.TestCase):
+    @staticmethod
+    def doc(low, high):
+        return {"accessors": [{"min": [low, 0, 0], "max": [high, 0.1, 0.1]}], "meshes": [{"primitives": [{"attributes": {"POSITION": 0}}]}]}
+
+    def test_a_whole_engine_keeps_the_optimizers_own_precision(self):
+        self.assertEqual(export_web.position_bits(self.doc(-0.8, 0.3)), 16)
+
+    def test_small_meshes_far_from_the_origin_keep_more_bits(self):
+        """Regression: with its repeats stored once, the oil sump's rounding was over the limit by 4 percent of it."""
+        self.assertEqual(export_web.position_bits(self.doc(-0.6, -0.235)), 17)
+
+
 class OptimizeCommand(unittest.TestCase):
     def test_a_relative_output_directory_reaches_the_optimizer_as_absolute_paths(self):
         """Regression: the optimizer runs from tools/web-export, so relative paths used to be written to the wrong place."""
