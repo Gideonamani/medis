@@ -17,7 +17,7 @@ that only Quick Fire has says what the game takes it for: when that is not what 
 | Lycoming O-320-E2D Engine | 29 of 34 | 58 | 1 |
 | Lycoming O-320-D2G Engine | 29 of 34 | 36 | 5 |
 | Lycoming O-320-E2H Engine | 28 of 34 | 34 | 5 |
-| Lycoming O-320-H2AD Engine | 2 of 34 | 75 | no record |
+| Lycoming O-320-H2AD Engine | 2 of 34 | 76 | no record |
 | Lycoming O-360-A4M Engine | 27 of 34 | 52 | 0 |
 | Lycoming O-540-A4E5 Engine | 2 of 34 | 137 | 1 |
 
@@ -788,6 +788,7 @@ that only Quick Fire has says what the game takes it for: when that is not what 
 - intake lower spring seat 65441 (4 pieces): only in Quick Fire, as Valve spring retainer
 - oil suction screen: only in Quick Fire, as Oil suction screen
 - oil filter adapter: only in Quick Fire, as Oil filter
+- breather elbow: only in Quick Fire, as Crankcase breather
 - cylinder (8 pieces): only in Quick Fire, as Oil return line
 - intake flange 73346 (4 pieces): only in Quick Fire, as Intake pipe
 - intake hose LW18101 (4 pieces): only in Quick Fire, as Intake pipe
