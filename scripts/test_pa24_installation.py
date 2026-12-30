@@ -1,0 +1,318 @@
+"""Specification, placement-datum, pin-clearance, fastener-stackup, and CAD tests for PA-24-250 (Issue #682)."""
+
+from __future__ import annotations
+
+import importlib.util
+import math
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from core.evidence import EvidenceStatus
+from engines.lycoming_o540_a1d5 import interfaces as A1D5_I
+from powerplants.pa24_250_24_3307_lycoming_o540_a1d5 import pa24_housing_datums as H
+from powerplants.pa24_250_24_3307_lycoming_o540_a1d5.spec import (
+    ALL_CLAIMS,
+    PA24_AIRFRAME_DATUMS,
+    PA24_ENGINE_MOUNT,
+    PA24_FIREWALL,
+    PA24_SHOCK_MOUNTS,
+)
+
+HAS_BUILD123D = importlib.util.find_spec("build123d") is not None
+HAS_SCIPY = importlib.util.find_spec("scipy") is not None
+
+
+class PA24SpecAndDatumsTests(unittest.TestCase):
+    def test_all_claims_have_evidence_status_and_source(self) -> None:
+        self.assertGreaterEqual(len(ALL_CLAIMS), 80)
+        for key, claim in ALL_CLAIMS.items():
+            with self.subTest(key=key):
+                self.assertIsInstance(claim.status, EvidenceStatus)
+                self.assertTrue(claim.source.strip(), f"Missing source for {key}")
+
+    def test_trial_placement_and_station_conversion(self) -> None:
+        self.assertAlmostEqual(PA24_AIRFRAME_DATUMS["firewall_sta_in"].value, 49.0, places=3)
+        self.assertAlmostEqual(PA24_AIRFRAME_DATUMS["firewall_to_crank_face_trial"].value, 1120.0, places=3)
+        self.assertAlmostEqual(H.TRIAL_PLACEMENT.firewall_x, A1D5_I.X_PROP_FLANGE_FRONT - 1120.0, places=6)
+        self.assertAlmostEqual(H.station_to_engine_x(49.0), H.TRIAL_PLACEMENT.firewall_x, places=6)
+        # Never substitute the +1.5 in propeller CG balance arm (47.5 in = 1,206.5 mm) for the trial distance
+        self.assertNotAlmostEqual(H.TRIAL_PLACEMENT.firewall_to_crank_face_mm, 47.5 * 25.4, delta=10.0)
+
+    def test_station_to_engine_x_respects_pitch_and_yaw(self) -> None:
+        """station_to_engine_x() must apply the full AirframePlacement transform at 1 deg pitch and yaw."""
+        sta_in = 10.0  # 39 in forward of FS 49 = +990.6 mm along airframe +X
+        dx_local = (49.0 - sta_in) * 25.4
+        c1 = math.cos(math.radians(1.0))
+
+        p_pitch = H.AirframePlacement(pitch_deg=1.0)
+        p_yaw = H.AirframePlacement(yaw_deg=1.0)
+        p_both = H.AirframePlacement(pitch_deg=1.0, yaw_deg=-1.0)
+
+        for label, plc, expected_cos in (
+            ("pitch_1deg", p_pitch, c1),
+            ("yaw_1deg", p_yaw, c1),
+            ("pitch_1_yaw_neg1", p_both, c1 * c1),
+        ):
+            with self.subTest(case=label):
+                got = H.station_to_engine_x(sta_in, plc)
+                expected = plc.firewall_x + dx_local * expected_cos
+                self.assertAlmostEqual(got, expected, places=6)
+                self.assertAlmostEqual(got, H.airframe_point_to_world((dx_local, 0.0, 0.0), plc)[0], places=9)
+                self.assertLess(got, plc.firewall_x + dx_local - 0.1)
+
+    @unittest.skipUnless(HAS_SCIPY, "requires scipy for pinhole camera solve")
+    def test_firewall_feet_and_lugs_lie_inside_camera_solved_ranges(self) -> None:
+        """Verify every reconstructed foot, crossbeam, and nose-gear lug in spec.py lies inside the 3-photo solved range."""
+        from scripts.solve_pa24_mount_cameras import solved_foot_ranges
+
+        ranges = solved_foot_ranges()
+        spec_values = {
+            "upper_fitting_y": PA24_FIREWALL["upper_fitting_y"].value,
+            "upper_fitting_z": PA24_FIREWALL["upper_fitting_z"].value,
+            "crossbeam_z": PA24_FIREWALL["crossbeam_z"].value,
+            "center_fitting_z": PA24_FIREWALL["center_fitting_z"].value,
+            "lower_fitting_y": PA24_FIREWALL["lower_fitting_y"].value,
+            "lower_fitting_z": PA24_FIREWALL["lower_fitting_z"].value,
+            "trunnion_y": PA24_ENGINE_MOUNT["trunnion_y"].value,
+            "trunnion_z": PA24_ENGINE_MOUNT["trunnion_z"].value,
+            "drag_lug_y": PA24_ENGINE_MOUNT["drag_lug_y"].value,
+            "drag_lug_z": PA24_ENGINE_MOUNT["drag_lug_z"].value,
+        }
+        for key, (lo, hi) in ranges.items():
+            with self.subTest(param=key):
+                val = spec_values[key]
+                self.assertGreaterEqual(val, lo, f"{key}={val:.1f} below camera-solved range [{lo:.1f}, {hi:.1f}]")
+                self.assertLessEqual(val, hi, f"{key}={val:.1f} above camera-solved range [{lo:.1f}, {hi:.1f}]")
+
+    def test_single_placement_round_trip_and_sensitivity_cases(self) -> None:
+        custom = H.AirframePlacement(
+            firewall_to_crank_face_mm=1150.0,
+            pitch_deg=1.5,
+            yaw_deg=-0.75,
+            offset_y_mm=8.0,
+            offset_z_mm=-12.0,
+        )
+        local_pt = (120.0, 210.0, -85.0)  # xyz-ok: round-trip transform probe
+        world_pt = H.airframe_point_to_world(local_pt, custom)
+        back = H.world_point_to_airframe(world_pt, custom)
+        for a, b in zip(local_pt, back):
+            self.assertAlmostEqual(a, b, places=9)
+
+        # Verify the 7 required sensitivity cases: 1070 / 1120 / 1170 mm and +/-1 deg pitch & yaw
+        self.assertEqual(len(H.SENSITIVITY_CASES), 7)
+        flange = (A1D5_I.X_PROP_FLANGE_FRONT, 0.0, 0.0)  # xyz-ok: bare crankshaft flange center
+        p_aft = H.transform_engine_point(flange, 1070.0, 0.0, 0.0)
+        p_fwd = H.transform_engine_point(flange, 1170.0, 0.0, 0.0)
+        self.assertAlmostEqual(p_aft[0] - H.TRIAL_PLACEMENT.firewall_x, 1070.0, places=6)
+        self.assertAlmostEqual(p_fwd[0] - H.TRIAL_PLACEMENT.firewall_x, 1170.0, places=6)
+
+        # +/-1 deg pitch and yaw about the firewall intersection shift the bare crank face by ~19.55 mm
+        p_pitch = H.transform_engine_point(flange, 1120.0, 1.0, 0.0)
+        p_yaw = H.transform_engine_point(flange, 1120.0, 0.0, 1.0)
+        self.assertAlmostEqual(abs(p_pitch[2]), 1120.0 * math.sin(math.radians(1.0)), places=4)
+        self.assertAlmostEqual(abs(p_yaw[1]), 1120.0 * math.sin(math.radians(1.0)), places=4)
+
+    def test_documented_fasteners_and_firewall_envelope(self) -> None:
+        # Exact AN6-24A (2-19/32 in), AN6-22A (2-11/32 in), AN4-22A (2-9/32 in), AN7-27 (2-31/32 in), AN380-3-3
+        self.assertAlmostEqual(PA24_FIREWALL["corner_bolt_dia"].value, 0.375 * 25.4, places=3)
+        self.assertAlmostEqual(PA24_FIREWALL["upper_corner_bolt_len"].value, (2.0 + 19.0 / 32.0) * 25.4, places=3)
+        self.assertAlmostEqual(PA24_FIREWALL["lower_corner_bolt_len"].value, (2.0 + 11.0 / 32.0) * 25.4, places=3)
+        self.assertAlmostEqual(PA24_FIREWALL["center_bolt_dia"].value, 0.250 * 25.4, places=3)
+        self.assertAlmostEqual(PA24_FIREWALL["center_bolt_len"].value, (2.0 + 9.0 / 32.0) * 25.4, places=3)
+        self.assertAlmostEqual(PA24_SHOCK_MOUNTS["bolt_dia"].value, (7.0 / 16.0) * 25.4, places=3)
+        self.assertAlmostEqual(PA24_SHOCK_MOUNTS["bolt_len"].value, (2.0 + 31.0 / 32.0) * 25.4, places=3)
+        self.assertAlmostEqual(PA24_SHOCK_MOUNTS["cotter_pin_dia"].value, (3.0 / 32.0) * 25.4, places=3)
+        self.assertAlmostEqual(PA24_SHOCK_MOUNTS["cotter_pin_len"].value, 0.75 * 25.4, places=3)
+        self.assertAlmostEqual(PA24_ENGINE_MOUNT["mount_cant_deg"].value, 31.0, places=3)
+
+        # All five firewall mount feet stay well inside the firewall outer outline
+        for name, (_, y, z) in H.firewall_mount_feet_local().items():
+            hw = H.firewall_half_width_at_z(z)
+            self.assertLess(abs(y), hw - 10.0, f"Mount foot {name} outside firewall width ({abs(y):.1f} vs {hw:.1f})")
+
+        # Drag-link lugs stay inboard of the nose wheel well opening width
+        lugs = H.nose_gear_lugs_local()
+        self.assertLess(abs(lugs["drag_link_left"][1]), PA24_FIREWALL["wheel_well_half_w"].value)
+
+
+@unittest.skipUnless(HAS_BUILD123D, "requires build123d")
+class PA24LayoutGeometryTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        from powerplants.pa24_250_24_3307_lycoming_o540_a1d5 import pa24_installation as INST
+
+        cls.parts = INST.pa24_airframe_parts(include_shock_mounts=True)
+        cls.by_label = {lp.solid.label: lp.solid for lp in cls.parts}
+
+    def test_all_airframe_solids_valid_uniquely_named_and_roled(self) -> None:
+        from core.part_roles import stated_role
+        from powerplants.pa24_250_24_3307_lycoming_o540_a1d5 import pa24_installation as INST
+
+        self.assertEqual(len(self.by_label), len(self.parts))
+        valid_layers = set(INST.LAYERS) | {INST.ROTATING}
+        for lp in self.parts:
+            s = lp.solid
+            self.assertTrue(s.is_valid and s.volume > 0.0, f"Invalid solid: {s.label}")
+            self.assertIn(lp.layer, valid_layers)
+            self.assertIsNotNone(stated_role(s), f"Missing core.part_roles role on {s.label}")
+
+        # Verify all separate IPC Fig. 24A parts exist (including 12 separate AN960-716 washers, 4 castle nuts, 4 cotter pins)
+        self.assertIn("Mount__21497_38_Engine_Mount_Truss", self.by_label)
+        for prefix, expected_count in (
+            ("Mount__J3049_35_Rubber_Fwd_", 4),
+            ("Mount__J3049_35_Rubber_Aft_", 4),
+            ("Mount__Y6769_1S_Spacer_", 4),
+            ("Mount__AN7_27_Shock_Bolt_", 4),
+            ("Mount__AN960_716_Washer_", 12),
+            ("Mount__AN310_7_Castle_Nut_", 4),
+            ("Mount__AN380_3_3_Cotter_Pin_", 4),
+        ):
+            self.assertEqual(sum(1 for k in self.by_label if k.startswith(prefix)), expected_count, prefix)
+        for fit in (
+            "Firewall__20493_00_Upper_Mount_Fitting_LH",
+            "Firewall__20493_01_Upper_Mount_Fitting_RH",
+            "Firewall__20503_00_Lower_Mount_Fitting_LH",
+            "Firewall__20503_01_Lower_Mount_Fitting_RH",
+            "Firewall__AN960_416_Mount_Washer_Upper_Center",
+            "Firewall__AN960_416L_Mount_Washer_Upper_Center",
+            "Firewall__23066_02_Firewall_Upper_Panel",
+            "Firewall__20567_07_Nose_Wheel_Well_Cover",
+        ):
+            self.assertIn(fit, self.by_label)
+
+    def test_mount_rings_meet_all_four_engine_eyes_and_airframe_has_zero_overlap(self) -> None:
+        from core.explode_paths import static_overlaps
+
+        eyes = H.engine_mount_eyes()
+        self.assertEqual(set(eyes), {"upper_left", "upper_right", "lower_left", "lower_right"})
+
+        # Each spacer center must coincide with its O-540-A1D5 mount bracket eye center
+        for name, eye in eyes.items():
+            sp = self.by_label[f"Mount__Y6769_1S_Spacer_{name}"]
+            c = sp.center()
+            dist = math.dist((c.X, c.Y, c.Z), eye.center)
+            self.assertLess(dist, 0.25, f"Spacer {name} misses eye center by {dist:.2f} mm")
+
+        # All PR #1 installation solids (firewall + fittings + washers/bolts/nuts + mount + 4x 9-part shock mounts) must have 0 overlap
+        overlaps = static_overlaps(list(self.by_label.items()), 1.0)
+        self.assertEqual(overlaps, [], f"Airframe-internal overlaps: {overlaps}")
+
+    def test_mount_functional_bores_clear_virtual_pins(self) -> None:
+        """Permanent pin-clearance check on trunnions, drag-link clevises (+ fork slots), mount rings, and firewall sleeves."""
+        import build123d as bd
+        from core import castings as C
+
+        truss = self.by_label["Mount__21497_38_Engine_Mount_Truss"]
+        y_dir = bd.Vector(*H.Y_AXIS)
+        x_dir = bd.Vector(*H.X_AXIS)
+        lugs = H.nose_gear_lugs_local()
+        trun_len = PA24_ENGINE_MOUNT["trunnion_len"].value
+        drag_od = PA24_ENGINE_MOUNT["drag_lug_od"].value
+        drag_gap = PA24_ENGINE_MOUNT["drag_lug_gap"].value
+        drag_span = drag_gap + 2.0 * PA24_ENGINE_MOUNT["drag_lug_cheek_t"].value
+
+        def overlap_mm3(tool: bd.Solid) -> float:
+            inter = truss.intersect(tool)
+            return float(sum(s.volume for s in inter.solids())) if inter else 0.0
+
+        # 1. Left & right nose-gear trunnions (16.0 mm bore -> 15.9 mm test pin)
+        for side in ("left", "right"):
+            pt = bd.Vector(*H.airframe_point_to_world(lugs[f"trunnion_{side}"]))
+            pin = C.cyl_along(pt - y_dir * (0.5 * trun_len + 10.0), pt + y_dir * (0.5 * trun_len + 10.0), 15.9)
+            self.assertEqual(overlap_mm3(pin), 0.0, f"Trunnion {side} bore obstructed for 15.9 mm pin")
+
+        # 2. Left & right nose-gear drag-link clevises (12.7 mm bore -> 12.6 mm test pin + inner fork slot clearance)
+        for side in ("left", "right"):
+            pt = bd.Vector(*H.airframe_point_to_world(lugs[f"drag_link_{side}"]))
+            pin = C.cyl_along(pt - y_dir * (0.5 * drag_span + 10.0), pt + y_dir * (0.5 * drag_span + 10.0), 12.6)
+            self.assertEqual(overlap_mm3(pin), 0.0, f"Drag-link clevis {side} bore obstructed for 12.6 mm pin")
+            # Virtual drag-link tongue inside the 20.0 mm fork gap (19.6 mm wide, 22 mm dia cylinder centered on pivot)
+            tongue = C.cyl_along(pt - y_dir * (0.5 * drag_gap - 0.2), pt + y_dir * (0.5 * drag_gap - 0.2), 0.68 * drag_od)
+            self.assertEqual(overlap_mm3(tongue), 0.0, f"Drag-link clevis {side} inner fork slot obstructed")
+
+        # 3. Four engine-mount ring bolt bores (11.5 mm bore -> 11.11 mm AN7 test pin)
+        for name, eye in H.engine_mount_eyes().items():
+            c = bd.Vector(*eye.center)
+            ax = bd.Vector(*eye.axis).normalized()
+            pin = C.cyl_along(c - ax * 70.0, c + ax * 10.0, PA24_SHOCK_MOUNTS["bolt_dia"].value)
+            self.assertEqual(overlap_mm3(pin), 0.0, f"Mount ring {name} bolt bore obstructed for AN7 pin")
+
+        # 4. Five firewall attach sleeve bores (AN6 corners & AN4 top-center test pins)
+        for name, pt_loc in H.firewall_mount_feet_local().items():
+            pt = bd.Vector(*H.airframe_point_to_world(pt_loc))
+            dia = PA24_FIREWALL["center_bolt_dia"].value if name == "upper_center" else PA24_FIREWALL["corner_bolt_dia"].value
+            pin = C.cyl_along(pt - x_dir * 5.0, pt + x_dir * 75.0, dia)
+            self.assertEqual(overlap_mm3(pin), 0.0, f"Firewall sleeve {name} bore obstructed")
+
+    def test_firewall_and_shock_bolts_match_documented_under_head_lengths(self) -> None:
+        """Measure actual CAD bolt under-head lengths and verify exact match to documented AN standard specs."""
+        import build123d as bd
+
+        # Firewall bolts run along +X: total X span = head_h + under_head_length
+        fw_checks = (
+            ("Firewall__AN6_24A_Mount_Bolt_Upper_LH", "upper_corner_bolt_len", "corner_bolt_head_h", "Firewall__AN365_624_Mount_Nut_upper_left"),
+            ("Firewall__AN6_24A_Mount_Bolt_Upper_RH", "upper_corner_bolt_len", "corner_bolt_head_h", "Firewall__AN365_624_Mount_Nut_upper_right"),
+            ("Firewall__AN6_22A_Mount_Bolt_Lower_LH", "lower_corner_bolt_len", "corner_bolt_head_h", "Firewall__AN365_624_Mount_Nut_lower_left"),
+            ("Firewall__AN6_22A_Mount_Bolt_Lower_RH", "lower_corner_bolt_len", "corner_bolt_head_h", "Firewall__AN365_624_Mount_Nut_lower_right"),
+            ("Firewall__AN4_22A_Mount_Bolt_Upper_Center", "center_bolt_len", "center_bolt_head_h", "Firewall__AN365_428_Mount_Nut_Upper_Center"),
+        )
+        for bolt_lbl, len_key, head_key, nut_lbl in fw_checks:
+            bb = self.by_label[bolt_lbl].bounding_box()
+            spec_uhl = PA24_FIREWALL[len_key].value
+            spec_head = PA24_FIREWALL[head_key].value
+            cad_uhl = (bb.max.X - bb.min.X) - spec_head
+            self.assertAlmostEqual(cad_uhl, spec_uhl, delta=0.05, msg=f"{bolt_lbl}: CAD UHL {cad_uhl:.3f} != spec {spec_uhl:.3f}")
+            # Nut must sit fully inside bolt shank with 1.5 to 4.5 mm thread protrusion past nut face
+            nbb = self.by_label[nut_lbl].bounding_box()
+            protrusion = bb.max.X - nbb.max.X
+            self.assertGreater(protrusion, 1.5, f"{bolt_lbl} too short for full nut engagement ({protrusion:.2f} mm)")
+            self.assertLess(protrusion, 4.5, f"{bolt_lbl} excess protrusion past nut ({protrusion:.2f} mm)")
+
+        # Shock-mount AN7-27 bolts run along eye.axis: project bolt vertices onto eye.axis to verify exact UHL
+        spec_an7_uhl = PA24_SHOCK_MOUNTS["bolt_len"].value
+        spec_an7_head = PA24_SHOCK_MOUNTS["bolt_head_h"].value
+        for name, eye in H.engine_mount_eyes().items():
+            bolt = self.by_label[f"Mount__AN7_27_Shock_Bolt_{name}"]
+            ax = bd.Vector(*eye.axis).normalized()
+            projs = [bd.Vector(v.X, v.Y, v.Z).dot(ax) for v in bolt.vertices()]
+            cad_uhl = (max(projs) - min(projs)) - spec_an7_head
+            self.assertAlmostEqual(cad_uhl, spec_an7_uhl, delta=0.08, msg=f"AN7-27 {name}: CAD UHL {cad_uhl:.3f} != spec {spec_an7_uhl:.3f}")
+
+    def test_engine_is_built_at_zero_deg_and_placement_moves_all_installation_solids(self) -> None:
+        """Verify ALL installation solids (including all 36 shock-mount parts) move rigidly through airframe_placement()."""
+        from core.explode_paths import static_overlaps
+        from powerplants.pa24_250_24_3307_lycoming_o540_a1d5 import pa24_installation as INST
+
+        group = mock.Mock(return_value=[])
+        with mock.patch.object(INST, "standalone_groups", return_value=[("crankcase", group, ())]):
+            INST.pa24_installation_parts(include_engine=True)
+        group.assert_called_once_with()
+
+        # Test both 1,070 mm (+50 mm shift) and 1,170 mm (-50 mm shift) with ALL solids including shock mounts
+        for target_d, expected_dx in ((1070.0, 50.0), (1170.0, -50.0)):
+            shifted_p = H.AirframePlacement(firewall_to_crank_face_mm=target_d)
+            shifted_map = {
+                lp.solid.label: lp.solid
+                for lp in INST.pa24_airframe_parts(placement=shifted_p, include_shock_mounts=True)
+            }
+            self.assertEqual(set(shifted_map), set(self.by_label))
+            for lbl, base_sol in self.by_label.items():
+                sh_sol = shifted_map[lbl]
+                self.assertAlmostEqual(sh_sol.volume, base_sol.volume, delta=max(0.5, 1e-4 * base_sol.volume), msg=lbl)
+                dx = sh_sol.bounding_box().min.X - base_sol.bounding_box().min.X
+                self.assertAlmostEqual(dx, expected_dx, places=3, msg=f"{lbl} did not move by {expected_dx} mm (got {dx:.3f})")
+                dy = sh_sol.bounding_box().min.Y - base_sol.bounding_box().min.Y
+                dz = sh_sol.bounding_box().min.Z - base_sol.bounding_box().min.Z
+                self.assertAlmostEqual(dy, 0.0, places=3, msg=lbl)
+                self.assertAlmostEqual(dz, 0.0, places=3, msg=lbl)
+            # Zero internal overlap among all installation solids at shifted placement
+            self.assertEqual(static_overlaps(list(shifted_map.items()), 1.0), [], f"Internal overlap at D={target_d}")
+
+        # Renderer caches the O-540-A1D5 groups by name
+        render_src = (Path(__file__).resolve().parent / "render_pa24_review.py").read_text(encoding="utf-8")
+        self.assertIn('cached_list(f"o540_a1d5_{gname}", fn, *args)', render_src)
+
+
+if __name__ == "__main__":
+    unittest.main()

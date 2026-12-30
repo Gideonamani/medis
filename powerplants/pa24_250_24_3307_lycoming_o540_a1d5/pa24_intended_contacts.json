@@ -1,0 +1,164 @@
+{
+  "description": "Allowlist for static interference on the PA-24-250 Comanche (24-3081 to 24-3321, lookup 24-3307) + O-540-A1D5 PR #1 layout (1,120 mm trial, 1,844 solids total). Airframe-to-airframe (64 installation solids: 27 firewall + 1 mount truss + 36 shock-mount parts including separate AN960-716 washers, castellated AN310-7 nuts, and AN380-3-3 cotter pins) and all hard-structure engine-to-airframe pairs have ZERO unintended overlap. Rules below cover only: (A) 18 inherited internal pairs inside the untouched bare O-540-A1D5 engine, and (B) 14 tight sub-0.45 cm3 residual grazes where the straight 21497-38 vertical side tubes and lower-right AN7-27 bolt head cross the bare engine's standalone rear ignition harness and primer tubing (engines/ untouched in PR #1; tracked individually in research/01_layout.md for O-540-A1D5 & PR #4 routing review).",
+  "tolerance_mm3": 1.0,
+  "rules": [
+    {
+      "a": "Valvetrain__pushrod_socket_78524_",
+      "b": "Cylinder",
+      "max_mm3": 510,
+      "reason": "Inherited bare O-540-A1D5 (engines/ untouched): pushrod ball end seated in 78524 tappet socket (0.14-0.49 cm3)"
+    },
+    {
+      "a": "Crankcase__crankcase_half_left_LW-11033",
+      "b": "Cylinder2__installed_base_seal_71481",
+      "max_mm3": 510,
+      "reason": "Inherited bare O-540-A1D5 (engines/ untouched): compressed 71481 cylinder #2 base O-ring seated against crankcase deck chamfer (0.49 cm3)"
+    },
+    {
+      "a": "Crankcase__crankcase_half_left_LW-11033",
+      "b": "Cylinder4__installed_base_seal_71481",
+      "max_mm3": 510,
+      "reason": "Inherited bare O-540-A1D5 (engines/ untouched): compressed 71481 cylinder #4 base O-ring seated against crankcase deck chamfer (0.49 cm3)"
+    },
+    {
+      "a": "Crankcase__crankcase_half_left_LW-11033",
+      "b": "Cylinder6__installed_base_seal_71481",
+      "max_mm3": 510,
+      "reason": "Inherited bare O-540-A1D5 (engines/ untouched): compressed 71481 cylinder #6 base O-ring seated against crankcase deck chamfer (0.49 cm3)"
+    },
+    {
+      "a": "Crankcase__crankcase_half_right_LW-11033",
+      "b": "Cylinder1__installed_base_seal_71481",
+      "max_mm3": 510,
+      "reason": "Inherited bare O-540-A1D5 (engines/ untouched): compressed 71481 cylinder #1 base O-ring seated against crankcase deck chamfer (0.49 cm3)"
+    },
+    {
+      "a": "Crankcase__crankcase_half_right_LW-11033",
+      "b": "Cylinder3__installed_base_seal_71481",
+      "max_mm3": 510,
+      "reason": "Inherited bare O-540-A1D5 (engines/ untouched): compressed 71481 cylinder #3 base O-ring seated against crankcase deck chamfer (0.49 cm3)"
+    },
+    {
+      "a": "Crankcase__crankcase_half_right_LW-11033",
+      "b": "Cylinder5__installed_base_seal_71481",
+      "max_mm3": 510,
+      "reason": "Inherited bare O-540-A1D5 (engines/ untouched): compressed 71481 cylinder #5 base O-ring seated against crankcase deck chamfer (0.49 cm3)"
+    },
+    {
+      "a": "Valvetrain__78531_Oil_Pump_Body",
+      "b": "Valvetrain__74641_Oil_Pump_Drive_Shaft",
+      "max_mm3": 60,
+      "reason": "Inherited bare O-540-A1D5 (engines/ untouched): oil pump drive shaft running clearance inside 78531 body (0.05 cm3)"
+    },
+    {
+      "a": "Crankcase__crankcase_half_",
+      "b": "AccessoryHousing__LW-25-",
+      "max_mm3": 12,
+      "reason": "Inherited bare O-540-A1D5 (engines/ untouched): accessory housing perimeter bolt thread engagement in rear crankcase flange (0.006-0.008 cm3)"
+    },
+    {
+      "a": "Fuel__LW-18959-175-25_Clamp_cyl_6",
+      "b": "Induction__70485_Intake_Pipe_cyl_6",
+      "max_mm3": 5,
+      "reason": "Inherited bare O-540-A1D5 (engines/ untouched): primer clamp gripping #6 intake pipe (0.003 cm3)"
+    },
+    {
+      "a": "Mount__21497_38_Engine_Mount_Truss",
+      "b": "Ignition__67U20612_Lead_T1",
+      "max_mm3": 460,
+      "residual": true,
+      "reason": "Residual (engines/ untouched): flexible standalone bare-engine ignition lead T1 crosses straight RH vertical mount tube (0.44 cm3); real lead dresses around mount"
+    },
+    {
+      "a": "Mount__21497_38_Engine_Mount_Truss",
+      "b": "Ignition__67U20609_Lead_T6",
+      "max_mm3": 430,
+      "residual": true,
+      "reason": "Residual (engines/ untouched): flexible standalone bare-engine ignition lead T6 crosses straight LH vertical mount tube (0.41 cm3); real lead dresses around mount"
+    },
+    {
+      "a": "Mount__21497_38_Engine_Mount_Truss",
+      "b": "Ignition__67U20612_Lead_T5",
+      "max_mm3": 410,
+      "residual": true,
+      "reason": "Residual (engines/ untouched): flexible standalone bare-engine ignition lead T5 crosses straight RH vertical mount tube (0.39 cm3); real lead dresses around mount"
+    },
+    {
+      "a": "Mount__21497_38_Engine_Mount_Truss",
+      "b": "Ignition__72815_Bracket_Right_2",
+      "max_mm3": 290,
+      "residual": true,
+      "reason": "Residual (engines/ untouched): standalone bare-engine rear lead bracket 72815 RH grazes straight RH vertical mount tube (0.27 cm3)"
+    },
+    {
+      "a": "Mount__21497_38_Engine_Mount_Truss",
+      "b": "Fuel__LW-12098-0-130_Primer_Line_Right",
+      "max_mm3": 215,
+      "residual": true,
+      "reason": "Residual (engines/ untouched): standalone bare-engine RH primer line crosses directly behind lower-right 12A19770 mount eye and socket (0.20 cm3); flagged for O-540-A1D5 routing review"
+    },
+    {
+      "a": "Mount__21497_38_Engine_Mount_Truss",
+      "b": "Ignition__67U20609_Lead_T2",
+      "max_mm3": 195,
+      "residual": true,
+      "reason": "Residual (engines/ untouched): flexible standalone bare-engine ignition lead T2 crosses straight LH vertical mount tube (0.18 cm3)"
+    },
+    {
+      "a": "Mount__21497_38_Engine_Mount_Truss",
+      "b": "Ignition__67U20609_Lead_B5",
+      "max_mm3": 125,
+      "residual": true,
+      "reason": "Residual (engines/ untouched): flexible standalone bare-engine ignition lead B5 crosses straight RH vertical mount tube (0.11 cm3)"
+    },
+    {
+      "a": "Mount__21497_38_Engine_Mount_Truss",
+      "b": "Ignition__LW-16266-25-44_Three_Wire_Clip_B_rear_Left_strap",
+      "max_mm3": 110,
+      "residual": true,
+      "reason": "Residual (engines/ untouched): standalone bare-engine rear wire-clip strap LH grazes straight LH vertical mount tube (0.10 cm3)"
+    },
+    {
+      "a": "Mount__21497_38_Engine_Mount_Truss",
+      "b": "Ignition__67U20612_Lead_T3",
+      "max_mm3": 85,
+      "residual": true,
+      "reason": "Residual (engines/ untouched): flexible standalone bare-engine ignition lead T3 crosses straight RH vertical mount tube (0.075 cm3)"
+    },
+    {
+      "a": "Mount__21497_38_Engine_Mount_Truss",
+      "b": "Fuel__Primer_Nut_Left_1",
+      "max_mm3": 50,
+      "residual": true,
+      "reason": "Residual (engines/ untouched): standalone bare-engine LH primer B-nut grazes straight LH vertical mount tube (0.043 cm3)"
+    },
+    {
+      "a": "Mount__AN7_27_Shock_Bolt_lower_right",
+      "b": "Fuel__LW-12098-0-130_Primer_Line_Right",
+      "max_mm3": 45,
+      "residual": true,
+      "reason": "Residual (engines/ untouched): standalone bare-engine RH primer line passes 4.55 mm from lower-right 12A19770 bolt axis, grazing AN7-27 hex head (0.037 cm3); flagged for O-540-A1D5 owner"
+    },
+    {
+      "a": "Mount__21497_38_Engine_Mount_Truss",
+      "b": "Ignition__72815_Bracket_Left_2",
+      "max_mm3": 18,
+      "residual": true,
+      "reason": "Residual (engines/ untouched): standalone bare-engine rear lead bracket 72815 LH grazes straight LH vertical mount tube (0.013 cm3)"
+    },
+    {
+      "a": "Mount__21497_38_Engine_Mount_Truss",
+      "b": "Fuel__LW-12098-0-100_Primer_Line_Left",
+      "max_mm3": 18,
+      "residual": true,
+      "reason": "Residual (engines/ untouched): standalone bare-engine LH primer line grazes straight LH vertical mount tube (0.013 cm3)"
+    },
+    {
+      "a": "Mount__21497_38_Engine_Mount_Truss",
+      "b": "Fuel__STD-853_Primer_Tee_Left",
+      "max_mm3": 3,
+      "residual": true,
+      "reason": "Residual (engines/ untouched): standalone bare-engine LH primer tee corner touches straight LH vertical mount tube (0.001 cm3)"
+    }
+  ]
+}
