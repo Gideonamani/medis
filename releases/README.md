@@ -51,6 +51,13 @@ python scripts/release_descriptor.py new --plan releases/plans/io320-engines-web
 
 Without `--ci-results` the descriptor records `validation.passed: false`, which is honest: no checks were attached.
 
+## Releasing a model the Preview Lab already publishes
+
+The bake workflow has built, optimized and measured the file, so it is recorded as it is and not optimized again. The record names the
+file's SHA-256 as the registry has it, the bake run that made it and the CI run that passed on its commit. Its clips are measured from
+the published file. `releases/lycoming-o540-a1d5-0.1.0.json` is the example. `verify --files` checks it like any other. A card in the
+Preview Lab may say `Released` only when a record with `release_allowed: true` holds one of its files; `scripts/test_release_descriptor.py` checks that.
+
 ## Completeness: operating, exploded and reassembly clips
 
 A model is complete only when its web GLB covers three clip roles that really move parts. Operating and exploded are baked clips; reassembly is a baked clip or, when none is found, the met exploded clip played in reverse (recorded with `derived_from: exploded`, `reverse: true`):
