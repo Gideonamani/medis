@@ -1,0 +1,29 @@
+{
+  "photo": "A2_N8266P_Right_side_open.jpg",
+  "note": "Starboard bank, open bay: cylinder 5 aft, 3 middle, 1 forward. Anchors are the rocker cover screws. Cylinder 5 lower aft (s1) and bottom (s5) are hidden by ignition leads and left out.",
+  "image_size": [960, 640],
+  "focal_sweep_px": [1200, 1400, 1600, 1800],
+  "nominal_focal_px": 1400,
+  "anchors": {
+    "cyl5_s6_top": [461, 270],
+    "cyl5_s3_upper_aft": [429, 281],
+    "cyl5_s4_upper_fwd": [495, 293],
+    "cyl5_s2_lower_fwd": [497, 339],
+    "cyl3_s6_top": [568, 282],
+    "cyl3_s3_upper_aft": [529, 295],
+    "cyl3_s4_upper_fwd": [607, 307],
+    "cyl3_s1_lower_aft": [529, 344],
+    "cyl3_s2_lower_fwd": [607, 357],
+    "cyl3_s5_bottom": [568, 372],
+    "cyl1_s6_top": [691, 297],
+    "cyl1_s3_upper_aft": [646, 313],
+    "cyl1_s4_upper_fwd": [734, 326],
+    "cyl1_s1_lower_aft": [645, 362],
+    "cyl1_s2_lower_fwd": [732, 378],
+    "cyl1_s5_bottom": [689, 396]
+  },
+  "targets": {
+    "upper_right_foot": [173, 290],
+    "crossbeam_rh": [173, 260]
+  }
+}

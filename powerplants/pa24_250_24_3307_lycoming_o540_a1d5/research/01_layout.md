@@ -23,7 +23,9 @@ World coordinates use the `O-540-A1D5` engine frame in mm (`+X` forward to `X_PR
 
 ## 2. Independent Three-Photo Camera Solve & Feet Relocation
 
-To correct the high upper mount feet caught in review (`+80 mm` sat on the yellow crossbeam of N8266P instead of beneath it), all three reference photographs were independently calibrated with pinhole PnP in [`scripts/solve_pa24_mount_cameras.py`](../../../scripts/solve_pa24_mount_cameras.py) (reproducible script committed with all picked pixel coordinates, per-point reprojection errors, and focal-length sweeps; zero reference photographs or crops in Git).
+To correct the high upper mount feet caught in review (`+80 mm` sat on the yellow crossbeam of N8266P instead of beneath it), all three reference photographs were independently calibrated with pinhole PnP in [`scripts/solve_pa24_mount_cameras.py`](../../../scripts/solve_pa24_mount_cameras.py) (picked pixels in [`photo_picks/`](photo_picks/); the script prints per-point reprojection errors and focal-length sweeps; zero reference photographs or crops in Git).
+
+**Open when the engine angle is settled (F6):** the `AWI_21497-38.jpg` sweep stops too early. Its lowest error is near `f = 550 px` (`0.52 px`), below the `600–800 px` range used, where the centre foot solves at `Z = +199 mm` and the lower feet at `-507 mm`, 11 to 12 mm from `spec.py`.
 
 ### Camera Calibrations & Reprojection Accuracy
 

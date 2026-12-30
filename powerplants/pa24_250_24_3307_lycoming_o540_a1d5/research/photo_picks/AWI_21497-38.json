@@ -1,0 +1,25 @@
+{
+  "photo": "AWI_21497-38.jpg",
+  "note": "Loose Piper 21497-38 engine mount seen from front below. The ring anchors are the engine's mount boss plates; the foot anchors are the firewall sleeves, whose positions are solved together with the camera.",
+  "image_size": [480, 640],
+  "focal_sweep_px": [600, 650, 700, 750, 800],
+  "nominal_focal_px": 650,
+  "anchors": {
+    "ring_upper_right": [178, 163],
+    "ring_upper_left": [325, 156],
+    "ring_lower_right": [162, 290],
+    "ring_lower_left": [344, 285],
+    "foot_upper_right": [72, 304],
+    "foot_upper_left": [412, 307],
+    "foot_upper_center": [241, 258],
+    "foot_lower_right": [42, 472],
+    "foot_lower_left": [436, 476]
+  },
+  "targets": {
+    "trunnion_right": [148, 336],
+    "trunnion_left": [331, 336],
+    "drag_link_right": [175, 473],
+    "drag_link_left": [303, 476],
+    "center_retract_boss": [233, 304]
+  }
+}
