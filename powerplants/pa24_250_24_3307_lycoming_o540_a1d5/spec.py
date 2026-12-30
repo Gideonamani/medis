@@ -1188,3 +1188,95 @@ ALL_CLAIMS: dict[str, Claim] = {
     **{f"propeller.{k}": v for k, v in PA24_PROPELLER.items()},
     **{f"cowling.{k}": v for k, v in PA24_COWLING.items()},
 }
+
+# Outer shape of the cowling measured again from photographs, replacing PA24_COWL_STATIONS once the owner has approved it.
+PA24_COWL_SHAPE: dict[str, Claim] = {
+    "nose_seam_x_local": mm_claim(
+        "nose_seam_x_local",
+        1020.0,
+        REC,
+        "photo measurement of N8333P and N8052P, photos 13 to 17: seam between nose bowl and cowl (range 1005 to 1030 mm)",
+    ),
+    "nose_seam_center_y": mm_claim(
+        "nose_seam_center_y",
+        -22.0,
+        REC,
+        "photo measurement of N8333P and N8052P, photos 13 to 17: middle of the seam, to starboard like the spinner it follows (range -30 to -12 mm)",
+    ),
+    "mouth_center_y": mm_claim(
+        "mouth_center_y",
+        -12.0,
+        REC,
+        "photo measurement of N8333P and N8052P, photos 13 to 17: middle of the opening (range -18 to -5 mm)",
+    ),
+    "lip_crest_x": mm_claim(
+        "lip_crest_x",
+        1120.0,
+        REC,
+        "photo measurement of N8333P and N8052P, photos 13 to 17: front of the rolled lip, just aft of the spinner rim (range 1105 to 1130 mm)",
+    ),
+    "lip_inner_x": mm_claim(
+        "lip_inner_x",
+        1085.0,
+        REC,
+        "photo measurement of N8333P and N8052P, photos 13 to 17: inner edge of the opening; the rivet line of the upper lip ends at 1089 mm (range 1070 to 1100 mm)",
+    ),
+    "lip_end_x": mm_claim(
+        "lip_end_x",
+        1040.0,
+        REC,
+        "photo measurement of N8333P and N8052P, photos 13 to 17: the lip runs about 45 mm straight back inside, photos 10 and 13 (range 1025 to 1060 mm)",
+    ),
+    "scoop_center_y": mm_claim(
+        "scoop_center_y",
+        20.0,
+        REC,
+        "photo measurement of N8333P and N8052P, photos 13 to 17: middle of the scoop mouth (range 5 to 30 mm)",
+    ),
+    "scoop_center_z": mm_claim(
+        "scoop_center_z",
+        -436.0,
+        REC,
+        "photo measurement of N8333P and N8052P, photos 13 to 17: middle of the scoop mouth (range -445 to -425 mm)",
+    ),
+    "spinner_base_dia": mm_claim(
+        "spinner_base_dia",
+        352.0,
+        REC,
+        "photo measurement of N8333P and N8052P, photos 13 to 17: spinner outline in photos 13 to 17, scaled by the propeller, track and wheelbase (range 345 to 369 mm)",
+    ),
+    "spinner_length": mm_claim(
+        "spinner_length",
+        353.0,
+        REC,
+        "photo measurement of N8333P and N8052P, photos 13 to 17: spinner outline in photos 13 to 17 (range 345 to 365 mm)",
+    ),
+    "chin_sweep": Claim(
+        "chin_sweep",
+        0.72,
+        "ratio",
+        REC,
+        "photo measurement of N8333P and N8052P, photos 13 to 17: how early the chin sweeps up ahead of the seam; 1 is a plain quarter ellipse (range 0.6 to 0.85)",
+    ),
+}
+
+PA24_COWL_CURVES: dict[str, tuple[tuple[float, ...], ...]] = {
+    # Half sections (y, z) from the top centre to the bottom centre, airframe-local mm; mirrored for starboard.
+    "firewall": ((0, 244), (150, 239), (289, 226), (373, 212), (440, 192), (505, 146), (548, 92), (574, 20), (584, -60), (582, -150),
+                 (572, -260), (553, -350), (524, -439), (484, -505), (420, -560), (330, -600), (200, -624), (0, -632)),
+    "middle": ((0, 228), (140, 221), (270, 200), (380, 165), (445, 120), (490, 55), (515, -25), (522, -110), (515, -210), (500, -300),
+               (478, -375), (440, -450), (380, -515), (300, -560), (180, -589), (0, -599)),
+    "seam": ((0, 207), (150, 196), (297, 153), (361, 119), (413, 76), (448, 34), (464, -20), (467, -75), (461, -125), (446, -175),
+             (413, -230), (367, -276), (290, -330), (190, -370), (0, -395)),
+    # Inner edge of the cooling opening, about its own centre: an arch over the spinner between two low eyes.
+    "opening": ((0, 181), (60, 170.8), (110, 143.7), (140, 114), (158, 88), (174, 68), (198, 55), (240, 50), (285, 46), (325, 34),
+                (353, 12), (373, -19), (381, -52), (378, -82), (366, -117), (340, -148), (303, -173), (258, -191), (199, -204), (130, -212), (0, -218)),
+    # Front crest of the rolled lip, about the opening's centre: thin over the spinner, about 42 mm outside the opening elsewhere.
+    "crest": ((0, 192), (70, 184), (130, 162), (185, 132), (240, 109), (295, 92), (345, 69), (385, 36), (411, -4), (424, -50),
+              (421, -92), (406, -136), (376, -177), (332, -208), (277, -231), (210, -246), (120, -255), (0, -259)),
+    # Scoop fairing 23134-00: x, half width, top z, bottom z, corner power, lean (mm of x per mm of z), from inside the mouth to the belly.
+    "scoop": ((985, 112, -388, -484, 2.2, 0.1), (1038, 114, -386, -486, 2.2, 0.32), (1048, 117, -382, -490, 2.25, 0.32),
+              (1050, 123, -375, -496, 2.35, 0.32), (1046, 138, -355, -510, 2.6, 0.32), (1040, 158, -330, -521, 2.9, 0.3),
+              (1022, 178, -306, -533, 3.2, 0.24), (985, 192, -292, -547, 3.4, 0.12), (900, 202, -300, -566, 3.6, 0.0),
+              (800, 210, -330, -583, 3.6, 0.0), (690, 214, -400, -593, 3.4, 0.0), (590, 216, -480, -598, 3.2, 0.0)),
+}
