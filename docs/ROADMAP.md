@@ -51,7 +51,7 @@ Nine at first; the owner added the turbocharged Continentals and the Baron B55 o
 | 3 | Piper Archer II | O-360-A4M | Displacement: a 172P with a bigger engine | Immediate | Under way ([#589](https://github.com/Gideonamani/medis/issues/589), pull request #594) |
 | 4 | EM-11C Orka | IO-320-B1A | A pusher, and how it is cooled | Immediate | Under way ([#608](https://github.com/Gideonamani/medis/issues/608), pull request #614) |
 | 5 | Robinson R22 Beta | O-320-B2C | A helicopter drive, and forced-air cooling | Immediate | Started: branch `antigravity/r22-powerplant-o320-b2c` |
-| 6 | Piper PA-24-250 Comanche | O-540-A1D5 | Six cylinders and dynamic counterweights | High | Engine in the Preview Lab; the installation is next ([#618](https://github.com/Gideonamani/medis/issues/618)) |
+| 6 | Piper PA-24-250 Comanche | O-540-A1D5 | Six cylinders and dynamic counterweights | High | 30 December: engine in the Preview Lab ([#618](https://github.com/Gideonamani/medis/issues/618)); evidence for the installation collected, 8 of 13 rows ready; 3D work starts ([#682](https://github.com/Gideonamani/medis/issues/682)) |
 | 7 | Super Decathlon | AEIO-360-H1B | Oil supply when inverted | High | Not started |
 | 8 | Cessna U206G Stationair | IO-520-F | Continental's way of building an engine | Strategic | Not started |
 | 9 | Cessna Turbo Stationair (TU206G) | TSIO-520-M | Turbocharging, on the airframe of row 8 | Strategic | Not started; engine manuals in Drive |
@@ -70,6 +70,7 @@ Lycoming's own application table (SSP-110-3) confirms rows 4 to 7: the engine an
 - **The special 360 is the aerobatic AEIO-360**, not the AEO-360. It gets a demonstrator of the inverted oil system.
 - **Continentals after the Super Decathlon** (30 December 2026): IO-520-F, TSIO-520-M, TSIO-520-E, GTSIO-520-M, IO-470-L, then IO-550-C. The two TSIO-520s are two engine models: the 206's -M has the sandcast crankcase with the alternator at the rear, the 402B's -E the permold one with the alternator at the front.
 - **Two O-540s.** Finish the O-540-A4E5, which establishes the six-cylinder family. Then derive the O-540-A1D5 from it, and install the A1D5 in the Comanche.
+- **The Comanche goes to L2, and Google Antigravity models it** (30 December 2026). A different agent checks its pull requests. It was L1 to L2 before.
 
 ## Settle first
 
@@ -141,7 +142,7 @@ The owner is chief engineer and technical director. The working rules:
 | L3 | Systems ready |
 | L4 | Detailed reference |
 
-Targets: 172P L4; Twin Comanche L3; Archer II, Orka and R22 L2; Comanche L1 to L2; Super Decathlon L1 with the oil demonstrator; rows 8 to 13 research only.
+Targets: 172P L4; Twin Comanche L3; Archer II, Orka, R22 and Comanche L2; Super Decathlon L1 with the oil demonstrator; rows 8 to 13 research only.
 
 These levels say how much detail a model has. They do not replace [Principle 6](../AGENTS.md): at any level, a model is released only when it operates, explodes and goes back together, or has a written waiver. At every level, guessed shapes and unresolved evidence are marked as such.
 

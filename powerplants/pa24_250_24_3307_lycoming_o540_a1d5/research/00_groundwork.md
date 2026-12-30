@@ -4,6 +4,8 @@
 
 **8 ready for their stated use, 4 partial, 1 missing.** Start an educational layout at **1,120 mm forward of nominal FS 49** to the bare crankshaft face. [Placement and validation](00_placement_and_validation.md) gives the calculation, its limits and the checks to run before freezing geometry. Final pose and installation validation remain open.
 
+**Target: L2, classroom ready** ([the levels](../../../docs/ROADMAP.md#how-finished-a-model-is)). The owner's decision, 30 December 2026. Google Antigravity models the installation, also his choice. A different agent checks each pull request.
+
 ## Configuration sheet
 
 Use **24-3307** as a catalogue lookup in the **24-3081 through 24-3321** study block. Model a carburetted type installation. No claim is made about any registration's present equipment. Piper's drawings guide assembly. Use matching parts photographed on several aircraft for shape and record donor, part number and modifications.
@@ -18,7 +20,7 @@ Page numbers in the table refer to the **March 2009 powerplant extract**. Certif
 |---|---|---|---|
 | Engine | O-540-A1D5, optional engine | See the note below | 1A15 item 109(d) |
 | Engine mount | `21497-38`, installation drawing `22028` | 24-2563, and 24-2588 up | Fig. 24A item 1, p. 2 |
-| Shock mounts | `475 122` (J-3804-20), 4 | Four kits, see LORD below | Fig. 24A item 13, p. 2 |
+| Shock mounts | `475 122` (J-3804-20), 4 | Four kits, see LORD below. J-3804-41 goes with the McCauley conversion. Barry's own kit for this aircraft is `94110-01`, 4 | Fig. 24A item 13, p. 2; LORD chart 2012; Barry chart |
 | Exhaust | Drawing `22455`; left stack `21664-02`, right `24543-00`, tail pipe `21580-00` | 24-2299 up. The right stack is Piper's replacement from November 1963; these aircraft were built with `21664-03`, `21664-19` or `23537-02`, reworked with new shrouds | Fig. 27A, p. 13; `Piper_SL414.pdf` |
 | Muffler and its shroud | `23159-00` with `23489-00` | Muffler to 24-3557; shroud 24-2299 up. A hollow `26385-00` is only a service replacement here, and brings heat blankets on two mount tubes | Fig. 27A items 13 and 14, p. 13; `Piper_SL431.pdf`, `Piper_SB210.pdf` |
 | Exhaust stack shrouds | `756 777` | To 24-3380; `756 778` from 24-3381 | Fig. 27A item 3, p. 13 |
@@ -26,12 +28,12 @@ Page numbers in the table refer to the **March 2009 powerplant extract**. Certif
 | Cowling | Five main pieces: nose bowl `22039-03`, top `SK928-11`, left panel `SK928-12`, right panel `SK928-13`, bottom `22857-02` with scoop `23134-00` | Top and both panels: every PA-24-250. Nose from 24-1477. Bottom and scoop from 24-2844. Oil filler plate `18872-10` to 24-3433; left strap `21728-04`, 24-2600 to 24-3483 | Fig. 25, pp. 6 to 9 |
 | Baffles | Drawing `21977`; left rear `22291-00` | Drawing from 24-1477, left rear from 24-2299 | Fig. 26A, p. 11 |
 | Carburetor air | Box `21943-05`, filter `460 632` (CA-161-PL) | 24-1477 up | Fig. 24A items 36 and 37, p. 4 |
-| Propeller | Hartzell `HC-A2VK-1` with `V8433N-7` blades | Piper lists the McCauley `2D36C28` only to 24-1796 | Fig. 24A item 24, p. 3; item 3(a) |
+| Propeller | Hartzell `HC-A2VK-1` with `V8433N-7` blades, 76 to 77 7/16 in | Piper lists the McCauley `2D36C28` only to 24-1796 | Fig. 24A item 24, p. 3; item 3(a); Hartzell 159 p. 114 |
 | Governor | Hartzell, Piper number `16564-02`; the certificate names the `B-4-2` | 24-2019 up | Fig. 24A item 26, p. 3; item 3(b) |
 | Spinner | Piper `16443-00` with adapter `16444-00` | 24-1029 up, with the Hartzell propeller | Fig. 24A items 23 and 25, p. 3 |
 | Starter | Delco-Remy `1109695` or `1109504` | `1109511` is for the PA-24-260 only | Item 108(a) |
 | Charging | Delco-Remy generator, 50 A `1101915` selected, 35 A `1101900` alternative | SL 317 and the lower view of Fig. 9-72 support the 50 A circuit. See the MEDIS charging study and 1101915 photo | Items 301 and 305; Fig. 26A item 15, p. 11 |
-| Magnetos | Bendix `S6LN-204` and `S6LN-200` (period option) | Check E-295 Note 8 for the historical configuration. The bare model uses Slick `6393` left and `6350` right | `FAA_E-295_Rev19.pdf`; `Lycoming_SI1443T.pdf`, p. 7 |
+| Magnetos | Slick `6393` left and `6350` right, as on the bare model | The period pair is Bendix: `S6LN-200` left, with the retard breaker, and `S6LN-204` right, plain. Neither pair has an impulse coupling | `Lycoming_SI1443T.pdf`, p. 7; E-295 Note 8; Continental X42002-3, Fig. 2-2 |
 | Left out | SureFly ignition, dual exhaust, three-blade propellers | Seen in photographs | |
 
 **Which serials took the A1D5.** Item 109(d) names three flight manuals, 401(f), (n) and (s). Each covers its own serial range, and together they cover every PA-24-250. So the sheet does not limit the A1D5 to 24-2563 and 24-2844 to 24-3687; that range is manual 1179's. What was fitted to one aircraft needs its own record.
@@ -66,20 +68,44 @@ Use the registered Drive copies under `MEDIS/Reference/Airframe/Piper PA-24/` ex
 | 3 | Engine parts | **Ready** | PC-115-1 A1D5 column, L114BL publication index. Use L220C and SI 1037AA to screen cylinder donors |
 | 4 | Engine views and connections | **Ready** | 60297-10 extract. Airframe placement is row 13 |
 | 5 | Narrow-deck base | **Partial** | [Reconstruction](../../../engines/lycoming_o540_a1d5/research/03_standard_flange_base.md) uses narrow-deck photos pp. 1–2 and LW-12425 listing. Need a dimensioned end view, stud positions, pilot and base thickness |
-| 6 | Accessories | **Partial** | MA-4-5 and B-4-2 dossiers, B-4 photos, Hartzell 159 Rev 82 extract p. 3. Need period outlines, hub stack and spinner dimensions. See decisions below |
+| 6 | Accessories | **Partial** | MA-4-5 and B-4-2 dossiers, B-4 photos, Hartzell 159 Rev 82 extract p. 3, and the missing accessories dossier of 30 December, [checked below](#the-missing-accessories-dossier-checked). Part numbers and mating faces are settled. Outside sizes are not published for the governor, hub, spinner, Delco starter, Slick magnetos and shock mounts |
 | 7 | Piper parts | **Ready** | 752-464 March 2009, both extracts above. The IPC identifies drawings 22028, 21688 and 23068. Their dimensioned originals remain unavailable |
 | 8 | Piper service manual | **Ready** | 753-516 April 2009 extract, especially Fig. 7A-7 on p. 13 |
-| 9 | Closed exterior | **Partial** | Installation photos 2026-12-28 no. 1, N8060P right. Cowling v2 p. 8 adds left and right examples. Need front, quarters, top and underside plus scale |
-| 10 | Open bay | **Partial** | Installation photos 2, 12–14 show a 1959 donor, including a dual exhaust. Loose parts 2026-12-29 photos 11–13 show tail pipe and shrouds. Need later right and underside, mount feet and connections |
+| 9 | Closed exterior | **Partial** | Installation photos 2026-12-28 no. 1, N8060P right. Cowling v2 p. 8 adds left and right examples. Need front, quarters, top and underside plus scale. [New photographs are arriving](#later-aircraft-photographs) |
+| 10 | Open bay | **Partial** | Installation photos 2, 12–14 show a 1959 donor, including a dual exhaust. Loose parts 2026-12-29 photos 11–13 show tail pipe and shrouds. Need later right and underside, mount feet and connections. [New photographs are arriving](#later-aircraft-photographs) |
 | 11 | Detached cowl shapes | **Ready** | 24-3357 original and `PA24_3357_Cowling_References_v2.pdf` pp. 1–9, loose parts photos 1–6. No reliable scale. Verify scoop and door separately |
 | 12 | Firewall and mount layout | **Ready** | Systems pp. 6, 10, 13–14, AWI 21497-38 photo, earlier mounts in installation photos 5–10 and firewall in loose parts 7–9. Need foot coordinates, offsets and loaded isolator geometry |
 | 13 | Measured firewall to flange | **Missing** | [Provisional placement only](00_placement_and_validation.md). Two separate axial distances and the full pose need independent evidence |
+
+## The missing accessories dossier, checked
+
+`MEDIS_PA-24-250_O-540-A1D5_Missing_Accessories_Dossier.pdf` was compiled on 30 December 2026. [Our rule](../../../docs/ROADMAP.md#from-family-to-installation-four-steps) is that a dossier points to sources. These are its claims, read in the makers' own documents the same day.
+
+| Claim | Result | Where |
+|---|---|---|
+| The propeller's certificate is P24EA | **Holds, with a limit.** P24EA covers the hub, the V8433 blades, 260 hp at 2,625 rpm and 84 to 72 in. Its own engine table lists the O-540-A1D5 only with a 75 in `V8433( )-9Q`. Approval of the `-7` on this aircraft rests on 1A15 item 3(a) and Hartzell 159. P24EA dates from April 1966, after these aircraft were built | P24EA pp. 1, 2 and 5; 159 p. 114 |
+| Flange: six 1/2 in bolts and four 3/4 in bushings on a 4 3/4 in circle | **Holds** | P24EA Note 1; Hartzell 168 p. 2-34 |
+| Barry's equivalent is `94110-01`, four per aircraft | **Holds** | Barry chart, PA-24-250 row |
+| Barry `94011-20` is LORD `J-9613-53` | **Not supported.** Barry lists `94011-20` on aircraft where LORD lists `J-9613-40` or `J-9613-49`. Either way it is not on the PA-24 | Both charts |
+| Bendix `S6LN-200` has the retard breaker, `S6LN-204` is plain | **Holds.** Lycoming puts the 200's successor, `600616-3`, on the left | X42002-3 Fig. 2-2 and its parts list; SI 1443T p. 7 |
+| Starters `1109695` and `1109504`, 3.38 to 1, 18 lb; `1109511` is for the PA-24-260 | **Holds** | 1A15 item 108(a) |
+| Sky-Tec's guide confirms the period starter | **Does not hold.** It lists the PA-24-250 with the O-540-A1A only, and adds Delco numbers that 1A15 gives to the PA-24 | Sky-Tec guide p. 5; 1A15 item 104 |
+| Hartzell spinner `835-30` is dome `C-888` with bulkhead `C-885` | **Not shown.** One document names the assembly, another the parts. We model Piper's `16443-00` | 159 p. 114; 1A15 item 4 |
+| Generator on bracket `70419` with Piper link `75380` | **Holds**, and is already on the bare engine | PC-115-1 Fig. 27A |
+
+Two useful limits came out of the reading. A `J-3049` shock mount element off the aircraft must still be at least 0.71 in (18.0 mm) thick (LORD rev 9 inspection table). Installed, the spacer squeezes it thinner. Hartzell 168 Rev 3 Fig. 3-5 draws this hub's joint: the shim (`B-1322` in Table 3-1) and the O-ring sit at the flange face, and an adapter ring bolted to the starter ring reaches out to the spinner. Neither document gives a loaded mount height or a shim thickness.
+
+The dossier's section 8 is a bench list of the outside sizes nobody publishes. Until someone measures them, take those shapes from photographs and mark them `illustrative` or `reconstructed`.
+
+## Later aircraft photographs
+
+A photo set for rows 9 and 10 is being filed in Drive, under `Piper PA-24/PA-24-250 - Later aircraft photo references/`. By the morning of 30 December it held closed, open, top and low views of N8217P, N8052P, N8266P, N8333P, N8107P (24-3357) and G-ODAL, with more being added. The file names give N8266P an O-540-A1D5. The two rows stay partial until the set is complete and registered with each aircraft's serial, source and permission. N8333P shows two extra inlets and two exhaust pipes low on the cowl, so use it for the nose and spinner only.
 
 ## What can start now
 
 | Work | Design decision and outstanding check |
 |---|---|
-| Engine | Reuse the [bare engine](../../../engines/lycoming_o540_a1d5/research/04_the_complete_engine.md). Resolve Kelly ERZ-8011 versus the two Delco choices and the Slick versus Bendix fit before committing to period details |
+| Engine | Reuse the [bare engine](../../../engines/lycoming_o540_a1d5/research/04_the_complete_engine.md), in the Preview Lab since 30 December, with its Slick pair. Its starter is a Kelly ERZ-8011. A Delco `1109695` or `1109504` needs an outline first |
 | Mount | Fig. 5G-33 code C gives 23066-00 at FS 49, drawing 23068. Item 34 code E gives panel 23066-02. Fig. 5D-30/31 gives upper 20493-00/-01 and lower 20503-00/-01, left/right. LORD rev 9 p. 7 and [kit table p. 15](https://www.aircraftspruce.com/catalog/pdf/LORDMOUNTS.pdf#page=15) give four J-3804-20 kits, eight J-3049-35 elements and four Y-6769-1-S spacers. Check installed height and orientation |
 | Propeller | FAA 1A15 item 3(a) and Hartzell 159 support the V combination. The ICS second issue equipment example p. 94 uses HC-A2XK-1. Keep the X, V and HC-SB-61-232 MV options separate. ATB4-2 cross-reference p. 4 identifies a replacement, insufficient to size the B-4-2. Loose parts photo 14 supplies spinner shape only |
 | Cowl and gear | Preserve the riveted upper lip with the top piece. Cowling v2 p. 5 identifies filter bulkhead 22416-02, bottom bulkhead 21949-05, cover 21948-00 and fresh air tubes 21932-00. Check one door 21112-00 across Figs. 18-3 and 25-17. A reported 21947 stamp on loose photo 10 cannot prove 23134-00 |
@@ -93,7 +119,7 @@ Use the registered Drive copies under `MEDIS/Reference/Airframe/Piper PA-24/` ex
 
 - **A — completed.** Four extracts, 76 pages, registered with source maps. See the powerplant folder in [Drive layout](../../../docs/drive-layout.md) for `PA24_250_Design_Evidence.json` and `PA24_250_Firewall_Measurement.pdf`.
 - **B — photographs.** Find the missing views in rows 9–10 on a later carburetted example, preferably within the block. Record aircraft, serial, modifications, camera side, scale, permission and source. Keep permitted copies in the private airframe folder.
-- **C — dimensions.** Use Piper 1753-755 for publication enquiries. Seek effective sections of 22028, 21688 and 23068, or the two measured faces, axis and feet. Also close rows 5–6. File manufacturer sheets with their maker and aircraft measurements with the study.
+- **C — dimensions.** The living document has a Piper enquiry drafted; the owner sends it. Use Piper 1753-755 for publication enquiries. Seek effective sections of 22028, 21688 and 23068, or the two measured faces, axis and feet. Also close rows 5–6; the dossier's section 8 lists what to measure for row 6. File manufacturer sheets with their maker and aircraft measurements with the study.
 - **D — comparison.** Once modelled, compare 21497-38 with AWI first, then earlier mounts. Record tube, foot and lug differences by donor. Verify differences against Fig. 24A before changing geometry.
 - **E — partial.** Cowling v2 records the split and closed views. Collect in-plane dimensions at the p. 7 endpoints and verified photographs of the scoop and gear door. Keep both prior editions.
 
@@ -114,3 +140,5 @@ Use the registered Drive copies under `MEDIS/Reference/Airframe/Piper PA-24/` ex
 | 29 Dec 2026 | Fig. 25 draws the nose bowl as one ring. On both real cowls we have, the upper lip is riveted to the top cowl and the rest stays with the bottom | Look at a real part before deciding where a piece splits |
 | 29 Dec 2026 | A seller's scoop `23134-00` is stamped 21947, and a seller's spinner carries the adapter's number | Read the number on the part, then Piper's list |
 | 28 Dec 2026 | One salvage yard's photographs may not be copied, and one gallery loads a single photo | Record the address, and look for a second source at once |
+| 30 Dec 2026 | SI 1443T was filed a second time under another name, two days after the first copy | Look the document number up in the register before filing |
+| 30 Dec 2026 | The accessories dossier was right about each fitted part, but not about two neighbouring equivalents | Check an equivalent in both makers' lists, and leave out the ones the model does not need |
