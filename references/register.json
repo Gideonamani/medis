@@ -71,6 +71,14 @@
         "serial": "28-8190001",
         "repo_path": "powerplants/pa28_181_28_8190001_lycoming_o360_a4m",
         "drive_folder_id": "19o-OfSACurP7nUnwLUwpTG-a-k9ZfqrH"
+      },
+      {
+        "id": "pa24_250_24_3307_lycoming_o540_a1d5",
+        "engine_id": "lycoming_o540_a1d5",
+        "airframe": "Piper PA-24-250 Comanche (carburetted catalogue study)",
+        "serial": "24-3307",
+        "repo_path": "powerplants/pa24_250_24_3307_lycoming_o540_a1d5",
+        "drive_folder_id": "1zK0Q_HyGpLoxPIYc2sYeI8wOyO_8L0bd"
       }
     ],
     "studies": [
@@ -578,6 +586,11 @@
           "drive_id": "1S5FN7OZAKF5F0wySFQ6ZEF13l5DWof5W",
           "path": "Aircraft Reciprocating Engine Manuals/Lycoming_IO-320/SSP-1776-5_Service_Table_of_Limits_Complete.pdf",
           "note": "Original copy, kept independently in the wider manuals library."
+        },
+        {
+          "drive_id": "1oBnKe2kXxZlCDmztoHDxAFPsvp5zF8TP",
+          "path": "MEDIS/Reference/Airframe/Piper PA-24/Archive - cross-filed manual copies/Lycoming_SSP-1776-5_Service_Table_of_Limits_Complete.pdf",
+          "note": "Archived cross-filed copy. SHA-256 matches the Lycoming master, 2026-12-30."
         }
       ],
       "integrity_check": "2026-12-03: Drive server-side copy of the original; byte count matches. SHA-256 is the original's, recorded at download.",
@@ -612,7 +625,8 @@
       "applicability": "exact-model (magnetos by engine dash number)",
       "purpose": "Which Slick magnetos the O-540-A1D5 takes: 6393 on the left and 6350 on the right, neither with an impulse coupling.",
       "supports": [
-        "lycoming_o540_a1d5"
+        "lycoming_o540_a1d5",
+        "pa24_250_24_3307_lycoming_o540_a1d5"
       ],
       "source": {
         "landing_url": null,
@@ -633,7 +647,8 @@
       "also_at": [],
       "integrity_check": "2026-12-30: SHA-256 of the copy read for the engine's dossier.",
       "cited_by": [
-        "engines/lycoming_o540_a1d5/research/04_the_complete_engine.md"
+        "engines/lycoming_o540_a1d5/research/04_the_complete_engine.md",
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_groundwork.md"
       ]
     },
     {
@@ -650,7 +665,8 @@
         "lycoming_o320_d2j",
         "lycoming_o360_a4m",
         "lycoming_o540_a4e5",
-        "lycoming_o540_a1d5"
+        "lycoming_o540_a1d5",
+        "pa24_250_24_3307_lycoming_o540_a1d5"
       ],
       "source": {
         "landing_url": null,
@@ -691,7 +707,9 @@
         "engines/lycoming_o540_a4e5/spec.py",
         "engines/lycoming_o540_a4e5/research/04_sizes_and_stations.md",
         "engines/lycoming_o540_a1d5/spec.py",
-        "engines/lycoming_o540_a1d5/interfaces.py"
+        "engines/lycoming_o540_a1d5/interfaces.py",
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_groundwork.md",
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_placement_and_validation.md"
       ]
     },
     {
@@ -749,7 +767,8 @@
       "applicability": "exact-model (PA-24-250, with the O-540-A1D5 as optional engine item 109(d))",
       "purpose": "The propellers, governors, spinner, starter and fuel pumps approved on the PA-24-250, and the serial numbers that carry the O-540-A1D5.",
       "supports": [
-        "lycoming_o540_a1d5"
+        "lycoming_o540_a1d5",
+        "pa24_250_24_3307_lycoming_o540_a1d5"
       ],
       "source": {
         "landing_url": "https://drs.faa.gov/",
@@ -771,7 +790,8 @@
       "cited_by": [
         "engines/lycoming_o540_a1d5/research/01_differences_from_a4e5.md",
         "engines/lycoming_o540_a4e5/research/11_aircraft_and_governor.md",
-        "engines/lycoming_o540_a1d5/research/02_comanche_installation_groundwork.md"
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_groundwork.md",
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_placement_and_validation.md"
       ]
     },
     {
@@ -925,7 +945,8 @@
       "supports": [
         "engine-mounts",
         "c172p_17274010_lycoming_o320_d2j",
-        "pa30_30-1231_left_lycoming_io320_b1a"
+        "pa30_30-1231_left_lycoming_io320_b1a",
+        "pa24_250_24_3307_lycoming_o540_a1d5"
       ],
       "source": {
         "landing_url": null,
@@ -947,7 +968,8 @@
       "integrity_check": "2026-12-03: uploaded from the hashed download; Drive reports the same byte count.",
       "cited_by": [
         "studies/engine-mounts/research/01_mount_types.md",
-        "powerplants/c172p_17274010_lycoming_o320_d2j/research/09_c172p_firewall_mount_and_battery.md"
+        "powerplants/c172p_17274010_lycoming_o320_d2j/research/09_c172p_firewall_mount_and_battery.md",
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_groundwork.md"
       ]
     },
     {
@@ -2428,7 +2450,8 @@
       "applicability": "O-540-A1A, -A1A5, -A1B5, -A1C5, -A1D, -A1D5, -A2B and -A3D5 on the standard-flange (narrow-deck) case",
       "purpose": "Part numbers and figures for the O-540-A1D5, and its part-by-part comparison with the wide-flange O-540-A4E5.",
       "supports": [
-        "lycoming_o540_a1d5"
+        "lycoming_o540_a1d5",
+        "pa24_250_24_3307_lycoming_o540_a1d5"
       ],
       "source": {
         "landing_url": "https://www.lycoming.com/contact/knowledge-base/publications",
@@ -2448,11 +2471,18 @@
       "integrity_check": "2026-12-27: Hash computed from the copy read; the Drive copy reports the same byte count and was not hashed separately.",
       "cited_by": [
         "engines/lycoming_o540_a1d5/research/01_differences_from_a4e5.md",
-        "engines/lycoming_o540_a1d5/research/02_comanche_installation_groundwork.md",
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_groundwork.md",
         "engines/lycoming_o540_a1d5/research/03_standard_flange_base.md",
         "families/lycoming_parallel_valve/cylinder_base.py",
         "engines/lycoming_o540_a1d5/research/04_the_complete_engine.md",
         "engines/lycoming_o540_a1d5/spec.py"
+      ],
+      "also_at": [
+        {
+          "drive_id": "1CYZp2uCoce3yRESar0guddeuREOGZbSP",
+          "path": "MEDIS/Reference/Airframe/Piper PA-24/Archive - cross-filed manual copies/Lycoming_PC115-1.pdf",
+          "note": "Archived cross-filed copy. SHA-256 matches the Lycoming master, 2026-12-30."
+        }
       ]
     },
     {
@@ -2575,7 +2605,8 @@
       "purpose": "Left and rear views and the connection points of the O-540s.",
       "supports": [
         "lycoming_o540_a4e5",
-        "lycoming_o540_a1d5"
+        "lycoming_o540_a1d5",
+        "pa24_250_24_3307_lycoming_o540_a1d5"
       ],
       "source": {
         "landing_url": "https://www.lycoming.com/contact/knowledge-base/publications",
@@ -2597,9 +2628,16 @@
       "cited_by": [
         "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md",
         "engines/lycoming_o540_a1d5/research/01_differences_from_a4e5.md",
-        "engines/lycoming_o540_a1d5/research/02_comanche_installation_groundwork.md",
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_groundwork.md",
         "engines/lycoming_o540_a1d5/spec.py",
         "engines/lycoming_o540_a1d5/research/04_the_complete_engine.md"
+      ],
+      "also_at": [
+        {
+          "drive_id": "1OT8wzkw0PVFG15wuV8SEIPrhSS6ATcL7",
+          "path": "MEDIS/Reference/Airframe/Piper PA-24/Archive - cross-filed manual copies/Lycoming_60297-10.pdf",
+          "note": "Archived cross-filed copy. SHA-256 matches the Lycoming master, 2026-12-30."
+        }
       ]
     },
     {
@@ -2680,7 +2718,8 @@
       "purpose": "A compiled guide, not a primary source: the MA-4-5's flange bolt pattern, six bowl screws, internal parts, settings by engine and the addresses of the maker's documents. Check a value at its source before a model relies on it.",
       "supports": [
         "lycoming_o540_a4e5",
-        "lycoming_o360_a4m"
+        "lycoming_o360_a4m",
+        "pa24_250_24_3307_lycoming_o540_a1d5"
       ],
       "source": {
         "landing_url": null,
@@ -2701,7 +2740,8 @@
       "cited_by": [
         "accessories/marvel_schebler_ma45/research/01_ma45.md",
         "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md",
-        "engines/lycoming_o540_a4e5/research/13_carburetor.md"
+        "engines/lycoming_o540_a4e5/research/13_carburetor.md",
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_groundwork.md"
       ]
     },
     {
@@ -2814,7 +2854,8 @@
       "purpose": "A compiled guide, not a primary source: the governor's outside, inner parts, motions, torques and the addresses of the maker's documents. Its sizes are open. Check a value at its source before a model relies on it.",
       "supports": [
         "lycoming_o540_a4e5",
-        "lycoming_o540_a1d5"
+        "lycoming_o540_a1d5",
+        "pa24_250_24_3307_lycoming_o540_a1d5"
       ],
       "source": {
         "landing_url": null,
@@ -2835,7 +2876,8 @@
       "cited_by": [
         "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md",
         "engines/lycoming_o540_a4e5/research/11_aircraft_and_governor.md",
-        "engines/lycoming_o540_a1d5/research/01_differences_from_a4e5.md"
+        "engines/lycoming_o540_a1d5/research/01_differences_from_a4e5.md",
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_groundwork.md"
       ]
     },
     {
@@ -3721,7 +3763,8 @@
       "applicability": "exact-family (PA-24-180, -250, -260, -400), with serial ranges on each row",
       "purpose": "The whole catalogue, for the figures not in the power plant extract: firewall, cabin heat, nose gear, fuel and electrical systems.",
       "supports": [
-        "lycoming_o540_a1d5"
+        "lycoming_o540_a1d5",
+        "pa24_250_24_3307_lycoming_o540_a1d5"
       ],
       "source": {
         "landing_url": null,
@@ -3746,7 +3789,7 @@
       ],
       "integrity_check": "2026-12-28: Drive copy has the same byte count as the library copy. Page count and SHA-256 are Codex's, computed from the library copy; not recomputed here, because the file is over the connector's 10 MB limit.",
       "cited_by": [
-        "engines/lycoming_o540_a1d5/research/02_comanche_installation_groundwork.md"
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_groundwork.md"
       ]
     },
     {
@@ -3759,7 +3802,8 @@
       "applicability": "exact-family (PA-24-180, -250, -260, -260T, -400)",
       "purpose": "The whole service manual, for dimensions, servicing and systems beyond the power plant extract.",
       "supports": [
-        "lycoming_o540_a1d5"
+        "lycoming_o540_a1d5",
+        "pa24_250_24_3307_lycoming_o540_a1d5"
       ],
       "source": {
         "landing_url": null,
@@ -3784,7 +3828,7 @@
       ],
       "integrity_check": "2026-12-28: Drive copy has the same byte count as the library copy. Page count and SHA-256 are Codex's, computed from the library copy; not recomputed here, because the file is over the connector's 10 MB limit.",
       "cited_by": [
-        "engines/lycoming_o540_a1d5/research/02_comanche_installation_groundwork.md"
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_groundwork.md"
       ]
     },
     {
@@ -3797,7 +3841,8 @@
       "applicability": "PA-24-250; some figures also cover the -180 and -260, so read the code and serial columns",
       "purpose": "Part numbers and exploded views for the engine mount, propeller, spinner, governor, cowling, baffles, exhaust, oil cooler and engine controls, by serial number.",
       "supports": [
-        "lycoming_o540_a1d5"
+        "lycoming_o540_a1d5",
+        "pa24_250_24_3307_lycoming_o540_a1d5"
       ],
       "source": {
         "landing_url": null,
@@ -3816,7 +3861,7 @@
       },
       "integrity_check": "2026-12-28: downloaded from Drive and hashed; the parts tables of Figs. 24A, 25, 26A, 27A, 28 and 29 read on the page images.",
       "cited_by": [
-        "engines/lycoming_o540_a1d5/research/02_comanche_installation_groundwork.md",
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_groundwork.md",
         "engines/lycoming_o540_a1d5/research/01_differences_from_a4e5.md"
       ]
     },
@@ -3830,7 +3875,8 @@
       "applicability": "PA-24-250 and -260 (carburetted engines)",
       "purpose": "The order of engine removal and installation, the installation drawing Fig. 7A-7, and the propeller blade angles and torques. It gives no firewall to propeller flange length.",
       "supports": [
-        "lycoming_o540_a1d5"
+        "lycoming_o540_a1d5",
+        "pa24_250_24_3307_lycoming_o540_a1d5"
       ],
       "source": {
         "landing_url": null,
@@ -3849,7 +3895,7 @@
       },
       "integrity_check": "2026-12-28: downloaded from Drive and hashed; pages 9, 13, 17, 18 and 20 read as page images.",
       "cited_by": [
-        "engines/lycoming_o540_a1d5/research/02_comanche_installation_groundwork.md"
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_groundwork.md"
       ]
     },
     {
@@ -3862,7 +3908,8 @@
       "applicability": "N6494P, a 1959 PA-24-250 (earlier mount and exhaust; later dual exhaust in two photographs); parts from a 1961 PA-24-250; N8060P, serial 24-3307, exterior only",
       "purpose": "Engine mount tube layout, firewall, nose gear, baffles, oil cooler and its brackets, and how the engine hangs on the mount. Shape only; the serial-correct numbers come from 752-464.",
       "supports": [
-        "lycoming_o540_a1d5"
+        "lycoming_o540_a1d5",
+        "pa24_250_24_3307_lycoming_o540_a1d5"
       ],
       "source": {
         "landing_url": "https://piperowner.org/rebuilding-a-piper-engine-in-a-comanche/",
@@ -3881,7 +3928,8 @@
       },
       "integrity_check": "2026-12-28: hash computed from the file uploaded; Drive reports the same byte count.",
       "cited_by": [
-        "engines/lycoming_o540_a1d5/research/02_comanche_installation_groundwork.md"
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_groundwork.md",
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_placement_and_validation.md"
       ]
     },
     {
@@ -3894,7 +3942,8 @@
       "applicability": "The 1959 engine of N6494P (suffix and deck type not stated; standard flange is our reading, and its cylinders are Superior's), and parts from an engine sold as an O-540-A1D5 of 1961",
       "purpose": "The case's cylinder pads, hold-down plates 69531, ring gear support, magneto adapter and intake flanges beside a ruler, and the engine from above, below and behind.",
       "supports": [
-        "lycoming_o540_a1d5"
+        "lycoming_o540_a1d5",
+        "pa24_250_24_3307_lycoming_o540_a1d5"
       ],
       "source": {
         "landing_url": "https://piperowner.org/rebuilding-a-piper-engine-in-a-comanche/",
@@ -3914,7 +3963,7 @@
       "integrity_check": "2026-12-28: hash computed from the file uploaded; Drive reports the same byte count.",
       "cited_by": [
         "engines/lycoming_o540_a1d5/research/01_differences_from_a4e5.md",
-        "engines/lycoming_o540_a1d5/research/02_comanche_installation_groundwork.md",
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_groundwork.md",
         "engines/lycoming_o540_a1d5/research/03_standard_flange_base.md",
         "families/lycoming_parallel_valve/cylinder_base.py"
       ]
@@ -3929,7 +3978,8 @@
       "applicability": "Sold as LW-12425 from an O-540 of a Piper PA-24-250, the A1D5's own cylinder number (PC-115-1 Fig. 16)",
       "purpose": "The standard base flange's thickness and width, the barrel's fin count and its lowest fin's height above the seat.",
       "supports": [
-        "lycoming_o540_a1d5"
+        "lycoming_o540_a1d5",
+        "pa24_250_24_3307_lycoming_o540_a1d5"
       ],
       "source": {
         "landing_url": null,
@@ -3949,7 +3999,8 @@
       "integrity_check": "2026-12-30: hash computed from the file uploaded; Drive reports the same byte count.",
       "cited_by": [
         "families/lycoming_parallel_valve/cylinder_base.py",
-        "engines/lycoming_o540_a1d5/research/03_standard_flange_base.md"
+        "engines/lycoming_o540_a1d5/research/03_standard_flange_base.md",
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_groundwork.md"
       ]
     },
     {
@@ -3962,7 +4013,8 @@
       "applicability": "Top cowl SK928-11 with both doors (donor not stated); firewall of an aircraft sold as a 1959 PA-24-250; tail pipe, shrouds and spinner from N8107P, serial 24-3357; one scoop stamped 21947",
       "purpose": "Shape of the top cowl and its doors, firewall openings, tail pipe, muffler shroud, stack shroud and spinner. No sizes; part numbers are checked against 752-464.",
       "supports": [
-        "lycoming_o540_a1d5"
+        "lycoming_o540_a1d5",
+        "pa24_250_24_3307_lycoming_o540_a1d5"
       ],
       "source": {
         "landing_url": null,
@@ -3981,7 +4033,7 @@
       },
       "integrity_check": "2026-12-29: hash computed from the file as read; Drive reports the same byte count.",
       "cited_by": [
-        "engines/lycoming_o540_a1d5/research/02_comanche_installation_groundwork.md"
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_groundwork.md"
       ]
     },
     {
@@ -3994,7 +4046,8 @@
       "applicability": "N8107P, serial 24-3357, 1962. By 752-464 its main cowl parts are also those of 24-3081 to 24-3321",
       "purpose": "Shape of all five main cowling pieces, inside and outside, with doors, latches, hinges and flanges. No sizes, and the scoop 23134-00 is not shown.",
       "supports": [
-        "lycoming_o540_a1d5"
+        "lycoming_o540_a1d5",
+        "pa24_250_24_3307_lycoming_o540_a1d5"
       ],
       "source": {
         "landing_url": null,
@@ -4013,7 +4066,7 @@
       },
       "integrity_check": "2026-12-29: hash computed from the file as read; Drive reports the same byte count.",
       "cited_by": [
-        "engines/lycoming_o540_a1d5/research/02_comanche_installation_groundwork.md"
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_groundwork.md"
       ]
     },
     {
@@ -4026,7 +4079,8 @@
       "applicability": "Engine mount 21497-38, Piper PA-24-250",
       "purpose": "Tube layout of the mount number chosen for the Comanche 250. Small picture, no scale, so shape only.",
       "supports": [
-        "lycoming_o540_a1d5"
+        "lycoming_o540_a1d5",
+        "pa24_250_24_3307_lycoming_o540_a1d5"
       ],
       "source": {
         "landing_url": null,
@@ -4044,7 +4098,7 @@
       },
       "integrity_check": "2026-12-29: hash computed from the file as read; Drive reports the same byte count.",
       "cited_by": [
-        "engines/lycoming_o540_a1d5/research/02_comanche_installation_groundwork.md"
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_groundwork.md"
       ]
     },
     {
@@ -4057,7 +4111,8 @@
       "applicability": "PA-24-250; serials as the letter lists them",
       "purpose": "Which exhaust stacks were fitted as built, the replacement right stack 24543-00, and which shroud kit goes with which serial.",
       "supports": [
-        "lycoming_o540_a1d5"
+        "lycoming_o540_a1d5",
+        "pa24_250_24_3307_lycoming_o540_a1d5"
       ],
       "source": {
         "landing_url": null,
@@ -4076,7 +4131,7 @@
       },
       "integrity_check": "2026-12-29: hash computed from the file as read; Drive reports the same byte count.",
       "cited_by": [
-        "engines/lycoming_o540_a1d5/research/02_comanche_installation_groundwork.md"
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_groundwork.md"
       ]
     },
     {
@@ -4089,7 +4144,8 @@
       "applicability": "PA-24 series; serials as the letter lists them",
       "purpose": "Shows that the hollow muffler 26385-00 is a service replacement on our serial block, not the part fitted when built.",
       "supports": [
-        "lycoming_o540_a1d5"
+        "lycoming_o540_a1d5",
+        "pa24_250_24_3307_lycoming_o540_a1d5"
       ],
       "source": {
         "landing_url": null,
@@ -4108,7 +4164,7 @@
       },
       "integrity_check": "2026-12-29: hash computed from the file as read; Drive reports the same byte count.",
       "cited_by": [
-        "engines/lycoming_o540_a1d5/research/02_comanche_installation_groundwork.md"
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_groundwork.md"
       ]
     },
     {
@@ -4121,7 +4177,8 @@
       "applicability": "PA-24 series; serials as the bulletin lists them",
       "purpose": "The muffler replacement and the heat blankets it brings on two engine mount tubes, left out of the as-built model.",
       "supports": [
-        "lycoming_o540_a1d5"
+        "lycoming_o540_a1d5",
+        "pa24_250_24_3307_lycoming_o540_a1d5"
       ],
       "source": {
         "landing_url": null,
@@ -4140,7 +4197,7 @@
       },
       "integrity_check": "2026-12-29: hash computed from the file as read; Drive reports the same byte count.",
       "cited_by": [
-        "engines/lycoming_o540_a1d5/research/02_comanche_installation_groundwork.md"
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_groundwork.md"
       ]
     },
     {
@@ -4153,7 +4210,8 @@
       "applicability": "PA-24-250",
       "purpose": "Layout of the stacks, muffler and tail pipe in one picture. It has Piper's shroud kits 756 777 and 756 778 the wrong way round, so take the numbers from Piper.",
       "supports": [
-        "lycoming_o540_a1d5"
+        "lycoming_o540_a1d5",
+        "pa24_250_24_3307_lycoming_o540_a1d5"
       ],
       "source": {
         "landing_url": null,
@@ -4172,7 +4230,7 @@
       },
       "integrity_check": "2026-12-29: hash computed from the file as read; Drive reports the same byte count.",
       "cited_by": [
-        "engines/lycoming_o540_a1d5/research/02_comanche_installation_groundwork.md"
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_groundwork.md"
       ]
     },
     {
@@ -4687,7 +4745,8 @@
       "applicability": "M/N B-4, tagged as removed from a Lycoming O-540-A1D5",
       "purpose": "The governor's whole outside: its flange, pump plates, cover, control lever and stop.",
       "supports": [
-        "lycoming_o540_a1d5"
+        "lycoming_o540_a1d5",
+        "pa24_250_24_3307_lycoming_o540_a1d5"
       ],
       "source": {
         "landing_url": null,
@@ -4707,7 +4766,8 @@
       "integrity_check": "2026-12-30: the owner's five files, unchanged, in one archive; hash computed from the file uploaded and Drive reports the same byte count.",
       "cited_by": [
         "accessories/hartzell_b4/research/01_b4.md",
-        "accessories/hartzell_b4/spec.py"
+        "accessories/hartzell_b4/spec.py",
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_groundwork.md"
       ]
     },
     {
@@ -4720,7 +4780,8 @@
       "applicability": "Delco-Remy 1101915, by the overhauler's label",
       "purpose": "The generator's proportions: frame, end plates, cover band, terminals, blast tube, pulley.",
       "supports": [
-        "lycoming_o540_a1d5"
+        "lycoming_o540_a1d5",
+        "pa24_250_24_3307_lycoming_o540_a1d5"
       ],
       "source": {
         "landing_url": null,
@@ -4740,7 +4801,8 @@
       "integrity_check": "2026-12-30: hash computed from the owner's copy in Drive.",
       "cited_by": [
         "accessories/delco_remy_1101915/research/01_1101915.md",
-        "accessories/delco_remy_1101915/spec.py"
+        "accessories/delco_remy_1101915/spec.py",
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_groundwork.md"
       ]
     },
     {
@@ -4753,7 +4815,8 @@
       "applicability": "PA-24-180 and PA-24-250, serials 24-1, 24-103 and up",
       "purpose": "That generator 1101915 is approved on the Comanche 250.",
       "supports": [
-        "lycoming_o540_a1d5"
+        "lycoming_o540_a1d5",
+        "pa24_250_24_3307_lycoming_o540_a1d5"
       ],
       "source": {
         "landing_url": null,
@@ -4773,7 +4836,714 @@
       "integrity_check": "2026-12-30: hash computed from the owner's copy in Drive.",
       "cited_by": [
         "accessories/delco_remy_1101915/research/01_1101915.md",
-        "accessories/delco_remy_1101915/spec.py"
+        "accessories/delco_remy_1101915/spec.py",
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_groundwork.md"
+      ]
+    },
+    {
+      "id": "piper-752-464-2009",
+      "doc_no": "752-464 (2009)",
+      "title": "Comanche parts catalog",
+      "publisher": "Piper Aircraft",
+      "kind": "airframe-parts-catalog",
+      "edition": "10 March 2009",
+      "applicability": "PA-24-250, carburetted study at 24-3307",
+      "purpose": "Resolve installation drawing numbers, attachment fittings and system changes by serial.",
+      "supports": [
+        "pa24_250_24_3307_lycoming_o540_a1d5"
+      ],
+      "source": {
+        "landing_url": "https://pipercomanche.info/piper/752_464-comanche_parts_catalog-rev_20090310.pdf",
+        "retrieved": "2026-12-30",
+        "provenance": "Project Drive copy filed 2026-12-28. Source address from the project research log. Third-party scan or mirror."
+      },
+      "file": {
+        "name": "PA24_752-464_Mar2009.pdf",
+        "bytes": 29853317,
+        "pages": 639,
+        "sha256": "68d1ebaa95cc0ee0cb078f14d4d277d658d4b258a7d7aaac2e5816bd18f465e9"
+      },
+      "drive": {
+        "id": "1N2Q8966g_0ivIoQHGbI1UgUCV6tO298R",
+        "path": "MEDIS/Reference/Airframe/Piper PA-24/PA24_752-464_Mar2009.pdf"
+      },
+      "integrity_check": "2026-12-30: SHA-256, bytes and PDF page count from the Drive copy.",
+      "cited_by": [
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_groundwork.md"
+      ]
+    },
+    {
+      "id": "piper-753-516-2009",
+      "doc_no": "753-516 (2009)",
+      "title": "Comanche service manual",
+      "publisher": "Piper Aircraft",
+      "kind": "airframe-maintenance-manual",
+      "edition": "1 April 2009",
+      "applicability": "PA-24-250, carburetted study at 24-3307",
+      "purpose": "Check the three-view, propeller stack, engine mount arrangement and circuit applicability.",
+      "supports": [
+        "pa24_250_24_3307_lycoming_o540_a1d5"
+      ],
+      "source": {
+        "landing_url": "https://pipercomanche.info/piper/753_516-comanche_service_manual-rev_20090401.pdf",
+        "retrieved": "2026-12-30",
+        "provenance": "Project Drive copy filed 2026-12-28. Source address from the project research log. Third-party scan or mirror."
+      },
+      "file": {
+        "name": "PA24_753-516_Apr2009.pdf",
+        "bytes": 33123363,
+        "pages": 846,
+        "sha256": "e147edee40a3c6cc7e27b48bb81f8a880b712d60d663b806e0e7dea5a6d99121"
+      },
+      "drive": {
+        "id": "1IJhwk7HaAccnGyU8n6bAPi2iGXLmu3VH",
+        "path": "MEDIS/Reference/Airframe/Piper PA-24/PA24_753-516_Apr2009.pdf"
+      },
+      "integrity_check": "2026-12-30: SHA-256, bytes and PDF page count from the Drive copy.",
+      "cited_by": [
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_groundwork.md"
+      ]
+    },
+    {
+      "id": "piper-752-464-2009-systems",
+      "doc_no": "752-464 (2009) firewall and systems extract",
+      "title": "Front frame, firewall, cabin air, nose gear, fuel and electrical",
+      "publisher": "Piper Aircraft",
+      "kind": "airframe-parts-catalog",
+      "edition": "10 March 2009",
+      "applicability": "PA-24-250, carburetted study at 24-3307",
+      "purpose": "Identify FS 49, four fittings and the drain, hose and frame serial breaks.",
+      "supports": [
+        "pa24_250_24_3307_lycoming_o540_a1d5"
+      ],
+      "source": {
+        "landing_url": "https://pipercomanche.info/piper/752_464-comanche_parts_catalog-rev_20090310.pdf",
+        "retrieved": "2026-12-30",
+        "provenance": "MEDIS extract from piper-752-464-2009. Separate download URL not recorded. Source pages are one-based PDF indices in extract order.",
+        "parent_id": "piper-752-464-2009",
+        "source_pages": [
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76,
+          90,
+          91,
+          92,
+          93,
+          94,
+          95,
+          96,
+          217,
+          218,
+          219,
+          220,
+          274,
+          275,
+          280,
+          281,
+          282,
+          283,
+          284,
+          427,
+          428,
+          429,
+          430,
+          457,
+          458,
+          459,
+          460,
+          461,
+          462
+        ]
+      },
+      "file": {
+        "name": "PA24_752-464_2009_Firewall_and_Systems.pdf",
+        "bytes": 2392483,
+        "pages": 36,
+        "sha256": "c13d3b23be6727177dcbfca328486baf860996c4a9e5e22d025f20ca1182dfa0"
+      },
+      "drive": {
+        "id": "1022seN-zkbFnM5WwA-Z9mwuYlcMF_RP3",
+        "path": "MEDIS/Reference/Airframe/Piper PA-24/PA24_752-464_2009_Firewall_and_Systems.pdf"
+      },
+      "integrity_check": "2026-12-30: SHA-256, bytes and PDF page count from the Drive copy.",
+      "cited_by": [
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_groundwork.md",
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_placement_and_validation.md"
+      ]
+    },
+    {
+      "id": "piper-752-464-2009-powerplant",
+      "doc_no": "752-464 (2009) powerplant extract",
+      "title": "Powerplant, cowling, baffles, exhaust, oil cooler and controls",
+      "publisher": "Piper Aircraft",
+      "kind": "airframe-parts-catalog",
+      "edition": "10 March 2009",
+      "applicability": "PA-24-250, carburetted study at 24-3307",
+      "purpose": "Select mount 21497-38 and trace Piper drawing references 22028 and 21688.",
+      "supports": [
+        "pa24_250_24_3307_lycoming_o540_a1d5"
+      ],
+      "source": {
+        "landing_url": "https://pipercomanche.info/piper/752_464-comanche_parts_catalog-rev_20090310.pdf",
+        "retrieved": "2026-12-30",
+        "provenance": "MEDIS extract from piper-752-464-2009. Separate download URL not recorded. Source pages are one-based PDF indices in extract order.",
+        "parent_id": "piper-752-464-2009",
+        "source_pages": [
+          334,
+          335,
+          336,
+          337,
+          365,
+          366,
+          367,
+          368,
+          369,
+          378,
+          379,
+          388,
+          389,
+          390,
+          398,
+          399,
+          405,
+          406,
+          407
+        ]
+      },
+      "file": {
+        "name": "PA24_752-464_2009_Powerplant.pdf",
+        "bytes": 927433,
+        "pages": 19,
+        "sha256": "e078a825c1cb46aedb94897fbd205e328f57766081cb693557425d58f1546f6e"
+      },
+      "drive": {
+        "id": "1pqx9cbzl0xxYEUEn3A6oqE1WgboitzmY",
+        "path": "MEDIS/Reference/Airframe/Piper PA-24/PA24_752-464_2009_Powerplant.pdf"
+      },
+      "integrity_check": "2026-12-30: SHA-256, bytes and PDF page count from the Drive copy.",
+      "cited_by": [
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_groundwork.md",
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_placement_and_validation.md"
+      ]
+    },
+    {
+      "id": "piper-753-516-2009-installation",
+      "doc_no": "753-516 (2009) installation and circuits extract",
+      "title": "Comanche installation and circuit figures",
+      "publisher": "Piper Aircraft",
+      "kind": "airframe-maintenance-manual",
+      "edition": "1 April 2009",
+      "applicability": "PA-24-250, carburetted study at 24-3307",
+      "purpose": "Locate the propeller shim, engine suspension and applicable generator and ignition circuits.",
+      "supports": [
+        "pa24_250_24_3307_lycoming_o540_a1d5"
+      ],
+      "source": {
+        "landing_url": "https://pipercomanche.info/piper/753_516-comanche_service_manual-rev_20090401.pdf",
+        "retrieved": "2026-12-30",
+        "provenance": "MEDIS extract from piper-753-516-2009. Separate download URL not recorded. Source pages are one-based PDF indices in extract order.",
+        "parent_id": "piper-753-516-2009",
+        "source_pages": [
+          44,
+          50,
+          51,
+          52,
+          53,
+          54,
+          459,
+          464,
+          465,
+          471,
+          472,
+          473,
+          475,
+          731,
+          732,
+          741,
+          748,
+          757,
+          760
+        ]
+      },
+      "file": {
+        "name": "PA24_753-516_2009_Installation_and_Circuits.pdf",
+        "bytes": 929707,
+        "pages": 19,
+        "sha256": "3669ccaf011c144e8dd30aeb8922bb8887829e66afa7e02afd423bd8e88b2a8b"
+      },
+      "drive": {
+        "id": "1IlTQC65r9ono1B_B2TW50zMgeV9JUypJ",
+        "path": "MEDIS/Reference/Airframe/Piper PA-24/PA24_753-516_2009_Installation_and_Circuits.pdf"
+      },
+      "integrity_check": "2026-12-30: SHA-256, bytes and PDF page count from the Drive copy.",
+      "cited_by": [
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_groundwork.md",
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_placement_and_validation.md"
+      ]
+    },
+    {
+      "id": "lyc-60297-10-o540-installation",
+      "doc_no": "60297-10 O-540 installation extract",
+      "title": "O-540 installation and connection pages",
+      "publisher": "Lycoming",
+      "kind": "installation-drawing",
+      "edition": "60297-10",
+      "applicability": "O-540-A1D5",
+      "purpose": "Locate engine-side ports for routing and distinguish engine coordinates from aircraft stations.",
+      "supports": [
+        "lycoming_o540_a1d5",
+        "pa24_250_24_3307_lycoming_o540_a1d5"
+      ],
+      "source": {
+        "landing_url": "https://www.lycoming.com/contact/knowledge-base/publications",
+        "retrieved": "2026-12-30",
+        "provenance": "MEDIS extract from lyc-60297-10. Separate download URL not recorded. Source pages are one-based PDF indices in extract order.",
+        "parent_id": "lyc-60297-10",
+        "source_pages": [
+          104,
+          109
+        ]
+      },
+      "file": {
+        "name": "60297-10_O-540_Installation_Pages.pdf",
+        "bytes": 538512,
+        "pages": 2,
+        "sha256": "569fbf7870d1b988f3367ccd287919ada47a66d8117e671b9bdde1660d395864"
+      },
+      "drive": {
+        "id": "1E7hgkSZK8j-o7AV_DyvsZUeyfeQYbZwl",
+        "path": "MEDIS/Reference/Lycoming/60297-10_O-540_Installation_Pages.pdf"
+      },
+      "integrity_check": "2026-12-30: SHA-256, bytes and PDF page count from the Drive copy.",
+      "cited_by": [
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_groundwork.md"
+      ]
+    },
+    {
+      "id": "ics-pa24-250-carb",
+      "doc_no": "ICS PA-24-250 1962-64 carburetor (second issue)",
+      "title": "Comanche 250 pilot operating handbook and flight manual",
+      "publisher": "International Comanche Society",
+      "kind": "operator-manual",
+      "edition": "Second issue, 1996",
+      "applicability": "Carburetted 24-2563 and 24-2844 through 24-3687 except 24-3642",
+      "purpose": "Interpret weight arms and cross-check the governor and generator equipment entries.",
+      "supports": [
+        "pa24_250_24_3307_lycoming_o540_a1d5"
+      ],
+      "source": {
+        "landing_url": "https://letsflyvfr.com/wp-content/uploads/2024/11/PA-250-POH.pdf",
+        "retrieved": "2026-12-30",
+        "provenance": "Project Drive copy filed 2026-12-28. Source address from the project research log. Third-party scan or mirror."
+      },
+      "file": {
+        "name": "PA24-250_1962-64_Carbureted_ICS_POH_AFM_Second_Issue.pdf",
+        "bytes": 11077838,
+        "pages": 168,
+        "sha256": "d6d94d0c01b7fad8248a7e6e5e9820cd006129ac4bf769d8ab2086ba165daea1"
+      },
+      "drive": {
+        "id": "188qfkkkFznI1LdwpIKfJCRj4WggpZpPu",
+        "path": "MEDIS/Reference/Airframe/Piper PA-24/PA24-250_1962-64_Carbureted_ICS_POH_AFM_Second_Issue.pdf"
+      },
+      "integrity_check": "2026-12-30: SHA-256, bytes and PDF page count from the Drive copy.",
+      "cited_by": [
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_groundwork.md",
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_placement_and_validation.md"
+      ]
+    },
+    {
+      "id": "piper-sl-368",
+      "doc_no": "SL 368",
+      "title": "Lycoming Service Instruction 1049 and fuel pump fittings",
+      "publisher": "Piper Aircraft",
+      "kind": "service-letter",
+      "edition": "7 February 1962",
+      "applicability": "PA-24-250 subject to pump applicability",
+      "purpose": "Check fitting changes and blast tube before fixing pump hose ends.",
+      "supports": [
+        "pa24_250_24_3307_lycoming_o540_a1d5"
+      ],
+      "source": {
+        "landing_url": "https://pipercomanche.info/piper/service_letters/SL_0368.pdf",
+        "retrieved": "2026-12-30",
+        "provenance": "Project Drive copy filed 2026-12-29. Source address from the project research log. Third-party scan or mirror."
+      },
+      "file": {
+        "name": "Piper_SL368_Fuel_Pump.pdf",
+        "bytes": 223955,
+        "pages": 4,
+        "sha256": "17c7b1d60b9c1bd4db5d82b312412bb2efe29c1ac07fbee4f802747d80ffc927"
+      },
+      "drive": {
+        "id": "1fvd-8IJdFrZSbK66FK7oohIPWFultMtv",
+        "path": "MEDIS/Reference/Airframe/Piper PA-24/Piper_SL368_Fuel_Pump.pdf"
+      },
+      "integrity_check": "2026-12-30: SHA-256, bytes and PDF page count from the Drive copy.",
+      "cited_by": [
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_groundwork.md"
+      ]
+    },
+    {
+      "id": "piper-sl-393",
+      "doc_no": "SL 393",
+      "title": "Replacement of Bendix fuel pump",
+      "publisher": "Piper Aircraft",
+      "kind": "service-letter",
+      "edition": "1 February 1963",
+      "applicability": "Listed fuel-injected PA-24-250 aircraft",
+      "purpose": "Exclude injected fuel installations among photographic donors within the study block.",
+      "supports": [
+        "pa24_250_24_3307_lycoming_o540_a1d5"
+      ],
+      "source": {
+        "landing_url": "https://pipercomanche.info/piper/service_letters/SL_0393.pdf",
+        "retrieved": "2026-12-30",
+        "provenance": "Project Drive copy filed 2026-12-29. Source address from the project research log. Third-party scan or mirror."
+      },
+      "file": {
+        "name": "Piper_SL393_Bendix_Pump.pdf",
+        "bytes": 80712,
+        "pages": 1,
+        "sha256": "6bf1b29aa5c0b8aab07b8ea4dd2af00fdc797f18630b387fd0a3d0201f11b6ac"
+      },
+      "drive": {
+        "id": "1BGellDk0eNgMp51ldKjpN2qItecQr1rX",
+        "path": "MEDIS/Reference/Airframe/Piper PA-24/Piper_SL393_Bendix_Pump.pdf"
+      },
+      "integrity_check": "2026-12-30: SHA-256, bytes and PDF page count from the Drive copy.",
+      "cited_by": [
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_groundwork.md"
+      ]
+    },
+    {
+      "id": "medis-pa24-250-charging",
+      "doc_no": "MEDIS PA-24-250 charging study",
+      "title": "Which charging system belongs here?",
+      "publisher": "MEDIS",
+      "kind": "research-dossier",
+      "edition": "29 December 2026",
+      "applicability": "PA-24-250, carburetted study at 24-3307",
+      "purpose": "Select the historical 50 A circuit and distinguish alternator conversions.",
+      "supports": [
+        "pa24_250_24_3307_lycoming_o540_a1d5"
+      ],
+      "source": {
+        "landing_url": null,
+        "retrieved": "2026-12-30",
+        "provenance": "Project Drive copy filed 2026-12-29. Internal study. Original download address not recorded."
+      },
+      "file": {
+        "name": "PA24_250_Charging_System_Evidence.pdf",
+        "bytes": 1363789,
+        "pages": 22,
+        "sha256": "b1a9bd2d31ef0af2df957dcaeb0efe78e830c1d22d86bb254c39d349709a1a93"
+      },
+      "drive": {
+        "id": "1IfVqwA_e6IwYfYvDUD3qQy_fvatCEg4F",
+        "path": "MEDIS/Reference/Airframe/Piper PA-24/PA24_250_Charging_System_Evidence.pdf"
+      },
+      "integrity_check": "2026-12-30: SHA-256, bytes and PDF page count from the Drive copy.",
+      "cited_by": [
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_groundwork.md"
+      ]
+    },
+    {
+      "id": "pa-24-3357-cowling-v2",
+      "doc_no": "MEDIS PA-24-3357 cowling v2",
+      "title": "Comanche cowling reference with closed views and scale audit",
+      "publisher": "MEDIS",
+      "kind": "photo-set",
+      "edition": "29 December 2026",
+      "applicability": "24-3357 loose cowls and comparative exterior photographs",
+      "purpose": "Trace the upper lip, filter bulkhead and cabin inlets. Record unscaled parts and questionable scoop identity.",
+      "supports": [
+        "pa24_250_24_3307_lycoming_o540_a1d5"
+      ],
+      "source": {
+        "landing_url": null,
+        "retrieved": "2026-12-30",
+        "provenance": "Project Drive copy filed 2026-12-29. Internal study. Original download address not recorded."
+      },
+      "file": {
+        "name": "PA24_3357_Cowling_References_v2.pdf",
+        "bytes": 7065639,
+        "pages": 10,
+        "sha256": "457a3ac4bc3b67ede4dbf03be18e9396547f4e67cd2f6154afa22bfaef9f3df7"
+      },
+      "drive": {
+        "id": "1UN5rrp9mtSQTACF0vHsKKtdJJQK7xOtV",
+        "path": "MEDIS/Reference/Airframe/Piper PA-24/PA24_3357_Cowling_References_v2.pdf"
+      },
+      "integrity_check": "2026-12-30: SHA-256, bytes and PDF page count from the Drive copy.",
+      "cited_by": [
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_groundwork.md",
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_placement_and_validation.md"
+      ]
+    },
+    {
+      "id": "hartzell-159-pa24-250",
+      "doc_no": "159 Rev 82 PA-24-250 extract",
+      "title": "Application Guide, Comanche 250 entries",
+      "publisher": "Hartzell Propeller",
+      "kind": "accessory-manual",
+      "edition": "Revision 82, November 2022",
+      "applicability": "PA-24-250 with O-540-A series",
+      "purpose": "Separate the V-shank hub and blade combination from the X-shank alternative.",
+      "supports": [
+        "pa24_250_24_3307_lycoming_o540_a1d5"
+      ],
+      "source": {
+        "landing_url": null,
+        "retrieved": "2026-12-30",
+        "provenance": "Project Drive copy filed 2026-12-29. Original download address not recorded."
+      },
+      "file": {
+        "name": "Hartzell_159_Rev82_PA24-250_Application_Extract.pdf",
+        "bytes": 717099,
+        "pages": 4,
+        "sha256": "222a7acdf2da3d8bbcbe8994c359d5bbf48b45ba0bb2d4a1799711eb1aad4595"
+      },
+      "drive": {
+        "id": "1-hjimdWWMY4O6s_2wzrUTCvQTlxydH9-",
+        "path": "MEDIS/Reference/Accessory makers/Propeller and governor/Hartzell_159_Rev82_PA24-250_Application_Extract.pdf"
+      },
+      "integrity_check": "2026-12-30: SHA-256, bytes and PDF page count from the Drive copy.",
+      "cited_by": [
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_groundwork.md"
+      ]
+    },
+    {
+      "id": "hartzell-hc-sb-61-232",
+      "doc_no": "HC-SB-61-232",
+      "title": "Introduction of MV shank propellers",
+      "publisher": "Hartzell Propeller",
+      "kind": "service-bulletin",
+      "edition": "20 March 1998",
+      "applicability": "X and V shank applications per effectivity",
+      "purpose": "Identify changes in shank design before using later hub photographs.",
+      "supports": [
+        "pa24_250_24_3307_lycoming_o540_a1d5"
+      ],
+      "source": {
+        "landing_url": "https://hartzellprop.com/SERVICE-DOCUMENTS/SB/HC-SB-61-232.pdf",
+        "retrieved": "2026-12-30",
+        "provenance": "Project Drive copy filed 2026-12-28. Source address from the project research log. Publisher link."
+      },
+      "file": {
+        "name": "Hartzell_HC-SB-61-232_MV_Shank.pdf",
+        "bytes": 506485,
+        "pages": 13,
+        "sha256": "fd97d1ceff153d7e1cecba4bdb022c5e935f9a41fa60d33c3674a42b60e6c699"
+      },
+      "drive": {
+        "id": "1Cte6FbzAeQ9wwDLSLBCnnpuinAzWSQug",
+        "path": "MEDIS/Reference/Accessory makers/Propeller and governor/Hartzell_HC-SB-61-232_MV_Shank.pdf"
+      },
+      "integrity_check": "2026-12-30: SHA-256, bytes and PDF page count from the Drive copy.",
+      "cited_by": [
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_groundwork.md"
+      ]
+    },
+    {
+      "id": "governor-atb4-2-xref",
+      "doc_no": "ATB4-2 cross-reference",
+      "title": "Governor replacement and eligibility cross-reference",
+      "publisher": "Unconfirmed",
+      "kind": "product-brochure",
+      "edition": "Undated Drive copy",
+      "applicability": "PA-24-250 B-4-2 row",
+      "purpose": "Distinguish a replacement governor listing from the original Hartzell outline.",
+      "supports": [
+        "pa24_250_24_3307_lycoming_o540_a1d5"
+      ],
+      "source": {
+        "landing_url": null,
+        "retrieved": "2026-12-30",
+        "provenance": "Project Drive copy filed 2026-12-29. Original download address not recorded."
+      },
+      "file": {
+        "name": "Governor_Replacement_Cross_Reference_ATB4-2.pdf",
+        "bytes": 67273,
+        "pages": 5,
+        "sha256": "173278622c066407f4873a61987d6a1b6c946f06d74d73ea6da4fe653a49c2c5"
+      },
+      "drive": {
+        "id": "1SjZChRFui27mS6tNZ_p2ZhJqGKCQarES",
+        "path": "MEDIS/Reference/Accessory makers/Propeller and governor/Governor_Replacement_Cross_Reference_ATB4-2.pdf"
+      },
+      "integrity_check": "2026-12-30: SHA-256, bytes and PDF page count from the Drive copy.",
+      "cited_by": [
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_groundwork.md"
+      ]
+    },
+    {
+      "id": "faa-tcds-e-295-r19",
+      "doc_no": "E-295 Rev 19",
+      "title": "Type certificate data sheet for Lycoming O-540 engines",
+      "publisher": "FAA",
+      "kind": "type-certificate-data-sheet",
+      "edition": "Revision 19",
+      "applicability": "O-540-A1D5",
+      "purpose": "Trace the certified engine variant and the original magneto options.",
+      "supports": [
+        "lycoming_o540_a1d5",
+        "pa24_250_24_3307_lycoming_o540_a1d5"
+      ],
+      "source": {
+        "landing_url": "https://pipercomanche.info/tcds/e_295-rev_19.pdf",
+        "retrieved": "2026-12-30",
+        "provenance": "Project Drive copy filed 2026-12-28. Source address from the project research log. Third-party scan or mirror."
+      },
+      "file": {
+        "name": "FAA_E-295_Rev19.pdf",
+        "bytes": 29755,
+        "pages": 8,
+        "sha256": "91ed4927d6db3c0e2f4be7f7f02d96ba99fcc4fdea9ac7badd492257e06fa2c5"
+      },
+      "drive": {
+        "id": "15X2AHX5ztn7e6fw4uwgSupcPFkXYoE32",
+        "path": "MEDIS/Reference/Lycoming/FAA_E-295_Rev19.pdf"
+      },
+      "integrity_check": "2026-12-30: SHA-256, bytes and PDF page count from the Drive copy.",
+      "cited_by": [
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_groundwork.md"
+      ]
+    },
+    {
+      "id": "lyc-sl114bl",
+      "doc_no": "L114BL",
+      "title": "Technical publications",
+      "publisher": "Lycoming",
+      "kind": "service-letter",
+      "edition": "15 January 2026",
+      "applicability": "O-540-A1D5",
+      "purpose": "Check publication selection for the standard flange engine against the later index.",
+      "supports": [
+        "lycoming_o540_a1d5",
+        "pa24_250_24_3307_lycoming_o540_a1d5"
+      ],
+      "source": {
+        "landing_url": "https://www.lycoming.com/sites/default/files/file/2026-01/SL%20L114BL%20Technical%20Publications.pdf",
+        "retrieved": "2026-12-30",
+        "provenance": "Project Drive copy filed 2026-12-28. Source address from the project research log. Publisher link."
+      },
+      "file": {
+        "name": "Lycoming_L114BL.pdf",
+        "bytes": 526257,
+        "pages": 24,
+        "sha256": "1b5035d5e5948dbf95009244513228db6b303ecd14940614b3169e8d3121a685"
+      },
+      "drive": {
+        "id": "1xuGMypmoNu5bo5j3WoiJ4LjrpXpEKRN3",
+        "path": "MEDIS/Reference/Lycoming/Lycoming_L114BL.pdf"
+      },
+      "integrity_check": "2026-12-30: SHA-256, bytes and PDF page count from the Drive copy.",
+      "cited_by": [
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_groundwork.md"
+      ]
+    },
+    {
+      "id": "lyc-l220c",
+      "doc_no": "L220C",
+      "title": "Wide deck cylinder configuration on Lycoming engines",
+      "publisher": "Lycoming",
+      "kind": "service-letter",
+      "edition": "2 August 2011",
+      "applicability": "O-540-A1D5",
+      "purpose": "Screen donor case and cylinder photographs for the wrong deck configuration.",
+      "supports": [
+        "lycoming_o540_a1d5",
+        "pa24_250_24_3307_lycoming_o540_a1d5"
+      ],
+      "source": {
+        "landing_url": "https://www.lycoming.com/sites/default/files/attachments/Wide%2520Deck%2520Cylinder%2520Configuration%2520on%2520Lycoming%2520Engines.pdf",
+        "retrieved": "2026-12-30",
+        "provenance": "Project Drive copy filed 2026-12-28. Source address from the project research log. Publisher link."
+      },
+      "file": {
+        "name": "Lycoming_L220C.pdf",
+        "bytes": 52628,
+        "pages": 3,
+        "sha256": "ba27798258539797c07f72f1339bec2830a0eaf6ec958a4a1dad787324e8f45d"
+      },
+      "drive": {
+        "id": "13udPXKWgnmXO-5eLYRIZFehMePwA7eKA",
+        "path": "MEDIS/Reference/Lycoming/Lycoming_L220C.pdf"
+      },
+      "integrity_check": "2026-12-30: SHA-256, bytes and PDF page count from the Drive copy.",
+      "cited_by": [
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_groundwork.md"
+      ]
+    },
+    {
+      "id": "lyc-si-1037aa",
+      "doc_no": "SI 1037AA",
+      "title": "Approved pistons, rings and cylinders",
+      "publisher": "Lycoming",
+      "kind": "service-instruction",
+      "edition": "29 July 2025",
+      "applicability": "O-540-A1D5",
+      "purpose": "Check cylinder applicability before transferring dimensions from a similar engine.",
+      "supports": [
+        "lycoming_o540_a1d5",
+        "pa24_250_24_3307_lycoming_o540_a1d5"
+      ],
+      "source": {
+        "landing_url": "https://www.lycoming.com/sites/default/files/file/2025-07/SI1037AA%20Approved%20Pistons%20Rings%20and%20Cylinders%20%281%29.pdf",
+        "retrieved": "2026-12-30",
+        "provenance": "Project Drive copy filed 2026-12-28. Source address from the project research log. Publisher link."
+      },
+      "file": {
+        "name": "Lycoming_SI1037AA.pdf",
+        "bytes": 818720,
+        "pages": 18,
+        "sha256": "bef94f42aa56e6ec5d798a55cc623a393a083680cd2a97450db7069b18a65b2d"
+      },
+      "drive": {
+        "id": "1D2IE5x-0VEihNGVYgzQKJotfDDhdi6iT",
+        "path": "MEDIS/Reference/Lycoming/Lycoming_SI1037AA.pdf"
+      },
+      "integrity_check": "2026-12-30: SHA-256, bytes and PDF page count from the Drive copy.",
+      "cited_by": [
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_groundwork.md"
+      ]
+    },
+    {
+      "id": "piper-1753-755",
+      "doc_no": "1753-755",
+      "title": "Customer service information file",
+      "publisher": "Piper Aircraft",
+      "kind": "product-brochure",
+      "edition": "Copy filed December 2026",
+      "applicability": "PA-24 publication listings",
+      "purpose": "Identify publication numbers and the document request route for missing installation data.",
+      "supports": [
+        "pa24_250_24_3307_lycoming_o540_a1d5"
+      ],
+      "source": {
+        "landing_url": "https://www.piper.com/wp-content/uploads/2025/11/1753-755-Customer-Service-Info-File-9.pdf",
+        "retrieved": "2026-12-30",
+        "provenance": "Project Drive copy filed 2026-12-28. Source address from the project research log. Publisher link."
+      },
+      "file": {
+        "name": "Piper_1753-755.pdf",
+        "bytes": 1408506,
+        "pages": 68,
+        "sha256": "e63cf03d4dd1f4ebb1f3719402ed1684a2fa2f978dcb6df6d206be9379545283"
+      },
+      "drive": {
+        "id": "1B1wScmW9zYObtLH6ex75o_6swNEVflYF",
+        "path": "MEDIS/Reference/Airframe/Piper PA-24/Piper_1753-755.pdf"
+      },
+      "integrity_check": "2026-12-30: SHA-256, bytes and PDF page count from the Drive copy.",
+      "cited_by": [
+        "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_groundwork.md"
       ]
     }
   ]
