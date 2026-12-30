@@ -50,5 +50,28 @@
       "cylinder_head",
       "oil_sump"
     ]
+  },
+  "card": {
+    "id": "lycoming-o540-a1d5",
+    "name": "Lycoming O-540-A1D5 Engine",
+    "designation": "O-540-A1D5 · 250 HP Six-Cylinder, Standard Flange",
+    "category": "Piston Engine",
+    "status": "Under Review",
+    "evidenceTier": "reconstructed",
+    "featured": false,
+    "summary": "The Piper Comanche 250's engine: six standard-flange cylinders, 250 hp, a Hartzell B-4 governor, a belt-driven generator and an engine-driven fuel pump.",
+    "engineeringScope": "Lycoming PC-115-1 (parts catalogue), 60297-10 (operator's manual), SI 1443T, SI-1098Q and FAA TCDS 1A15. Built on the O-540-A4E5's case, sump and crankshaft with the older cylinder flange, hold-down plates, tappets and drives.",
+    "disclaimer": "Under review. Many sizes are reconstructed from catalogue figures and photographs. The generator belt's length, its brackets, ignition lead lengths, magneto turn on its pad and main bearing walls are estimates; the starter is Lycoming's lightweight kind, not the Comanche's Delco-Remy; and the intercylinder baffles are not fitted. Not for airworthiness or maintenance certification.",
+    "sourcePath": "engines/lycoming_o540_a1d5/",
+    "trackingIssues": [
+      101,
+      618
+    ],
+    "productionTarget": "4212PistonEngine / lycoming-o540-a1d5",
+    "defaultView": {
+      "azimuthDeg": 42,
+      "elevationDeg": 22,
+      "distanceScale": 2.45
+    }
   }
 }

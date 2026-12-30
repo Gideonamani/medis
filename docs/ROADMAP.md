@@ -49,7 +49,7 @@ Where each living document is filed is in the [Drive layout](drive-layout.md#liv
 | 3 | Piper Archer II | O-360-A4M | Displacement: a 172P with a bigger engine | Immediate | Under way ([#589](https://github.com/Gideonamani/medis/issues/589), pull request #594) |
 | 4 | EM-11C Orka | IO-320-B1A | A pusher, and how it is cooled | Immediate | Under way ([#608](https://github.com/Gideonamani/medis/issues/608), pull request #614) |
 | 5 | Robinson R22 Beta | O-320-B2C | A helicopter drive, and forced-air cooling | Immediate | Started: branch `antigravity/r22-powerplant-o320-b2c` |
-| 6 | Piper PA-24-250 Comanche | O-540-A1D5 | Six cylinders and dynamic counterweights | High | Engine research ([#618](https://github.com/Gideonamani/medis/issues/618)) |
+| 6 | Piper PA-24-250 Comanche | O-540-A1D5 | Six cylinders and dynamic counterweights | High | Engine built and checked; the installation is next ([#618](https://github.com/Gideonamani/medis/issues/618)) |
 | 7 | Super Decathlon | AEIO-360-H1B | Oil supply when inverted | High | Not started |
 | 8 | Cessna U206G Stationair | IO-520-F | Continental's way of building an engine | Strategic | Not started |
 | 9 | Beechcraft Baron G58 | IO-550-C | A high-performance twin | Strategic | Not started |

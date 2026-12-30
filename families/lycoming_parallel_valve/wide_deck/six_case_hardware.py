@@ -134,13 +134,13 @@ def _standard_flange_studs(I, deck: float, base: CylinderBase) -> list[bd.Shape]
         left = {1: deck - 0.5, last: THROUGH_STUD_66734 - deck + 0.5}.get(k, THROUGH_STUD_66734 / 2)
         for tag, z in (("top", I.THRU_STUD_Z), ("bottom", -I.THRU_STUD_Z)):
             out += _on_half([_stud(x, z, left - THROUGH_STUD_66734, left, 12.6, f"66734_Through_Stud_{k}_{tag}")], 1)
-    plate = M.style(hold_down_plate(base), base.plate.number, "plated_bolt_steel")
+    plate = M.style(hold_down_plate(base), base.plate.number, "machined_steel")
     nuts = {number: M.style(splined_nut(number), number, "fastener_cadmium") for number in SPLINED_NUTS}
     for n, cylinder in I.CYLINDERS.items():
         side, held = cylinder.bank_sign, []
         for where, turn in (("Upper", 0.0), ("Lower", 180.0)):
             pose = bd.Location(bd.Plane((cylinder.x, side * (deck + base.thickness + 0.02), 0), x_dir=(-side, 0, 0), z_dir=(0, side, 0))) * bd.Location((0, 0, 0), (0, 0, turn))
-            held.append(M.style(plate.moved(pose), f"{base.plate.number}_Hold_Down_Plate_{n}_{where}", "plated_bolt_steel"))
+            held.append(M.style(plate.moved(pose), f"{base.plate.number}_Hold_Down_Plate_{n}_{where}", "machined_steel"))
         for dx, z, d in base.studs:
             x, big = cylinder.x + dx, d > 11.0
             if not any(abs(x - bx) < 3.0 and abs(abs(z) - I.THRU_STUD_Z) < 3.0 for bx in I.THRU_STUD_BULKHEAD_XS):
