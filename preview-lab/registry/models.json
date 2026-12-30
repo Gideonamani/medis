@@ -1,6 +1,6 @@
 {
   "schema": "medis.preview-registry/v1",
-  "generatedAt": "2026-12-30T03:49:26Z",
+  "generatedAt": "2026-12-30T04:15:07Z",
   "repository": "Gideonamani/medis",
   "releaseTag": "preview-latest",
   "assetBaseUrl": "./assets/models/",
@@ -3790,30 +3790,30 @@
         "elevationDeg": 22,
         "distanceScale": 2.45
       },
-      "revision": "rev-2026.12.30-57538d1",
-      "sourceCommit": "57538d11ec36882e57c139d7c82c28d39d560385",
+      "revision": "rev-2026.12.30-0cc831a",
+      "sourceCommit": "0cc831aea2fe3d1af281e703a00f9f5f1bcd223c",
       "lastUpdated": "2026-12-30",
       "asset": {
-        "file": "lycoming-o540-a4e5-operating-internals-57538d1.glb.gz",
-        "transferBytes": 7530639,
-        "decodedBytes": 14579272,
-        "sha256": "c5f728cc012386c8746fbefef2ddbf8b7e77e729cc3b67e43fabc5f5b0312798",
-        "decodedSha256": "b244eaacbee0a6ed663e20e68c92ae9522a278f158e2ebd550e7b18782eb947c",
+        "file": "lycoming-o540-a4e5-operating-internals-0cc831a.glb.gz",
+        "transferBytes": 7529617,
+        "decodedBytes": 14578500,
+        "sha256": "7fa8751111ed21ec08418cc54ed4c0fff6c417140bbc64201e44d4c9e1e77793",
+        "decodedSha256": "a2d7d8115a18689f6cd8b73a695fbaf335398694afc3c9528b66c2c42fdb1b3a",
         "encoding": "gzip",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o540-a4e5-operating-internals-57538d1.glb.gz"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o540-a4e5-operating-internals-0cc831a.glb.gz"
       },
       "contract": {
-        "file": "lycoming-o540-a4e5-operating-internals-57538d1-contract.json",
+        "file": "lycoming-o540-a4e5-operating-internals-0cc831a-contract.json",
         "bytes": 739485,
-        "sha256": "6af25e2f4debaac1e071eab475f29a117fdde7fde308ce389ff546874eee613a",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o540-a4e5-operating-internals-57538d1-contract.json"
+        "sha256": "dcb6ea84cb53a87037c68692e4b6e7fa0c9de5645a9878561633932a3d426099",
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o540-a4e5-operating-internals-0cc831a-contract.json"
       },
-      "thumbnail": "./thumbnails/lycoming-o540-a4e5-57538d1.png",
+      "thumbnail": "./thumbnails/lycoming-o540-a4e5-0cc831a.png",
       "thumbnailAsset": {
-        "file": "lycoming-o540-a4e5-57538d1.png",
-        "bytes": 257156,
-        "sha256": "441a6cbadd402295b5e7e050f5f8c11857aaea3c574e4a0c6a9452aca6997b03",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o540-a4e5-57538d1.png"
+        "file": "lycoming-o540-a4e5-0cc831a.png",
+        "bytes": 258957,
+        "sha256": "ae9da5aa7ce3681462b0667ec258ac122c7ff7d483cc566ee5d08ab9f39127d4",
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o540-a4e5-0cc831a.png"
       },
       "metrics": {
         "nodeCount": 1769,
@@ -3851,28 +3851,28 @@
       },
       "archives": [
         {
-          "revision": "rev-2026.12.30-57538d1",
-          "label": "Web model (1769 parts, 57538d1)",
+          "revision": "rev-2026.12.30-0cc831a",
+          "label": "Web model (1769 parts, 0cc831a)",
           "format": "GLB.gz",
-          "bytes": 7530639,
-          "sha256": "c5f728cc012386c8746fbefef2ddbf8b7e77e729cc3b67e43fabc5f5b0312798",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o540-a4e5-operating-internals-57538d1.glb.gz",
+          "bytes": 7529617,
+          "sha256": "7fa8751111ed21ec08418cc54ed4c0fff6c417140bbc64201e44d4c9e1e77793",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o540-a4e5-operating-internals-0cc831a.glb.gz",
           "publicAccess": true,
-          "note": "Baked from main 57538d1 by the Preview Lab bake workflow: 1769 parts, clips operating-cycle, exploded, reassembly (reverse)."
+          "note": "Baked from main 0cc831a by the Preview Lab bake workflow: 1769 parts, clips operating-cycle, exploded, reassembly (reverse)."
         },
         {
-          "revision": "rev-2026.12.30-57538d1",
+          "revision": "rev-2026.12.30-0cc831a",
           "label": "Animated study contract",
           "format": "Contract JSON",
           "bytes": 739485,
-          "sha256": "6af25e2f4debaac1e071eab475f29a117fdde7fde308ce389ff546874eee613a",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o540-a4e5-operating-internals-57538d1-contract.json",
+          "sha256": "dcb6ea84cb53a87037c68692e4b6e7fa0c9de5645a9878561633932a3d426099",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o540-a4e5-operating-internals-0cc831a-contract.json",
           "publicAccess": true,
-          "note": "4212.animated-study/v1 contract hash-bound to the 57538d1 GLB."
+          "note": "4212.animated-study/v1 contract hash-bound to the 0cc831a GLB."
         }
       ],
       "look": {
-        "files": "c5f728cc0123",
+        "files": "7fa8751111ed",
         "model": "7598a03ec44c",
         "clips": {
           "reassembly (reverse)": "b54930558fb0"
