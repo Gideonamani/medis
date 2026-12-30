@@ -25,6 +25,7 @@ CLOSING_AXES = tuple((60 * x / math.hypot(x, y), 60 * y / math.hypot(x, y)) for 
 CLOSING_STUD_OD = 6
 CLOSING_CLEARANCE = 6.5
 WINDOW_TURN = -2.5     # illustrative, degrees: keeps every window's side clear of the ears' sides, which it met within 0.03 mm
+EAR_END = 11.4     # illustrative: the web runs into the 12 mm lug boss 0.3 mm inside its two faces; flush with them, it left hair-thin faces
 BOSS_SET_IN = 0.8     # illustrative: a closing stud's boss ends this far inside the frame's faces
 
 
@@ -46,7 +47,7 @@ def mounting_ear(x, y, z, boss_diameter, front):
     stations = (
         (55, 40, 25, 6, root_shift),
         (62, 34, 22, 5, root_shift * 0.65),
-        (distance - 2, 19, 12, 3, 0),
+        (distance - 2, 19, EAR_END, 3, 0),
     )
     sections = [
         bd.Plane(origin=(radius * radial[0], radius * radial[1], z + 6 + shift),
