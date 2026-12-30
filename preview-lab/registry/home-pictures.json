@@ -1490,19 +1490,19 @@
       "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-hartzell-alx8521-alternator-4db87410.webp"
     },
     "model-lycoming-o540-a4e5": {
-      "file": "home-model-lycoming-o540-a4e5-acc14e6f.webp",
-      "bytes": 47770,
-      "sha256": "acc14e6f8f62902c7f509a5836d080121354bc94452d55025d2da669c7b0b371",
+      "file": "home-model-lycoming-o540-a4e5-4f87d382.webp",
+      "bytes": 47794,
+      "sha256": "4f87d382ee49b859d51d7a88bc87dcd12a63f915f67a93841a84f28e56584601",
       "width": 690,
       "height": 526,
       "madeFrom": {
         "recipe": "bbcd1c7dea11",
         "models": {
-          "lycoming-o540-a4e5": "afea8e06883b"
+          "lycoming-o540-a4e5": "b3f955224a72"
         }
       },
-      "sourceCommit": "df8e6e8d35f3b4cff3c978ee29f364d72e0dd3f6",
-      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-lycoming-o540-a4e5-acc14e6f.webp"
+      "sourceCommit": "39497d878ec077411821bbcaa3641749cc41befd",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-lycoming-o540-a4e5-4f87d382.webp"
     },
     "model-lycoming-o540-a1d5": {
       "file": "home-model-lycoming-o540-a1d5-bc723250.webp",
@@ -1518,6 +1518,21 @@
       },
       "sourceCommit": "bafa40af860c04adac31a1c4f09dda193a158979",
       "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-lycoming-o540-a1d5-bc723250.webp"
+    },
+    "model-jihostroj-pcu5000-governor": {
+      "file": "home-model-jihostroj-pcu5000-governor-beb098fd.webp",
+      "bytes": 22284,
+      "sha256": "beb098fd004bc1d1717ddc9e4509f33cb91da57f27cf1907c8d0250a619e6ea6",
+      "width": 760,
+      "height": 562,
+      "madeFrom": {
+        "recipe": "1123ff15afc3",
+        "models": {
+          "jihostroj-pcu5000-governor": "76a786bcb895"
+        }
+      },
+      "sourceCommit": "39497d878ec077411821bbcaa3641749cc41befd",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-jihostroj-pcu5000-governor-beb098fd.webp"
     }
   }
 }
