@@ -24,7 +24,7 @@ The engine's two cooler port plugs come off, because the cooler lines take their
 | Feature | Value | From |
 |---|---|---|
 | Collector pipe, risers | 54 mm, 38 mm; collector 193 mm below the crank line | A3 through its camera; right side checked in A2 |
-| Turn into the muffler | 900 to 1,010 mm behind the crank face; set at 961 | A3; exact place set by the fuel pump, the firewall and the engine control opening |
+| Turn into the muffler | 900 to 1,010 mm behind the crank face; set at 961 | A3; near the middle of that range, 31 mm clear of the firewall |
 | Tail pipe | 63.5 mm, 205 mm left, ends about 100 mm below the cowl | A1; loose-part photo 11 |
 | Side sheets | Close behind the rocker cover flanges, foot at Z −46 | A2, A3 |
 | Seal strip | About 32 mm of it shows with the doors open | A2, A3 |
@@ -48,7 +48,7 @@ Each value has its status and source in `spec.py`.
 
 ## 4. Room and overlaps
 
-All on the final build of 1,981 solids.
+All on the final build of 1,980 solids.
 
 **Overlaps at rest:** 22 intended contacts, 55 known residuals, 0 not covered. Step 3A had 15 residuals. The other 40 are the bare engine's own parts: ignition leads and their clips, one primer line and one drain tube, which run through the new exhaust, shrouds, baffles and seals. The largest is `1.68 cm³` (lead B4 through the left stack). Photos A2 and A3 show the leads below the rocker covers, where step 4 puts them. Each has a cap and a reason in `pa24_intended_contacts.json`. The new intended contacts are rubber seals on the metal they press.
 
@@ -68,14 +68,13 @@ All on the final build of 1,981 solids.
 
 An engine on rubber mounts moves several millimetres, so the gaps under 10 mm beside engine parts stay a question of the engine's height, which no photograph settles. F15 is eased, not closed.
 
-**A way out for step 4** (`check_pa24_firewall_paths.py`, now with every part here as an obstacle): all 15 firewall outlets are clear with 6 mm round the line. The engine control opening is the tight one: 53 mm straight ahead before the muffler's shroud, 50 needed. The muffler moved 14 mm forward for it. The left control shaft has 272 mm before a cooler line, and hose fitting 5 has 155 mm.
+**A way out for step 4** (`check_pa24_firewall_paths.py`, now with every part here as an obstacle): all 14 firewall outlets are clear with 6 mm round the line. The three engine control cables pass over the muffler, with 256 mm or more straight ahead. The lower left cable hole is the tight one: 70 mm before the mount, 50 needed. The muffler sits near the middle of what A3 allows; no opening sets its place.
 
 ## 5. Still open
 
 | Question | Affects | What would settle it |
 |---|---|---|
 | Height of the side doors (F13) and turn of the nose lip (F16) | Cowl heights, blade gap | As in #682 |
-| Wiring hole, left crown: the loose 1959 firewall puts it 423 to 433 mm out, but there it would cut the edge flange of the outline that fits N8266P. Ours is at 410 mm; the test allows 15 mm for this one | Harness route, step 4 | Bare firewall of an aircraft near 24-3307 |
 | How the seal closes round the two upper mount brackets | Small openings beside them | Photograph from above with the top cowl off |
 | Baffle brackets `21146-00` (two) and `21518-00`, top cowl rear brackets `21445-00`, shroud clip `21247-00` | Small parts, not modelled | A close photograph, or the part |
 | Muffler and shroud diameters | Room at the firewall | A ruled photograph of the loose muffler |

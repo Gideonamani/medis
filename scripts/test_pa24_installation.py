@@ -90,18 +90,12 @@ class PA24SpecAndDatumsTests(unittest.TestCase):
 
     @unittest.skipUnless(HAS_SCIPY and HAS_BUILD123D, "requires scipy and build123d")
     def test_firewall_openings_lie_inside_camera_solved_ranges(self) -> None:
-        """Every opening read from photo 27 and the loose 1959 firewall sits where the photographs put it."""
+        """Every opening sits where the photographs put it."""
         from scripts.solve_pa24_firewall_openings import ranges
 
         found = ranges()
-        self.assertGreater(len(found), 40)
+        self.assertGreaterEqual(len(found), 37)
         for key, (lo, hi) in found.items():
-            if key.startswith("crown_fitting_4"):
-                continue  # too close to fitting 5 to be a separate hose; listed as open in 03_firewall_openings.md
-            if key == "wiring_y":
-                # Photo 9 is a loose 1959 firewall, good for shape only. Its hole would cut the edge flange of the outline that
-                # fits N8266P, so the hole sits inboard of the reading: open in 04_under_the_cowling.md, section 5.
-                lo -= 15.0
             with self.subTest(param=key):
                 value = PA24_FIREWALL[key].value
                 self.assertTrue(lo - 0.05 <= value <= hi + 0.05, f"{key}={value:.1f} outside [{lo:.1f}, {hi:.1f}]")
@@ -320,7 +314,7 @@ class PA24LayoutGeometryTests(unittest.TestCase):
         to_local = H.airframe_placement(H.TRIAL_PLACEMENT).inverse()
         firewall = [p.moved(to_local) for p in pa24_firewall_components()]
         outlets = firewall_openings()[3]
-        self.assertEqual(len(outlets), 15)
+        self.assertEqual(len(outlets), 14)
         for o in outlets:
             if o.name.startswith("Firewall_Hose_Fitting"):
                 continue  # a fitting carries the fluid through its own bore; its body fills the hole
@@ -329,8 +323,10 @@ class PA24LayoutGeometryTests(unittest.TestCase):
             self.assertEqual(blocked, [], f"{o.name} is closed")
         self.assertEqual([r["opening"] for r in check() if not r["clear"]], [])
         names = {o.name for o in outlets}
-        self.assertTrue({"Engine_Controls", "Firewall_Grommet_LH", "Wiring_Harness_Grommet_LH"} <= names)
-        self.assertNotIn("Firewall_Grommet_RH", names)
+        self.assertTrue({"Engine_Control_1", "Engine_Control_2", "Engine_Control_3", "Cable_Grommet_LH_1", "Cable_Grommet_LH_2"} <= names)
+        self.assertEqual([n for n in names if n.startswith("Cable_Grommet_RH")], [])
+        beam_low = PA24_FIREWALL["crossbeam_z"].value - 0.5 * PA24_FIREWALL["crossbeam_h"].value
+        self.assertTrue(all(o.z < beam_low for o in outlets if o.name.startswith(("Engine_Control", "Cable"))), "cables leave below the crossbeam")
 
     def test_mount_rings_meet_all_four_engine_eyes_and_airframe_has_zero_overlap(self) -> None:
         from core.explode_paths import static_overlaps
