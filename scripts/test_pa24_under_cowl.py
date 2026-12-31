@@ -1,4 +1,4 @@
-"""What bolts on under the PA-24-250 cowling: exhaust, baffles, oil cooler, air box and air hoses (research/04 and 05)."""
+"""What bolts on under the PA-24-250 cowling: exhaust, baffles, oil cooler, air box, air hoses and ignition leads (research/04 and 05)."""
 
 from __future__ import annotations
 
@@ -20,6 +20,7 @@ if HAS_CAD:
         pa24_baffles as BF,
         pa24_exhaust as EX,
         pa24_housing_datums as H,
+        pa24_ignition_leads as IL,
         pa24_oil_cooler as OC,
     )
     from powerplants.pa24_250_24_3307_lycoming_o540_a1d5.pa24_installation import UNDER_COWL
@@ -34,6 +35,8 @@ NUMBERS = {
     "AirBox__": {"21943-05": 2, "460632": 2, "16559-00": 1},
     # Fig. 13B items 2, 3, 8, 9, 9a, 21 and 72; Fig. 24A item 44
     "AirHoses__": {"22502-18": 1, "10525-19": 1, "10525-76": 3, "10525-84": 1, "22502-05": 1, "10525-60": 1, "21932-00": 2},
+    # Lycoming's harness bag 01P19762-4-17: each lead with its end, each clip with its cushion, twelve straps
+    "IgnitionLeads__": {"67U20612": 12, "67U20609": 12, "LW-16266-25-44": 4, "LW-14060": 4, "LW-16266-25-25": 4, "LW-16266-10-75": 2, "76734": 12, "STD-1874": 6},
 }
 
 
@@ -167,6 +170,36 @@ class UnderCowlTests(unittest.TestCase):
         shroud = self.one("Exhaust__", "23489-00")
         for name, (tip, way, od) in EX.shroud_spigots().items():
             self.assertTrue(_dry(tip + way, -way, 24.0, od - 4.0, shroud), f"{name} is blocked")
+
+    def test_each_magneto_fires_its_own_banks_top_plugs_and_the_others_lower_ones(self) -> None:
+        self.assertEqual(sorted((lead.cylinder, lead.upper) for lead in IL.leads()), [(n, up) for n in range(1, 7) for up in (False, True)])
+        for lead in IL.leads():
+            bank = -1 if lead.cylinder % 2 else 1
+            self.assertEqual(lead.magneto, bank if lead.upper else -bank, lead.tag)
+            outlet = IL.HR.world(lead.magneto, IL.HR.outlet(lead.magneto, lead.cylinder))
+            self.assertLess(np.linalg.norm(lead.points[0] - outlet), 0.1, f"{lead.tag} is not in its place in the cap")
+            tip, axis = IL._plug(lead.cylinder, lead.upper)
+            self.assertLess(np.linalg.norm(lead.points[-1] - tip - (axis * IL._v("elbow_reach") if lead.upper else 0)), 6.0, f"{lead.tag} is not at its plug")
+
+    def test_ignition_leads_do_not_touch_or_kink(self) -> None:
+        lines = [(lead.tag, lead.samples(2.0)[0]) for lead in IL.leads()]
+        for i, (tag, line) in enumerate(lines):
+            self.assertGreater(IL.bends(line).min(), 15.0, f"{tag} kinks")
+            for other, points in lines[:i]:
+                gap = min(float(np.linalg.norm(points - p, axis=1).min()) for p in line)
+                self.assertGreater(gap, IL.HR.LEAD_OD, f"{tag} runs into {other}")
+
+    def test_lower_leads_run_where_photo_a2_shows_them(self) -> None:
+        """Their clips under the right rocker covers, and the bundle behind the engine (N8266P)."""
+        lines = np.vstack([lead.points for lead in IL.leads()])
+        for x, y, z in ((-595.0, -405.0, -21.0), (-351.0, -405.0, -46.0), (-177.0, -405.0, -40.0), (-826.0, -250.0, -27.0)):  # xyz-ok: read from photo A2
+            self.assertLess(float(np.linalg.norm(lines - (x, y, z), axis=1).min()), 35.0, (x, y, z))
+
+    def test_the_bare_engines_leads_come_off_and_its_magneto_caps_stay(self) -> None:
+        for label in ("Ignition__67U20612_Lead_T1", "Ignition__72815_Bracket_Right_2", "Ignition__STD-1874_Rocker_Box_Screw_cyl_5_3", "Cylinder5__cover_screw_5_STD-1925"):
+            self.assertTrue(IL.replaces(label), label)
+        for label in ("Ignition__67U20612_cap", "Ignition__67U20612_ferrule_1", "Ignition__REM40E_cyl_1_upper_shell", "Cylinder5__cover_screw_6_STD-1925"):
+            self.assertFalse(IL.replaces(label), label)
 
     def test_seals_reach_the_cowling(self) -> None:
         for side, word in ((1, "Left"), (-1, "Right")):

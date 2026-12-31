@@ -109,7 +109,7 @@ These two cameras rest on the engine's rocker cover screws. Except for the firew
 - **The hinge line was 45 mm off here and is now fixed** (4.4): the table shows the shape before that.
 - **Open: the height of the door's lower edge.** Below the crankshaft's line at the nose seam it reads `113 mm` on N8266P (A2 and A3 agree), `147 mm` on N8052P (13) and `172 mm` on N8333P (16 and 17 agree). The model uses `150 mm`. The engine's height and pitch in the cowling are still `unresolved` claims, and a different engine height on N8266P would shift every line in A2 and A3 the same way. One tape measurement from the crankshaft flange to the door edge would settle it.
 - The doors open to about `150°` in the photographs. They swing clear of everything else in the cowling at `40`, `78`, `120` and `150°`.
-- The upper ignition leads run **under** the rocker covers in both photographs; the bare engine carries them above. Step 4 re-routes them.
+- The leads that run **under** the rocker covers in both photographs are the lower plugs' (read here at first as the upper ones); the upper ones go up behind the rear baffle. [Step 4B](05_hoses_and_leads.md#4b-ignition-leads) routes both.
 
 ### 4.2 Bare panels: cowlings photographed off the aircraft
 

@@ -22,7 +22,7 @@ from core.part_roles import with_role
 from core.shape_ops import filleted_wire, single_solid, styled
 from engines.lycoming_o540_a1d5 import interfaces as I
 from powerplants.pa24_250_24_3307_lycoming_o540_a1d5 import pa24_housing_datums as H
-from powerplants.pa24_250_24_3307_lycoming_o540_a1d5.spec import PA24_BAFFLES as BA, PA24_COWLING as CW
+from powerplants.pa24_250_24_3307_lycoming_o540_a1d5.spec import PA24_BAFFLES as BA, PA24_COWLING as CW, PA24_IGNITION_LEADS as LE
 
 SYSTEM_TAG = "cooling"
 EXPLODE_VECTOR = (0.0, 0.0, 140.0)  # xyz-ok: explode direction, not a place
@@ -162,6 +162,11 @@ def _rear_at(side: int, y: float) -> float:
     return inner_x + (rear_x(side) - inner_x) * min(max((y - step + 14.0) / 20.0, 0.0), 1.0)
 
 
+def lead_hole(side: int) -> tuple[float, float]:
+    """(outboard, Z) of the hole in the rear sheet for the magneto's three upper leads, the same on both sides."""
+    return float(LE["hole_y"].value), float(LE["hole_z"].value)
+
+
 def _rear_top(side: int, y: float) -> float:
     return roof(_rear_at(side, y), side * y) - _v("seal_gap")
 
@@ -216,7 +221,9 @@ def _rear_sheet(side: int) -> bd.Solid:
     collar, od = _hose_collar(side)
     tube = C.cyl_x(collar.X - COLLAR_LEN, collar.X - T / 2, od, collar.Y, collar.Z).fuse(C.cyl_x(collar.X - 32.0, collar.X - 28.0, od + 2.4, collar.Y, collar.Z))
     bore = C.cyl_x(collar.X - 40.0, collar.X + 10.0, od - 2 * T, collar.Y, collar.Z)
-    return single_solid(sheet.fuse(tube).cut(bore), f"rear sheet {side}")
+    y, z = lead_hole(side)
+    leads = C.cyl_x(x - 20.0, x + 20.0, float(LE["hole_dia"].value), side * y, z)
+    return single_solid(sheet.fuse(tube).cut(bore, leads), f"rear sheet {side}")
 
 
 @memo

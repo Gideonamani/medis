@@ -2,7 +2,7 @@
 
 [Groundwork](00_groundwork.md) · [Firewall openings](03_firewall_openings.md) · [Under the cowling](04_under_the_cowling.md) · [#682](https://github.com/Gideonamani/medis/issues/682) · Target: **L2, classroom ready** · Educational study only, never for maintenance
 
-Step 4 comes in three parts: **4A air hoses (this section)**, 4B ignition leads, 4C control cables and fluid lines. Photographs are private and stay in Drive.
+Step 4 comes in three parts: [4A air hoses](#4a-air-hoses), [4B ignition leads](#4b-ignition-leads), and 4C control cables and fluid lines. Photographs are private and stay in Drive.
 
 ## 4A. Air hoses
 
@@ -46,3 +46,42 @@ N8266P also carries other hoses in orange sleeves near the firewall. They are la
 
 - **A matching length is not a matching route.** The first right baffle hose fitted Piper's length almost exactly and still blocked a control. Check a moving part's whole travel as an obstacle before fitting anything near it.
 - **Stitch thin pipes, do not cut them.** Building the hoses from their outside, inside and end faces takes 3 seconds; cutting one loft from another took 99.
+
+## 4B. Ignition leads
+
+[`pa24_ignition_leads.py`](../pa24_ignition_leads.py), 64 solids: twelve leads with their plug ends, eight clips, two grommets, twelve straps and the screws.
+
+The bare engine carries its leads along the outside of the rocker covers and the intake pipes. In the Comanche the doors, the baffles and the exhaust stand there, and most of the overlaps left by step 3 were those leads. The installation now takes off the engine's leads, clips, plates and straps and puts these on. The magneto caps, and everything in `engines/` and `families/`, are unchanged.
+
+| Leads | Route | Evidence |
+|---|---|---|
+| Upper, from the magneto on the same side | Out behind the engine, up the back of the rear baffle outboard of the hose collar, through the sheet in a grommet, then forward over the heads to the top plugs | A2 and A3 (N8266P) show the bundle as far as the baffle. **The part inside the baffles is hidden in every photo** (`reconstructed`) |
+| Lower, from the magneto on the other side | Across under the accessory housing in one six-wire clamp, then forward below the rocker covers, with a loop down to each plug | A2 and A3 show a cushioned clip on the lowest screw of each cover, and the loops. Photos of a second PA-24 show the same clips on both sides |
+
+- **Which magneto fires which plug** is Lycoming's (LM-O-540, 74-30 p. 129), as on the bare engine: each fires its own bank's top plugs and the other bank's lower ones.
+- **Clips and straps** are kinds from Lycoming's harness bag `01P19762-4-17`: three-, two- and one-wire clips from rear to front. The six cover screws that held the engine's upper clips are plain ones again.
+- **The six-wire clamp** stands 10 mm forward and 14 mm down from its place on the bare engine, to clear oil line `21593-00`.
+
+**How the paths were found.** Three leads run as one bundle round a trunk line. [`fit_pa24_ignition_leads.py`](../../../scripts/fit_pa24_ignition_leads.py) fits the four trunks against every other part, then checks each lead: at least 3 mm from anything but its own clips and grommet, no two leads touching (5.1 mm between middles, for a 5 mm lead), and no bend tighter than 15 mm. Lycoming publishes no least radius that we found.
+
+### Provisional
+
+| What | Why | What would settle it |
+|---|---|---|
+| Grommet holes in rear sheets `22291-00` and `21579-00`, at 360 mm out and 111 mm up | The bundle goes up behind the sheet in A2; where it goes through is hidden | A photograph of the back of either rear sheet |
+| Low elbow ends at the six top plugs, bent 7 mm above the tip | A straight end leaves no room for the lead to bend inside the side sheet, and the closed left door stands 14 mm off the tip of plug 2 | A photograph of the top plugs with the cowling off |
+| Upper leads' run over the heads, held by straps only | Hidden | The same photograph |
+| The three-wire plates `LW-M-2376` and brackets `72815` are left off | On the bare engine they hold the upper leads above the magnetos. Here the leads go out sideways, and two of the brackets touched the mount (F1) | A photograph from behind the engine |
+
+### Checks and archive
+
+- **Overlaps at rest:** known residuals fall from 56 to 8: seven primer line contacts and one drain tube, all for 4C. The full run on the final geometry is still to be recorded here.
+- **Firewall:** all 15 outlets are clear or joined to their hose.
+- **Photo comparison** through the solved cameras of A2 and A3: the lower leads' clips, their shrinking bundle and the loops to the plugs **match** on both sides. Private, because it holds another person's photographs: `2026-12-31_step4b_photo_vs_model_A2_A3.jpg`, Drive `1DinhNxFBiA7PZ851I5jZUmYTya1_3sCD`, SHA-256 `a5a3ce48c0660ac3097efff49a1ab4843da8a13694048dbe8030b8571d2e42fe`.
+
+### Worth reusing
+
+- **Sweep tubes along arcs, not splines.** Sweeping a circle along a long spline failed on some leads and gave volumes up to 40% wrong on others, while still reporting a valid solid. The same curve as touching arcs is exact to 0.1% and lighter. Compare a swept part's volume with its length times its section.
+- **Check the ends too, against the closed cowling.** The path fitter measured the leads, not their elbows, and the first elbow on plug 2 touched the closed door by 0.04 mm³, too little for the overlap check to report. `check_pa24_cowling_clearances.py` found it and now fails on it, and a test covers all six.
+- **Check a bundle against itself.** Clearance to the engine says nothing about leads that cross inside their own bundle. Turning the three places round the trunk removed every crossing.
+

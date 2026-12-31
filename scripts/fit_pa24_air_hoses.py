@@ -29,7 +29,7 @@ from scripts.glb_instancing import _node_matrix, _rest, parse, read  # noqa: E40
 CLEAR, BEND, STEP, FREE_END = 10.0, 1.1, 4.0, 32.0
 SHAFT_TRAVEL = 160.0  # a control-wheel shaft slides forward: check_pa24_firewall_paths.py asks for 150
 #: Not obstacles: hoses themselves, the shroud (built fresh), and the leads, which are routed after the hoses.
-LEFT_OUT = re.compile(r"Muffler_Shroud|^AirHoses__|^Ignition__(67U\d+_Lead|.*(Clip|Tie|TIE))")
+LEFT_OUT = re.compile(r"Muffler_Shroud|^AirHoses__|^IgnitionLeads__|^Ignition__(67U\d+_Lead|.*(Clip|Tie|TIE))")
 
 # Where each search starts, chosen from photos A2 and A3 and Fig. 13B.
 FIRST_GUESS = {

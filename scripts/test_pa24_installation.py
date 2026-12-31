@@ -502,6 +502,18 @@ class PA24LayoutGeometryTests(unittest.TestCase):
         )
         self.assertEqual(static_overlaps(list(opened_map.items()), 1.0), [], "Open-door cowling internal overlap")
 
+    def test_closed_doors_clear_the_top_plug_elbows(self) -> None:
+        """The left door slopes in over plug 2 and once touched the elbow there."""
+        import build123d as bd
+        from powerplants.pa24_250_24_3307_lycoming_o540_a1d5 import pa24_ignition_leads as IL
+
+        for cylinder in range(1, 7):
+            elbow = IL._elbow(cylinder, "elbow")
+            door = self.by_label["Cowling__SK928_13_Right_Cowl_Door" if cylinder % 2 else "Cowling__SK928_12_Left_Cowl_Door"]
+            near = door.intersect(bd.Pos(elbow.bounding_box().center()) * bd.Box(70, 70, 70))
+            for piece in near.solids() if near else []:
+                self.assertGreater(elbow.distance_to(piece), 3.0, f"cylinder {cylinder}'s plug elbow is at the closed door")
+
     def test_engine_is_built_at_zero_deg_and_placement_moves_all_installation_solids(self) -> None:
         """Verify ALL airframe solids (firewall, mount, 36 shock parts, cowling) move rigidly through airframe_placement()."""
         from core.explode_paths import static_overlaps
