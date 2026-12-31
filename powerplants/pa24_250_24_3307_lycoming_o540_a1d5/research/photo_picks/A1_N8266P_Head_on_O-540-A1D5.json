@@ -1,0 +1,35 @@
+{
+  "photo": "A1_N8266P_Head_on_O-540-A1D5.jpg",
+  "source": "MEDIS/Reference/Airframe/Piper PA-24 (Drive); pixels only, from the uncropped photograph",
+  "aircraft": "N8266P",
+  "image_size": [960, 640],
+  "focal_px": null,
+  "focal_source": "solved with the camera",
+  "start_camera": [1.1471, 1.1654, -1.252, -0.0349, 0.0466, 3.0982],
+  "anchors": {
+    "spinner_base_rim": [
+      [466, 268],
+      [466, 406],
+      [533, 355],
+      [401, 360],
+      [520, 375],
+      [420, 388]
+    ],
+    "spinner_tip": [
+      [460, 327]
+    ],
+    "prop_tip_right": [
+      [77, 337]
+    ],
+    "prop_tip_left": [
+      [860, 335]
+    ],
+    "main_wheel_right": [
+      [127, 583]
+    ],
+    "main_wheel_left": [
+      [767, 588]
+    ]
+  },
+  "cowling_lines": {}
+}

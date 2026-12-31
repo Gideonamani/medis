@@ -1,0 +1,235 @@
+# PA-24-250 Comanche (24-3307) — Step 2 Propeller, Spinner, Engine Angle & Five-Piece Cowling Report
+
+[Groundwork](00_groundwork.md) · [Placement & Validation](00_placement_and_validation.md) · [Step 1 Static Layout](01_layout.md) · [#682](https://github.com/Gideonamani/medis/issues/682) · Target: **L2, classroom ready** · Educational study only, never for maintenance.
+
+---
+
+## 1. Scope & Configuration
+
+Step 2 of 5 adds the settled right-thrust engine orientation (**Finding F6**), the **Hartzell `HC-A2VK-1` / `V8433N-7` constant-speed propeller**, the **`16443-00` spinner & `16444-00` adapter**, and the **five-piece PA-24-250 cowling, its outer shape measured in photographs** to the carburetted **Piper PA-24-250 Comanche** (serial block **24-3081 to 24-3321**, catalogue lookup **24-3307**) fitted with our unmodified **Lycoming `O-540-A1D5`** (**1,889 solids** total):
+
+- **Unchanged boundaries**: Nothing under `engines/`, `families/`, `accessories/`, `core/`, `docs/`, or `references/` was modified. No baffles, carburetor air box, exhaust, oil cooler, hoses, cables, or baked animation clips are included in Step 2 (deferred to Steps 3–5).
+- **Single placement architecture**: All **96 airframe solids** (`27` firewall + `1` engine mount truss + `36` shock-mount parts + `32` cowling parts) are built in airframe-local coordinates and carried into engine-world coordinates through one function, [`airframe_placement()`](../pa24_housing_datums.py). The **12 propeller/spinner solids** mount directly to the `O-540-A1D5` crankshaft flange (`X_PROP_FLANGE_FRONT = +51.0 mm`) in the engine frame.
+- **Role tagging for Step 5**: Every new solid is valid, positive-volume, uniquely named, and carries a `core.part_roles.with_role` role. All three movable door hinge axes (`left_cowl_hinge_line`, `right_cowl_hinge_line`, `nose_gear_door_hinge_line`) are published in [`pa24_housing_datums.py`](../pa24_housing_datums.py).
+
+---
+
+## 2. Part A — Engine Thrust Angle Settled (F6) & Review Findings F1, F4, F7
+
+### 2.1 Four-Photo Free-Focal-Length Solve (Finding F6)
+
+In PR #1 (`01_layout.md`), `AWI_21497-38.jpg` indicated ~`3.3°` right thrust and `~-47 mm` firewall lateral offset, while `A2`/`A3` alone fit `0°` only when locked to a shared zoom. To settle F6 cleanly before fitting a cowling, we calibrated **`26_N8351P_Top_down_uncowled_modified.jpg`** independently from **19 non-coplanar `O-540-A1D5` engine landmarks** (17 pushrod shroud ends + 2 upper mount eyes, `depth/width = 0.109`, `rms = 2.54 px`, `max = 4.74 px`) and ran a **free-focal-length joint solve across all four photographs (`A2`, `A3`, `AWI`, `26`)** in [`scripts/solve_pa24_mount_cameras.py`](../../../scripts/solve_pa24_mount_cameras.py) (picks in [`photo_picks/`](photo_picks/)). Per the serial-applicability rule, `N8351P` (modified) was used strictly for angular/lateral arrangement, never for part sizing.
+
+| Solve Case (Free Focal Lengths) | `thrust_yaw_deg` (right thrust) | `thrust_offset_y` (mm, firewall aft) | Reprojection Residuals (`px`) |
+|---|---:|---:|---|
+| `AWI_21497-38.jpg` standalone (`f = 650 px`) | **`+3.36°`** | **`-46.8`** | `rms = 0.81 px` (`max = 1.65 px`) |
+| `26_N8351P` standalone (`f = 1,100 px`, arrangement only) | **`+3.37°`** | **`-52.7`** | `rms = 2.54 px` (engine), firewall edge yaw `+3.4°` |
+| `A2 + A3 + AWI` joint (free `f = 1354, 1769, 625`) | **`+3.23°`** | **`-45.1`** | `A2f = 0.14`, `A3f = 0.23`, `AWI = 0.82 px` |
+| `A2 + A3 + 26` joint (free `f = 1248, 1815, 979`) | **`+3.12°`** | **`-52.0`** | `A2f = 0.37`, `A3f = 0.24`, `P26f = 0.70 px` |
+| **4-photo joint (`A2 + A3 + AWI + 26`)** (`f = 1248, 1821, 600, 978`) | **`+3.10°`** | **`-51.4`** | **`A2f = 0.36`, `A3f = 0.17`, `AWI = 0.87`, `P26f = 0.65 px`** |
+| *Null hypothesis (`0.0° / 0.0 mm`, free `f`)* | `0.00°` | `0.0` | *`A2f = 1.18`, `A3f = 0.71`, `AWI = 4.45` (5× worse), `P26f = 8.15 px` (12.5× worse)* |
+
+- **Gate check**: Across all standalone and joint fits, yaw spans **`+3.10°` to `+3.37°`** (spread **`0.27°` < `1.0°`**) and lateral offset spans **`-52.7` to `-45.1 mm`** (spread **`7.6 mm` < `15.0 mm`**).
+- **Independent corroboration on `A1_N8266P_Head_on_O-540-A1D5.jpg`**: The spinner center (then sized `305 mm`; now `352 mm`, see 3.1) sits **`~23 mm` starboard** of the lower carb scoop center (`468 px` vs `477 px` at `2.50 mm/px`), matching `-48.0 + 1,120 * sin(3.2°) = +14.5 mm` at the bare crank face (`~+15 mm` at spinner base, `~+25 mm` at spinner tip — spinner sits slightly starboard of aircraft centerline while angled right!).
+- **Values committed to [`spec.py`](../spec.py)**: `thrust_yaw_deg = 3.2°` (`reconstructed`, range `+2.8°` to `+3.6°`) and `thrust_offset_y = -48.0 mm` (`reconstructed`, range `-56.0` to `-40.0 mm`). `21497-38` was rebuilt so its four canted boss rings meet the engine eyes while its five sleeves meet the rotated/offset firewall feet with `0.00 mm³` internal overlap (`test_thrust_angle_and_offset_agree_across_four_photos`).
+
+### 2.2 Dispositions for Findings F1, F4, and F7
+
+- **F1 (Rigid `72815` rear ignition brackets touching `21497-38`)**: Added permanent regression test `test_rigid_72815_brackets_flagged_as_touching_mount` in [`scripts/test_pa24_installation.py`](../../../scripts/test_pa24_installation.py). At `1,120 mm` with `3.2° / -48 mm`, both rigid rear brackets still interfere with `21497-38` (`72815_Bracket_Right_2`: **`270.33 mm³`**, `72815_Bracket_Left_2`: **`12.97 mm³`**) and remain tracked as residuals for `engines/` / PR #4.
+- **F4 (Accessory housing clearance)**: Re-measured after Part A yaw/offset rebuild via `scripts/check_pa24_sensitivity.py`: `AccessoryHousing__76152_Accessory_Housing <-> Mount__21497_38_Engine_Mount_Truss` remains **`0.300 mm`** (provisional; tracked until measured `firewall_to_crank_face` and mount tube sweep are confirmed).
+- **F7 (Live rocker-cover screw coordinates)**: `scripts/solve_pa24_mount_cameras.py` now reads all 36 rocker-cover screw centers and pushrod shroud endpoints live from `families.lycoming_parallel_valve.cylinder_assembly` (`head_mount_pose` + `cover_screw_seat`). Permanent test `test_rocker_screw_and_shroud_anchors_match_engine_geometry` verifies live vs fallback agreement within **`0.0044 mm`** (limit `< 0.5 mm`).
+
+---
+
+## 3. Part B — Propeller, Spinner & Five-Piece Cowling Architecture
+
+### 3.1 Hartzell `HC-A2VK-1` / `V8433N-7` Propeller & `16443-00` Spinner ([`pa24_propeller.py`](../pa24_propeller.py))
+
+12 separate valid, named, role-tagged solids mounted to `X_PROP_FLANGE_FRONT = +51.0 mm` (`LW-16064` starter ring support forward face `+59.0 mm`):
+
+| Part / Solid Label | Qty | Key Size & Evidence Status | Source / Notes |
+|---|---:|---|---|
+| `HC_A2VK_1_Propeller_Hub` | 1 | Split clamping hub (`156 mm` flange OD, `96 mm` sockets, `116 × 130 mm` forward pitch cylinder) (`reconstructed`) | IPC Fig. 24A p. 3, SM Fig. 7A-3; wrench pockets clear 6× `AN8` hex heads |
+| `V8433N_7_Propeller_Blade_1/2` | 2 | **`77.0 in` (`1,955.8 mm`)** dia (`documented` range `76` to `77-7/16 in`), one smooth surface through 9 twisted stations, round at the hub (`reconstructed`) | TCDS 1A15 / SM p. 7A-8, blade chord & tip silhouette from `A1_N8266P` |
+| `B_1322_Propeller_Hub_Shim` | 1 | **`hub_shim_t = 2.0 mm`** (`reconstructed`, range `1.0–3.2 mm`) — kept on its **own separate claim** | SM Fig. 7A-3 item 11; `1,120 mm` trial distance remains referenced to bare crankshaft face |
+| `AN8_Propeller_Mounting_Bolt_1..6` | 6 | `1/2-20` on `4.75 in` BC (`documented`) | Lycoming SI-1098Q & `A1D5_I.PROP_FLANGE_BUSHINGS` |
+| `16444_00_Spinner_Adapter` | 1 | `345 mm` OD bulkhead plate + forward screw skirt (`reconstructed`) | IPC Fig. 24A p. 3 & SM para 7A-17a-b mating to `LW-16064` |
+| `16443_00_Spinner_Dome` | 1 | **`352 mm` base dia × `353 mm` long**, `r(t) = R·(1 − t^2.3)^0.88`, U-shaped blade cutouts (`reconstructed`) | Fitted to its outline, base rim and tip in photos 13, 14, 16 and 17 together with the cameras. The earlier 305 mm came from A1 alone, scaled by blade tips that are not at the spinner's distance |
+
+### 3.2 Five-Piece Cowling ([`pa24_cowling.py`](../pa24_cowling.py))
+
+33 separate valid, named, role-tagged solids. The outer shape was measured again after review findings F8 to F12, and the panels, cut-outs and fittings after comparing them with cowlings photographed off the aircraft (4.2):
+
+- **Lines** ([`pa24_cowl_lines.py`](../pa24_cowl_lines.py), values in `spec.py` `PA24_COWL_CURVES`): half sections at the firewall, middle and nose seam, the opening and the lip's front crest, the crown and keel lines, and the scoop's thin edge. The firewall sheet, hinge lines, door rail and skin heights all read the same lines.
+- **Surfaces** ([`pa24_cowl_surface.py`](../pa24_cowl_surface.py)): smooth periodic splines through those lines, given their thickness (`2.5 mm`) and then cut into the real panels.
+- **Nose bowl `22039-03`** (2 solids): a rolled lip round one wide opening, `762 mm` across, that arches over the spinner between two low eyes. Over the spinner its front edge follows the rim at an even `8 to 9 mm`; the lower lip leans back `12 mm` from there, and the whole lip faces the propeller, square to the thrust line (4.3). The upper lip is its own piece between rivet lines at `|Y| = 277 mm`, as photo 15 shows. The seam's middle lies `22 mm` to starboard, like the spinner.
+- **Top cowl `SK928-11`, oil filler plate `18872-10`, straps** (6 solids): the plate is D-shaped, hinged along its straight inboard edge with the wing stud at the top of the arch, over the engine's own filler neck. Crown `+244 mm` at the firewall, `+208 mm` at the seam. Serial applicability is unchanged: IPC Fig. 25 item 10 gives the plate with wing stud for `24-1 to 24-3433`.
+- **Side doors `SK928-12`/`-13` and hardware** (16 solids): between the top hinge (`|Y| = 290 → 297 mm`, almost parallel) and the falling lower rail (`Z = −422 → −150 mm`). The skin is laid straight along the hinge, because a piano hinge has a straight pin; the hinge runs the whole length of the panel. The hinges `189 364` are painted with the cowl and lie level with the skin in the joint; the pin may not lie below the skin, or the opened door cuts into the top cowl. Latches and catches are cut from the skin's own offset, so they lie flat on it.
+- **Bottom cowl `22857-02`, scoop, inlets, vent blister, gear door** (9 solids): scoop `23134-00` is a separate moulded fairing with a thin screwed edge over the joint between nose and bottom cowl. A hollow sweep leads to its mouth (`226 × 102 mm`) and one long line runs under it back to the belly. The cabin inlets `21933-00` are short oval spouts turned to the belly's own slope, `267 mm` each side of the middle, hanging `7 mm` clear of the skin at the mouth, on a screwed base plate. The cooling exit at the firewall is `580 mm` wide with large round corners. A small vent blister, open aft, sits low at the starboard rear; its part number is not known.
+
+**Two values come from the engine and not from a photograph.** The port side has up to `19 mm` more room than the lines through the middle and seam sections give (`port_flank`), below the hinge line only: without it cylinder no. 2's rocker cover stood 12 mm through the door. No closed photograph shows the width there, and no photo miss changed. The upper lip's inner return stops `36 mm` behind its roll because the propeller governor's cover sits behind it; the photographs do not show where it ends.
+
+---
+
+## 4. Checked against photographs ([`solve_pa24_cowling_cameras.py`](../../../scripts/solve_pa24_cowling_cameras.py))
+
+The cameras of six photographs are solved together from the spinner, propeller tips and wheels. **No point on the cowling is an anchor** (F12), and a test refuses one. Pixels are in [`photo_picks/`](photo_picks/); overlays are private, Drive only. The four older solves (A1, A5, A6 and `01_N8217P`), which used cowling points as anchors, are withdrawn with their "Match" verdicts.
+
+Mean / worst miss in mm on the shape after 4.3, model line to the line picked in the photograph. The aim is 15 mm at the nose and 25 mm at the firewall.
+
+| Line | 13 (N8052P) | 14 (N8052P) | 15 (N8333P) | 16 (N8333P) | 17 (N8333P) |
+|---|---:|---:|---:|---:|---:|
+| opening |  |  | 2 / 7 | 6 / 11 | 9 / 22 |
+| crown |  | 7 / 11 |  | 6 / 19 | 6 / 14 |
+| seam | 6 / 15 | 2 / 6 |  | 15 / 18 | 16 / 25 |
+| chin | 9 / 11 |  |  | 8 / 20 |  |
+| scoop underside | 22 / 27 |  |  | 22 / 35 | 15 / 22 |
+
+- **Within the aim even at its worst point:** chin in 13, crown in 14, seam in 14, opening in 15 and 16, crown in 17.
+- **On average within the aim, but not everywhere:** seam in 13, seam in 16, chin in 16, crown in 16, opening in 17, scoop underside in 17.
+- **Outside the aim:** scoop underside in 13, scoop underside in 16, seam in 17.
+- Photos 16 and 17, taken from opposite sides, ask for opposite corrections at the seam, and 13, 16 and 17 at the scoop's underside. That is the limit of these cameras, so the shape sits between them.
+- A1's camera is too weak to measure from and shows a nose somewhat narrower than the model.
+- The same photographs shaped the cowling. Small misses show that one shape fits all the views at once; they are not an independent measurement.
+- The cabin inlets were placed by eye against photos 15 to 17, to about 10 mm. Nothing measures the latches, hub shim or the inside of the lip. The oil filler plate is measured in 4.2.
+
+### 4.1 Doors open: photos A2 and A3 (N8266P)
+
+These two cameras rest on the engine's rocker cover screws. Except for the firewall's width, nothing here shaped the cowling, so this is the independent check. It does **not** pass:
+
+| Line | A2 starboard | A3 port |
+|---|---:|---:|
+| hinge line | 44 / 47 | 47 / 62 |
+| door sill | 55 / 76 | 54 / 86 |
+| nose seam | 26 / 41 | 18 / 28 |
+| firewall edge | 47 / 72 | 40 / 90 |
+| latch cups | 61 / 95 | 64 / 117 |
+
+- **Fixed because of it: the firewall end was too wide.** Its half width went from `584` to `526 mm`. The real mount foot sits almost against the skin; ours had a hand's width between them. The 584 mm came from photo 15, where the wider cabin behind the cowling shows, so that outline is no longer measured against.
+- **Worse than before 4.2: the hinge line,** from 30 to about 45 mm. The narrower hinge rests on two bare panels and three closed photographs; in A2 and A3 most of the miss is height, which this step does not settle.
+- **Open: the height of the door's lower edge.** Below the crankshaft's line at the nose seam it reads `113 mm` on N8266P (A2 and A3 agree), `147 mm` on N8052P (13) and `172 mm` on N8333P (16 and 17 agree). The model uses `150 mm`. The engine's height and pitch in the cowling are still `unresolved` claims, and a different engine height on N8266P would shift every line in A2 and A3 the same way. One tape measurement from the crankshaft flange to the door edge would settle it.
+- The doors open to about `150°` in the photographs. They swing clear of everything else in the cowling at `40`, `78`, `120` and `150°`.
+- The upper ignition leads run **under** the rocker covers in both photographs; the bare engine carries them above. Step 4 re-routes them.
+
+### 4.2 Bare panels: cowlings photographed off the aircraft
+
+This comparison came late, and only when the owner asked for it. Both photo sets were already registered and marked ready for cowl shapes. They show five things that the photographs of whole aircraft had hidden.
+
+Sources, private: `pa-24-3357-cowling-v2` and photos 20 to 25 (N8107P, `24-3357`, the same main part numbers as our serials) and `pa-24-250-loose-part-photos` pp. 2 and 3 (a seller's top cowl with doors, donor not stated). The top panel's camera is fitted to the panel's own edges. Loose sheet metal sags and flattens on the floor, so door curves and widths from these pictures are weak.
+
+| Feature | Before | In the photographs | Now |
+|---|---|---|---|
+| Hinge lines, half width at the firewall | `362 mm`, spreading aft | almost parallel; photos 14, 16 and 17 agree, 13 does not | `290 mm` (265 to 330) |
+| Oil filler plate | rounded rectangle at `x = 465 mm` | D shape, straight hinged edge inboard, `x` about `625 mm`; the engine's filler neck is at `582 mm` | D shape at `x = 625 mm` |
+| Cooling exit, half width | `225 mm`, square corners | `285 to 300 mm`, large round corners | `290 mm`, `80 mm` corners |
+| Vent blister, starboard rear | missing | riveted cover, open aft, over a hole; also on N8333P (18) | added |
+| Cabin inlets | spout only | spout on a screwed base | base added |
+
+- **Agree without a change:** the split into pieces, the upper lip staying with the top cowl, three latches a side, the scoop's outline and the nose gear opening (`x` 205 to 220 up to 595 to 610 mm read, 195 to 625 mm modelled).
+- **Not modelled yet, all inside:** edge stiffeners on the doors and top, the rail along the bottom cowl's upper edge, latch slots, the joint strip in the lower nose, and the air filter's oval housing (ours is only the filter disc). They belong with step 3, which works inside the cowling.
+
+### 4.3 The nose lip: spinner gap and lower lip
+
+The owner compared the model with D-EHHO and saw two things: the real top cowl almost touches the spinner, and the lower lip stood too close to the blades. Both were right.
+
+**Spinner gap.** The spinner's length and place were not the cause; the upper lip was. Its front edge flared away from the spinner from the top down, and it rolled in over `35 mm`, so it opened a wide dark channel. How far the spinner's rim stands from the point where the cowl's outer face catches the light, read at angles round the rim from the top (mm on the spinner):
+
+| Angle | 14 (N8052P), before, now | 16 (N8333P), before, now | 17 (N8333P), before, now | D-EHHO, before, now |
+|---|---:|---:|---:|---:|
+| 15° |  | `10`, 21, 10 | `4`, 22, 10 | `2`, 22, 10 |
+| 30° | `7`, 25, 9 | `10`, 25, 10 | `9`, 29, 10 | `4`, 32, 12 |
+| 45° | `11`, 29, 8 | `6`, 30, 9 | `11`, –, 10 | `11`, –, 13 |
+
+The photograph's own reading stands first in each cell (–: no clear edge to read on the old shape). The real gap is now `8 to 9 mm` round the top `100°`, where it ran from `16` to `35 mm`. On N8266P (A2) it reads about `12 mm`, so aircraft differ.
+
+**Lower lip.** The lip as a whole now faces the propeller (`lip_square_deg = 3.2°`), which sets its starboard side back, where the blades came closest, and brings its port side forward. The lower lip also leans back `12 mm` from the upper one (`lip_crest_low_x`). Nearly all of the clearance comes from the turn, not from the lean: more lean gains nothing against the blades, and beyond `14 mm` or so the chin meets the scoop's edge.
+
+In the photographs that shaped the nose, the opening in 16 and 17 and the chin in 13 fit better than before; the chin in 16 fits worse (`3 / 9` to `8 / 20 mm`).
+
+**The cost, and the evidence against.** N7669P shaped nothing, and D-EHHO only guided the spinner gap and held the lean to `12 mm`. On both, the outer ends of the cooling eyes sit about `15 mm` from where the turned lip puts them. On D-EHHO, with its camera solved again on the spinner's outline, the lower lip's far edge misses by `32 to 41 mm` on average, where it missed by `17 to 26 mm` before; the opening improves by `2 to 4 mm`. Those cameras rest on fewer points than 13 to 17. Without the turn, a blade at its coarse stop (`32°` at the 30 in station) cuts the lip, which no real aircraft allows, so either the turn is right or something else is a little off: blade root width, spinner place or engine angle. A straight edge laid across a real nose bowl would settle it.
+
+---
+
+## 5. Clearances and interference
+
+### 5.1 Smallest gaps ([`check_pa24_cowling_clearances.py`](../../../scripts/check_pa24_cowling_clearances.py), good to about 1 mm)
+
+| Between | Smallest gap (mm) | Where |
+|---|---:|---|
+| Spinner and cowling | `7.7` | upper lip, even all round (4.3) |
+| Blades and cowling, full turn, as built (`20°` at the 30 in station) | `20.6` | outer end of the starboard eye, at 20° and 200° |
+| The same between the propeller's stops, `14.5°` to `32°` | `5.8` at the coarse stop | outer end of the starboard eye |
+| Cowling and carburetor | `119.8` | scoop to bowl (no air box yet) |
+| Cowling and engine mount | `3.8` | top cowl to truss |
+| Cowling and firewall | `1.0` | designed joint gap |
+| Cowling and engine, rigid parts | `1.6` | top cowl to front lifting strap |
+
+### 5.2 What still touches, and what is tight
+
+No clearance was gained by moving the shape away from the photographs.
+
+- **One bare-engine ignition lead passes through a side door:** no. 2's upper lead through the port door (`84 mm³`). Lead T4 clears the port door by only `0.4 mm` and no. 1's upper lead the starboard door by `0.9 mm`. Photos A2 and A3 show these leads under the rocker covers; step 4 routes them there. The contact is a labelled residual with a tight cap.
+- **Top cowl to the front lifting strap `60803`: `1.6 mm`.** Its top reaches `z = +216 mm`. An engine on rubber mounts moves more than this, so it would touch in service. Either the strap comes off once the engine is hung, or the engine sits a little lower than the `unresolved` height claim says.
+- **Top cowl to the upper left engine bracket `12A19770`: `3.2 mm`, and to the mount truss: `3.8 mm`.** Same cause, same remedy.
+- **Blades to the lip: `20.6 mm` as built, `5.8 mm` at the coarse stop.** The earlier shape left `4.2 mm` as built, and the blades would have cut it at the coarse stop. The blade root's width and angle are reconstructed, and the two stops are quoted from the owner's dossier, not read in Hartzell's guide.
+- **Port door to no. 2's rocker cover: `5.9 mm`, and to its spark plug lead nut: `5.0 mm`.**
+- An engine lowered by about 10 mm would ease the first three, and would also move the door edge in photos A2 and A3 the right way. That is a hint, not evidence; the height stays `unresolved`.
+
+### 5.3 Full 1,889-Solid Static Interference & 7-Case Placement Sensitivity
+
+- **Static interference** (`scripts/check_static_interference.py`, fresh 1,889-solid build): 18 intended bare-engine contacts within their caps, 15 labelled residuals (14 from step 1, one new for the lead above), 0 uncovered overlaps. The spinner, propeller and cowling touch nothing else, and not each other.
+- **7-case placement sensitivity (`scripts/check_pa24_sensitivity.py`, `3.2° / -48 mm`, run again on the narrower firewall: unchanged)**:
+
+| Case | Distance (mm) | Pitch / Yaw | Flex All (mm) | Rigid Brk/Prm (mm) | Hard Core (mm) | Firewall Min Gap (mm) | Ring Miss (mm) |
+|---|---:|---|---:|---:|---:|---:|---|
+| `aft_1070` | 1,070 | `0.0° / 0.0°` | `0.00` | `0.00` | `0.00` (`12A19770_Upper_Left`) | `60.02` (`LW-13215`) | `50.00..50.00` |
+| **`trial_1120`** | **1,120** | **`0.0° / 0.0°`** | `0.00` | `0.00` | **`0.30`** (`76152_Accessory_Housing`) | **`109.92`** (`LW-13215`) | **`0.00..0.00`** |
+| `fwd_1170` | 1,170 | `0.0° / 0.0°` | `0.00` | `0.00` | `0.00` (`61597_Primer_Cap`) | `159.81` (`LW-13215`) | `50.00..50.00` |
+| `pitch_plus_1deg` | 1,120 | `+1.0° / 0.0°` | `0.00` | `0.00` | `6.78` (`76152_Accessory_Housing`) | `110.75` (`LW-13215`) | `7.45..8.27` |
+| `pitch_minus_1deg` | 1,120 | `-1.0° / 0.0°` | `0.00` | `0.00` | `0.00` (`crankcase_half_left`) | `108.94` (`LW-13215`) | `7.45..8.27` |
+| `yaw_plus_1deg` | 1,120 | `0.0° / +1.0°` | `0.00` | `0.00` | `0.30` (`76152_Accessory_Housing`) | `109.35` (`LW-13215`) | `7.20..7.94` |
+| `yaw_minus_1deg` | 1,120 | `0.0° / -1.0°` | `0.00` | `0.00` | `0.30` (`76152_Accessory_Housing`) | `110.43` (`LW-13215`) | `7.20..7.94` |
+
+---
+
+## 6. Evidence Summary (`spec.py`, 187 Claims Total)
+
+| Status | Total Claims | Step 2 Propeller (`30`) | Step 2 Cowling (`47`) |
+|---|---:|---:|---:|
+| `documented` | 38 | 7 | 0 |
+| `derived` | 6 | 1 | 0 |
+| `reconstructed` | 132 | 20 | 46 |
+| `illustrative` | 9 | 2 | 1 |
+| `unresolved` | 2 | 0 | 0 |
+
+*(Only `thrust_pitch_deg` and `thrust_offset_z` remain `unresolved` after Part A settled `thrust_yaw_deg` and `thrust_offset_y` to `reconstructed`.)*
+
+---
+
+## 7. Google Drive Archive & What Was Not Checked
+
+All private photographic overlays and Step 2 reopened-GLB renders are archived in Google Drive under `MEDIS/Powerplants/Piper PA-24-250 24-3081 to 24-3321 – O-540-A1D5/2026-12-30 Comanche cowling` (`1f3fviej7nZmX2nypiBWLr7EG6p3x2lOI`):
+
+- **`Renders/` (`1IgP79xSKvl85SNW6dpnMabqUQJMPqHeb`)**, all named `2026-12-31_step2b_…`:
+  - `butterfly.jpg` (`1iQvG1QUN68KC-QIp9U_R8n3vS752Yawb`): both side doors open, four views
+  - `sheet_cowling_closed.jpg` (`1ODfkYcTemW17551lx61spG0d5A2hxe3A`), `sheet_cowling_open.jpg` (`1Iz700F29bmag1_eWNjlwAYq34YbtyLdF`)
+  - `sheet_cutaway.jpg` (`1ju950d09H7g0qchH0dQOm0bP597_4brM`), `sheet_step2_closeups.jpg` (`1ihbd2apCUr8PN2vlpnS8dJK-Lye1mLLi`)
+  - After 4.2, `2026-12-31_step2b_bare_panels_…`: `sheet_cowling_closed.jpg` (`1-Nt4DC538Y2Q-fnikR5ILIlfWmjNvufI`), `sheet_cowling_open.jpg` (`1ij1UiJbcfr4z38GgxCy61tADYXuSCfMt`), `sheet_closeups.jpg` (`12E-tOrpyOvX3d8tGWML_F6fDvpU5zxzt`). The four above show the shape before it.
+- **`Overlays/` (`1pquhojdDT239ShkqEsayVXGvrY7mwW38`)** *(private reference photos, Drive only)*:
+  - `2026-12-31_step2b_overlays_13-17_A1_A2_A3.jpg` (`1i4Pk6qirZcjXn3sC0ohRb841F6CSvE2L`): model lines drawn on each photograph
+  - `2026-12-31_step2b_photo_vs_model_closed.jpg` (`1hIHmwvq-a2HJc_ug96eInWqP5bUW3XK5`), `…_doors_open.jpg` (`1GWz6cX_3N5q-PSkEMOfA4E4I7bWL9pCs`): side by side through the same camera
+  - Bare panels beside the model (4.2): `2026-12-31_step2b_photo_vs_model_loose_top.jpg` (`1yJxK187hXpat4yHmeMx4HxifvxzkxZQm`), `…_loose_bottom.jpg` (`1fsb7ArGq9Z4PDF_6-VkJ47-9vAPIBJE3`). The other `step2b` overlays and side-by-sides were made before 4.2 and show the wider hinge lines.
+  - The `overlay_cowl_a1/a5/a6/n8217p` pictures and the older sheets without the `step2b` name show the withdrawn first shape.
+  - Part A F6 Engine Angle: `overlay_A2_N8266P.png` (`1OomDEMOPJJJ96mAQBOaQlL3G1XrMqasr`), `overlay_A3_N8266P.png` (`1kD02zDu3FYVMAATxYN-aXpvBnquI16mL`), `overlay_AWI_21497-38.png` (`18NMdetNfHOH8B8Qsr8nKPRw_i7xga6BV`), `overlay_26_N8351P_top.png` (`1vccFRIpv7mPQmdVfXczhcnoXay-WgbK5`)
+
+### Three findings worth reusing
+
+- **Mesh long thin skins with an absolute tolerance.** build123d's `tessellate` and `export_gltf` treat the tolerance as a share of each edge's length. On metre-long cowl edges the mesh strayed 6 to 24 mm and the inside of a 2.5 mm wall showed through as dark patches. `mesh_skins` meshes first at 0.4 mm and marks the shape so that the exporter keeps that mesh.
+- **Check a closed shape with an opened one.** Five closed photographs agreed on a firewall end 58 mm too wide, because none of them could see it. Two photographs with the doors open showed it at once. Solve the camera from parts already trusted (here the engine), and keep some photographs out of the shaping.
+
+- **Compare with bare panels before calling a shape finished.** A panel off the aircraft shows its whole outline, cut-outs, hinge and inside with nothing in the way. Registering such photographs is not using them: each one marked ready needs a side-by-side, or a written reason why not.
+
+### What Was Not Checked / Still Open for Later Steps
+
+- **Not checked in Step 2**: STEP export round-trip (no STEP delivered in Step 2), baked glTF operating/exploded/reassembly clips (Step 5), cowling-to-baffle/exhaust/airbox clearances (Step 3), hose/cable routing & ignition-lead redressing (Step 4), and physical measurement of the `1,120 mm` firewall-to-crankshaft trial distance or `B-1322` shim thickness.
+- **Open items needing owner confirmation**: Actual firewall-to-crankshaft distance on a `24-3081..3321` airframe, vertical thrust-line pitch/offset (`thrust_pitch_deg`, `thrust_offset_z`; see 4.1 and 5.2), exact `16443-00` spinner bulkhead/dome drawings if available, and whether to proceed to Step 3 (baffles, carburetor air box, exhaust, oil cooler) after review.

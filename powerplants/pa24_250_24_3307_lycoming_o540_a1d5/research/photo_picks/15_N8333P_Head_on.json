@@ -1,0 +1,67 @@
+{
+  "photo": "15_N8333P_Head_on.jpg",
+  "source": "MEDIS/Reference/Airframe/Piper PA-24 (Drive); pixels only, from the uncropped photograph",
+  "aircraft": "N8333P",
+  "image_size": [2560, 1440],
+  "note": "outline_with_cabin is the cowling and the wider cabin behind it, seen as one from the front: an upper bound, not measured against",
+  "focal_px": 5646,
+  "focal_source": "EXIF focal length of the Nikon P90",
+  "start_camera": [1.2035, 1.3098, -1.293, 0.09, -0.3195, 8.2902],
+  "anchors": {
+    "spinner_base_rim": [
+      [1217, 500],
+      [1458, 505],
+      [1337, 380],
+      [1337, 625],
+      [1252, 415],
+      [1424, 418],
+      [1252, 588],
+      [1425, 588]
+    ],
+    "main_wheel_right": [
+      [680, 1050]
+    ],
+    "main_wheel_left": [
+      [2196, 1010]
+    ],
+    "nose_wheel": [
+      [1376, 1158]
+    ]
+  },
+  "cowling_lines": {
+    "opening": [
+      [1453, 463],
+      [1510, 464],
+      [1560, 472],
+      [1595, 508],
+      [1600, 550],
+      [1575, 597],
+      [1520, 627],
+      [1440, 644],
+      [1350, 651],
+      [1250, 650],
+      [1170, 640],
+      [1115, 607],
+      [1088, 565],
+      [1087, 525],
+      [1115, 494],
+      [1180, 477]
+    ],
+    "outline_with_cabin": [
+      [1041, 530],
+      [1045, 500],
+      [1060, 460],
+      [1075, 430],
+      [1100, 405],
+      [1150, 380],
+      [1200, 370],
+      [1370, 354],
+      [1500, 356],
+      [1600, 362],
+      [1640, 367],
+      [1670, 382],
+      [1700, 412],
+      [1715, 440]
+    ]
+  }
+}

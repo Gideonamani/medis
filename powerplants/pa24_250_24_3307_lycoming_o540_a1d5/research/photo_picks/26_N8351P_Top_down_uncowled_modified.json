@@ -1,0 +1,34 @@
+{
+  "photo": "26_N8351P_Top_down_uncowled_modified.jpg",
+  "source": "MEDIS/Reference/Airframe/Piper PA-24/PA-24-250 - Later aircraft photo references (N8351P top-down uncowled; modified/IO-540, used for engine-to-firewall yaw & lateral offset arrangement only, never component size)",
+  "image_size": [700, 522],
+  "focal_sweep_px": [800.0, 1000.0, 1100.0, 1200.0, 1400.0],
+  "nominal_focal_px": 1100.0,
+  "anchors": {
+    "cyl1_fwd_in": [382.0, 14.0],
+    "cyl1_fwd_out": [498.0, 32.0],
+    "cyl1_aft_in": [383.0, 41.0],
+    "cyl1_aft_out": [500.0, 56.0],
+    "cyl3_fwd_in": [385.0, 92.0],
+    "cyl3_fwd_out": [504.0, 106.0],
+    "cyl3_aft_in": [386.0, 119.0],
+    "cyl3_aft_out": [505.0, 131.0],
+    "cyl2_fwd_in": [273.0, 38.0],
+    "cyl2_fwd_out": [149.0, 51.0],
+    "cyl2_aft_in": [273.0, 64.0],
+    "cyl2_aft_out": [148.0, 75.0],
+    "cyl4_fwd_in": [271.0, 117.0],
+    "cyl4_fwd_out": [144.0, 128.0],
+    "cyl4_aft_out": [142.0, 154.0],
+    "cyl6_fwd_in": [269.0, 200.0],
+    "cyl6_fwd_out": [138.0, 210.0],
+    "eye_upper_left": [220.0, 236.0],
+    "eye_upper_right": [438.0, 236.0]
+  },
+  "targets": {
+    "upper_left_foot": [52.0, 511.0],
+    "upper_right_foot": [658.0, 474.0],
+    "fw_top_left": [150.0, 512.0],
+    "fw_top_right": [550.0, 487.0]
+  }
+}

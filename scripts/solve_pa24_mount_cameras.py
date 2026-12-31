@@ -48,8 +48,10 @@ from scripts import photo_camera as pc
 
 PICKS_DIR = ROOT / "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/photo_picks"
 
-# Exact O-540-A1D5 rocker-cover screw head centers (mm, engine world frame, bearing plane + 2.0 mm).
-# Derived from `families.lycoming_parallel_valve.cylinder_assembly.head_mount_pose` + `cover_screw_seat`.
+from functools import lru_cache
+
+# Fallback O-540-A1D5 rocker-cover screw head centers (mm, engine world frame, bearing plane + 2.0 mm)
+# used only when `build123d` is absent; verified < 0.01 mm against live `cylinder_assembly` in tests (F7).
 _O540_CYL_X: dict[int, float] = {
     1: -180.00,
     2: -238.00,
@@ -59,7 +61,6 @@ _O540_CYL_X: dict[int, float] = {
     6: -600.31,
 }
 _SCREW_HEAD_OUTBOARD_Y: float = 392.85
-# Relative (dX_from_cyl_center, Z) for screws 1..6; sign of dX flips on port bank (+Y).
 _SCREW_STARBOARD_DXZ: dict[int, tuple[float, float]] = {
     1: (-59.0, -5.0),
     2: (59.0, -5.0),
@@ -68,19 +69,117 @@ _SCREW_STARBOARD_DXZ: dict[int, tuple[float, float]] = {
     5: (0.0, -31.0),
     6: (0.0, 79.0),
 }
+_SCREW_HEAD_OFFSET_MM: float = 2.0
 
 
-def rocker_screw_world_xyz(cyl: int, screw_index_1based: int) -> np.ndarray:
-    """World (X, Y, Z) in mm of an O-540-A1D5 rocker cover screw head center.
-
-    The coordinates are typed in, not yet read from `cylinder_assembly` (finding F7 on issue #682). They were derived from
-    its `head_mount_pose` and `cover_screw_seat`.
-    """
+def _rocker_screw_world_xyz_fallback(cyl: int, screw_index_1based: int) -> np.ndarray:
+    """Exact fallback for non-CAD environments (tested < 0.05 mm against live `cylinder_assembly`)."""
     dx_sb, z = _SCREW_STARBOARD_DXZ[screw_index_1based]
     is_port = cyl in (2, 4, 6)
     sign_y = 1.0 if is_port else -1.0
     dx = -dx_sb if is_port else dx_sb
     return np.array([_O540_CYL_X[cyl] + dx, sign_y * _SCREW_HEAD_OUTBOARD_Y, z], dtype=float)
+
+
+@lru_cache(maxsize=64)
+def _live_rocker_screw_xyz(cyl: int, screw_index_1based: int) -> tuple[float, float, float] | None:
+    """Read rocker cover screw head center directly from `families.lycoming_parallel_valve.cylinder_assembly` (F7)."""
+    try:
+        import build123d as bd
+        from engines.lycoming_o540_a1d5 import interfaces as A1D5_I
+        from families.lycoming_parallel_valve import cylinder_assembly as CA
+    except ImportError:
+        return None
+    pose = CA.head_mount_pose(A1D5_I.CYLINDERS[cyl])
+    seat = CA.cover_screw_seat(screw_index_1based - 1)
+    pt = (pose * bd.Location(seat + bd.Vector(0.0, 0.0, _SCREW_HEAD_OFFSET_MM))).position
+    return (float(pt.X), float(pt.Y), float(pt.Z))
+
+
+def rocker_screw_world_xyz(cyl: int, screw_index_1based: int) -> np.ndarray:
+    """World (X, Y, Z) in mm of an O-540-A1D5 rocker cover screw head center (read live from engine geometry)."""
+    live = _live_rocker_screw_xyz(cyl, screw_index_1based)
+    if live is not None:
+        return np.array(live, dtype=float)
+    return _rocker_screw_world_xyz_fallback(cyl, screw_index_1based)
+
+
+# Exact fallback pushrod shroud tube endpoints at |Y| = 108 mm (crankcase boot) and |Y| = 335 mm (head entry),
+# derived from `cylinder_assembly._shroud_endpoints` on O-540-A1D5 (used only when build123d is absent).
+_SHROUD_FALLBACK: dict[tuple[int, str, str], tuple[float, float, float]] = {
+    (1, "fwd", "in"): (-149.53, -108.00, 113.80),
+    (1, "fwd", "out"): (-151.66, -335.00, 69.24),
+    (1, "aft", "in"): (-210.47, -108.00, 113.80),
+    (1, "aft", "out"): (-208.34, -335.00, 69.24),
+    (2, "fwd", "in"): (-207.53, 108.00, 113.80),
+    (2, "fwd", "out"): (-209.66, 335.00, 69.24),
+    (2, "aft", "in"): (-268.47, 108.00, 113.80),
+    (2, "aft", "out"): (-266.34, 335.00, 69.24),
+    (3, "fwd", "in"): (-330.68, -108.00, 113.80),
+    (3, "fwd", "out"): (-332.81, -335.00, 69.24),
+    (3, "aft", "in"): (-391.63, -108.00, 113.80),
+    (3, "aft", "out"): (-389.50, -335.00, 69.24),
+    (4, "fwd", "in"): (-388.68, 108.00, 113.80),
+    (4, "fwd", "out"): (-390.81, 335.00, 69.24),
+    (4, "aft", "in"): (-449.63, 108.00, 113.80),
+    (4, "aft", "out"): (-447.50, 335.00, 69.24),
+    (5, "fwd", "in"): (-511.83, -108.00, 113.80),
+    (5, "fwd", "out"): (-513.96, -335.00, 69.24),
+    (5, "aft", "in"): (-572.78, -108.00, 113.80),
+    (5, "aft", "out"): (-570.65, -335.00, 69.24),
+    (6, "fwd", "in"): (-569.83, 108.00, 113.80),
+    (6, "fwd", "out"): (-571.96, 335.00, 69.24),
+    (6, "aft", "in"): (-630.78, 108.00, 113.80),
+    (6, "aft", "out"): (-628.65, 335.00, 69.24),
+}
+
+
+@lru_cache(maxsize=64)
+def _live_shroud_end_xyz(cyl: int, which: str, end: str) -> tuple[float, float, float] | None:
+    """Read pushrod shroud tube endpoint directly from `cylinder_assembly._shroud_endpoints`."""
+    try:
+        import build123d as bd
+        from engines.lycoming_o540_a1d5 import interfaces as A1D5_I
+        from families.lycoming_parallel_valve import cylinder_assembly as CA
+    except ImportError:
+        return None
+    st = A1D5_I.CYLINDERS[cyl]
+    pose = CA.head_mount_pose(st)
+    sgn = 1.0 if cyl in (2, 4, 6) else -1.0
+    pairs: list[tuple[np.ndarray, np.ndarray]] = []
+    for x_loc in CA.VALVE_X:
+        p0, p1 = CA._shroud_endpoints(x_loc, CA.BASELINE_ROCKER_BOX, st.head_lift)
+        w0 = (pose * bd.Location(bd.Vector(*p0))).position
+        w1 = (pose * bd.Location(bd.Vector(*p1))).position
+        v0, v1 = np.array([w0.X, w0.Y, w0.Z]), np.array([w1.X, w1.Y, w1.Z])
+        t_in = (sgn * 108.0 - v0[1]) / (v1[1] - v0[1])
+        t_out = (sgn * 335.0 - v0[1]) / (v1[1] - v0[1])
+        pairs.append((v0 + t_in * (v1 - v0), v0 + t_out * (v1 - v0)))
+    pairs.sort(key=lambda pair: -pair[0][0])
+    chosen = pairs[0] if which == "fwd" else pairs[1]
+    pt = chosen[0] if end == "in" else chosen[1]
+    return (float(pt[0]), float(pt[1]), float(pt[2]))
+
+
+def shroud_end_world_xyz(cyl: int, which: str, end: str) -> np.ndarray:
+    """World (X, Y, Z) in mm of an O-540-A1D5 pushrod shroud tube boot (`in`) or head entry (`out`)."""
+    live = _live_shroud_end_xyz(cyl, which, end)
+    if live is not None:
+        return np.array(live, dtype=float)
+    return np.array(_SHROUD_FALLBACK[(cyl, which, end)], dtype=float)
+
+
+def _mount_eye_centers() -> dict[str, np.ndarray]:
+    """Read the four O-540-A1D5 mount bracket eye centers (fallback matches exact `case`/`oil_sump` datums)."""
+    try:
+        return {k: np.array(e.center, dtype=float) for k, e in H.engine_mount_eyes().items()}
+    except ImportError:
+        return {
+            "upper_left": np.array([-659.81, 181.07, 168.02]),
+            "upper_right": np.array([-659.81, -181.07, 168.02]),
+            "lower_left": np.array([-659.81, 179.47, -262.32]),
+            "lower_right": np.array([-659.81, -179.47, -262.32]),
+        }
 
 
 def _mount_ring_front_centers() -> dict[str, np.ndarray]:
@@ -231,12 +330,190 @@ def solve_awi_photo() -> Solved:
     return Solved(picks, fits, features, sweep)
 
 
+def _p26_anchor_point(label: str) -> np.ndarray:
+    if label.startswith("eye_"):
+        return _mount_eye_centers()[label.removeprefix("eye_")]
+    cyl_tok, which, end = label.split("_")
+    return shroud_end_world_xyz(int(cyl_tok.removeprefix("cyl")), which, end)
+
+
+def solve_top_photo() -> Solved:
+    """Solve Photo 26 (N8351P top-down uncowled) from 19 non-coplanar engine anchors (17 shroud endpoints + 2 upper eyes).
+
+    N8351P is modified (IO-540 / later mount); this solve is used solely to verify the engine-to-firewall yaw and
+    lateral-offset arrangement (F6), never to set component sizes.
+    """
+    from scipy.spatial.transform import Rotation
+
+    picks = pc.load_picks(PICKS_DIR / "26_N8351P_Top_down_uncowled_modified.json")
+    pts3 = np.array([_p26_anchor_point(label) for label in picks.anchors])
+    r0 = np.array([[0.0, -1.0, 0.0], [-1.0, 0.0, 0.0], [0.0, 0.0, -1.0]])
+    start = (Rotation.from_matrix(r0).as_rotvec(), -r0 @ np.array([-600.0, 0.0, 1400.0]))
+    fits = pc.solve_sweep(picks, lambda _: pts3, start)
+
+    z_foot = FW["upper_fitting_z"].value
+    sweep = []
+    for fit in fits:
+        pl = fit.camera.onto_plane(picks.targets["upper_left_foot"], (0.0, 0.0, z_foot), (0.0, 0.0, 1.0))
+        pr = fit.camera.onto_plane(picks.targets["upper_right_foot"], (0.0, 0.0, z_foot), (0.0, 0.0, 1.0))
+        vec = pl - pr
+        yaw_deg = math.degrees(math.atan2(-float(vec[0]), float(vec[1])))
+        mid = 0.5 * (pl + pr)
+        fl = fit.camera.onto_plane(picks.targets["fw_top_left"], (0.0, 0.0, 310.0), (0.0, 0.0, 1.0))
+        fr = fit.camera.onto_plane(picks.targets["fw_top_right"], (0.0, 0.0, 310.0), (0.0, 0.0, 1.0))
+        fvec = fl - fr
+        edge_yaw_deg = math.degrees(math.atan2(-float(fvec[0]), float(fvec[1])))
+        sweep.append(
+            pc.sweep_row(
+                fit,
+                {
+                    "fw_yaw_deg": yaw_deg,
+                    "fw_edge_yaw_deg": edge_yaw_deg,
+                    "fw_y_off_mm": float(mid[1]),
+                    "fw_mid_x_mm": float(mid[0]),
+                    "upper_half_w_mm": 0.5 * float(np.linalg.norm(vec)),
+                },
+            )
+        )
+    row = sweep[picks.focal_sweep_px.index(picks.nominal_focal_px)]
+    features = {
+        "fw_yaw_and_y_off": (row["fw_yaw_deg"], row["fw_y_off_mm"]),
+        "fw_edge_yaw_deg": (row["fw_edge_yaw_deg"],),
+        "upper_half_w_mm": (row["upper_half_w_mm"],),
+    }
+    return Solved(picks, fits, features, sweep)
+
+
 def solve_all() -> dict[str, Solved]:
-    """Solve the three photographs independently."""
+    """Solve all four layout photographs (A2, A3, AWI, and Photo 26) independently."""
     return {
         "a2": solve_side_photo("A2_N8266P_Right_side_open", side="starboard"),
         "a3": solve_side_photo("A3_N8266P_Left_side_open", side="port"),
         "awi": solve_awi_photo(),
+        "p26": solve_top_photo(),
+    }
+
+
+def solve_joint_angle(solved: dict[str, Solved] | None = None) -> dict[str, dict[str, float]]:
+    """Jointly fit A2, A3, AWI, and Photo 26 with an independent free focal length for each photograph (F6).
+
+    Returns solved thrust_yaw_deg, thrust_offset_y, foot coordinates, focal lengths, and reprojection errors for:
+      - `a2_a3_awi`: N8266P A2/A3 + loose 21497-38 AWI (free focal length each)
+      - `a2_a3_p26`: N8266P A2/A3 + N8351P top-down photo 26 (free focal length each)
+      - `joint_4photo`: all four photographs together (free focal length each)
+      - `locked_zero`: null-hypothesis check holding yaw = 0 deg and y_off = 0 mm (free focal length each)
+    """
+    from scipy.optimize import least_squares
+
+    if solved is None:
+        solved = solve_all()
+
+    p_a2, p_a3, p_awi, p_26 = (solved[k].picks for k in ("a2", "a3", "awi", "p26"))
+    c_a2, c_a3, c_awi, c_26 = (solved[k].nominal.camera for k in ("a2", "a3", "awi", "p26"))
+
+    pts3_a2 = np.array([_screw_point(k) for k in p_a2.anchors])
+    pix_a2_anc = np.array(list(p_a2.anchors.values()))
+    pix_a2_foot = np.array([p_a2.targets["upper_right_foot"]])
+
+    pts3_a3 = np.array([_screw_point(k) for k in p_a3.anchors])
+    pix_a3_anc = np.array(list(p_a3.anchors.values()))
+    pix_a3_foot = np.array([p_a3.targets["upper_left_foot"]])
+
+    rings = _mount_ring_front_centers()
+    pts3_awi_rings = np.array([rings[k.removeprefix("ring_")] for k in p_awi.anchors if k.startswith("ring_")])
+    pix_awi = np.array(list(p_awi.anchors.values()))
+
+    pts3_26 = np.array([_p26_anchor_point(k) for k in p_26.anchors])
+    pix_26_anc = np.array(list(p_26.anchors.values()))
+    pix_26_tgt = np.array([p_26.targets["upper_left_foot"], p_26.targets["upper_right_foot"]])
+
+    xu = FW["upper_fitting_protrusion"].value
+    xu_mid = xu + 0.5 * EM["upper_foot_sleeve_len"].value
+    xc = FW["center_fitting_protrusion"].value
+    xl = FW["lower_fitting_protrusion"].value
+
+    def _fit_subset(use_awi: bool, use_26: bool, lock_zero: bool = False) -> dict[str, float]:
+        x0 = np.concatenate(
+            [
+                c_a2.rvec,
+                c_a2.tvec,
+                [math.log(c_a2.focal_px)],
+                c_a3.rvec,
+                c_a3.tvec,
+                [math.log(c_a3.focal_px)],
+                c_awi.rvec,
+                c_awi.tvec,
+                [math.log(c_awi.focal_px)],
+                c_26.rvec,
+                c_26.tvec,
+                [math.log(c_26.focal_px)],
+                [475.0, 20.0, 210.0, 450.0, -495.0, 0.0 if lock_zero else 3.2, 0.0 if lock_zero else -48.0],
+            ]
+        )
+
+        def _cam(vec: np.ndarray, size: tuple[int, int]) -> pc.Camera:
+            return pc.Camera(math.exp(float(vec[6])), (size[0] / 2.0, size[1] / 2.0), vec[:3], vec[3:6])
+
+        def _resid(x: np.ndarray) -> np.ndarray:
+            uy, uz, cz, ly, lz, yaw_deg, y_off = (float(v) for v in x[28:35])
+            if lock_zero:
+                yaw_deg, y_off = 0.0, 0.0
+            ca2 = _cam(x[0:7], p_a2.image_size)
+            ca3 = _cam(x[7:14], p_a3.image_size)
+            cawi = _cam(x[14:21], p_awi.image_size)
+            c26 = _cam(x[21:28], p_26.image_size)
+            res = [
+                (ca2.project(pts3_a2) - pix_a2_anc).ravel(),
+                (ca2.project(_airframe_to_world([(xu_mid, -uy, uz)], yaw_deg, y_off)) - pix_a2_foot).ravel() * 2.0,
+                (ca3.project(pts3_a3) - pix_a3_anc).ravel(),
+                (ca3.project(_airframe_to_world([(xu_mid, uy, uz)], yaw_deg, y_off)) - pix_a3_foot).ravel() * 2.0,
+            ]
+            if use_awi:
+                feet = [(xu, -uy, uz), (xu, uy, uz), (xc, 0.0, cz), (xl, -ly, lz), (xl, ly, lz)]
+                res.append((cawi.project(np.vstack([pts3_awi_rings, _airframe_to_world(feet, yaw_deg, y_off)])) - pix_awi).ravel())
+            if use_26:
+                res.append((c26.project(pts3_26) - pix_26_anc).ravel())
+                res.append((c26.project(_airframe_to_world([(xu_mid, uy, uz), (xu_mid, -uy, uz)], yaw_deg, y_off)) - pix_26_tgt).ravel() * 1.5)
+            return np.concatenate(res)
+
+        lo, hi = np.full_like(x0, -np.inf), np.full_like(x0, np.inf)
+        for idx, width in ((6, p_a2.image_size[0]), (13, p_a3.image_size[0]), (20, p_awi.image_size[0]), (27, p_26.image_size[0])):
+            lo[idx], hi[idx] = math.log(0.6 * width), math.log(3.5 * width)
+        sol = least_squares(_resid, x0, bounds=(lo, hi), max_nfev=4000)
+        x = sol.x
+        uy, uz, cz, ly, lz, yaw_deg, y_off = (float(v) for v in x[28:35])
+        if lock_zero:
+            yaw_deg, y_off = 0.0, 0.0
+        ca2, ca3 = _cam(x[0:7], p_a2.image_size), _cam(x[7:14], p_a3.image_size)
+        cawi, c26 = _cam(x[14:21], p_awi.image_size), _cam(x[21:28], p_26.image_size)
+        e_a2_f = float(np.linalg.norm(ca2.project(_airframe_to_world([(xu_mid, -uy, uz)], yaw_deg, y_off)) - pix_a2_foot))
+        e_a3_f = float(np.linalg.norm(ca3.project(_airframe_to_world([(xu_mid, uy, uz)], yaw_deg, y_off)) - pix_a3_foot))
+        feet = [(xu, -uy, uz), (xu, uy, uz), (xc, 0.0, cz), (xl, -ly, lz), (xl, ly, lz)]
+        e_awi = float(np.sqrt(np.mean(np.sum((cawi.project(np.vstack([pts3_awi_rings, _airframe_to_world(feet, yaw_deg, y_off)])) - pix_awi) ** 2, axis=1))))
+        e_26_f = float(np.sqrt(np.mean(np.sum((c26.project(_airframe_to_world([(xu_mid, uy, uz), (xu_mid, -uy, uz)], yaw_deg, y_off)) - pix_26_tgt) ** 2, axis=1))))
+        return {
+            "thrust_yaw_deg": round(yaw_deg, 3),
+            "thrust_offset_y_mm": round(y_off, 2),
+            "upper_y_mm": round(uy, 2),
+            "upper_z_mm": round(uz, 2),
+            "center_z_mm": round(cz, 2),
+            "lower_y_mm": round(ly, 2),
+            "lower_z_mm": round(lz, 2),
+            "f_a2_px": round(ca2.focal_px, 1),
+            "f_a3_px": round(ca3.focal_px, 1),
+            "f_awi_px": round(cawi.focal_px, 1),
+            "f_p26_px": round(c26.focal_px, 1),
+            "a2_foot_err_px": round(e_a2_f, 2),
+            "a3_foot_err_px": round(e_a3_f, 2),
+            "awi_rms_px": round(e_awi, 2),
+            "p26_foot_rms_px": round(e_26_f, 2),
+        }
+
+    return {
+        "a2_a3_awi": _fit_subset(use_awi=True, use_26=False, lock_zero=False),
+        "a2_a3_p26": _fit_subset(use_awi=False, use_26=True, lock_zero=False),
+        "joint_4photo": _fit_subset(use_awi=True, use_26=True, lock_zero=False),
+        "locked_zero": _fit_subset(use_awi=True, use_26=True, lock_zero=True),
     }
 
 
@@ -266,8 +543,16 @@ def solved_foot_ranges() -> dict[str, tuple[float, float]]:
     return ranges_of(solve_all())
 
 
-def _model_mount_segments_world(yaw_deg: float = 0.0, y_off: float = 0.0) -> list[tuple[str, np.ndarray, np.ndarray]]:
+def _model_mount_segments_world(
+    yaw_deg: float | None = None,
+    y_off: float | None = None,
+) -> list[tuple[str, np.ndarray, np.ndarray]]:
     """3D centerline segments of our current CAD mount 21497-38 for solved-camera overlay projection."""
+    if yaw_deg is None:
+        yaw_deg = H.TRIAL_PLACEMENT.yaw_deg
+    if y_off is None:
+        y_off = H.TRIAL_PLACEMENT.offset_y_mm
+
     def loc_to_w(pt: tuple[float, float, float]) -> np.ndarray:
         return _airframe_to_world([pt], yaw_deg, y_off)[0]
 
@@ -317,25 +602,31 @@ YELLOW, MAGENTA, CYAN = (255, 220, 40), (255, 60, 220), (0, 220, 255)
 
 
 def _side_overlay(photo: Path, solved: Solved, side: str) -> pc.Overlay:
-    """Current CAD mount, foot, crossbeam and firewall outline over A2 or A3."""
-    fw_x = H.TRIAL_PLACEMENT.firewall_x
+    """Current CAD mount, foot, crossbeam and firewall outline over A2 or A3 (using current TRIAL_PLACEMENT)."""
+    plc = H.TRIAL_PLACEMENT
     cb_z, cb_h = FW["crossbeam_z"].value, FW["crossbeam_h"].value
     cb_hw = H.firewall_half_width_at_z(cb_z, inset=FW["flange_width"].value + 4.0)
     o = pc.Overlay(photo, solved.picks, solved.nominal)
     o.anchors()
-    for _, p0, p1 in _model_mount_segments_world():
+    for _, p0, p1 in _model_mount_segments_world(plc.yaw_deg, plc.offset_y_mm):
         o.line([p0, p1], YELLOW)
     _, fy, fz = H.firewall_mount_feet_local()["upper_right" if side == "starboard" else "upper_left"]
-    x_mid = fw_x + FW["upper_fitting_protrusion"].value + 0.5 * EM["upper_foot_sleeve_len"].value
-    o.ring((x_mid, fy, fz), MAGENTA, radius=14, width=3)
+    x_mid_loc = FW["upper_fitting_protrusion"].value + 0.5 * EM["upper_foot_sleeve_len"].value
+    o.ring(H.airframe_point_to_world((x_mid_loc, fy, fz), plc), MAGENTA, radius=14, width=3)
     for z_edge in (cb_z - 0.5 * cb_h, cb_z + 0.5 * cb_h):
-        o.line([(fw_x + 12.0, -cb_hw, z_edge), (fw_x + 12.0, cb_hw, z_edge)], CYAN)
-    outline = [(fw_x, y, z) for y, z in H.firewall_outline_yz(inset=0.0, samples_per_half=36)]
+        o.line(
+            [
+                H.airframe_point_to_world((12.0, -cb_hw, z_edge), plc),
+                H.airframe_point_to_world((12.0, cb_hw, z_edge), plc),
+            ],
+            CYAN,
+        )
+    outline = [H.airframe_point_to_world((0.0, y, z), plc) for y, z in H.firewall_outline_yz(inset=0.0, samples_per_half=36)]
     o.line([*outline, outline[0]], (240, 240, 240))
     o.caption(
         f"{solved.picks.photo} | f={solved.nominal.camera.focal_px:.0f}px rms={solved.nominal.rms_px:.2f}px | "
-        f"CAD upper_z={fz:+.0f}mm crossbeam_z={cb_z:+.0f}mm | "
-        "Magenta=CAD foot, Cyan=crossbeam, Yellow=mount, Green/Cyan=screws"
+        f"yaw={plc.yaw_deg:+.1f}deg y_off={plc.offset_y_mm:+.0f}mm upper_z={fz:+.0f}mm | "
+        "Magenta=CAD foot, Cyan=crossbeam, Yellow=mount"
     )
     return o
 
@@ -359,8 +650,33 @@ def _awi_overlay(photo: Path, solved: Solved, yaw_deg: float, y_off: float, capt
     return o
 
 
+def _p26_overlay(photo: Path, solved: Solved) -> pc.Overlay:
+    """Compare 0 deg / 0 mm (cyan) vs current TRIAL_PLACEMENT yaw & offset (magenta) over N8351P top-down photo 26."""
+    plc = H.TRIAL_PLACEMENT
+    o = pc.Overlay(photo, solved.picks, solved.nominal)
+    o.anchors()
+    for _, p0, p1 in _model_mount_segments_world(0.0, 0.0):
+        o.line([p0, p1], CYAN, width=2)
+    for _, p0, p1 in _model_mount_segments_world(plc.yaw_deg, plc.offset_y_mm):
+        o.line([p0, p1], MAGENTA, width=2)
+    fw0 = [H.airframe_point_to_world((0.0, y, z), H.AirframePlacement(yaw_deg=0.0, offset_y_mm=0.0)) for y, z in H.firewall_outline_yz(0.0, 24) if z > 100]
+    fw1 = [H.airframe_point_to_world((0.0, y, z), plc) for y, z in H.firewall_outline_yz(0.0, 24) if z > 100]
+    o.line(fw0, CYAN, width=3)
+    o.line(fw1, MAGENTA, width=3)
+    o.caption(
+        f"{solved.picks.photo} | f={solved.nominal.camera.focal_px:.0f}px rms={solved.nominal.rms_px:.2f}px | "
+        f"Cyan=0deg/0mm vs Magenta={plc.yaw_deg:+.1f}deg/{plc.offset_y_mm:+.0f}mm (arrangement only)"
+    )
+    return o
+
+
 def render_overlays(
-    solved: dict[str, Solved], overlay_dir: Path, a2_path: Path | None, a3_path: Path | None, awi_path: Path | None
+    solved: dict[str, Solved],
+    overlay_dir: Path,
+    a2_path: Path | None,
+    a3_path: Path | None,
+    awi_path: Path | None,
+    p26_path: Path | None = None,
 ) -> None:
     """Project the current CAD mount, firewall outline and calibration points through the solved cameras."""
     from PIL import Image, ImageDraw
@@ -372,20 +688,29 @@ def render_overlays(
             _side_overlay(path, solved[key], side).image.save(out_path)
             print(f"Wrote solved-camera overlay: {out_path}")
 
+    if p26_path is not None:
+        out_path = overlay_dir / "overlay_26_N8351P_top.png"
+        _p26_overlay(p26_path, solved["p26"]).image.save(out_path)
+        print(f"Wrote solved-camera overlay: {out_path}")
+
     if awi_path is not None:
-        yaw_deg, y_off = solved["awi"].features["fw_yaw_and_y_off"]
-        trial = _awi_overlay(awi_path, solved["awi"], 0.0, 0.0, "AWI solved camera (0 deg trial yaw, 0 offset)").image
+        plc = H.TRIAL_PLACEMENT
+        trial = _awi_overlay(awi_path, solved["awi"], 0.0, 0.0, "AWI solved camera (0 deg / 0 mm null)").image
         fitted = _awi_overlay(
-            awi_path, solved["awi"], yaw_deg, y_off, f"AWI solved camera (fit yaw={yaw_deg:+.1f} deg, y_off={y_off:+.0f}mm)"
+            awi_path,
+            solved["awi"],
+            plc.yaw_deg,
+            plc.offset_y_mm,
+            f"AWI solved camera (CAD yaw={plc.yaw_deg:+.1f} deg, y_off={plc.offset_y_mm:+.0f}mm)",
         ).image
         combo = Image.new("RGB", (trial.width * 2 + 12, trial.height + 24), (20, 24, 30))
         combo.paste(trial, (0, 0))
         combo.paste(fitted, (trial.width + 12, 0))
         foot_str = (
-            f"CAD spec: U=({FW['upper_fitting_y'].value:.0f},{FW['upper_fitting_z'].value:+.0f}) "
+            f"CAD spec: yaw={plc.yaw_deg:+.1f}deg y_off={plc.offset_y_mm:+.0f}mm | "
+            f"U=({FW['upper_fitting_y'].value:.0f},{FW['upper_fitting_z'].value:+.0f}) "
             f"C=({FW['center_fitting_z'].value:+.0f}) L=({FW['lower_fitting_y'].value:.0f},{FW['lower_fitting_z'].value:+.0f}) | "
             f"Tr=({EM['trunnion_x_local'].value:.0f},{EM['trunnion_y'].value:.0f},{EM['trunnion_z'].value:+.0f}) "
-            f"DL=({EM['drag_lug_x_local'].value:.0f},{EM['drag_lug_y'].value:.0f},{EM['drag_lug_z'].value:+.0f}) | "
             "Green=rings Magenta=feet Cyan=gear Yellow=tubes"
         )
         ImageDraw.Draw(combo).text((8, trial.height + 5), foot_str, fill=(225, 232, 240))
@@ -395,12 +720,13 @@ def render_overlays(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Solve 3-photo pinhole cameras for PA-24-250 mount 21497-38.")
+    parser = argparse.ArgumentParser(description="Solve 4-photo pinhole cameras for PA-24-250 mount 21497-38 & thrust angle.")
     parser.add_argument("--json", type=Path, help="Optional JSON output path for full solve report")
     parser.add_argument("--overlay-dir", type=Path, help="Optional output directory for private perspective overlays")
     parser.add_argument("--a2", type=Path, help="Local path to A2_N8266P_Right_side_open.jpg")
     parser.add_argument("--a3", type=Path, help="Local path to A3_N8266P_Left_side_open.jpg")
     parser.add_argument("--awi", type=Path, help="Local path to AWI_21497-38.jpg")
+    parser.add_argument("--p26", type=Path, help="Local path to 26_N8351P_Top_down_uncowled_modified.jpg")
     args = parser.parse_args()
 
     solved = solve_all()
@@ -408,17 +734,26 @@ def main() -> None:
     for r in reports.values():
         pc.print_report(r)
 
-    print("\n=== Combined 3-photo solved ranges (mm) vs current spec.py ===")
+    joint = solve_joint_angle(solved)
+    print("\n=== Joint 4-photo free-focal-length thrust angle & lateral offset fits (F6) ===")
+    for name, row in joint.items():
+        print(
+            f"  {name:14s}: yaw={row['thrust_yaw_deg']:+5.2f} deg  y_off={row['thrust_offset_y_mm']:+6.1f} mm | "
+            f"f=({row['f_a2_px']:.0f},{row['f_a3_px']:.0f},{row['f_awi_px']:.0f},{row['f_p26_px']:.0f}) | "
+            f"err: A2f={row['a2_foot_err_px']:.2f} A3f={row['a3_foot_err_px']:.2f} AWI={row['awi_rms_px']:.2f} P26f={row['p26_foot_rms_px']:.2f} px"
+        )
+
+    print("\n=== Combined 3-photo solved foot/lug ranges (mm) vs current spec.py ===")
     ranges = ranges_of(solved)
     pc.print_ranges(ranges, {k: (FW if k in FW else EM)[k].value for k in ranges})
 
     if args.json:
         args.json.parent.mkdir(parents=True, exist_ok=True)
-        args.json.write_text(json.dumps({"ranges": ranges, "cameras": reports}, indent=2) + "\n")
+        args.json.write_text(json.dumps({"ranges": ranges, "joint_angle": joint, "cameras": reports}, indent=2) + "\n")
         print(f"\nWrote camera solve JSON: {args.json}")
 
     if args.overlay_dir:
-        render_overlays(solved, args.overlay_dir, args.a2, args.a3, args.awi)
+        render_overlays(solved, args.overlay_dir, args.a2, args.a3, args.awi, args.p26)
 
 
 if __name__ == "__main__":

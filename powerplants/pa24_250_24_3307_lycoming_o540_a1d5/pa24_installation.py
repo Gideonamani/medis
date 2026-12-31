@@ -1,16 +1,16 @@
-"""Piper Comanche 250 (PA-24-250, 24-3081 to 24-3321, lookup 24-3307) + Lycoming O-540-A1D5 Layout.
+"""Piper Comanche 250 (PA-24-250, 24-3081 to 24-3321, lookup 24-3307) + Lycoming O-540-A1D5 Installation.
 
-PR #1 scope (issue #682): static firewall-forward layout of:
+Step 1 & Step 2 scope (issue #682): static firewall-forward installation of:
   - Finished bare Lycoming O-540-A1D5 engine (`standalone_groups()`, 0 deg crank only)
-  - Four LORD J-3804-20 (Piper 475 122) shock mounts (forward/aft J-3049-35 rubber halves,
-    Y-6769-1-S spacer, AN7-27 bolt, and AN310-7 nut & AN960-716 washers)
-  - Piper 21497-38 welded 4130 steel engine mount with integral nose-gear trunnion (17164-04)
-    and drag-link clevis lugs (20803-00)
-  - Piper 23066-00 stepped stainless firewall (panel 23066-02, nose wheel well cover 20567-07,
-    crossbeam 22259-07, openings, and four corner fittings 20493-00/-01 & 20503-00/-01 plus
-    top-center 5th bolt)
+  - Hartzell HC-A2VK-1 hub, two V8433N-7 blades (77.0 in), B-1322 shim, 16444-00 adapter, 16443-00 spinner
+  - Four LORD J-3804-20 (Piper 475 122) shock mounts (J-3049-35 halves, Y-6769-1-S, AN7-27, washers, castle nut, cotter pin)
+  - Piper 21497-38 welded 4130 steel engine mount (+3.2 deg right thrust, -48 mm FS 49 Y offset; nose gear trunnions & lugs)
+  - Piper 23066-00 stepped stainless firewall (23066-02, 20567-07, 22259-07, 20493/20503 corner fittings, 5th bolt)
+  - Five-piece Comanche cowling (22039-03 split upper/lower nose bowl, SK928-11/-12/-13, 22857-02, scoop 23134-00,
+    oil filler plate 18872-10, straps, piano hinges 189 364, latches 12723-00 / cups 12707-04, cabin inlets 21933-00,
+    and starboard-hinged nose gear door 21112-00)
 
-No cowling, propeller, baffles, exhaust, hoses, or animation are included in PR #1.
+No baffles, carburetor air box, exhaust, hoses, or animation clips are included in Step 2.
 """
 
 from __future__ import annotations
@@ -25,9 +25,11 @@ from core.part_roles import carry_role
 from engines.lycoming_o540_a1d5.assemblies.standalone_engine import standalone_groups
 from powerplants.geometry import styled
 from powerplants.pa24_250_24_3307_lycoming_o540_a1d5 import (
+    pa24_cowling as CW,
     pa24_engine_mount as EM,
     pa24_firewall as FW,
     pa24_housing_datums as H,
+    pa24_propeller as PR,
 )
 
 SYSTEM_TAG = "installation"
@@ -46,6 +48,8 @@ ROTATING = "crankshaft_propeller"
 
 PREFIX_MOUNT = "Mount__"
 PREFIX_FIREWALL = "Firewall__"
+PREFIX_COWLING = "Cowling__"
+PREFIX_PROPELLER = "Propeller__"
 
 
 @dataclass(frozen=True)
@@ -87,7 +91,11 @@ def _o540_a1d5_layer(name: str) -> str:
 
 
 def layer_of(name: str) -> str:
-    """Teardown layer of any PA-24-250 layout solid from its prefixed label."""
+    """Teardown layer of any PA-24-250 installation solid from its prefixed label."""
+    if name.startswith(PREFIX_COWLING):
+        return "cowling"
+    if name.startswith(PREFIX_PROPELLER):
+        return ROTATING
     if name.startswith((PREFIX_MOUNT, PREFIX_FIREWALL)):
         return "crankcase"
     return _o540_a1d5_layer(name)
@@ -97,14 +105,28 @@ def pa24_airframe_parts(
     *,
     placement: H.AirframePlacement = H.TRIAL_PLACEMENT,
     include_shock_mounts: bool = True,
+    include_cowling: bool = True,
+    left_door_open_deg: float = 0.0,
+    right_door_open_deg: float = 0.0,
+    gear_door_open_deg: float | None = None,
 ) -> list[LayerPart]:
-    """Build only the PA-24-250 firewall-forward airframe layout hardware (mount, shock mounts, firewall)."""
+    """Build PA-24-250 airframe hardware (mount, shock mounts, firewall, and optional five-piece cowling)."""
     tagged: list[bd.Solid] = []
     tagged += _relabel(
         EM.pa24_engine_mount_components(placement, include_shock_mounts=include_shock_mounts),
         PREFIX_MOUNT,
     )
     tagged += _relabel(FW.pa24_firewall_components(placement), PREFIX_FIREWALL)
+    if include_cowling:
+        tagged += _relabel(
+            CW.pa24_cowling_components(
+                placement,
+                left_door_open_deg=left_door_open_deg,
+                right_door_open_deg=right_door_open_deg,
+                gear_door_open_deg=gear_door_open_deg,
+            ),
+            PREFIX_COWLING,
+        )
     return [LayerPart(s, layer_of(s.label)) for s in tagged]
 
 
@@ -115,9 +137,24 @@ def pa24_installation_parts(
     engine_parts: list[bd.Solid] | None = None,
     placement: H.AirframePlacement = H.TRIAL_PLACEMENT,
     include_shock_mounts: bool = True,
+    include_propeller: bool = True,
+    include_cowling: bool = True,
+    left_door_open_deg: float = 0.0,
+    right_door_open_deg: float = 0.0,
+    gear_door_open_deg: float | None = None,
 ) -> list[LayerPart]:
-    """Build every installed solid of the PA-24-250 + O-540-A1D5 static layout (0 deg crank)."""
-    parts = pa24_airframe_parts(placement=placement, include_shock_mounts=include_shock_mounts)
+    """Build every installed solid of the PA-24-250 + O-540-A1D5 Step 2 static assembly (0 deg crank)."""
+    parts = pa24_airframe_parts(
+        placement=placement,
+        include_shock_mounts=include_shock_mounts,
+        include_cowling=include_cowling,
+        left_door_open_deg=left_door_open_deg,
+        right_door_open_deg=right_door_open_deg,
+        gear_door_open_deg=gear_door_open_deg,
+    )
+    if include_propeller:
+        prop_tagged = _relabel(PR.pa24_propeller_components(), PREFIX_PROPELLER)
+        parts.extend(LayerPart(s, layer_of(s.label)) for s in prop_tagged)
     if include_engine:
         if engine_parts is None:
             raw_eng: list[bd.Solid] = []
@@ -131,10 +168,10 @@ def pa24_installation_parts(
 
 @model
 def pa24_250_layout() -> bd.Compound:
-    """Zero-argument `cad` entrypoint for the PA-24-250 + O-540-A1D5 PR #1 static layout."""
+    """Zero-argument `cad` entrypoint for the PA-24-250 + O-540-A1D5 Step 2 static installation."""
     return bd.Compound(
         children=[lp.solid for lp in pa24_installation_parts()],
-        label="PA24_250_24_3307_O540_A1D5_Layout",
+        label="PA24_250_24_3307_O540_A1D5_Installation",
     )
 
 

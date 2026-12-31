@@ -1,0 +1,69 @@
+{
+  "photo": "13_N8052P_Left_low_quarter_and_lower_cowl.jpg",
+  "source": "MEDIS/Reference/Airframe/Piper PA-24 (Drive); pixels only, from the uncropped photograph",
+  "aircraft": "N8052P",
+  "image_size": [4000, 3000],
+  "focal_px": 3396,
+  "focal_source": "EXIF focal length of the Nikon P90",
+  "start_camera": [0.9579, 1.6238, -1.5406, -0.5127, -0.3081, 2.665],
+  "anchors": {
+    "spinner_outline": [
+      [960, 1020],
+      [1000, 967],
+      [1100, 902],
+      [1200, 877],
+      [950, 1130],
+      [1000, 1215],
+      [1100, 1290],
+      [1200, 1325]
+    ],
+    "spinner_base_rim": [
+      [1476, 1065],
+      [1482, 1100],
+      [1475, 1160],
+      [1455, 1220],
+      [1420, 1275],
+      [1380, 1310]
+    ],
+    "spinner_tip": [
+      [937, 1086]
+    ],
+    "prop_tip_up": [
+      [2360, 474]
+    ],
+    "prop_tip_down": [
+      [492, 1510]
+    ],
+    "main_wheel_left": [
+      [3494, 1957]
+    ],
+    "nose_wheel": [
+      [1720, 2251]
+    ]
+  },
+  "cowling_lines": {
+    "seam": [
+      [1838, 1000],
+      [1870, 1060],
+      [1882, 1120],
+      [1882, 1180],
+      [1870, 1250],
+      [1845, 1350],
+      [1780, 1465],
+      [1720, 1515]
+    ],
+    "chin": [
+      [970, 1350],
+      [1000, 1395],
+      [1050, 1450],
+      [1100, 1500],
+      [1180, 1580]
+    ],
+    "scoop_underside": [
+      [1330, 1745],
+      [1400, 1780],
+      [1500, 1797],
+      [1650, 1800]
+    ]
+  }
+}

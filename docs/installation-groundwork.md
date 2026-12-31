@@ -41,7 +41,7 @@ A row's state is one of:
 The maker's drawings are the guide: they give part numbers, order of assembly and which serials a part fits. Photographs of real aircraft and of loose parts are better evidence for shape, so they lead where we have them. Use one aircraft or several.
 
 - **Match by part number and serial.** A photograph counts for our model when its part number, or its serial's row in the catalogue, is the same as in the configuration sheet.
-- **Loose parts count.** A seller's page often shows a part inside and out. Record the listing, the donor aircraft and serial, and the number stamped on the part.
+- **Loose parts count.** A seller's page often shows a part inside and out. Record the listing, the donor aircraft and serial, and the number stamped on the part. Before a shape is called finished, put the model beside every loose-part photograph marked ready.
 - **Separate original from changed.** Name repairs, wear and approved modifications, and leave them out of the model.
 - **When a photograph and a drawing disagree,** look for a second aircraft. If it agrees with the first, follow the photographs and write the difference down.
 - **Do not name a mixed model after one registration.** Say which serials it stands for, and which aircraft each shape came from.

@@ -168,6 +168,8 @@ def main() -> int:
             truss_base.append((lbl, s))
         elif lbl.startswith("Firewall__"):
             air_fw_base.append((lbl, s))
+        elif lbl.startswith(("Cowling__", "Propeller__")):
+            continue  # cowling/propeller clearances are audited separately by check_pa24_cowling_clearances.py
         else:
             bb = _bb_tuple(s.bounding_box())
             efaces = [(f, _bb_tuple(f.bounding_box())) for f in s.faces()] if bb[0] < -520.0 else []
