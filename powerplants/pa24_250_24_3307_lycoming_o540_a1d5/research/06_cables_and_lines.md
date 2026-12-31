@@ -72,11 +72,11 @@ Shroud `23107-00` (Fig. 30B item 69, 24-3081 and up) and blast tube `22502-21` (
 ## Checks
 
 - **Overlaps at rest** (crank at 0°, doors closed, 1 mm³): 22 intended contacts (14 rules), 0 known defects and 0 uncovered. The last 8 known defects, primer lines and a drain tube, are gone, and so are their entries in the allow list.
-- **Room round the lines:** at least 4.8 mm from any other part away from their own ends, except the rigid fuel tube, which has 3.0 mm. Plug leads and air hoses: 4.8 mm at the closest, at the defroster hose.
+- **Room round the lines:** at least 4.8 mm from any other part away from their own ends, except the rigid fuel tube, which has 3.0 mm. Plug leads and air hoses: 4.8 mm at the closest, at the defroster hose. The left magneto's three lower leads, moved for the shroud, keep 3.9 mm from its upper leads and 4 mm or more from everything else except each other.
 - **Closed cowling:** the nearest line is the end of the fuel pressure hose, 5.1 mm from the right door's frame. The propeller clears the cowling by 20.6 mm, as before.
 - **Firewall:** all 16 openings are clear, or joined to their hose or cable (`scripts/check_pa24_firewall_paths.py`).
-- **Tests:** nine new ones in `scripts/test_pa24_lines.py`: numbers and counts, bends, room between lines, control-wheel shafts, levers, seals, fuel and oil connections, and the feet of every clamp.
-- **Photo comparison** through the solved cameras of A2 and A3. The return oil hose and the fuel pressure hose **match** in route; the second oil hose **differs** (F26). Private, because it holds another person's photographs: `2026-12-31_step4c_photo_vs_model_A2_A3.jpg`, Drive `1sCR0R3qWEz5Ww_PFI4opHIi-bJCvYaRs`, SHA-256 `52bf4e54191bd54a6e348ecfd5ea22c7828fc16f62fcbd75fc1ec729c750bd35`.
+- **Tests:** nine new ones in `scripts/test_pa24_lines.py`: numbers and counts, bends, room between lines, control-wheel shafts, levers, seals, fuel and oil connections, and the feet of every clamp. Two more in `scripts/test_pa24_under_cowl.py` cover the shroud and its tube.
+- **Photo comparison** through the solved cameras of A2 and A3. The return oil hose and the fuel pressure hose **match** in route; the second oil hose **differs** (F26). The shroud was compared with six of its photographs from the same angles: the shape **matches**; its round opening is larger (F27), and the notch beside the air inlet and the rounded horns of the end plate are not drawn. Drive `1C7Nh0cNt53ZVQ-h7Wtn1VEvKRED1eeCn`, SHA-256 `6459f2da690ce07c64f6619471ac17f6b9492b09a3825c57de365b47936e6af5`. Both pictures are private, because they hold other people's photographs: `2026-12-31_step4c_photo_vs_model_A2_A3.jpg`, Drive `1sCR0R3qWEz5Ww_PFI4opHIi-bJCvYaRs`, SHA-256 `52bf4e54191bd54a6e348ecfd5ea22c7828fc16f62fcbd75fc1ec729c750bd35`.
 - **Not run:** the sensitivity study over other mount distances (`scripts/check_pa24_sensitivity.py`).
 
 ## Worth reusing
