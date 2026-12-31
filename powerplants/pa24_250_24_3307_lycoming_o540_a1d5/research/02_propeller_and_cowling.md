@@ -45,16 +45,20 @@ In PR #1 (`01_layout.md`), `AWI_21497-38.jpg` indicated ~`3.3°` right thrust an
 
 ### 3.1 Hartzell `HC-A2VK-1` / `V8433N-7` Propeller & `16443-00` Spinner ([`pa24_propeller.py`](../pa24_propeller.py))
 
-12 separate valid, named, role-tagged solids mounted to `X_PROP_FLANGE_FRONT = +51.0 mm` (`LW-16064` starter ring support forward face `+59.0 mm`):
+Valid, named, role-tagged solids mounted to `X_PROP_FLANGE_FRONT = +51.0 mm` (`LW-16064` starter ring support, forward face `+59.0 mm`). The hub, clamps, adapter and cut-outs were rebuilt after step 4 (F24, 3.3); the table shows them as they are now:
 
 | Part / Solid Label | Qty | Key Size & Evidence Status | Source / Notes |
 |---|---:|---|---|
-| `HC_A2VK_1_Propeller_Hub` | 1 | Split clamping hub (`156 mm` flange OD, `96 mm` sockets, `116 × 130 mm` forward pitch cylinder) (`reconstructed`) | IPC Fig. 24A p. 3, SM Fig. 7A-3; wrench pockets clear 6× `AN8` hex heads |
-| `V8433N_7_Propeller_Blade_1/2` | 2 | **`77.0 in` (`1,955.8 mm`)** dia (`documented` range `76` to `77-7/16 in`), one smooth surface through 9 twisted stations, round at the hub (`reconstructed`) | TCDS 1A15 / SM p. 7A-8, blade chord & tip silhouette from `A1_N8266P` |
-| `B_1322_Propeller_Hub_Shim` | 1 | **`hub_shim_t = 2.0 mm`** (`reconstructed`, range `1.0–3.2 mm`) — kept on its **own separate claim** | SM Fig. 7A-3 item 11; `1,120 mm` trial distance remains referenced to bare crankshaft face |
+| `HC_A2VK_1_Propeller_Hub` | 1 | `141 mm` flange, `76 mm` bored body, an arm with a bearing shoulder for each blade (`reconstructed`) | Hartzell Manual 168, Fig. 3-1 |
+| `Blade_Clamp_1A/1B`, `2A/2B` | 4 | `110 mm` round, split in two along the blade, lugs `58 mm` out, one half carries the counterweight's arm (`reconstructed`) | The same figure; photos 13 and 14 |
+| `Blade_Clamp_*_Bolt/Nut_1..4`, `Blade_Counterweight_*` | 18 | 3/8 in bolts at the outer end, 5/16 in at the inner (`reconstructed`) | The same |
+| `Pitch_Cylinder`, `Pitch_Piston`, `Pitch_Guide_Collar`, `Pitch_Guide_Rod_*`, `Pitch_Fork_*` | 7 | What turns the blades, at low pitch (`reconstructed`) | The same figure, lower half |
+| `V8433N_7_Propeller_Blade_1/2` | 2 | **`77.0 in` (`1,955.8 mm`)** dia (`documented` range `76` to `77-7/16 in`), round `88.8 mm` shank with a thicker butt in the clamp, then one smooth surface through 9 twisted stations (`reconstructed`) | TCDS 1A15 / SM p. 7A-8, silhouette from `A1_N8266P`, shank from photos 13 and 14 |
+| `B_1322_Propeller_Hub_Shim` | 1 | **`hub_shim_t = 2.0 mm`** (`reconstructed`, range `1.0–3.2 mm`) — kept on its **own separate claim** | SM Fig. 7A-3 item 11; Hartzell's figure measures 1.7 mm; `1,120 mm` trial distance remains referenced to bare crankshaft face |
 | `AN8_Propeller_Mounting_Bolt_1..6` | 6 | `1/2-20` on `4.75 in` BC (`documented`) | Lycoming SI-1098Q & `A1D5_I.PROP_FLANGE_BUSHINGS` |
-| `16444_00_Spinner_Adapter` | 1 | `345 mm` OD bulkhead plate + forward screw skirt (`reconstructed`) | IPC Fig. 24A p. 3 & SM para 7A-17a-b mating to `LW-16064` |
-| `16443_00_Spinner_Dome` | 1 | **`352 mm` base dia × `353 mm` long**, `r(t) = R·(1 − t^2.3)^0.88`, U-shaped blade cutouts (`reconstructed`) | Fitted to its outline, base rim and tip in photos 13, 14, 16 and 17 together with the cameras. The earlier 305 mm came from A1 alone, scaled by blade tips that are not at the spinner's distance |
+| `16444_00_Spinner_Adapter` | 1 | Flat on the starter ring support's rim, cone, and a `28 mm` strip under the spinner's edge (`reconstructed`) | Hartzell's figure (adapter ring); the owner's marked photo; SM para 7A-17a-b |
+| `16443_00_Spinner_Dome` | 1 | **`352 mm` base dia × `353 mm` long**, `r(t) = R·(1 − t^2.3)^0.88`, round cut-outs with two screwed tabs (`reconstructed`) | Fitted to its outline, base rim and tip in photos 13, 14, 16 and 17 together with the cameras. The earlier 305 mm came from A1 alone, scaled by blade tips that are not at the spinner's distance |
+| `Spinner_Screw_1..10`, `Spinner_Anchor_Nut_1..10` | 20 | No. 10 with `10 mm` heads, `18 mm` ahead of the rim (`reconstructed`) | Photos 13 and 14 |
 
 ### 3.2 Five-Piece Cowling ([`pa24_cowling.py`](../pa24_cowling.py))
 
@@ -68,6 +72,36 @@ In PR #1 (`01_layout.md`), `AWI_21497-38.jpg` indicated ~`3.3°` right thrust an
 - **Bottom cowl `22857-02`, scoop, inlets, vent blister, gear door** (9 solids): scoop `23134-00` is a separate moulded fairing with a thin screwed edge over the joint between nose and bottom cowl. A hollow sweep leads to its mouth (`226 × 102 mm`) and one long line runs under it back to the belly. The cabin inlets `21933-00` are short oval spouts turned to the belly's own slope, `267 mm` each side of the middle, hanging `7 mm` clear of the skin at the mouth, on a screwed base plate. The cooling exit at the firewall is `580 mm` wide with large round corners. A small vent blister, open aft, sits low at the starboard rear; its part number is not known.
 
 **Two values come from the engine and not from a photograph.** The port side has up to `19 mm` more room than the lines through the middle and seam sections give (`port_flank`), outboard of the hinge line only, on that side alone: without it cylinder no. 2's rocker cover stood 12 mm through the door. No closed photograph shows the width there, and no photo miss changed. The upper lip's inner return stops `36 mm` behind its roll because the propeller governor's cover sits behind it; the photographs do not show where it ends.
+
+### 3.3 The hub and spinner against real photographs (F24)
+
+The owner marked the hub on a photograph of a red and white PA-24 and asked whether ours shows like that. It did not. The answer came from three places: that photograph, photos 13 and 14 (N8052P, private), which show the same hub close up from both sides, and Hartzell Manual 168, Fig. 3-1, a sectioned drawing of `(B)HC-A2(MV,V)(F,K,L)-1`, the type of `HC-A2VK-1`.
+
+- **The photographed propellers are that type.** All three show a steel clamp split along the blade with a lug and a bolt on each side, as in Fig. 3-1. No name plate can be read, so the type rests on the shape.
+- **The figure is to scale.** Set on its K flange's `4.75 in` bolt circle, its F flange's circle reads `101.6 mm`, which is the documented `4.00 in`. Its blade shank reads `88.8 mm`; photos 13 and 14 read `88.9` and `89.7 mm` with the spinner as the only scale.
+
+[`solve_pa24_propeller.py`](../../../scripts/solve_pa24_propeller.py) carries the picked pixels onto the solved spinner:
+
+| Reading (mm or degrees) | 13 | 14 | Hartzell's figure | Before | Now |
+|---|---:|---:|---:|---:|---:|
+| Blade axis ahead of the spinner's rim | `86.1` | `89.6` | `94` (another spinner) | `63.0` | `88.1` |
+| Shank in the mouth of the clamp | `88.9` | `89.7` | `88.8` | `62` | `88.8` |
+| Cut-out: radius | `85.4` | `84.8` | | `54` | `84.5` |
+| Cut-out: middle, ahead of the rim | `88.0` | `94.3` | | `63.0` | `88.1` |
+| Tab: end, round from the blade | `14.3°` | `13.3°` | | no tab | `14.1°` |
+| Screws, round from the blade | `17.3, 53.8, 92.0°` | `15.7, 51.7, 87.7°` | | none | `16.5, 53, 90°` |
+| Clamp's split, round from straight ahead | `45.4, 44.6°` | `55.3°` | `50°` | none | `50°` |
+
+The owner's photograph shaped nothing but the length of the lugs. A camera solved on nine of its points (screws, lug holes, split, bolt ends) lands on the model within 1 to 26 pixels, up to about 6 mm; the two bolt ends are the worst.
+
+**The blades were 25 mm too far aft.** This is the largest change, and nobody had seen it.
+
+- **It undoes part of 4.3's reasoning.** The blades came close to the lip partly because they stood in the wrong place. The turn of the whole lip (`lip_square_deg`) was needed only to keep a blade at its coarse stop out of the cowling. The smallest gap is now `45.7 mm` as built and `28.3 mm` at the coarse stop, where it was `20.6` and `3.2`. The turn is no longer needed for that, and N7669P and D-EHHO spoke against it. The lip is left as the owner approved it.
+- **The hub's rear is 7.5 mm too long.** Hartzell's figure puts the blade axis `79.5 mm` ahead of the hub's seat, the photographs `87 mm` if the spinner's rim stands where we have it (`hub_seat_extra`). Photo 13 also shows the starter ring gear 3 to 9 mm closer behind the rim than ours. Both say the same: the spinner's rim, and with it the whole cowling, belongs about `7 mm` farther aft on the engine, so the firewall is nearer `1,127` than `1,120 mm` from the crankshaft's face. That moves every part between them, so it stays an open point (F37) and waits for a measured flange length.
+
+**The cone behind the spinner bends inwards** by up to about 8 mm where the real one is straight. The nose of our stand-in starter `ERZ-8011` reaches in under the ring gear and would rub on a straight cone. The aircraft's Delco-Remy starter is not drawn yet; with it the bend should go (`adapter_bend_r`).
+
+**What is inferred:** the thickness of the counterweight across the blade, the shape of the forks and the collar behind them, the anchor nuts, and the lugs' small balance-plate holes' depth. **Left out:** the balls of the blade bearing, the tube inside each blade, grease fittings, lock wire, balance plates, the index mark, and the twelve bolts of the adapter, because the engine's `LW-16064` has no holes for them.
 
 ---
 
@@ -142,6 +176,8 @@ The owner compared the model with D-EHHO and saw two things: the real top cowl a
 
 The photograph's own reading stands first in each cell (–: no clear edge to read on the old shape). The real gap is now `8 to 9 mm` round the top `100°`, where it ran from `16` to `35 mm`. On N8266P (A2) it reads about `12 mm`, so aircraft differ.
 
+*(Later the blades themselves proved to stand 25 mm too far aft: 3.3. The gaps to the blades below are from before that.)*
+
 **Lower lip.** The lip as a whole now faces the propeller (`lip_square_deg = 3.2°`), which sets its starboard side back, where the blades came closest, and brings its port side forward. The lower lip also leans back `12 mm` from the upper one (`lip_crest_low_x`). Nearly all of the clearance comes from the turn, not from the lean: more lean gains nothing against the blades, and beyond `14 mm` or so the chin meets the scoop's edge.
 
 In the photographs that shaped the nose, the opening in 16 and 17 and the chin in 13 fit better than before; the chin in 16 fits worse (`3 / 9` to `8 / 20 mm`).
@@ -168,7 +204,7 @@ With the baffles in place, the owner saw that the gap between the red seal and t
 
 ## 5. Clearances and interference
 
-As step 2 left them. The present values are in [step 3B, section 4](04_under_the_cowling.md).
+As step 2 left them, with the blades still 25 mm too far aft (3.3). The present values are in [step 3B, section 4](04_under_the_cowling.md).
 
 ### 5.1 Smallest gaps ([`check_pa24_cowling_clearances.py`](../../../scripts/check_pa24_cowling_clearances.py), good to about 1 mm)
 

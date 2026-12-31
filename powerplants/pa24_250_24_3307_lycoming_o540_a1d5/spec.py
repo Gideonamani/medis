@@ -1089,7 +1089,14 @@ _COWL_V2 = "PA24_3357_Cowling_References_v2.pdf (N8107P 24-3357 removed 5-piece 
 _N8266P_EXT = "PA-24-250 - Later aircraft photo references/A1, A4, A5, A6 (N8266P 24-3519 O-540-A1D5 exterior)"
 _N8217P = "PA-24-250 - Later aircraft photo references/01, 02, 07 (N8217P front quarter & nose gear door)"
 
+_H168 = (
+    "Hartzell Manual 168 Rev 3 Fig. 3-1, (B)HC-A2(MV,V)(F,K,L)-1, measured at the scale its 4.75 in K bolt circle gives (its 4.00 in F circle then "
+    "reads 101.6 mm; good to about 2 mm)"
+)
 PA24_PROPELLER: dict[str, Claim] = {
+    "blade_shank_dia": mm_claim("blade_shank_dia", 88.8, REC, f"{_H168}; photos 13 and 14 read 89 to 90 in the mouth of the clamp"),
+    "blade_butt_dia": mm_claim("blade_butt_dia", 100.6, REC, f"{_H168}: butt held in the clamp"),
+    "blade_butt_r": mm_claim("blade_butt_r", 108.0, REC, f"{_H168}: inner end of the blade, out from the crankshaft axis"),
     "prop_diameter": in_claim(
         "prop_diameter",
         77.0,
@@ -1114,54 +1121,63 @@ PA24_PROPELLER: dict[str, Claim] = {
         REC,
         f"{_SM7A3} item 11 (Hartzell B-1322 shim between starter ring support and hub): separate propeller-seat claim; exact shim thickness unresolved (range 1.0 to 3.2 mm); 1,120 mm firewall distance remains measured to bare crankshaft face",
     ),
-    "hub_flange_od": mm_claim(
-        "hub_flange_od",
-        156.0,
-        REC,
-        f"{_SM7A3} & {_IPC24A} p. 3: Hartzell HC-A2VK-1 steel clamping hub rear mounting flange OD clearing 4.75 in BC (range 150 to 162 mm)",
-    ),
-    "hub_flange_t": mm_claim(
-        "hub_flange_t",
-        24.0,
-        REC,
-        f"{_SM7A3}: Hartzell HC-A2VK-1 rear mounting flange thickness aft of blade clamping barrel (range 20 to 28 mm)",
-    ),
+    "hub_flange_od": mm_claim("hub_flange_od", 141.4, REC, f"{_H168}: rear mounting flange, round six bolts on 4.75 in"),
+    "hub_flange_t": mm_claim("hub_flange_t", 10.3, REC, f"{_H168}: rear mounting flange. Drawn thicker by hub_seat_extra"),
     "hub_blade_axis_offset": mm_claim(
         "hub_blade_axis_offset",
-        62.0,
+        87.0,
         REC,
-        f"{_SM7A3}, {_N8266P_EXT} A6 & {_LOOSE_PH} photo 14: axial distance from HC-A2VK-1 aft seat to V8433N-7 blade pitch axis (range 54 to 70 mm)",
+        "blade axis from the hub's seat. Photos 13 and 14 (N8052P) put it 86 to 95 mm ahead of the spinner's rim, read on the blade's "
+        f"round shank and on the cut-out; {_H168} gives 79.5 from the seat (range 79 to 95 mm)",
     ),
-    "hub_body_x_len": mm_claim(
-        "hub_body_x_len",
-        104.0,
+    "hub_seat_extra": mm_claim(
+        "hub_seat_extra",
+        7.5,
         REC,
-        f"{_SM7A3}: Hartzell HC-A2VK-1 split steel hub axial body length aft of hydraulic pitch cylinder (range 95 to 114 mm)",
+        "hub_blade_axis_offset less the 79.5 mm of Hartzell's figure. It goes if the spinner's rim proves to stand farther aft on the engine (F37)",
     ),
-    "hub_barrel_od": mm_claim(
-        "hub_barrel_od",
-        96.0,
+    "hub_neck_od": mm_claim("hub_neck_od", 76.0, REC, f"{_H168}: body between the blades"),
+    "hub_front": mm_claim("hub_front", 55.2, REC, f"{_H168}: front end of the hub body, ahead of the blade axis"),
+    "hub_arm_od": mm_claim("hub_arm_od", 70.6, REC, f"{_H168}: arm that carries each blade"),
+    "hub_race_od": mm_claim("hub_race_od", 95.4, REC, f"{_H168}: shoulder over the blade bearing, inside the clamp"),
+    "hub_race_r0": mm_claim("hub_race_r0", 66.0, REC, f"{_H168}: inner end of that shoulder, out from the crankshaft axis"),
+    "hub_race_r1": mm_claim("hub_race_r1", 103.0, REC, f"{_H168}: outer end of that shoulder"),
+    "jack_od": mm_claim("jack_od", 94.0, REC, f"{_H168}: fixed cylinder on the hub's nose"),
+    "jack_bore": mm_claim("jack_bore", 80.0, REC, f"{_H168}: as jack_od"),
+    "jack_front": mm_claim("jack_front", 132.4, REC, f"{_H168}: front end of that cylinder, ahead of the blade axis"),
+    "piston_od": mm_claim("piston_od", 107.4, REC, f"{_H168}: pitch piston that slides over the cylinder"),
+    "piston_nose_od": mm_claim("piston_nose_od", 103.3, REC, f"{_H168}: the piston's front half"),
+    "piston_aft": mm_claim("piston_aft", 80.8, REC, f"{_H168}, lower half: aft end of the piston at low pitch, ahead of the blade axis"),
+    "piston_step": mm_claim("piston_step", 127.7, REC, f"{_H168}, lower half: as piston_aft"),
+    "piston_front": mm_claim("piston_front", 167.8, REC, f"{_H168}, lower half: as piston_aft"),
+    "rod_dia": mm_claim("rod_dia", 12.8, REC, f"{_H168}: guide rod from the piston to each blade's fork"),
+    "rod_out": mm_claim("rod_out", 23.8, REC, f"{_H168}: that rod's place along the blade"),
+    "rod_side": mm_claim("rod_side", 49.0, REC, f"{_H168}: that rod's place across the blade, where it passes the cylinder (range 46 to 50 mm)"),
+    "clamp_od": mm_claim("clamp_od", 110.0, REC, f"{_H168}: 108 to 111 mm; photos 13 and 14 read 105 and 110, the owner's marked photo about 120 (another aircraft)"),
+    "clamp_bore": mm_claim("clamp_bore", 101.2, REC, f"{_H168}: round the butt of the blade"),
+    "clamp_r0": mm_claim("clamp_r0", 47.7, REC, f"{_H168}: inner end of the clamp, out from the crankshaft axis"),
+    "clamp_r1": mm_claim("clamp_r1", 149.0, REC, f"{_H168}: outer end of the clamp"),
+    "clamp_split_deg": scalar_claim(
+        "clamp_split_deg",
+        50.0,
+        "deg",
         REC,
-        f"{_SM7A3}: Hartzell HC-A2VK-1 blade-retention socket barrel OD (range 90 to 104 mm)",
+        f"photos 13 and 14 (N8052P): the split runs 46 to 55 deg round the blade from straight ahead; {_H168} is drawn at 50",
     ),
-    "hub_blade_span": mm_claim(
-        "hub_blade_span",
-        214.0,
-        REC,
-        f"{_SM7A3}: Hartzell HC-A2VK-1 hub span across both blade retention sockets inside 305 mm spinner (range 200 to 228 mm)",
-    ),
-    "hub_pitch_cyl_od": mm_claim(
-        "hub_pitch_cyl_od",
-        116.0,
-        REC,
-        f"{_SM7A3}: Hartzell HC-A2VK-1 forward hydraulic constant-speed pitch cylinder OD inside spinner (range 108 to 124 mm)",
-    ),
-    "hub_pitch_cyl_len": mm_claim(
-        "hub_pitch_cyl_len",
-        130.0,
-        REC,
-        f"{_SM7A3}: Hartzell HC-A2VK-1 forward hydraulic pitch cylinder length inside spinner (range 115 to 145 mm)",
-    ),
+    "clamp_gap": mm_claim("clamp_gap", 0.8, ILL, "photos 13 and 14: a thin line between the halves"),
+    "lug_r": mm_claim("lug_r", 139.7, REC, f"{_H168}: outer clamp bolts, out from the crankshaft axis"),
+    "lug_side": mm_claim("lug_side", 58.0, REC, f"{_H168}: outer clamp bolts, out from the blade axis; photos 13 and 14 read 56 to 60"),
+    "lug_dia": mm_claim("lug_dia", 18.6, REC, f"{_H168}: round lug for each outer clamp bolt"),
+    "lug_len": mm_claim("lug_len", 40.0, REC, "photos 13 and 14, and the owner's marked photo: both halves of a lug together (range 35 to 44 mm)"),
+    "clamp_bolt_dia": in_claim("clamp_bolt_dia", 0.375, REC, f"{_H168}: 9.3 mm holes at the outer end"),
+    "clamp_inner_bolt_dia": in_claim("clamp_inner_bolt_dia", 0.3125, REC, f"{_H168}: 8.7 mm holes at the inner end"),
+    "clamp_inner_r": mm_claim("clamp_inner_r", 57.8, REC, f"{_H168}: inner clamp bolts, out from the crankshaft axis"),
+    "clamp_inner_side": mm_claim("clamp_inner_side", 46.5, REC, f"{_H168}: inner clamp bolts, out from the blade axis"),
+    "weight_front": mm_claim("weight_front", 118.8, REC, f"{_H168}: front end of the counterweight, ahead of the blade axis"),
+    "weight_slug_aft": mm_claim("weight_slug_aft", 93.4, REC, f"{_H168}: joint between the clamp's arm and the bolted-on weight"),
+    "weight_r1": mm_claim("weight_r1", 77.7, REC, f"{_H168}: outer side of the counterweight"),
+    "weight_side": mm_claim("weight_side", 38.0, REC, f"{_H168}: inner side of its arm, beside the piston; it leaves the round clamp at that height"),
+    "weight_thick": mm_claim("weight_thick", 22.0, ILL, "counterweight across the blade; no picture shows it"),
     "pilot_bore": in_claim(
         "pilot_bore",
         2.25,
@@ -1192,35 +1208,23 @@ PA24_PROPELLER: dict[str, Claim] = {
         D,
         "AN8 / Hartzell 1/2-20 hex bolt head height (11/32 in)",
     ),
-    "adapter_od": mm_claim(
-        "adapter_od",
-        345.0,
-        REC,
-        "sized to fit inside the measured spinner rim (range 335 to 350 mm)",
+    "adapter_t": mm_claim("adapter_t", 2.0, REC, f"{_H168}: sheet of the ring behind the spinner"),
+    "adapter_id": mm_claim("adapter_id", 236.0, REC, f"{_H168}: inner edge of its flat, on the starter ring's support"),
+    "adapter_cone_r": mm_claim("adapter_cone_r", 146.5, REC, f"{_H168}: where the flat turns into the cone"),
+    "adapter_bend_r": mm_claim(
+        "adapter_bend_r",
+        151.0,
+        ILL,
+        "the cone is straight in Hartzell's figure and in the owner's marked photo. Ours bends in here to pass the nose of the stand-in starter "
+        "ERZ-8011, which reaches 153.5 mm in towards the crankshaft and 43.3 ahead (the Delco-Remy starter is not drawn yet)",
     ),
-    "adapter_id": mm_claim(
-        "adapter_id",
-        162.0,
-        REC,
-        f"{_SM7A3} item 4 (16444-00): central clearance bore around HC-A2VK-1 rear mounting flange (156 mm OD + 6 mm radial clearance)",
-    ),
-    "adapter_t": mm_claim(
-        "adapter_t",
-        3.5,
-        REC,
-        f"{_SM7A3} item 4 (16444-00): aluminum bulkhead plate thickness bolted to LW-16064 with 12x bolts (range 2.5 to 5.0 mm)",
-    ),
-    "adapter_rim_depth": mm_claim(
-        "adapter_rim_depth",
-        16.0,
-        REC,
-        f"{_SM7A3} item 4 (16444-00): forward cylindrical skirt flange carrying spinner attachment screws (range 12 to 22 mm)",
-    ),
+    "adapter_bend_back": mm_claim("adapter_bend_back", 14.5, ILL, "as adapter_bend_r: how far that bend lies behind the spinner's rim"),
+    "adapter_strip": mm_claim("adapter_strip", 28.0, REC, f"{_H168}: straight strip under the spinner's edge; it shows across the open back of each cut-out in the owner's marked photo and in 13"),
     "adapter_bolt_circle": mm_claim(
         "adapter_bolt_circle",
-        270.0,
+        269.8,
         REC,
-        f"{_SM7A3} para 7A-17b: 12x bulkhead-to-starter-ring-support bolt circle inside LW-16064 300 mm OD (range 256 to 280 mm)",
+        f"{_SM7A3} para 7A-17b: 12 bolts through the starter ring's support LW-16064; {_H168} gives the circle (range 256 to 280 mm)",
     ),
     "spinner_base_dia": mm_claim(
         "spinner_base_dia",
@@ -1254,12 +1258,16 @@ PA24_PROPELLER: dict[str, Claim] = {
         REC,
         "spinner outline in photos 13 to 17: radius = base radius * (1 - t^fullness)^bluntness, t from rim to tip (range 0.75 to 0.9)",
     ),
-    "spinner_cutout_r": mm_claim(
-        "spinner_cutout_r",
-        54.0,
-        REC,
-        f"{_LOOSE_PH} photo 14 (16443-00): U-shaped blade-root cutout radius clearing HC-A2VK-1 96 mm clamp socket (range 50 to 58 mm)",
-    ),
+    "spinner_cutout_r": mm_claim("spinner_cutout_r", 84.5, REC, "photos 13 and 14 (N8052P): 85.2 and 84.4 mm fitted on the spinner's surface, round the blade axis"),
+    "spinner_tab": mm_claim("spinner_tab", 26.0, REC, "photos 13 and 14: the cut-out narrows this far ahead of the rim, which leaves a screwed tab on each side"),
+    "spinner_neck_half": mm_claim("spinner_neck_half", 43.0, REC, "photos 13 and 14: tab ends 13 to 15 deg round from the blade"),
+    "spinner_corner_r": mm_claim("spinner_corner_r", 9.0, ILL, "photos 13 and 14: rounded corners of the tabs"),
+    "spinner_screw_back": mm_claim("spinner_screw_back", 18.0, REC, "photos 13 and 14: screws 15 to 22 mm ahead of the rim"),
+    "spinner_screw_deg_1": scalar_claim("spinner_screw_deg_1", 16.5, "deg", REC, "photos 13 and 14: first screw round from each blade, in the tab"),
+    "spinner_screw_deg_2": scalar_claim("spinner_screw_deg_2", 53.0, "deg", REC, "photos 13 and 14: second screw"),
+    "spinner_screw_deg_3": scalar_claim("spinner_screw_deg_3", 90.0, "deg", REC, "photos 13 and 14: third screw, midway between the blades (10 in all)"),
+    "spinner_screw_head": mm_claim("spinner_screw_head", 10.0, REC, "photos 13 and 14: low round heads"),
+    "spinner_screw_dia": mm_claim("spinner_screw_dia", 4.8, ILL, "No. 10 screw"),
     "blade_clock_deg": scalar_claim(
         "blade_clock_deg",
         0.0,
@@ -1292,11 +1300,11 @@ PA24_PROPELLER: dict[str, Claim] = {
 
 # Reconstructed Hartzell V8433N-7 constant-speed forged-aluminum blade stations:
 # (radius_fraction, chord_mm, max_thickness_mm, blade_twist_deg) calibrated to A1_N8266P blade silhouette
-# (62 mm shank root exiting spinner, ~155 mm mid-span chord, ~108 mm outer chord near white tip stripe).
+# (round 88.8 mm shank at the clamp, ~155 mm mid-span chord, ~108 mm outer chord near white tip stripe).
 PA24_BLADE_STATIONS: tuple[tuple[float, float, float, float], ...] = (
-    (0.110, 62.0, 56.0, 44.0),
-    (0.175, 82.0, 38.0, 39.0),
-    (0.280, 128.0, 26.0, 33.0),
+    (0.150, 88.8, 88.8, 44.0),
+    (0.180, 89.5, 80.0, 41.0),
+    (0.280, 128.0, 34.0, 33.0),
     (0.420, 152.0, 19.5, 28.0),
     (0.580, 156.0, 15.0, 23.5),
     (0.750, 142.0, 11.5, 19.5),
