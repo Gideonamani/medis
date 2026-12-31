@@ -1,0 +1,212 @@
+{
+  "photo": "27_N8351P_Firewall_and_bare_mount_modified.jpg",
+  "note": "Bare firewall and mount almost square from the front. N8351P is modified, so it gives arrangement and position, not detail. Anchors: the four mount boss plates and the four firewall feet. `inner` is the inner edge of an air box's plate, on the firewall; front_in, front_out, top, bottom and spigot are on the box's front face. The shafts are on the front face of the crossbeam, everything else on the panel. The `mount_` points are on the engine mount and are used only by scripts/solve_pa24_nose_gear_points.py.",
+  "image_size": [
+    695,
+    525
+  ],
+  "focal_sweep_px": [
+    700,
+    750,
+    800,
+    850,
+    900
+  ],
+  "nominal_focal_px": 800,
+  "anchors": {
+    "ring_upper_right": [
+      251.3,
+      118.8
+    ],
+    "ring_upper_left": [
+      441.8,
+      121.3
+    ],
+    "ring_lower_right": [
+      247,
+      340
+    ],
+    "ring_lower_left": [
+      436.3,
+      344.5
+    ],
+    "foot_upper_right": [
+      129.3,
+      205.8
+    ],
+    "foot_upper_left": [
+      520,
+      217.5
+    ],
+    "foot_lower_right": [
+      140,
+      420
+    ],
+    "foot_lower_left": [
+      497.5,
+      423.8
+    ]
+  },
+  "targets": {
+    "steering_rh": [
+      265.0,
+      330.0
+    ],
+    "steering_lh": [
+      377.5,
+      333.0
+    ],
+    "shaft_rh": [
+      216.8,
+      193.0
+    ],
+    "shaft_lh": [
+      435.8,
+      200.0
+    ],
+    "well_top": [
+      326.2,
+      284.5
+    ],
+    "angle_rh_top": [
+      297.5,
+      204.2
+    ],
+    "angle_rh_kink": [
+      296.2,
+      287.5
+    ],
+    "angle_lh_top": [
+      355.5,
+      205.0
+    ],
+    "angle_lh_kink": [
+      355.0,
+      287.5
+    ],
+    "panel_corner_rh": [
+      265.5,
+      477.5
+    ],
+    "panel_corner_lh": [
+      375.8,
+      479.2
+    ],
+    "hot_rh_inner": [
+      164.9,
+      274.4
+    ],
+    "hot_rh_front_out": [
+      123.3,
+      255.3
+    ],
+    "hot_rh_front_in": [
+      152.7,
+      255.3
+    ],
+    "hot_rh_top": [
+      135.0,
+      242.8
+    ],
+    "hot_rh_bottom": [
+      135.0,
+      269.2
+    ],
+    "hot_rh_spigot": [
+      135.0,
+      253.2
+    ],
+    "hot_lh_inner": [
+      480.1,
+      269.7
+    ],
+    "hot_lh_front_in": [
+      495.7,
+      269.7
+    ],
+    "hot_lh_front_out": [
+      525.2,
+      269.7
+    ],
+    "hot_lh_top": [
+      513.9,
+      251.9
+    ],
+    "hot_lh_bottom": [
+      513.9,
+      281.8
+    ],
+    "hot_lh_spigot": [
+      513.9,
+      263.6
+    ],
+    "cabin_rh_inner": [
+      183.9,
+      360.3
+    ],
+    "cabin_rh_front_out": [
+      124.1,
+      369.0
+    ],
+    "cabin_rh_front_in": [
+      150.1,
+      369.0
+    ],
+    "cabin_rh_top": [
+      135.0,
+      347.3
+    ],
+    "cabin_rh_bottom": [
+      135.0,
+      385.0
+    ],
+    "cabin_rh_spigot": [
+      135.0,
+      368.6
+    ],
+    "cabin_lh_inner": [
+      465.6,
+      365.3
+    ],
+    "cabin_lh_front_out": [
+      518.9,
+      374.0
+    ],
+    "cabin_lh_top": [
+      508.1,
+      356.7
+    ],
+    "cabin_lh_bottom": [
+      508.1,
+      390.5
+    ],
+    "cabin_lh_spigot": [
+      508.1,
+      376.2
+    ],
+    "mount_trunnion_right": [
+      239.4,
+      436.9
+    ],
+    "mount_trunnion_left": [
+      411.2,
+      440.0
+    ],
+    "mount_drag_link_right": [
+      262.5,
+      414.4
+    ],
+    "mount_drag_link_left": [
+      381.5,
+      416.9
+    ],
+    "mount_center_retract_boss": [
+      320.6,
+      346.9
+    ],
+    "mount_retract_tip": [
+      320.0,
+      374.4
+    ]
+  }
+}

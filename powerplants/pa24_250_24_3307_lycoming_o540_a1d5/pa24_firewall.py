@@ -6,8 +6,8 @@ panel 23066-02 item 34 code E, drawing 23068) informed by loose firewall photogr
   - Upper domed crown bulkhead panel (above horizontal crossbeam 22259-07) at nominal FS 49
   - Prominent forward-facing horizontal crossbeam channel (`22259-07`, Fig. 5G-37) spanning the
     cheek shoulder between the upper mount corners
-  - Recessed lower left & right firewall panels stepped aft behind the crossbeam plane, with
-    documented duct & control pass-through openings
+  - Recessed lower left & right firewall panels stepped aft behind the crossbeam plane, with the
+    openings, air boxes, boot flanges and seals of `pa24_firewall_openings.py`
   - Central lower nose-wheel well tunnel cutout framed by vertical angles (`22259-05` LH,
     `22259-08` RH, Fig. 5G-35/36) and top arch angle (`20567-03`, Fig. 5G-40), backed by the
     aft-recessed nose-wheel cover (`20567-07`, Fig. 5D-32)
@@ -34,6 +34,12 @@ from core.part_roles import with_role
 from core.primitives import hex_head
 from powerplants.geometry import single_solid, styled
 from powerplants.pa24_250_24_3307_lycoming_o540_a1d5 import pa24_housing_datums as H
+from powerplants.pa24_250_24_3307_lycoming_o540_a1d5.pa24_firewall_openings import (
+    firewall_openings,
+    prism_yz,
+    well_edge_yz,
+    wheel_well_prism,
+)
 from powerplants.pa24_250_24_3307_lycoming_o540_a1d5.spec import (
     PA24_ENGINE_MOUNT as EM,
     PA24_FIREWALL as FW,
@@ -58,18 +64,6 @@ def _box_local(x0: float, x1: float, y0: float, y1: float, z0: float, z1: float)
     return bd.Solid.make_box(x1 - x0, y1 - y0, z1 - z0).moved(bd.Location((x0, y0, z0)))
 
 
-def _wheel_well_prism(x0: float, x1: float, half_w: float, top_z: float, bot_z: float) -> bd.Solid:
-    """Arched central nose-wheel well tunnel volume along X from `x0` to `x1`."""
-    r = half_w
-    z_spring = top_z - 0.35 * r
-    box = _box_local(x0, x1, -half_w, half_w, bot_z, z_spring)
-    # Gentle rounded arch across the top of the wheel well opening
-    arch = C.cyl_x(x0, x1, 2.0 * half_w, 0.0, z_spring)
-    cap_trim = _box_local(x0 - 1.0, x1 + 1.0, -half_w - 2.0, half_w + 2.0, z_spring - 1.0, top_z)
-    top_cap = single_solid(arch.intersect(cap_trim), "wheel well arch cap")
-    return single_solid(box.fuse(top_cap), "wheel well prism")
-
-
 def _bolt_with_head(x_head_aft: float, x_tip_fwd: float, dia: float, head_af: float, head_h: float, y: float, z: float) -> bd.Solid:
     """Horizontal bolt parallel to +X with hex head on the aft (-X) cabin side."""
     shank = C.cyl_x(x_head_aft + head_h, x_tip_fwd, dia, y, z)
@@ -90,7 +84,6 @@ def pa24_firewall_components(placement: H.AirframePlacement = H.TRIAL_PLACEMENT)
     cb_z = FW["crossbeam_z"].value
     cb_h = FW["crossbeam_h"].value
     cb_d = FW["crossbeam_depth"].value
-    ww_hw = FW["wheel_well_half_w"].value
     ww_top = FW["wheel_well_top_z"].value
     ww_depth = FW["wheel_well_depth"].value
     ww_t = FW["wheel_well_wall_t"].value
@@ -105,34 +98,20 @@ def pa24_firewall_components(placement: H.AirframePlacement = H.TRIAL_PLACEMENT)
     outer_face = _yz_face(H.firewall_outline_yz(inset=0.0, samples_per_half=40), x_plane=0.0)
     inner_face = _yz_face(H.firewall_outline_yz(inset=flange_w, samples_per_half=40), x_plane=0.0)
 
-    # Full-height profile prism helpers
-    ww_cut = _wheel_well_prism(-ww_depth - 20.0, 40.0, ww_hw, ww_top, z_bot - 40.0)
-
-    # Cutouts for documented pass-throughs and duct openings on the lower cheek panels
-    u_oy, u_oz, u_od = FW["upper_opening_y"].value, FW["upper_opening_z"].value, FW["upper_opening_dia"].value
-    l_dy, l_dz, l_ds = FW["lower_duct_y"].value, FW["lower_duct_z"].value, FW["lower_duct_size"].value
-    s_oy, s_oz, s_od = FW["steering_opening_y"].value, FW["steering_opening_z"].value, FW["steering_opening_dia"].value
-
-    openings: list[bd.Solid] = []
-    for side in (1.0, -1.0):
-        openings.append(C.cyl_x(-step_d - 20.0, 20.0, u_od, side * u_oy, u_oz))
-        openings.append(
-            _box_local(
-                -step_d - 20.0,
-                20.0,
-                side * l_dy - 0.5 * l_ds,
-                side * l_dy + 0.5 * l_ds,
-                l_dz - 0.5 * l_ds,
-                l_dz + 0.5 * l_ds,
-            )
-        )
-        openings.append(C.cyl_x(-step_d - 20.0, 20.0, s_od, side * s_oy, s_oz))
+    ww_cut = wheel_well_prism(-ww_depth - 20.0, 40.0, bottom_z=z_bot - 40.0)
+    opening_parts, lower_openings, crown_openings, _ = firewall_openings()
 
     # 1. Upper firewall crown panel (nominal FS 49 plane, above crossbeam lower edge)
     z_split = cb_z - 0.5 * cb_h
     upper_slab = bd.extrude(outer_face, amount=-sheet_t, dir=H.X_AXIS)
     upper_clip = _box_local(-sheet_t - 5.0, 5.0, -hw_max - 20.0, hw_max + 20.0, z_split, z_top + 20.0)
     upper_panel = single_solid(upper_slab.intersect(upper_clip), "upper firewall panel")
+    shaft_holes = [
+        C.cyl_x(-20.0, cb_d + 20.0, FW["control_shaft_dia"].value, s * FW["control_shaft_y"].value, FW["control_shaft_z"].value)
+        for s in (1.0, -1.0)
+    ]
+    for op in (*crown_openings, *shaft_holes):
+        upper_panel = upper_panel.cut(op)
     # Cut bolt clearance holes in upper panel at center 5th bolt
     c_bolt_d = FW["center_bolt_dia"].value
     upper_panel = single_solid(
@@ -148,7 +127,7 @@ def pa24_firewall_components(placement: H.AirframePlacement = H.TRIAL_PLACEMENT)
     lower_slab = bd.extrude(inside_flange, amount=-sheet_t, dir=H.X_AXIS).moved(bd.Location((-step_d, 0.0, 0.0)))
     lower_clip = _box_local(-step_d - sheet_t - 5.0, -step_d + 5.0, -hw_max - 20.0, hw_max + 20.0, z_bot - 20.0, z_split - sheet_t - 0.1)
     lower_full = single_solid(lower_slab.intersect(lower_clip), "lower firewall slab").cut(ww_cut)
-    for op in openings:
+    for op in lower_openings:
         lower_full = lower_full.cut(op)
     # Cut corner AN6 mount bolt holes cleanly through lower firewall panel
     bolt_d = FW["corner_bolt_dia"].value
@@ -179,50 +158,53 @@ def pa24_firewall_components(placement: H.AirframePlacement = H.TRIAL_PLACEMENT)
     # 3. Perimeter cowl-seal flange lip (aft of firewall sheet, split around bottom wheel well cover)
     outer_rim = bd.extrude(outer_face, amount=-flange_d, dir=H.X_AXIS).moved(bd.Location((-sheet_t - 0.05, 0.0, 0.0)))
     inner_cut = bd.extrude(inner_face, amount=-(flange_d + 6.0), dir=H.X_AXIS).moved(bd.Location((-sheet_t + 3.0, 0.0, 0.0)))
-    ww_flange_cut = _wheel_well_prism(-ww_depth - 20.0, 40.0, ww_hw + ww_t + 0.5, ww_top + ww_t + 0.5, z_bot - 40.0)
+    ww_flange_cut = wheel_well_prism(-ww_depth - 20.0, 40.0, ww_t + 0.5, z_bot - 40.0)
     flange = single_solid(outer_rim.cut(inner_cut), "firewall rim").cut(ww_flange_cut)
     add(flange, "23066_00_Firewall_Perimeter_Flange", FIREWALL_FITTING)
 
-    # 4. Prominent horizontal stiffener crossbeam channel (Fig. 5G-37, 22259-07) on forward upper face
+    # 4. Horizontal crossbeam (Fig. 5G-37, 22259-07): solid face forward, riveted to the crown by a lip along its top, with a
+    # hole each side for the control-wheel shafts (loose-part photos 7 and 9).
+    cb_t = 3.0
     cb_hw = H.firewall_half_width_at_z(cb_z, inset=flange_w + 4.0)
-    cb_outer = _box_local(0.05, cb_d, -cb_hw, cb_hw, cb_z - 0.5 * cb_h, cb_z + 0.5 * cb_h)
-    cb_hollow = _box_local(
-        3.0,
-        cb_d + 2.0,
-        -cb_hw - 2.0,
-        cb_hw + 2.0,
-        cb_z - 0.5 * cb_h + 3.5,
-        cb_z + 0.5 * cb_h - 3.5,
+    cb_lo, cb_hi = cb_z - 0.5 * cb_h, cb_z + 0.5 * cb_h
+    crossbeam = _box_local(0.05, cb_d, -cb_hw, cb_hw, cb_lo, cb_hi).cut(
+        _box_local(-1.0, cb_d - cb_t, -cb_hw - 2.0, cb_hw + 2.0, cb_lo + cb_t, cb_hi - cb_t)
     )
-    crossbeam = cb_outer.cut(cb_hollow)
+    lip_hw = cb_hw - 8.0  # the outline narrows towards the crown
+    crossbeam = crossbeam.fuse(_box_local(0.05, cb_t, -lip_hw, lip_hw, cb_hi - cb_t, cb_hi + FW["crossbeam_lip_h"].value))
+    crossbeam = crossbeam.cut(*shaft_holes)
     add(crossbeam, "22259_07_Firewall_Crossbeam_Channel", FIREWALL_CHANNEL)
 
-    # 5. Central nose wheel well tunnel cover (Fig. 5D-32, 20567-07) & framing angles (22259-05/-08, 20567-03)
+    # 5. Nose-wheel well cover (Fig. 5D-32, 20567-07), upright angles (22259-05/-08) and the shelf between them (20567-03)
     ww_x_front = -step_d - sheet_t - 0.1
-    ww_outer = _wheel_well_prism(ww_x_front - ww_depth, ww_x_front, ww_hw + ww_t, ww_top + ww_t, z_bot + flange_w + 1.0)
-    ww_inner = _wheel_well_prism(ww_x_front - ww_depth + ww_t, ww_x_front + 2.0, ww_hw, ww_top, z_bot)
-    ww_cover = ww_outer.cut(ww_inner)
-    add(ww_cover, "20567_07_Nose_Wheel_Well_Cover", WHEEL_WELL_ALUM)
+    ww_outer = wheel_well_prism(ww_x_front - ww_depth, ww_x_front, ww_t, z_bot + flange_w + 1.0)
+    ww_inner = wheel_well_prism(ww_x_front - ww_depth + ww_t, ww_x_front + 2.0, 0.0, z_bot)
+    add(ww_outer.cut(ww_inner), "20567_07_Nose_Wheel_Well_Cover", WHEEL_WELL_ALUM)
 
-    angle_w = 24.0
-    z_ang_bot = z_bot + flange_w + 8.0
+    angle_t = 3.0
+    flat_w = FW["well_angle_flat_w"].value
+    angle_top = z_split - sheet_t - 0.2
+    inner = [(well_edge_yz()[0][0], angle_top), *well_edge_yz()[:3]]
+    x_flat = -step_d + 0.1
+
+    def strip(width: float, x1: float, side: float) -> bd.Solid:
+        """Sheet strip `width` wide along the edge of the opening."""
+        outline = [*inner, *((y + width, z) for y, z in reversed(inner))]
+        return prism_yz([(side * y, z) for y, z in outline], x_flat, x1)
+
     for side, pn, tag in ((1.0, "22259_05", "LH"), (-1.0, "22259_08", "RH")):
-        y0 = side * ww_hw if side > 0 else -ww_hw - angle_w
-        y1 = ww_hw + angle_w if side > 0 else -ww_hw
-        angle = _box_local(-step_d + 0.1, -step_d + 16.0, y0, y1, z_ang_bot, ww_top - 0.1)
-        cut = _box_local(
-            -step_d + 3.1,
-            -step_d + 18.0,
-            y0 + (3.0 if side > 0 else -1.0),
-            y1 + (1.0 if side > 0 else -3.0),
-            z_ang_bot - 2.0,
-            ww_top + 2.0,
-        )
-        add(angle.cut(cut), f"{pn}_Wheel_Well_Angle_{tag}", FIREWALL_CHANNEL)
+        angle = strip(flat_w, x_flat + angle_t, side).fuse(strip(angle_t, x_flat + 16.0, side))
+        add(angle, f"{pn}_Wheel_Well_Angle_{tag}", FIREWALL_CHANNEL)
 
-    arch_angle = _box_local(-step_d + 0.1, -step_d + 16.0, -ww_hw - angle_w, ww_hw + angle_w, ww_top + 0.1, ww_top + 22.0)
-    arch_cut = _box_local(-step_d + 3.1, -step_d + 18.0, -ww_hw - angle_w - 1.0, ww_hw + angle_w + 1.0, ww_top + 3.1, ww_top + 24.0)
-    add(arch_angle.cut(arch_cut), "20567_03_Wheel_Well_Arch_Angle", FIREWALL_CHANNEL)
+    shelf_hw = inner[0][0] - 0.2
+    shelf = _box_local(x_flat, x_flat + 16.0, -shelf_hw, shelf_hw, ww_top + 0.1, ww_top + 22.0).cut(
+        _box_local(x_flat + angle_t, x_flat + 18.0, -shelf_hw - 1.0, shelf_hw + 1.0, ww_top + 0.1 + angle_t, ww_top + 24.0)
+    )
+    add(shelf, "20567_03_Wheel_Well_Arch_Angle", FIREWALL_CHANNEL)
+
+    # Boxes, flanges and seals over the openings
+    for part, label, colour in opening_parts:
+        add(part, label, colour)
 
     # 6. Four structural corner engine-mount attachment fittings (Fig. 5D-30/31) + top-center 5th doubler
     pad_w = FW["fitting_pad_w"].value
@@ -248,6 +230,16 @@ def pa24_firewall_components(placement: H.AirframePlacement = H.TRIAL_PLACEMENT)
     inside_prism = bd.extrude(inside_flange, amount=max_prot + step_d + 4.0, dir=H.X_AXIS).moved(
         bd.Location((-step_d - 2.0, 0.0, 0.0))
     )
+    # Triangular corner gussets under the crossbeam ends (Fig. 5G-41), cut round the mount fittings that bolt through them
+    g_top, g_bot = z_split - sheet_t - 0.2, FW["corner_gusset_low_z"].value
+    for side, pn, tag in ((1.0, "20588_06", "LH"), (-1.0, "20588_05", "RH")):
+        triangle = [(FW["corner_gusset_inner_y"].value, g_top), (hw_max, g_top), (hw_max, g_bot), (hw_max - 40.0, g_bot)]
+        gusset = prism_yz([(side * y, z) for y, z in triangle], -step_d + 0.1, -step_d + 2.1).intersect(inside_prism)
+        fy, fz = side * FW["upper_fitting_y"].value, FW["upper_fitting_z"].value
+        half = 0.5 * pad_w + 0.2
+        gusset = single_solid(gusset, "corner gusset").cut(_box_local(-step_d - 5.0, 5.0, fy - half, fy + half, fz - half, fz + half + 20.0))
+        add(max(gusset.solids(), key=lambda p: p.volume), f"{pn}_Upper_Corner_Gusset_{tag}", FIREWALL_CHANNEL)
+
     for key, fit_label, bolt_label, prot, slv_len, bolt_len in corner_specs:
         _, py, pz = feet[key]
         x_back = -step_d + 0.1

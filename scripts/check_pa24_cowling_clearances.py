@@ -186,8 +186,10 @@ def turned_blade_gaps(blade: np.ndarray, cowl: dict[str, np.ndarray], angles_deg
 
     shares, twists = zip(*((s[0], s[3]) for s in PA24_BLADE_STATIONS))
     built = float(np.interp(30.0 * 25.4 / prop.PROP_RADIUS, shares, twists)) + PA24_PROPELLER["blade_pitch_offset_deg"].value
-    tip = blade[np.argmax(swept(blade)[:, 0])] * (0, 1, 1)
-    along = tip / np.linalg.norm(tip)
+    # The pitch axis comes from the design. A corner of the tip lies beside the axis and tilts it by almost 2 degrees.
+    clock = math.radians(PA24_PROPELLER["blade_clock_deg"].value)
+    along = np.array((0.0, math.cos(clock), math.sin(clock)))
+    along *= np.sign(blade[np.argmax(swept(blade)[:, 0])] @ along)
     across = np.cross((1.0, 0.0, 0.0), along)
     p = blade - (prop.X_HUB_BLADE_AXIS, 0, 0)
     fwd, span, side = p[:, 0], p @ along, p @ across
