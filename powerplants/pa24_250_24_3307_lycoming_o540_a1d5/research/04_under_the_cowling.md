@@ -39,6 +39,8 @@ Each value has its status and source in `spec.py`.
 | Checked | Result |
 |---|---|
 | Rocker covers, risers, collector, right stack's shroud; A2, A3 | **Match** |
+| Stack flanges on the engine's ports, all six | **Corrected after step 4, found by the owner (F32).** They stood 14.4 mm too far inboard: the stacks used the barrels' mounting pose, which leaves out this engine's taller cylinders (`head_lift`). Now on the engine's own gaskets and studs, to 0.1 mm |
+| Slope of the risers below the ports; A3 | **Differs, open.** The real ones drop straighter before they turn aft. Ours pass 16 to 27 mm forward of them at the ports, and up to 48 mm lower down on the front one, of which about 15 mm is the camera's own error. Picked by eye, good to about 5 mm. It was 25 to 34 mm and up to 53 mm before F32 |
 | Top cowl's edge over the red seal; A2, A3 | **Fixed here**: it was about 45 mm off. See [02, section 4.4](02_propeller_and_cowling.md) |
 | Seal round the rear corners; A2, A3 | **Fixed here, found by the owner**: the strip turns the corner and runs inboard along each rear sheet. Ours had stopped at the corner and left 24 mm open on the left, up to 60 mm on the right |
 | Left seal, A3 | **Differs, explained**: the real strip springs 5 to 10 mm higher with the door open; ours is drawn as the closed door presses it |
@@ -97,6 +99,8 @@ An engine on rubber mounts moves several millimetres, so the gaps under 10 mm be
 
 ## 7. Worth reusing
 
+- **Test a joint against the other part, not against your own copy of it.** The stack's test asked whether the stack met `pa24_exhaust.port`, which held the same mistake. A flange that only touches a gasket makes no overlap, so the clash check stayed quiet too. Measure each joint on the solids of both sides.
+- **What bolts to a head uses `head_mount_pose`,** never `cylinder_mount_pose`: the two differ on every engine with a `head_lift`.
 - **Add the neighbours, then compare again.** The hinge line's 45 mm miss was on record for a step, but nobody could see it until the seal stood beside it.
 - **Say which photograph outranks which, and why.** Three closed views and two loose panels agreed on a narrower top. Two open-door views with known engine parts right beside the line settled it.
 - **Look down on it with the lid off.** Both side views matched the photographs while two rear strips were missing; one view from above showed it.

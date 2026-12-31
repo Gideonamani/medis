@@ -40,7 +40,8 @@ def _v(key: str) -> float:
 
 def port(number: int) -> tuple[bd.Vector, list[bd.Vector]]:
     """Middle of cylinder `number`'s exhaust gasket face, and its two stud holes."""
-    pose = CA.cylinder_mount_pose(I.CYLINDERS[number] if isinstance(I.CYLINDERS, dict) else next(c for c in I.CYLINDERS if c.number == number))
+    # The head frame, not the barrel's: this engine's heads stand `head_lift` further out.
+    pose = CA.head_mount_pose(I.CYLINDERS[number] if isinstance(I.CYLINDERS, dict) else next(c for c in I.CYLINDERS if c.number == number))
     at, _, bolts = CA.exhaust_connector()
     return (pose * bd.Vertex(*at)).center(), [(pose * bd.Vertex(*b)).center() for b in bolts]
 
