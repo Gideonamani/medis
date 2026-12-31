@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import math
 import unittest
 
 HAS_CAD = importlib.util.find_spec("build123d") is not None
@@ -12,6 +13,9 @@ if HAS_CAD:
     from core import castings as C
     from core.boolean_guard import guarded
     from core.part_roles import stated_role
+    from engines.lycoming_o540_a1d5 import interfaces as I
+    from engines.lycoming_o540_a1d5.assemblies.standalone_engine import bare_cylinder
+    from families.lycoming_parallel_valve import cylinder_assembly as CA
     from families.lycoming_parallel_valve.o540 import accessory_housing as AH
     from families.lycoming_parallel_valve.wide_deck import housing_stations_six as HS
     from powerplants.pa24_250_24_3307_lycoming_o540_a1d5 import (
@@ -47,6 +51,17 @@ def _dry(at: bd.Vector, way: bd.Vector, reach: float, dia: float, part: bd.Solid
     """Whether a thin rod from `at` along `way` meets no metal of `part`."""
     hit = C.cyl_along(at, at + way * reach, dia).intersect(part)
     return hit is None or sum(s.volume for s in hit.solids()) < 0.01
+
+
+def _rings(part: bd.Solid, z: float, near: bd.BoundBox) -> list[tuple[float, float, float]]:
+    """Middle (x, y) and diameter of every full circle of `part` lying flat at height `z`, within 15 mm of `near`."""
+    out = set()
+    for e in part.edges().filter_by(bd.GeomType.CIRCLE):
+        c = e.arc_center
+        flat = e.is_closed and abs(e.bounding_box().size.Z) < 0.01 and abs(c.Z - z) < 0.05
+        if flat and near.min.X - 15 < c.X < near.max.X + 15 and near.min.Y - 15 < c.Y < near.max.Y + 15:
+            out.add((round(c.X, 3), round(c.Y, 3), round(2 * e.radius, 3)))
+    return sorted(out)
 
 
 @unittest.skipUnless(HAS_CAD, "needs the CAD toolchain")
@@ -85,6 +100,28 @@ class UnderCowlTests(unittest.TestCase):
                 line = EX.collector_wire(side) if n == EX.BANKS[side][0] else EX.riser_wire(n)
                 for k in range(1, 20):
                     self.assertFalse(stack.is_inside(line @ (k / 20)), f"port {n}: metal on the pipe's centre line")
+
+    def test_each_stack_flange_sits_on_the_engines_own_gasket_and_studs(self) -> None:
+        """Measured on the engine's solids, not on `EX.port`, so the stack can't agree with its own mistake (#682, F32)."""
+        leaves = {p.label: p for p in bare_cylinder()}  # the engine places these same solids with the pose used below
+        gasket, studs = leaves["exhaust_port_gasket"], [leaves[f"exhaust_pad_stud_{k}"] for k in (1, 2)]
+        for side, start in ((1, "21664-02"), (-1, "24543-00")):
+            stack = self.one("Exhaust__", start)
+            for n in EX.BANKS[side]:
+                pose = CA.cylinder_mount_pose(I.CYLINDERS[n])
+                seat = pose * gasket
+                box = seat.bounding_box()
+                self.assertAlmostEqual(stack.bounding_box().max.Z, box.min.Z, delta=0.05, msg=f"cylinder {n}: flange face off the gasket")
+                rings = _rings(stack, box.min.Z, box)
+                bore = [r for r in rings if r[2] > 25.0]
+                self.assertEqual(len(bore), 1, f"cylinder {n}: one bore in the flange's face")
+                port = min((r for r in _rings(seat, box.min.Z, box) if r[2] > 25.0), key=lambda r: r[2])
+                self.assertLess(math.dist(bore[0][:2], port[:2]), 0.1, f"cylinder {n}: bore off the port")
+                self.assertGreater(bore[0][2], port[2], f"cylinder {n}: the flange covers part of the port")
+                for stud in studs:
+                    at = (pose * stud).center()
+                    hole = min((r for r in rings if r[2] < 15.0), key=lambda r: math.dist(r[:2], (at.X, at.Y)))
+                    self.assertLess(math.dist(hole[:2], (at.X, at.Y)), 0.1, f"cylinder {n}: a stud is not in its hole")
 
     def test_one_tail_pipe_low_on_the_left_leaves_through_the_lower_exit(self) -> None:
         tail = self.one("Exhaust__", "21580-00")
