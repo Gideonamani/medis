@@ -158,7 +158,7 @@ In the photographs that shaped the nose, the opening in 16 and 17 and the chin i
 |---|---:|---|
 | Spinner and cowling | `7.7` | upper lip, even all round (4.3) |
 | Blades and cowling, full turn, as built (`20°` at the 30 in station) | `20.6` | outer end of the starboard eye, at 20° and 200° |
-| The same between the propeller's stops, `14.5°` to `32°` | `5.8` at the coarse stop | outer end of the starboard eye |
+| The same between the propeller's stops, `14.5°` to `32°` | `3.2` at the coarse stop | outer end of the starboard eye. First published as `5.8`: the check took the pitch axis from a corner of the blade tip, 1.7° off (F18) |
 | Cowling and carburetor | `119.8` | scoop to bowl (no air box yet) |
 | Cowling and engine mount | `3.8` | top cowl to truss |
 | Cowling and firewall | `1.0` | designed joint gap |
@@ -171,7 +171,7 @@ No clearance was gained by moving the shape away from the photographs.
 - **One bare-engine ignition lead passes through a side door:** no. 2's upper lead through the port door (`84 mm³`). Lead T4 clears the port door by only `0.4 mm` and no. 1's upper lead the starboard door by `0.9 mm`. Photos A2 and A3 show these leads under the rocker covers; step 4 routes them there. The contact is a labelled residual with a tight cap.
 - **Top cowl to the front lifting strap `60803`: `1.6 mm`.** Its top reaches `z = +216 mm`. An engine on rubber mounts moves more than this, so it would touch in service. Either the strap comes off once the engine is hung, or the engine sits a little lower than the `unresolved` height claim says.
 - **Top cowl to the upper left engine bracket `12A19770`: `3.2 mm`, and to the mount truss: `3.8 mm`.** Same cause, same remedy.
-- **Blades to the lip: `20.6 mm` as built, `5.8 mm` at the coarse stop.** The earlier shape left `4.2 mm` as built, and the blades would have cut it at the coarse stop. The blade root's width and angle are reconstructed, and the two stops are quoted from the owner's dossier, not read in Hartzell's guide.
+- **Blades to the lip: `20.6 mm` as built, `3.2 mm` at the coarse stop** (corrected, F18). The earlier shape left `4.2 mm` as built, and the blades would have cut it at the coarse stop. The blade root's width and angle are reconstructed, and the two stops are quoted from the owner's dossier, not read in Hartzell's guide.
 - **Port door to no. 2's rocker cover: `5.9 mm`, and to its spark plug lead nut: `5.0 mm`.**
 - An engine lowered by about 10 mm would ease the first three, and would also move the door edge in photos A2 and A3 the right way. That is a hint, not evidence; the height stays `unresolved`.
 

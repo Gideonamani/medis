@@ -87,6 +87,20 @@ class PA24SpecAndDatumsTests(unittest.TestCase):
                 self.assertGreaterEqual(val, lo, f"{key}={val:.1f} below camera-solved range [{lo:.1f}, {hi:.1f}]")
                 self.assertLessEqual(val, hi, f"{key}={val:.1f} above camera-solved range [{lo:.1f}, {hi:.1f}]")
 
+    @unittest.skipUnless(HAS_SCIPY and HAS_BUILD123D, "requires scipy and build123d")
+    def test_firewall_openings_lie_inside_camera_solved_ranges(self) -> None:
+        """Every opening read from photo 27 and the loose 1959 firewall sits where the photographs put it."""
+        from scripts.solve_pa24_firewall_openings import ranges
+
+        found = ranges()
+        self.assertGreater(len(found), 40)
+        for key, (lo, hi) in found.items():
+            if key.startswith("crown_fitting_4"):
+                continue  # too close to fitting 5 to be a separate hose; listed as open in 03_firewall_openings.md
+            with self.subTest(param=key):
+                value = PA24_FIREWALL[key].value
+                self.assertTrue(lo - 0.05 <= value <= hi + 0.05, f"{key}={value:.1f} outside [{lo:.1f}, {hi:.1f}]")
+
     @unittest.skipUnless(HAS_SCIPY, "requires scipy for pinhole camera solve")
     def test_thrust_angle_and_offset_agree_across_four_photos(self) -> None:
         """Verify A2, A3, AWI, and Photo 26 agree within 1 deg and 15 mm with free focal lengths (F6)."""
@@ -166,9 +180,9 @@ class PA24SpecAndDatumsTests(unittest.TestCase):
             hw = H.firewall_half_width_at_z(z)
             self.assertLess(abs(y), hw - 10.0, f"Mount foot {name} outside firewall width ({abs(y):.1f} vs {hw:.1f})")
 
-        # Drag-link lugs stay inboard of the nose wheel well opening width
+        # The drag-link lugs stand beside the lower edges of the nose wheel well, not over it
         lugs = H.nose_gear_lugs_local()
-        self.assertLess(abs(lugs["drag_link_left"][1]), PA24_FIREWALL["wheel_well_half_w"].value)
+        self.assertAlmostEqual(abs(lugs["drag_link_left"][1]), PA24_FIREWALL["wheel_well_bottom_half_w"].value, delta=30.0)
 
     def test_propeller_and_cowling_claims_and_hinge_datums(self) -> None:
         """Verify documented Hartzell prop envelope, separate hub shim claim, spinner dia, and all 3 door hinge lines."""
@@ -275,6 +289,28 @@ class PA24LayoutGeometryTests(unittest.TestCase):
             "Firewall__20567_07_Nose_Wheel_Well_Cover",
         ):
             self.assertIn(fit, self.by_label)
+
+    def test_every_firewall_opening_is_open_and_has_a_clear_start(self) -> None:
+        """Something can pass through each opening and leave it past the mount; the two sides are not copies."""
+        from core import castings as C
+        from powerplants.pa24_250_24_3307_lycoming_o540_a1d5.pa24_firewall import pa24_firewall_components
+        from powerplants.pa24_250_24_3307_lycoming_o540_a1d5.pa24_firewall_openings import firewall_openings
+        from scripts.check_pa24_firewall_paths import check
+
+        to_local = H.airframe_placement(H.TRIAL_PLACEMENT).inverse()
+        firewall = [p.moved(to_local) for p in pa24_firewall_components()]
+        outlets = firewall_openings()[3]
+        self.assertEqual(len(outlets), 15)
+        for o in outlets:
+            if o.name.startswith("Firewall_Hose_Fitting"):
+                continue  # a fitting carries the fluid through its own bore; its body fills the hole
+            wire = C.cyl_x(-120.0, o.x + 5.0, 8.0, o.y, o.z) if "Air" not in o.name else C.cyl_x(-120.0, o.x + 5.0, 30.0, o.y, o.z)
+            blocked = [p.volume for p in firewall if (wire & p) is not None and sum(s.volume for s in (wire & p).solids()) > 0.01]
+            self.assertEqual(blocked, [], f"{o.name} is closed")
+        self.assertEqual([r["opening"] for r in check() if not r["clear"]], [])
+        names = {o.name for o in outlets}
+        self.assertTrue({"Engine_Controls", "Firewall_Grommet_LH", "Wiring_Harness_Grommet_LH"} <= names)
+        self.assertNotIn("Firewall_Grommet_RH", names)
 
     def test_mount_rings_meet_all_four_engine_eyes_and_airframe_has_zero_overlap(self) -> None:
         from core.explode_paths import static_overlaps

@@ -1,0 +1,95 @@
+{
+  "photo": "Loose part photo 9 (bare 1959 firewall, left half)",
+  "note": "Uncropped picture 9 of the private loose-part PDF, seen from the left front quarter. The upper box is missing or hidden behind loose wires. The air boxes are the earlier ones (Piper changed them at 24-2299), so they are measured but not used.",
+  "image_size": [
+    568,
+    756
+  ],
+  "focal_sweep_px": [
+    480,
+    540,
+    600,
+    680
+  ],
+  "nominal_focal_px": 540,
+  "anchors": {
+    "shaft_lh": [
+      100.8,
+      197.5
+    ],
+    "angle_lh_top": [
+      48.0,
+      187.5
+    ],
+    "foot_upper_left": [
+      210.8,
+      265.0
+    ],
+    "angle_lh_shelf_inner": [
+      59.5,
+      293.0
+    ],
+    "angle_rh_top": [
+      2.0,
+      175.0
+    ],
+    "steering_rh": [
+      24.5,
+      306.2
+    ],
+    "panel_corner_lh": [
+      127.5,
+      483.8
+    ],
+    "panel_corner_rh": [
+      65.5,
+      433.0
+    ]
+  },
+  "targets": {
+    "steering_lh": [
+      101.2,
+      352.5
+    ],
+    "early_cabin_lh_top_i": [
+      183.8,
+      435.5
+    ],
+    "early_cabin_lh_top_o": [
+      213.8,
+      456.2
+    ],
+    "grommet_lh": [
+      63.2,
+      228.0
+    ],
+    "wiring_lh": [
+      180.0,
+      180.0
+    ],
+    "crown_fitting_lh_1": [
+      57.0,
+      147.0
+    ],
+    "crown_fitting_lh_2": [
+      135.0,
+      170.0
+    ],
+    "crown_hole_lh": [
+      24.5,
+      107.5
+    ],
+    "low_hole_lh_1": [
+      122.5,
+      401.8
+    ],
+    "low_hole_lh_2": [
+      157.5,
+      425.0
+    ],
+    "angle_lh_beside_grommet": [
+      55.0,
+      228.0
+    ]
+  }
+}
