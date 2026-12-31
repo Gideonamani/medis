@@ -25,8 +25,8 @@ class CowlLineTests(unittest.TestCase):
     def test_hinge_lines_lie_on_the_skin_where_the_photographs_put_them(self) -> None:
         for hinge, side in ((H.left_cowl_hinge_line(), 1), (H.right_cowl_hinge_line(), -1)):
             aft, fwd = hinge.p0_local, hinge.p1_local
-            self.assertAlmostEqual(side * aft[1], 290.0, delta=15.0)
-            self.assertAlmostEqual(side * (fwd[1] - H.cowl_center_y(fwd[0])), 297.0, delta=15.0)
+            self.assertAlmostEqual(side * aft[1], 350.0, delta=15.0)
+            self.assertAlmostEqual(side * (fwd[1] - H.cowl_center_y(fwd[0])), 360.0, delta=15.0)
             for k in range(21):
                 x, y, z = (a + (b - a) * k / 20 for a, b in zip(aft, fwd))
                 off = z - H.cowl_upper_z_at(x, y)

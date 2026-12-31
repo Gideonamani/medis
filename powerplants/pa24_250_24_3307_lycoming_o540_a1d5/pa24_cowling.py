@@ -31,7 +31,7 @@ from core import castings as C
 from core.materials import Palette
 from core.part_roles import with_role
 from powerplants.geometry import single_solid, styled
-from powerplants.pa24_250_24_3307_lycoming_o540_a1d5 import pa24_cowl_lines as L, pa24_cowl_surface as Q, pa24_housing_datums as H
+from powerplants.pa24_250_24_3307_lycoming_o540_a1d5 import pa24_cowl_inner as IN, pa24_cowl_lines as L, pa24_cowl_surface as Q, pa24_housing_datums as H
 from powerplants.pa24_250_24_3307_lycoming_o540_a1d5.spec import PA24_COWLING as CW
 
 SYSTEM_TAG = "cowling"
@@ -41,6 +41,7 @@ COWL_TRIM_RED = "#9e2a2b"
 NOSE_LIP_DARK = "#2d333b"
 LATCH_STEEL = "#8a929c"
 HINGE_ALUM = "#a5aeb8"
+FRAME_METAL = "#8f979c"
 FILTER_DARK = "#3a3f46"
 
 INLET_RIM = 3.0  # moulded rim of the cabin air inlets
@@ -87,6 +88,14 @@ def _body_volume() -> bd.Solid:
     return Q.capped(Q.body_rows(X_AFT_START, _v("nose_seam_x_local")), 0.4)
 
 
+def _main_part(shape: bd.Shape, what: str) -> bd.Solid:
+    """The panel without the grains (a few mm3) that the round groove for a hinge pin can leave along its edge."""
+    parts = sorted(shape.solids(), key=lambda s: -s.volume)
+    if len(parts) > 1 and sum(p.volume for p in parts[1:]) > 5.0:
+        raise ValueError(f"{what}: broke into {len(parts)} pieces")
+    return parts[0]
+
+
 def _dome_heads(points: list[tuple[tuple[float, float, float], tuple[float, float, float]]], dia: float, height: float) -> list[bd.Solid]:
     """Low screw or rivet heads standing on a skin: each a point on it and the outward direction there."""
     heads = []
@@ -112,11 +121,10 @@ def _with_heads(skin: bd.Solid, heads: list[bd.Solid], what: str) -> bd.Solid:
 
 def _hinge_cutter_wedge(side: int, pad: float = 0.0) -> bd.Solid:
     """Half-space outboard of the port (+1) or starboard (-1) top piano hinge line."""
-    x0, x1, seam = -20.0, _v("nose_seam_x_local") + 30.0, _v("nose_seam_x_local")
+    x0, x1 = -20.0, _v("nose_seam_x_local") + 30.0
 
     def y_at(x: float) -> float:
-        mid = _v("nose_seam_center_y") * x / seam
-        return mid + side * (_v("hinge_y_aft") + (_v("hinge_y_fwd") - _v("hinge_y_aft")) * x / seam + pad)
+        return L.hinge_y(x, side) + side * pad
 
     y_far = side * 720.0
     poly = [(x0, y_at(x0)), (x1, y_at(x1)), (x1, y_far), (x0, y_far)]
@@ -188,6 +196,10 @@ def _build_carb_scoop() -> list[bd.Solid]:
     ring = [middle + (p - middle) * (1.0 - 0.3 / max(math.dist(p, middle), 1.0)) + (6.0, 0.0, 0.0) for p in throat]  # xyz-ok: 6 mm shift along X
     face = bd.Face.make_surface(bd.Wire([bd.Edge.make_spline([bd.Vector(*p) for p in ring], periodic=True)]))
     plate = bd.extrude(face, 4.0, dir=-bd.Axis.X.direction).solid()
+    # The opening the filter sits behind: the mouth's own outline, drawn in all round.
+    core = [middle + (p - middle) * _v("filter_opening_share") + (30.0, 0.0, 0.0) for p in ring]  # xyz-ok: 30 mm shift along X
+    hole = bd.Face.make_surface(bd.Wire([bd.Edge.make_spline([bd.Vector(*p) for p in core], periodic=True)]))
+    plate = plate.cut(bd.extrude(hole, 80.0, dir=-bd.Axis.X.direction).solid())
     bulkhead = with_role(styled(single_solid(plate, "22416-02 filter plate"), "22416_02_Carb_Filter_Bulkhead", FILTER_DARK), "cowl_lower")
     return [scoop, bulkhead]
 
@@ -238,6 +250,12 @@ def _build_cabin_inlets() -> list[bd.Solid]:
     return out
 
 
+def _latch_slot(lx: float) -> bd.Solid:
+    """The upright slot under a latch, through the catch and the skin on both sides."""
+    zr, reach = H.cowl_door_rail_z(lx), 0.5 * _v("latch_len")
+    return _box(lx - 5.0, lx + 5.0, -720.0, 720.0, zr - reach + 5.0, zr - 13.0)
+
+
 def _build_side_latches_and_cups() -> tuple[list[bd.Solid], list[bd.Solid], list[bd.Solid]]:
     """6x 12723-00 flat strap latches on the doors and 6x 12707-04 catches below the rail (IPC Fig. 25 items 14/34).
 
@@ -258,15 +276,16 @@ def _build_side_latches_and_cups() -> tuple[list[bd.Solid], list[bd.Solid], list
             # The pin lies 6 mm off the skin at both ends, measured square to it: inside the strap, clear of the catch below.
             ends = []
             for x in (lx - 0.7 * hw, lx + 0.7 * hw):
-                lean = (H.cowl_half_width_at(x, z_pin + 5.0) - H.cowl_half_width_at(x, z_pin - 5.0)) / 10.0
+                lean = (H.cowl_half_width_at(x, z_pin + 5.0, side=side) - H.cowl_half_width_at(x, z_pin - 5.0, side=side)) / 10.0
                 size = math.hypot(1.0, lean)
-                ends.append(bd.Vector(x, H.cowl_center_y(x) + side * (H.cowl_half_width_at(x, z_pin) + 6.0 / size), z_pin - 6.0 * lean / size))
+                ends.append(bd.Vector(x, H.cowl_center_y(x) + side * (H.cowl_half_width_at(x, z_pin, side=side) + 6.0 / size), z_pin - 6.0 * lean / size))
             pin = C.cyl_along(ends[0], ends[1], 4.0)
             latch = single_solid(C.fuse_all([base, strap, pin]), f"12723-00 latch {tag}_{idx}")
             target.append(
                 with_role(styled(latch, f"12723_00_Side_Cowl_Latch_{tag}_{idx}", LATCH_STEEL), "cowl_upper", "left" if side > 0 else "right")
             )
             cup = _meet(Q.body_wall(2.6, 0.5), _box(lx - 0.8 * hw, lx + 0.8 * hw, y0, y1, zr - reach, zr - 6.0), "latch catch")
+            cup = single_solid(cup.cut(_latch_slot(lx)), "latch catch with its slot")
             cups.append(with_role(styled(cup, f"12707_04_Side_Latch_Cup_{tag}_{idx}", LATCH_STEEL), "cowl_lower"))
     return lh_latches, rh_latches, cups
 
@@ -410,7 +429,7 @@ def pa24_cowling_components(
         .cut(_oil_plate_prism(grow=0.4))
     )
     top_cowl = with_role(
-        styled(single_solid(top_raw, "SK928-11 top cowl"), "SK928_11_Top_Cowl", COWL_WHITE),
+        styled(_main_part(top_raw, "SK928-11 top cowl"), "SK928_11_Top_Cowl", COWL_WHITE),
         "cowl_upper",
     )
 
@@ -418,7 +437,7 @@ def pa24_cowling_components(
     above_rail = _door_rail_cutter(above=True, gap=0.5 * PANEL_GAP)
     left_door_closed = with_role(
         styled(
-            single_solid(_meet(_meet(aft_body, _hinge_cutter_wedge(1, pad=0.5 * PANEL_GAP), "left half"), above_rail, "SK928-12 left door").cut(_hinge_groove(1)), "SK928-12 left door"),
+            _main_part(_meet(_meet(aft_body, _hinge_cutter_wedge(1, pad=0.5 * PANEL_GAP), "left half"), above_rail, "SK928-12 left door").cut(_hinge_groove(1)), "SK928-12 left door"),
             "SK928_12_Left_Cowl_Door",
             COWL_WHITE,
         ),
@@ -427,7 +446,7 @@ def pa24_cowling_components(
     )
     right_door_closed = with_role(
         styled(
-            single_solid(_meet(_meet(aft_body, _hinge_cutter_wedge(-1, pad=0.5 * PANEL_GAP), "right half"), above_rail, "SK928-13 right door").cut(_hinge_groove(-1)), "SK928-13 right door"),
+            _main_part(_meet(_meet(aft_body, _hinge_cutter_wedge(-1, pad=0.5 * PANEL_GAP), "right half"), above_rail, "SK928-13 right door").cut(_hinge_groove(-1)), "SK928-13 right door"),
             "SK928_13_Right_Cowl_Door",
             COWL_WHITE,
         ),
@@ -450,6 +469,8 @@ def pa24_cowling_components(
     for side in (1, -1):  # the hole behind each cabin air inlet
         bore = Q.spout_rows(_v("cabin_inlet_x"), side * _v("cabin_inlet_y"), _v("cabin_inlet_w"), _v("cabin_inlet_h"), INLET_RIM)[1]
         bottom_raw = bottom_raw.cut(Q.capped(bore))
+    for lx in (_v("latch_x_1"), _v("latch_x_2"), _v("latch_x_3")):  # the slot each latch hooks into (photos A2 and A3)
+        bottom_raw = bottom_raw.cut(_latch_slot(lx))
     vent = (_v("vent_blister_x"), _v("vent_blister_y"))
     bottom_raw = bottom_raw.cut(C.cyl_along(bd.Vector(*vent, -720.0), bd.Vector(*vent, -400.0), 34.0))
     bottom_cowl = with_role(
@@ -462,13 +483,26 @@ def pa24_cowling_components(
     lh_hinge, rh_hinge = H.left_cowl_hinge_line(), H.right_cowl_hinge_line()
 
     # Right-hand rule about +X hinge axis: +angle lifts port (+Y) door outward/up; -angle lifts starboard (-Y) door outward/up
+    frames = {
+        side: with_role(styled(IN.door_frame(side, _hinge_cutter_wedge, _door_rail_cutter), f"Cowl_Door_Frame_{tag}", FRAME_METAL), "cowl_upper", key)
+        for side, tag, key in ((1, "LH", "left"), (-1, "RH", "right"))
+    }
+    inner: list[bd.Solid] = [
+        with_role(styled(strip, f"Nose_Joint_Strip_{tag}", FRAME_METAL), "cowl_lower") for strip, tag in zip(IN.joint_strip(_door_rail_cutter), ("LH", "RH"))
+    ]
+    for side, tag in ((1, "LH"), (-1, "RH")):
+        inner += [
+            with_role(styled(IN.top_rail(side, _hinge_cutter_wedge), f"Top_Cowl_Hinge_Rail_{tag}", FRAME_METAL), "cowl_upper"),
+            with_role(styled(IN.lower_rail(side, _door_rail_cutter), f"Bottom_Cowl_Door_Rail_{tag}", FRAME_METAL), "cowl_lower"),
+            with_role(styled(IN.front_post(side, _hinge_cutter_wedge, _door_rail_cutter), f"Door_Opening_Post_{tag}", FRAME_METAL), "cowl_lower"),
+        ]
     left_group = [
         with_role(styled(_rotate_about_hinge(p, lh_hinge, left_door_open_deg), p.label, p.color), "cowl_upper", "left")
-        for p in (left_door_closed, *lh_latches)
+        for p in (left_door_closed, frames[1], *lh_latches)
     ]
     right_group = [
         with_role(styled(_rotate_about_hinge(p, rh_hinge, -right_door_open_deg), p.label, p.color), "cowl_upper", "right")
-        for p in (right_door_closed, *rh_latches)
+        for p in (right_door_closed, frames[-1], *rh_latches)
     ]
 
     local_parts: list[bd.Solid] = [
@@ -479,6 +513,7 @@ def pa24_cowling_components(
         *right_group,
         bottom_cowl,
         *latch_cups,
+        *inner,
         *_build_hinges_and_straps(),
         *_build_oil_filler_assembly(shell),
         *_build_carb_scoop(),

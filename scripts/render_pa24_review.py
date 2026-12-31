@@ -114,7 +114,7 @@ def step2_closeup_specs() -> list[tuple[str, str, dict]]:
     latch_pt = H.airframe_point_to_world(
         (
             CW["latch_x_2"].value,
-            -H.cowl_half_width_at(CW["latch_x_2"].value, H.cowl_door_rail_z(CW["latch_x_2"].value), 0.0),
+            -H.cowl_half_width_at(CW["latch_x_2"].value, H.cowl_door_rail_z(CW["latch_x_2"].value), 0.0, side=-1),
             H.cowl_door_rail_z(CW["latch_x_2"].value) + 80.0,
         )
     )

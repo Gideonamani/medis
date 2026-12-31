@@ -355,11 +355,11 @@ def cowl_center_y(x_local: float) -> float:
     return lines.centre_y(x_local)
 
 
-def cowl_half_width_at(x_local: float, z_local: float, inset: float = 0.0) -> float:
+def cowl_half_width_at(x_local: float, z_local: float, inset: float = 0.0, side: int = 1) -> float:
     """Half-width `|y - cowl_center_y(x)|` of the cowling skin at `(x_local, z_local)`; zero above and below it."""
     from powerplants.pa24_250_24_3307_lycoming_o540_a1d5 import pa24_cowl_lines as lines
 
-    return max(lines.half_width(x_local, z_local) - inset, 0.0)
+    return max(lines.half_width(x_local, z_local, side) - inset, 0.0)
 
 
 def cowl_upper_z_at(x_local: float, y_local: float, inset: float = 0.0) -> float:
@@ -388,6 +388,7 @@ def cowl_door_rail_z(x_local: float) -> float:
 
 
 def _side_hinge_line(name: str, side: int) -> HingeLineDatum:
+    from powerplants.pa24_250_24_3307_lycoming_o540_a1d5 import pa24_cowl_lines as lines
     from powerplants.pa24_250_24_3307_lycoming_o540_a1d5.spec import PA24_COWLING as CW
 
     seam = CW["nose_seam_x_local"].value
@@ -395,15 +396,17 @@ def _side_hinge_line(name: str, side: int) -> HingeLineDatum:
     x0, x1 = 4.0, seam - 6.0
 
     def y_at(x: float) -> float:
-        aft, fwd = CW["hinge_y_aft"].value, CW["hinge_y_fwd"].value
-        return CW["nose_seam_center_y"].value * x / seam + side * (aft + (fwd - aft) * x / seam)
+        return lines.hinge_y(x, side)
 
     # The straight line that stays closest to the slightly domed skin without dipping below it: a pin under the skin
     # would make the opened door cut into the top cowl.
     xs = [x0 + (x1 - x0) * i / 40 for i in range(41)]
     skin = [cowl_upper_z_at(x, y_at(x)) for x in xs]
-    mx, mz = sum(xs) / 41, sum(skin) / 41
-    slope = sum((x - mx) * (z - mz) for x, z in zip(xs, skin)) / sum((x - mx) ** 2 for x in xs)
+    def spread(b: float) -> float:
+        gaps = [z - b * x for x, z in zip(xs, skin)]
+        return max(gaps) - min(gaps)
+
+    slope = min((i * 1e-4 for i in range(-1500, 1)), key=spread)
     off = [z - slope * x for x, z in zip(xs, skin)]
     base = max(off) + 0.3
     return HingeLineDatum(name=name, p0_local=(x0, y_at(x0), base + slope * x0), p1_local=(x1, y_at(x1), base + slope * x1))

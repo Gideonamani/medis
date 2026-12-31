@@ -28,7 +28,7 @@ Airframe-local millimetres: +Y left, +Z up, seen from ahead the aircraft's left 
 | Control-wheel shaft hole | Both | ±270, +59, in the crossbeam | Round, 24 | The control-wheel shafts, which slide forward | Photos 27 and 7; A2 |
 | Control seal plate `22103-02` | Right only | −111, −81 | Two-screw plate 64 × 48, hole 33 | Engine control cables | Photo 7; Fig. 29 |
 | Grommet | Left only | +103, −36 | Rubber 50, hole 20 | A single cable: governor control or tachometer shaft | Photo 9; Fig. 29 |
-| Wiring hole | Left only | +424, +119, in the crown | Round, 36 | Wiring harness | Photo 9; Fig. 32 |
+| Wiring hole | Left only | +410, +118, in the crown (read at +424, +119; set 14 mm in, clear of the edge flange, since step 3B slimmed the cowl's shoulder) | Round, 36 | Wiring harness | Photo 9; Fig. 32 |
 | Hose fittings 1, 2, 3, 5 | Right only | (−437, 124), (−347, 124), (−311, 162), (−309, 112), in the crown | Bulkhead fittings | Instrument and fluid lines | Photo 7; hoses at the same corner in A2 and G-ODAL |
 
 Symmetry was tested, not assumed. The hot-air boxes, both spigots, the steering flanges and the shaft holes agree left to right within the spread of the measurement, so those pairs share a number or nearly do. The control seal, grommet, wiring hole and hose fittings have no partner.

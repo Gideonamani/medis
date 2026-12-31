@@ -1,0 +1,145 @@
+"""What bolts on under the PA-24-250 cowling: exhaust, baffles, oil cooler and air box (research/04_under_the_cowling.md)."""
+
+from __future__ import annotations
+
+import importlib.util
+import unittest
+
+HAS_CAD = importlib.util.find_spec("build123d") is not None
+if HAS_CAD:
+    import build123d as bd
+    from core import castings as C
+    from core.boolean_guard import guarded
+    from core.part_roles import stated_role
+    from families.lycoming_parallel_valve.o540 import accessory_housing as AH
+    from families.lycoming_parallel_valve.wide_deck import housing_stations_six as HS
+    from powerplants.pa24_250_24_3307_lycoming_o540_a1d5 import (
+        pa24_airbox as AB,
+        pa24_baffles as BF,
+        pa24_exhaust as EX,
+        pa24_housing_datums as H,
+        pa24_oil_cooler as OC,
+    )
+    from powerplants.pa24_250_24_3307_lycoming_o540_a1d5.pa24_installation import UNDER_COWL
+
+# Fig. 26A, 27A, 28 and 24A for serial 24-3307 (research/00_groundwork.md): part number and how many separate solids carry it.
+NUMBERS = {
+    "Exhaust__": {"21664-02": 1, "24543-00": 1, "756-777": 2, "23159-00": 1, "23489-00": 1, "21580-00": 1, "14235-08": 2, "24474-00": 2,
+                  "21685-04": 1, "21685-02": 1, "21686-02": 1, "22020-00": 1, "21167-00": 1, "21194-02": 1},
+    "Baffles__": {"21535-00": 1, "21513-00": 1, "21533-00": 1, "21530-00": 1, "21512-00": 1, "21532-00": 1, "22291-00": 1, "21579-00": 1,
+                  "21514-00": 1, "21139-12": 1, "21138-00": 1, "14513-02": 2},
+    "OilCooler__": {"18622-00": 1, "21184-00": 1, "21182-00": 1, "21183-00": 1, "21593-00": 1, "21592-00": 1},
+    "AirBox__": {"21943-05": 2, "460632": 2, "16559-00": 1},
+}
+
+
+def _dry(at: bd.Vector, way: bd.Vector, reach: float, dia: float, part: bd.Solid) -> bool:
+    """Whether a thin rod from `at` along `way` meets no metal of `part`."""
+    hit = C.cyl_along(at, at + way * reach, dia).intersect(part)
+    return hit is None or sum(s.volume for s in hit.solids()) < 0.01
+
+
+@unittest.skipUnless(HAS_CAD, "needs the CAD toolchain")
+class UnderCowlTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.parts = {prefix: guarded()(build)() for prefix, _layer, build in UNDER_COWL}
+
+    def one(self, prefix: str, start: str) -> bd.Solid:
+        found = [p for p in self.parts[prefix] if p.label.startswith(start)]
+        self.assertEqual(len(found), 1, start)
+        return found[0]
+
+    def test_every_part_is_sound_named_and_roled(self) -> None:
+        for prefix, parts in self.parts.items():
+            labels = [p.label for p in parts]
+            self.assertEqual(len(labels), len(set(labels)))
+            for p in parts:
+                self.assertTrue(p.is_valid and p.volume > 0, p.label)
+                self.assertEqual(len(p.solids()), 1, p.label)
+                self.assertIsNotNone(stated_role(p), p.label)
+
+    def test_part_numbers_are_those_of_this_serial(self) -> None:
+        for prefix, wanted in NUMBERS.items():
+            labels = [p.label for p in self.parts[prefix]]
+            for number, count in wanted.items():
+                self.assertEqual(sum(label.startswith(number) for label in labels), count, f"{prefix}{number}")
+
+    def test_each_stack_is_open_from_every_port_to_the_muffler(self) -> None:
+        for side, start in ((1, "21664-02"), (-1, "24543-00")):
+            stack = self.one("Exhaust__", start)
+            for n in EX.BANKS[side]:
+                face = EX.port(n)[0]
+                self.assertAlmostEqual(stack.bounding_box().max.Z, face.Z, delta=0.05)
+                self.assertTrue(_dry(face + bd.Vector(0, 0, 1), bd.Vector(0, 0, -1), 18.0, 30.0, stack), f"port {n} is blocked")
+                line = EX.collector_wire(side) if n == EX.BANKS[side][0] else EX.riser_wire(n)
+                for k in range(1, 20):
+                    self.assertFalse(stack.is_inside(line @ (k / 20)), f"port {n}: metal on the pipe's centre line")
+
+    def test_one_tail_pipe_low_on_the_left_leaves_through_the_lower_exit(self) -> None:
+        tail = self.one("Exhaust__", "21580-00")
+        low = tail.bounding_box().min
+        end = H.world_point_to_airframe(tuple(EX.tail_points()[-1]))
+        self.assertGreater(low.Y, 100.0)
+        self.assertLess(low.Z, H.cowl_lower_z_at(max(end[0], 1.0), end[1]))
+
+    def test_side_sheets_stand_between_head_and_cover_and_end_with_the_covers(self) -> None:
+        """Photos A2 and A3: the sheets end level with the foot of the rocker covers and show no head round them."""
+        for start in ("21535-00", "21513-00", "21533-00", "21530-00", "21512-00", "21532-00"):
+            box = self.one("Baffles__", start).bounding_box()
+            y = sorted((abs(box.min.Y), abs(box.max.Y)))
+            self.assertGreater(y[0], 384.0, start)
+            self.assertLess(y[1], 389.3, start)
+        for start in ("21513-00", "21512-00", "21533-00", "21532-00"):
+            self.assertAlmostEqual(self.one("Baffles__", start).bounding_box().min.Z, -46.0, delta=8.0, msg=start)
+
+    def test_cooler_sees_the_air_through_the_baffle(self) -> None:
+        """The windows in the front piece and the plate line up with the cooler."""
+        plane = OC.plate_plane()
+        for start, prefix in (("21139-12", "Baffles__"), ("21184-00", "OilCooler__")):
+            sheet = self.one(prefix, start)
+            for u in (-0.42, 0.0, 0.42):
+                for w in (-0.38, 0.0, 0.38):
+                    at = plane.from_local_coords((u * OC.OC["window_w"].value, w * OC.OC["window_h"].value, 80.0))
+                    self.assertTrue(_dry(at, plane.z_dir * -1.0, 84.0, 4.0, sheet), f"{start} covers the cooler at {u}, {w}")
+
+    def test_cooler_lines_run_from_the_engine_ports_to_the_cooler(self) -> None:
+        ports = OC.cooler_ports()
+        cooler = self.one("OilCooler__", "18622-00")
+        for start, yz, depth, port, elbows in (
+            ("21593-00", HS.COOLER_SUPPLY_YZ, HS.COOLER_SUPPLY_DEPTH, ports[0], ("458931_Elbow_Engine_Outlet", "458931_Elbow_Cooler_Inlet")),
+            ("21592-00", HS.COOLER_RETURN_YZ, HS.COOLER_RETURN_DEPTH, ports[1], ("458932_Elbow_Engine_Inlet", "458931_Elbow_Cooler_Outlet")),
+        ):
+            line = self.one("OilCooler__", start)
+            near, far = (self.one("OilCooler__", e) for e in elbows)
+            self.assertLess(near.distance_to(bd.Vertex(*AH.K.point((*yz, depth)))), 0.2)
+            self.assertLess(far.distance_to(bd.Vertex(*port[0])), 0.2)
+            self.assertLess(far.distance_to(cooler), 0.2)
+            for elbow in (near, far):
+                self.assertLess(elbow.distance_to(line), 0.2)
+
+    def test_air_box_joins_filter_and_carburetor(self) -> None:
+        box = self.one("AirBox__", "21943-05_Carburetor_Air_Box")
+        at = AB.throat()
+        flange = C.cyl_z(at.Z - 30.0, at.Z + 30.0, 80.0, at.X, at.Y).intersect(box)
+        self.assertAlmostEqual(max(s.bounding_box().max.Z for s in flange.solids()), at.Z, delta=0.05)
+        self.assertTrue(_dry(at + bd.Vector(0, 0, 1), bd.Vector(0, 0, -1), 40.0, 55.0, box), "the carburetor's inlet is closed")
+        end, way, dia = AB.heat_spigot()
+        self.assertTrue(_dry(end + way, way * -1.0, 45.0, dia - 8.0, box), "the hot air inlet is closed")
+        inlet = AB.filter_plane(AB.AB["filter_depth"].value + 1.0)
+        turn = inlet.origin + inlet.z_dir * 30.0
+        mid = bd.Vector(AB.AB["box_x_fwd"].value, 0.0, (AB.AB["base_z"].value + AB.AB["top_z"].value) / 2)
+        self.assertTrue(_dry(inlet.origin, inlet.z_dir, 30.0, 20.0, box), "the coupling is closed")
+        self.assertTrue(_dry(turn, (mid - turn).normalized(), (mid - turn).length, 20.0, box), "the duct from the filter is closed")
+
+    def test_seals_reach_the_cowling(self) -> None:
+        for side, word in ((1, "Left"), (-1, "Right")):
+            seal = self.one("Baffles__", f"Seal_Strip_{word}_Side")
+            for x in (-250.0, -400.0, -550.0):
+                cut = seal.intersect(bd.Pos(x, 0, 0) * bd.Box(2.0, 1200.0, 1200.0))
+                top = max((v.center() for s in cut.solids() for v in s.vertices()), key=lambda p: p.Z)
+                self.assertLess(BF.roof(x, top.Y) - top.Z, 6.0, f"{word} seal stands off the cowl at x {x}")
+
+
+if __name__ == "__main__":
+    unittest.main()

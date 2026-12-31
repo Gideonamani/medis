@@ -1,6 +1,6 @@
 """Piper Comanche 250 (PA-24-250, 24-3081 to 24-3321, lookup 24-3307) + Lycoming O-540-A1D5 Installation.
 
-Step 1 & Step 2 scope (issue #682): static firewall-forward installation of:
+Scope up to step 3 (issue #682): static firewall-forward installation of:
   - Finished bare Lycoming O-540-A1D5 engine (`standalone_groups()`, 0 deg crank only)
   - Hartzell HC-A2VK-1 hub, two V8433N-7 blades (77.0 in), B-1322 shim, 16444-00 adapter, 16443-00 spinner
   - Four LORD J-3804-20 (Piper 475 122) shock mounts (J-3049-35 halves, Y-6769-1-S, AN7-27, washers, castle nut, cotter pin)
@@ -10,7 +10,9 @@ Step 1 & Step 2 scope (issue #682): static firewall-forward installation of:
     oil filler plate 18872-10, straps, piano hinges 189 364, latches 12723-00 / cups 12707-04, cabin inlets 21933-00,
     and starboard-hinged nose gear door 21112-00)
 
-No baffles, carburetor air box, exhaust, hoses, or animation clips are included in Step 2.
+  - Under the cowling: baffles 21977, exhaust 21579/21698, oil cooler 21682 and carburetor air box 21943-05
+
+Hoses, control cables, the ignition leads' final routing and animation clips follow in steps 4 and 5.
 """
 
 from __future__ import annotations
@@ -25,10 +27,14 @@ from core.part_roles import carry_role
 from engines.lycoming_o540_a1d5.assemblies.standalone_engine import standalone_groups
 from powerplants.geometry import styled
 from powerplants.pa24_250_24_3307_lycoming_o540_a1d5 import (
+    pa24_airbox as AB,
+    pa24_baffles as BF,
     pa24_cowling as CW,
     pa24_engine_mount as EM,
+    pa24_exhaust as EX,
     pa24_firewall as FW,
     pa24_housing_datums as H,
+    pa24_oil_cooler as OC,
     pa24_propeller as PR,
 )
 
@@ -50,6 +56,18 @@ PREFIX_MOUNT = "Mount__"
 PREFIX_FIREWALL = "Firewall__"
 PREFIX_COWLING = "Cowling__"
 PREFIX_PROPELLER = "Propeller__"
+PREFIX_EXHAUST = "Exhaust__"
+PREFIX_BAFFLES = "Baffles__"
+PREFIX_COOLER = "OilCooler__"
+PREFIX_AIRBOX = "AirBox__"
+
+# Everything bolted on under the cowling: label prefix, teardown layer and builder.
+UNDER_COWL = (
+    (PREFIX_BAFFLES, "baffles", BF.pa24_baffle_components),
+    (PREFIX_COOLER, "accessories", OC.pa24_oil_cooler_components),
+    (PREFIX_EXHAUST, "intake_exhaust", EX.pa24_exhaust_components),
+    (PREFIX_AIRBOX, "intake_exhaust", AB.pa24_airbox_components),
+)
 
 
 @dataclass(frozen=True)
@@ -98,6 +116,9 @@ def layer_of(name: str) -> str:
         return ROTATING
     if name.startswith((PREFIX_MOUNT, PREFIX_FIREWALL)):
         return "crankcase"
+    for prefix, layer, _ in UNDER_COWL:
+        if name.startswith(prefix):
+            return layer
     return _o540_a1d5_layer(name)
 
 
@@ -139,11 +160,12 @@ def pa24_installation_parts(
     include_shock_mounts: bool = True,
     include_propeller: bool = True,
     include_cowling: bool = True,
+    include_under_cowl: bool = True,
     left_door_open_deg: float = 0.0,
     right_door_open_deg: float = 0.0,
     gear_door_open_deg: float | None = None,
 ) -> list[LayerPart]:
-    """Build every installed solid of the PA-24-250 + O-540-A1D5 Step 2 static assembly (0 deg crank)."""
+    """Build every installed solid of the PA-24-250 + O-540-A1D5 static assembly (0 deg crank)."""
     parts = pa24_airframe_parts(
         placement=placement,
         include_shock_mounts=include_shock_mounts,
@@ -155,6 +177,9 @@ def pa24_installation_parts(
     if include_propeller:
         prop_tagged = _relabel(PR.pa24_propeller_components(), PREFIX_PROPELLER)
         parts.extend(LayerPart(s, layer_of(s.label)) for s in prop_tagged)
+    if include_under_cowl:
+        for prefix, layer, build in UNDER_COWL:
+            parts.extend(LayerPart(s, layer) for s in _relabel(build(), prefix))
     if include_engine:
         if engine_parts is None:
             raw_eng: list[bd.Solid] = []
@@ -162,13 +187,15 @@ def pa24_installation_parts(
                 raw_eng.extend(build(*args))
         else:
             raw_eng = list(engine_parts)
+        if include_under_cowl:  # the cooler's lines go where the bare engine has plugs
+            raw_eng = [s for s in raw_eng if s.label not in OC.REPLACED_ENGINE_PARTS]
         parts.extend(LayerPart(s, layer_of(s.label)) for s in raw_eng)
     return parts
 
 
 @model
 def pa24_250_layout() -> bd.Compound:
-    """Zero-argument `cad` entrypoint for the PA-24-250 + O-540-A1D5 Step 2 static installation."""
+    """Zero-argument `cad` entrypoint for the PA-24-250 + O-540-A1D5 static installation."""
     return bd.Compound(
         children=[lp.solid for lp in pa24_installation_parts()],
         label="PA24_250_24_3307_O540_A1D5_Installation",

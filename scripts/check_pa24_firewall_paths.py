@@ -1,7 +1,8 @@
-"""Check that a hose, cable or rod can leave every opening of the PA-24-250 firewall past the engine mount.
+"""Check that a hose, cable or rod can leave every opening of the PA-24-250 firewall past the engine mount
+and everything bolted on under the cowling.
 
 A straight round probe, as thick as what the opening carries, runs forward from each outlet. The check reports how far it
-gets before it comes within the wanted gap of the mount or of another firewall part. A hose needs a straight start before it
+gets before it comes within the wanted gap of the mount, the exhaust, baffles, oil cooler or air box, or another firewall part. A hose needs a straight start before it
 can bend, so an outlet passes when the free length is at least its needed length; a control-wheel shaft needs its travel.
 
 Usage: .venv/bin/python scripts/check_pa24_firewall_paths.py [--json build/pa24_firewall_paths.json]
@@ -25,6 +26,7 @@ from powerplants.pa24_250_24_3307_lycoming_o540_a1d5 import pa24_housing_datums 
 from powerplants.pa24_250_24_3307_lycoming_o540_a1d5.pa24_engine_mount import pa24_engine_mount_components  # noqa: E402
 from powerplants.pa24_250_24_3307_lycoming_o540_a1d5.pa24_firewall import pa24_firewall_components  # noqa: E402
 from powerplants.pa24_250_24_3307_lycoming_o540_a1d5.pa24_firewall_openings import Outlet, firewall_openings  # noqa: E402
+from powerplants.pa24_250_24_3307_lycoming_o540_a1d5.pa24_installation import UNDER_COWL  # noqa: E402
 
 GAP_MM = 6.0  # smallest gap between a line and the mount that still leaves room for a clamp or chafe sleeve
 STEP_MM = 10.0
@@ -77,6 +79,7 @@ def check() -> list[dict]:
 
     mount = [local(p) for p in pa24_engine_mount_components(include_shock_mounts=False)]
     firewall = [local(p) for p in pa24_firewall_components()]
+    mount += [local(p) for _prefix, _layer, build in UNDER_COWL for p in build()]
     rows = []
     for outlet in firewall_openings()[3]:
         own = next((p.label for p in firewall if abs(C.cyl_x(outlet.x - 2.0, outlet.x, outlet.dia, outlet.y, outlet.z).distance_to(p)) < 0.01), "")

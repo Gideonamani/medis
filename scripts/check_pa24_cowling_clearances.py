@@ -238,7 +238,7 @@ def main() -> int:
                 return True
             if z < H.cowl_lower_z_at(xc, float(y), inset=2.5) + margin_mm:
                 return True
-            if abs(float(y) - cy) > H.cowl_half_width_at(xc, float(z), inset=2.5) - margin_mm:
+            if abs(float(y) - cy) > H.cowl_half_width_at(xc, float(z), inset=2.5, side=1 if y > cy else -1) - margin_mm:
                 return True
         return False
 
