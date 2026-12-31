@@ -16,6 +16,8 @@ from powerplants.pa24_250_24_3307_lycoming_o540_a1d5.spec import PA24_COWL_CURVE
 
 UPPER, LOWER = 22, 18  # steps from the top centre to the widest point, and from there to the bottom centre
 WIDEST = UPPER
+LIP_TIGHTEST = 3.6  # smallest radius of the lip's front edge (mm), a little over the skin's 2.5 mm
+LIP_LEAN_TOP, LIP_LEAN_LOW = 60.0, -200.0  # the lip leans back between these heights: from the eyes' upper edge to the lower lip
 Section = tuple[tuple[float, float], ...]
 
 
@@ -115,16 +117,66 @@ def body_section(x: float) -> Section:
     return tuple((y + out * _share(y), z + (bed(y) if i < WIDEST else 0.0)) for i, (y, z) in enumerate(_blend(x)))
 
 
-def nose_section(x: float) -> Section:
-    """Half section of the nose bowl ahead of the seam: in line with the body, then turning over into the flat lip."""
-    seam, crest = v("nose_seam_x_local"), v("lip_crest_x")
-    turn = 1.0 - math.sqrt(max(0.0, 1.0 - min((x - seam) / (crest - seam), 1.0) ** 2))
+def _below_eyes(z: float) -> float:
+    """None at the top of the eyes and above, all at the lower lip."""
+    t = min(max((LIP_LEAN_TOP - z) / (LIP_LEAN_TOP - LIP_LEAN_LOW), 0.0), 1.0)
+    return t * t * (3.0 - 2.0 * t)
+
+
+@lru_cache(maxsize=None)
+def lip_front(side: int) -> tuple[float, ...]:
+    """Fore-aft place of the lip's front crest at each point of one half section (`side` +1 port, -1 starboard).
+
+    The lip faces the propeller, not the fuselage: its front lies square to the thrust line, which points a few degrees to
+    starboard, so the gap behind the spinner is the same all round. Below the eyes it leans back to the lower lip.
+    """
+    top, low, square = v("lip_crest_x"), v("lip_crest_low_x"), math.tan(math.radians(v("lip_square_deg")))
+    return tuple(top + (low - top) * _below_eyes(z) + side * y * square for y, z in half("crest"))
+
+
+@lru_cache(maxsize=None)
+def lip_inner(side: int) -> tuple[tuple[float, float], ...]:
+    """Behind each point of the crest: x where the roll ends inside, and x where the skin stops.
+
+    The roll is deep where the lip is thick and short behind the thin edge over the spinner, because a thin edge rolled
+    that deep would turn tighter than the skin's own thickness.
+    """
+    deep, over, under = v("lip_crest_x") - v("lip_inner_x"), v("lip_run_top"), v("lip_run_low")
     out = []
-    for (sy, sz), (cy, cz) in zip(body_section(seam), half("crest")):
+    for front, (cy, cz), (ty, tz) in zip(lip_front(side), half("crest"), half("opening")):
+        across = math.hypot(cy - ty, cz - tz)
+        inner = front - min(deep, across * across / LIP_TIGHTEST)
+        out.append((inner, inner - over - (under - over) * _below_eyes(cz)))
+    return tuple(out)
+
+
+def _turned(t: float) -> float:
+    """How far the nose has turned over, `t` of the way from the seam to the lip's crest: not at all at 0, flat at 1."""
+    return 1.0 - math.sqrt(max(0.0, 1.0 - min(t, 1.0) ** 2))
+
+
+def _nose_points(turns: Sequence[float]) -> Section:
+    out = []
+    for (sy, sz), (cy, cz), turn in zip(body_section(v("nose_seam_x_local")), half("crest"), turns):
         chin = min(max(-sz / 300.0, 0.0), 1.0)  # the sides stay full; the chin already sweeps up on its way forward
         k = turn ** (1.0 - (1.0 - v("chin_sweep")) * chin * chin * (3.0 - 2.0 * chin))
         out.append((sy + (cy - sy) * k, sz + (cz - sz) * k))
     return tuple(out)
+
+
+def nose_band(t: float) -> tuple[tuple[float, ...], tuple[float, ...], Section, float]:
+    """The nose bowl `t` of the way from the seam to the lip's crest: x to port, x to starboard, (y, z) and its middle."""
+    seam, turn = v("nose_seam_x_local"), _turned(t)
+    middle = v("nose_seam_center_y") + (v("mouth_center_y") - v("nose_seam_center_y")) * turn
+    port, starboard = (tuple(seam + (x - seam) * t for x in lip_front(side)) for side in (1, -1))
+    return port, starboard, _nose_points([turn] * len(port)), middle
+
+
+@lru_cache(maxsize=4096)
+def nose_section(x: float, side: int) -> Section:
+    """Half section of the nose bowl at `x`, ahead of the seam: in line with the body, then turning over into the flat lip."""
+    seam = v("nose_seam_x_local")
+    return _nose_points([_turned((x - seam) / (front - seam)) for front in lip_front(side)])
 
 
 def _share(y: float) -> float:
@@ -146,31 +198,31 @@ def centre_y(x: float) -> float:
     seam, crest = v("nose_seam_x_local"), v("lip_crest_x")
     if x <= seam:
         return v("nose_seam_center_y") * x / seam + 0.5 * _port_flank(x)
-    turn = 1.0 - math.sqrt(max(0.0, 1.0 - min((x - seam) / (crest - seam), 1.0) ** 2))
-    return v("nose_seam_center_y") + (v("mouth_center_y") - v("nose_seam_center_y")) * turn
+    return v("nose_seam_center_y") + (v("mouth_center_y") - v("nose_seam_center_y")) * _turned((x - seam) / (crest - seam))
 
 
-def section(x: float) -> Section:
-    return body_section(x) if x <= v("nose_seam_x_local") else nose_section(x)
+def section(x: float, side: int = 1) -> Section:
+    """Half section at `x`. Only the nose bowl differs from side to side."""
+    return body_section(x) if x <= v("nose_seam_x_local") else nose_section(x, side)
 
 
 def upper_z(x: float, y: float) -> float:
-    s = section(x)[: WIDEST + 1]
+    s = section(x, 1 if y >= centre_y(x) else -1)[: WIDEST + 1]
     return lerp(abs(y - centre_y(x)), [p[0] for p in s], [p[1] for p in s])
 
 
 def lower_z(x: float, y: float) -> float:
-    s = section(x)[WIDEST:][::-1]
+    s = section(x, 1 if y >= centre_y(x) else -1)[WIDEST:][::-1]
     return lerp(abs(y - centre_y(x)), [p[0] for p in s], [p[1] for p in s])
 
 
-def half_width(x: float, z: float) -> float:
+def half_width(x: float, z: float, side: int = 1) -> float:
     """Half width at height `z`, measured from `centre_y(x)`; zero above the crown and below the belly."""
-    s = section(x)
+    s = section(x, side)
     if not s[-1][1] < z < s[0][1]:
         return 0.0
     return lerp(z, [p[1] for p in reversed(s)], [p[0] for p in reversed(s)])
 
 
 def side_y(x: float, z: float, side: int) -> float:
-    return centre_y(x) + side * half_width(x, z)
+    return centre_y(x) + side * half_width(x, z, side)

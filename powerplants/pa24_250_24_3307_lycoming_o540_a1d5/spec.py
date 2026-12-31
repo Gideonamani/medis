@@ -921,6 +921,20 @@ PA24_PROPELLER: dict[str, Claim] = {
         REC,
         "Static ground-pitch reference offset applied to PA24_BLADE_STATIONS twist distribution",
     ),
+    "blade_angle_low_deg": scalar_claim(
+        "blade_angle_low_deg",
+        14.5,
+        "deg",
+        REC,
+        "Hartzell Application Guide 159 p. 114 as quoted in the owner's accessories dossier (guide itself not opened): low stop at the 30 in station",
+    ),
+    "blade_angle_high_deg": scalar_claim(
+        "blade_angle_high_deg",
+        32.0,
+        "deg",
+        REC,
+        "Hartzell Application Guide 159 p. 114 as quoted in the owner's accessories dossier (guide itself not opened): high stop at the 30 in station (range 31 to 33 deg)",
+    ),
 }
 
 # Reconstructed Hartzell V8433N-7 constant-speed forged-aluminum blade stations:
@@ -953,9 +967,9 @@ PA24_COWLING: dict[str, Claim] = {
     ),
     "mouth_center_y": mm_claim(
         "mouth_center_y",
-        -12.0,
+        -14.5,
         REC,
-        "photo measurement of N8333P and N8052P, photos 13 to 17: middle of the opening (range -18 to -5 mm)",
+        "the opening's upper edge runs round the spinner at an even distance (photos 14 to 17), so it is centred on the thrust line where that passes the lip (range -18 to -10 mm)",
     ),
     "hinge_y_aft": mm_claim(
         "hinge_y_aft",
@@ -1152,21 +1166,40 @@ PA24_COWLING: dict[str, Claim] = {
     ),
     "lip_crest_x": mm_claim(
         "lip_crest_x",
-        1120.0,
+        1126.0,
         REC,
-        "photo measurement of N8333P and N8052P, photos 13 to 17: front of the rolled lip, just aft of the spinner rim (range 1105 to 1130 mm)",
+        "upper lip's front edge, on the opening's middle line: 4 mm behind the spinner rim, from the gap seen in photos 14, 16, 17 and on D-EHHO; N8266P (A2) shows about 12 mm (range 1118 to 1128 mm)",
+    ),
+    "lip_crest_low_x": mm_claim(
+        "lip_crest_low_x",
+        1114.0,
+        REC,
+        "lower lip's front, leaning back a little from the upper one: photos 13 and 16 allow it; D-EHHO would rather have it further forward (range 1095 to 1126 mm)",
+    ),
+    "lip_square_deg": scalar_claim(
+        "lip_square_deg",
+        3.2,
+        "deg",
+        REC,
+        "the lip faces the propeller: square to the thrust line, even spinner gap to port and starboard, and photos 16 and 17, from opposite sides, both fit better with it. Against it: on D-EHHO and N7669P the eyes' outer ends sit about 15 mm from where it puts them (range 0 to 4 deg)",
     ),
     "lip_inner_x": mm_claim(
         "lip_inner_x",
-        1085.0,
+        1091.0,
         REC,
-        "photo measurement of N8333P and N8052P, photos 13 to 17: inner edge of the opening; the rivet line of the upper lip ends at 1089 mm (range 1070 to 1100 mm)",
+        "where the thick part of the lip has rolled inside, 35 mm behind its front (range 25 to 45 mm behind)",
     ),
-    "lip_end_x": mm_claim(
-        "lip_end_x",
-        1066.0,
+    "lip_run_top": mm_claim(
+        "lip_run_top",
+        36.0,
         REC,
-        "photos 10 and 13 show the lip turning straight back inside but not where it ends; it has to stop ahead of the propeller governor's cover (range 1060 to 1078 mm)",
+        "photos 10 and 13 show the upper lip turning straight back inside but not where it ends; it stops ahead of the governor's cover (range 20 to 45 mm)",
+    ),
+    "lip_run_low": mm_claim(
+        "lip_run_low",
+        8.0,
+        REC,
+        "the lower lip's skin stops just behind the roll, ahead of the generator pulley; no photograph shows where (range 5 to 25 mm)",
     ),
     "lip_joint_y": mm_claim(
         "lip_joint_y",
@@ -1225,11 +1258,13 @@ PA24_COWL_CURVES: dict[str, tuple[tuple[float, ...], ...]] = {
     "seam": ((0, 207), (150, 196), (297, 153), (361, 119), (413, 76), (448, 34), (464, -20), (467, -75), (461, -125), (446, -175),
              (413, -230), (367, -276), (290, -330), (190, -370), (0, -395)),
     # Inner edge of the cooling opening, about its own centre: an arch over the spinner between two low eyes.
-    "opening": ((0, 181), (60, 170.8), (110, 143.7), (140, 114), (158, 88), (174, 68), (198, 55), (240, 50), (285, 46), (325, 34),
-                (353, 12), (373, -19), (381, -52), (378, -82), (366, -117), (340, -148), (303, -173), (258, -191), (199, -204), (130, -212), (0, -218)),
-    # Front crest of the rolled lip, about the opening's centre: thin over the spinner, about 42 mm outside the opening elsewhere.
-    "crest": ((0, 192), (70, 184), (130, 162), (185, 132), (240, 109), (295, 92), (345, 69), (385, 36), (411, -4), (424, -50),
-              (421, -92), (406, -136), (376, -177), (332, -208), (277, -231), (210, -246), (120, -255), (0, -259)),
+    "opening": ((0, 178), (46.1, 171.9), (89, 154.2), (125.9, 125.9), (149.3, 96.9), (162.6, 72.4), (173.3, 54), (200, 48), (240, 47), (285, 44),
+               (325, 34), (353, 12), (373, -19), (381, -52), (378, -82), (366, -117), (340, -148), (303, -173), (258, -191), (199, -204),
+               (130, -212), (0, -218)),
+    # Front crest of the rolled lip, about the opening's centre: an edge that follows the spinner, about 42 mm outside the opening elsewhere.
+    "crest": ((0, 184.5), (57, 175.5), (103.2, 153), (132.7, 128.2), (152, 106.5), (165, 94.5), (183, 87.5), (208, 86), (248, 87.5), (297, 83.5),
+             (345, 67), (385, 36), (411, -4), (424, -50), (421, -92), (406, -136), (376, -177), (332, -208), (277, -231), (210, -246), (120, -255),
+             (0, -259)),
     # Height of the skin over the centreline (x, z).
     "crown": ((0, 244), (250, 243), (453, 240), (704, 231), (886, 221), (972, 214), (1020, 208)),
     # Height of the skin under the centreline (x, z), as if the scoop were not there.

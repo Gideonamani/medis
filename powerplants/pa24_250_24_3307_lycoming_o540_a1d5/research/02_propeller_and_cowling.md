@@ -62,12 +62,12 @@ In PR #1 (`01_layout.md`), `AWI_21497-38.jpg` indicated ~`3.3°` right thrust an
 
 - **Lines** ([`pa24_cowl_lines.py`](../pa24_cowl_lines.py), values in `spec.py` `PA24_COWL_CURVES`): half sections at the firewall, middle and nose seam, the opening and the lip's front crest, the crown and keel lines, and the scoop's thin edge. The firewall sheet, hinge lines, door rail and skin heights all read the same lines.
 - **Surfaces** ([`pa24_cowl_surface.py`](../pa24_cowl_surface.py)): smooth periodic splines through those lines, given their thickness (`2.5 mm`) and then cut into the real panels.
-- **Nose bowl `22039-03`** (2 solids): a rolled lip round one wide opening, `762 mm` across, that arches over the spinner between two low eyes. The upper lip is its own piece between rivet lines at `|Y| = 277 mm`, as photo 15 shows. The seam's middle lies `22 mm` to starboard, like the spinner.
+- **Nose bowl `22039-03`** (2 solids): a rolled lip round one wide opening, `762 mm` across, that arches over the spinner between two low eyes. Over the spinner its front edge follows the rim at an even `8 to 9 mm`; the lower lip leans back `12 mm` from there, and the whole lip faces the propeller, square to the thrust line (4.3). The upper lip is its own piece between rivet lines at `|Y| = 277 mm`, as photo 15 shows. The seam's middle lies `22 mm` to starboard, like the spinner.
 - **Top cowl `SK928-11`, oil filler plate `18872-10`, straps** (6 solids): the plate is D-shaped, hinged along its straight inboard edge with the wing stud at the top of the arch, over the engine's own filler neck. Crown `+244 mm` at the firewall, `+208 mm` at the seam. Serial applicability is unchanged: IPC Fig. 25 item 10 gives the plate with wing stud for `24-1 to 24-3433`.
 - **Side doors `SK928-12`/`-13` and hardware** (16 solids): between the top hinge (`|Y| = 290 → 297 mm`, almost parallel) and the falling lower rail (`Z = −422 → −150 mm`). The skin is laid straight along the hinge, because a piano hinge has a straight pin; the hinge runs the whole length of the panel. The hinges `189 364` are painted with the cowl and lie level with the skin in the joint; the pin may not lie below the skin, or the opened door cuts into the top cowl. Latches and catches are cut from the skin's own offset, so they lie flat on it.
 - **Bottom cowl `22857-02`, scoop, inlets, vent blister, gear door** (9 solids): scoop `23134-00` is a separate moulded fairing with a thin screwed edge over the joint between nose and bottom cowl. A hollow sweep leads to its mouth (`226 × 102 mm`) and one long line runs under it back to the belly. The cabin inlets `21933-00` are short oval spouts turned to the belly's own slope, `267 mm` each side of the middle, hanging `7 mm` clear of the skin at the mouth, on a screwed base plate. The cooling exit at the firewall is `580 mm` wide with large round corners. A small vent blister, open aft, sits low at the starboard rear; its part number is not known.
 
-**Two values come from the engine and not from a photograph.** The port side has up to `19 mm` more room than the lines through the middle and seam sections give (`port_flank`), below the hinge line only: without it cylinder no. 2's rocker cover stood 12 mm through the door. No closed photograph shows the width there, and no photo miss changed. The lip's inner return stops at `x = 1,066 mm` because the propeller governor's cover sits behind it; the photographs do not show where it ends.
+**Two values come from the engine and not from a photograph.** The port side has up to `19 mm` more room than the lines through the middle and seam sections give (`port_flank`), below the hinge line only: without it cylinder no. 2's rocker cover stood 12 mm through the door. No closed photograph shows the width there, and no photo miss changed. The upper lip's inner return stops `36 mm` behind its roll because the propeller governor's cover sits behind it; the photographs do not show where it ends.
 
 ---
 
@@ -75,19 +75,19 @@ In PR #1 (`01_layout.md`), `AWI_21497-38.jpg` indicated ~`3.3°` right thrust an
 
 The cameras of six photographs are solved together from the spinner, propeller tips and wheels. **No point on the cowling is an anchor** (F12), and a test refuses one. Pixels are in [`photo_picks/`](photo_picks/); overlays are private, Drive only. The four older solves (A1, A5, A6 and `01_N8217P`), which used cowling points as anchors, are withdrawn with their "Match" verdicts.
 
-Mean / worst miss in mm on the shape after 4.2, model line to the line picked in the photograph. The aim is 15 mm at the nose and 25 mm at the firewall.
+Mean / worst miss in mm on the shape after 4.3, model line to the line picked in the photograph. The aim is 15 mm at the nose and 25 mm at the firewall.
 
 | Line | 13 (N8052P) | 14 (N8052P) | 15 (N8333P) | 16 (N8333P) | 17 (N8333P) |
 |---|---:|---:|---:|---:|---:|
-| opening |  |  | 2 / 6 | 12 / 22 | 16 / 37 |
-| crown |  | 7 / 12 |  | 6 / 19 | 6 / 16 |
+| opening |  |  | 2 / 7 | 6 / 11 | 9 / 22 |
+| crown |  | 7 / 11 |  | 6 / 19 | 6 / 14 |
 | seam | 6 / 15 | 2 / 6 |  | 15 / 18 | 16 / 25 |
-| chin | 14 / 22 |  |  | 3 / 9 |  |
+| chin | 9 / 11 |  |  | 8 / 20 |  |
 | scoop underside | 22 / 27 |  |  | 22 / 35 | 15 / 22 |
 
-- **Within the aim even at its worst point:** crown in 14, seam in 14, opening in 15, chin in 16.
-- **On average within the aim, but not everywhere:** seam in 13, chin in 13, opening in 16, crown in 16, crown in 17, scoop underside in 17.
-- **Outside the aim:** scoop underside in 13, seam in 16, scoop underside in 16, opening in 17, seam in 17.
+- **Within the aim even at its worst point:** chin in 13, crown in 14, seam in 14, opening in 15 and 16, crown in 17.
+- **On average within the aim, but not everywhere:** seam in 13, seam in 16, chin in 16, crown in 16, opening in 17, scoop underside in 17.
+- **Outside the aim:** scoop underside in 13, scoop underside in 16, seam in 17.
 - Photos 16 and 17, taken from opposite sides, ask for opposite corrections at the seam, and 13, 16 and 17 at the scoop's underside. That is the limit of these cameras, so the shape sits between them.
 - A1's camera is too weak to measure from and shows a nose somewhat narrower than the model.
 - The same photographs shaped the cowling. Small misses show that one shape fits all the views at once; they are not an independent measurement.
@@ -128,6 +128,26 @@ Sources, private: `pa-24-3357-cowling-v2` and photos 20 to 25 (N8107P, `24-3357`
 - **Agree without a change:** the split into pieces, the upper lip staying with the top cowl, three latches a side, the scoop's outline and the nose gear opening (`x` 205 to 220 up to 595 to 610 mm read, 195 to 625 mm modelled).
 - **Not modelled yet, all inside:** edge stiffeners on the doors and top, the rail along the bottom cowl's upper edge, latch slots, the joint strip in the lower nose, and the air filter's oval housing (ours is only the filter disc). They belong with step 3, which works inside the cowling.
 
+### 4.3 The nose lip: spinner gap and lower lip
+
+The owner compared the model with D-EHHO and saw two things: the real top cowl almost touches the spinner, and the lower lip stood too close to the blades. Both were right.
+
+**Spinner gap.** The spinner's length and place were not the cause; the upper lip was. Its front edge flared away from the spinner from the top down, and it rolled in over `35 mm`, so it opened a wide dark channel. How far the spinner's rim stands from the point where the cowl's outer face catches the light, read at angles round the rim from the top (mm on the spinner):
+
+| Angle | 14 (N8052P), before, now | 16 (N8333P), before, now | 17 (N8333P), before, now | D-EHHO, before, now |
+|---|---:|---:|---:|---:|
+| 15° |  | `10`, 21, 10 | `4`, 22, 10 | `2`, 22, 10 |
+| 30° | `7`, 25, 9 | `10`, 25, 10 | `9`, 29, 10 | `4`, 32, 12 |
+| 45° | `11`, 29, 8 | `6`, 30, 9 | `11`, –, 10 | `11`, –, 13 |
+
+The photograph's own reading stands first in each cell (–: no clear edge to read on the old shape). The real gap is now `8 to 9 mm` round the top `100°`, where it ran from `16` to `35 mm`. On N8266P (A2) it reads about `12 mm`, so aircraft differ.
+
+**Lower lip.** The lip as a whole now faces the propeller (`lip_square_deg = 3.2°`), which sets its starboard side back, where the blades came closest, and brings its port side forward. The lower lip also leans back `12 mm` from the upper one (`lip_crest_low_x`). Nearly all of the clearance comes from the turn, not from the lean: more lean gains nothing against the blades, and beyond `14 mm` or so the chin meets the scoop's edge.
+
+In the photographs that shaped the nose, the opening in 16 and 17 and the chin in 13 fit better than before; the chin in 16 fits worse (`3 / 9` to `8 / 20 mm`).
+
+**The cost, and the evidence against.** N7669P shaped nothing, and D-EHHO only guided the spinner gap and held the lean to `12 mm`. On both, the outer ends of the cooling eyes sit about `15 mm` from where the turned lip puts them. On D-EHHO, with its camera solved again on the spinner's outline, the lower lip's far edge misses by `32 to 41 mm` on average, where it missed by `17 to 26 mm` before; the opening improves by `2 to 4 mm`. Those cameras rest on fewer points than 13 to 17. Without the turn, a blade at its coarse stop (`32°` at the 30 in station) cuts the lip, which no real aircraft allows, so either the turn is right or something else is a little off: blade root width, spinner place or engine angle. A straight edge laid across a real nose bowl would settle it.
+
 ---
 
 ## 5. Clearances and interference
@@ -136,8 +156,9 @@ Sources, private: `pa-24-3357-cowling-v2` and photos 20 to 25 (N8107P, `24-3357`
 
 | Between | Smallest gap (mm) | Where |
 |---|---:|---|
-| Spinner and cowling | `16.5` | upper lip |
-| Blades and cowling, full turn in 10° steps | `4.2` | lower lip, at 20° and 200° |
+| Spinner and cowling | `7.7` | upper lip, even all round (4.3) |
+| Blades and cowling, full turn, as built (`20°` at the 30 in station) | `20.6` | outer end of the starboard eye, at 20° and 200° |
+| The same between the propeller's stops, `14.5°` to `32°` | `5.8` at the coarse stop | outer end of the starboard eye |
 | Cowling and carburetor | `119.8` | scoop to bowl (no air box yet) |
 | Cowling and engine mount | `3.8` | top cowl to truss |
 | Cowling and firewall | `1.0` | designed joint gap |
@@ -150,7 +171,7 @@ No clearance was gained by moving the shape away from the photographs.
 - **One bare-engine ignition lead passes through a side door:** no. 2's upper lead through the port door (`84 mm³`). Lead T4 clears the port door by only `0.4 mm` and no. 1's upper lead the starboard door by `0.9 mm`. Photos A2 and A3 show these leads under the rocker covers; step 4 routes them there. The contact is a labelled residual with a tight cap.
 - **Top cowl to the front lifting strap `60803`: `1.6 mm`.** Its top reaches `z = +216 mm`. An engine on rubber mounts moves more than this, so it would touch in service. Either the strap comes off once the engine is hung, or the engine sits a little lower than the `unresolved` height claim says.
 - **Top cowl to the upper left engine bracket `12A19770`: `3.2 mm`, and to the mount truss: `3.8 mm`.** Same cause, same remedy.
-- **Blades to the lower lip: `4.2 mm`.** Tight for a turning propeller. The blade root's width and angle are reconstructed, so this is not a finding about the real aircraft.
+- **Blades to the lip: `20.6 mm` as built, `5.8 mm` at the coarse stop.** The earlier shape left `4.2 mm` as built, and the blades would have cut it at the coarse stop. The blade root's width and angle are reconstructed, and the two stops are quoted from the owner's dossier, not read in Hartzell's guide.
 - **Port door to no. 2's rocker cover: `5.9 mm`, and to its spark plug lead nut: `5.0 mm`.**
 - An engine lowered by about 10 mm would ease the first three, and would also move the door edge in photos A2 and A3 the right way. That is a hint, not evidence; the height stays `unresolved`.
 

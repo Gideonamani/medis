@@ -7,7 +7,7 @@ import unittest
 
 from powerplants.pa24_250_24_3307_lycoming_o540_a1d5 import pa24_cowl_lines as L
 from powerplants.pa24_250_24_3307_lycoming_o540_a1d5 import pa24_housing_datums as H
-from powerplants.pa24_250_24_3307_lycoming_o540_a1d5.spec import PA24_COWLING
+from powerplants.pa24_250_24_3307_lycoming_o540_a1d5.spec import PA24_COWLING, PA24_PROPELLER
 
 HAS_CAD = all(importlib.util.find_spec(m) for m in ("build123d", "scipy", "numpy"))
 CW = {k: c.value for k, c in PA24_COWLING.items()}
@@ -56,7 +56,7 @@ class CowlSurfaceTests(unittest.TestCase):
 
     def test_walls_are_sound(self) -> None:
         q = self.Q
-        walls = {"body": q.body_wall(0.0, -CW["skin_t"]), "nose": q.wall(self.nose_rows, 0.0, -CW["skin_t"]), "scoop": q.scoop_wall()}
+        walls = {"body": q.body_wall(0.0, -CW["skin_t"]), "nose": q.wall(self.nose_rows, 0.0, -CW["skin_t"], (True, False)), "scoop": q.scoop_wall()}
         for name, wall in walls.items():
             with self.subTest(name):
                 self.assertTrue(wall.is_valid)
@@ -77,13 +77,41 @@ class CowlSurfaceTests(unittest.TestCase):
 
     def test_nose_does_not_overshoot_its_lines(self) -> None:
         box = self.nose.bounding_box()
-        self.assertAlmostEqual(box.max.X, CW["lip_crest_x"], delta=1.5)
+        self.assertAlmostEqual(box.max.X, max(L.lip_front(1)), delta=1.5)
         self.assertAlmostEqual(box.min.X, SEAM, delta=1.5)
 
     def test_opening_stays_in_range(self) -> None:
         opening = L.half("opening")
         self.assertAlmostEqual(2 * max(y for y, _ in opening), 758.0, delta=15.0)
         self.assertAlmostEqual(opening[-1][1], -218.0, delta=10.0)
+
+    def test_upper_lip_follows_the_spinner(self) -> None:
+        """Photos 14, 16, 17 and D-EHHO: a thin, even gap from the top down to the eyes on both sides, and it never closes."""
+        import numpy as np
+
+        from powerplants.pa24_250_24_3307_lycoming_o540_a1d5.pa24_propeller import X_DOME_BASE
+
+        lip = self._world(self.nose_rows[8:])  # from the front crest inwards
+        r_rim, x_rim = 0.5 * PA24_PROPELLER["spinner_base_dia"].value, X_DOME_BASE
+        gap = np.hypot(np.hypot(lip[..., 1], lip[..., 2]) - r_rim, np.maximum(x_rim - lip[..., 0], 0.0)).min(axis=0)
+        crest = lip[0]
+        around = np.degrees(np.arctan2(crest[:, 1], crest[:, 2]))
+        over = gap[np.abs(around) < 58.0]
+        self.assertGreater(over.min(), 5.0)
+        self.assertLess(over.max(), 14.0)
+        self.assertLess(over.max() - over.min(), 6.0)
+
+    def test_lower_lip_leans_back_from_the_blades(self) -> None:
+        """Set back for the turning blades, but no more than photos 13, 16 and 17 allow."""
+        self.assertAlmostEqual(CW["lip_crest_x"] - CW["lip_crest_low_x"], 12.0, delta=8.0)
+        low = self._world(self.nose_rows[8])[self.nose_rows[8][:, 2] < 0.0]
+        self.assertLess(low[:, 0].max(), 55.0)  # a blade's trailing edge comes back to about 67 mm at its coarsest angle
+
+    @staticmethod
+    def _world(rows):
+        import numpy as np
+
+        return np.array([H.airframe_point_to_world(tuple(p)) for p in rows.reshape(-1, 3)]).reshape(rows.shape)
 
     def test_scoop_is_an_intake_and_not_a_box(self) -> None:
         """A hollow sweep above the mouth and one long line under it, in the ranges measured in photos 13 to 17."""
@@ -107,7 +135,7 @@ class CowlSurfaceTests(unittest.TestCase):
         import build123d as bd
         import numpy as np
 
-        wall = self.Q.wall(self.nose_rows, 0.0, -CW["skin_t"])
+        wall = self.Q.wall(self.nose_rows, 0.0, -CW["skin_t"], (True, False))
         self.Q.mesh_skins([wall])
         verts, tris = wall.faces()[0].tessellate(0.45, 0.25)  # the review export's own setting: must keep the mesh above
         mids = np.array([tuple(v) for v in verts])[np.array(tris)].mean(axis=1)

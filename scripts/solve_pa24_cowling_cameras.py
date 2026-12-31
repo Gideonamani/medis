@@ -248,7 +248,7 @@ def open_bay_lines(side: int) -> dict[str, np.ndarray]:
     along = np.linspace(0.0, x1, 60)
 
     def skin_y(x: float, z: float) -> float:
-        half = np.array(L.section(x))  # one half, measured from the section's own middle
+        half = np.array(L.section(x, side))  # one half, measured from the section's own middle
         near = half[np.argsort(np.abs(half[:, 1] - z))[:2]]
         dz = near[1, 1] - near[0, 1]
         t = 0.0 if abs(dz) < 1e-6 else min(max((z - near[0, 1]) / dz, 0.0), 1.0)

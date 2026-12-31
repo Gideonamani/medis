@@ -41,18 +41,22 @@ def body_rows(aft: float, fwd: float, count: int = 17) -> Rows:
     return np.array([ring(x, L.body_section(float(x)), L.centre_y(float(x))) for x in np.linspace(aft, fwd, count)])
 
 
+def _loop(port: Sequence[float], starboard: Sequence[float], half: L.Section, y_centre: float) -> np.ndarray:
+    """Like `ring`, for a band whose points do not all lie at one x."""
+    out = ring(0.0, half, y_centre)
+    out[:, 0] = np.r_[np.array(port)[::-1], np.array(starboard)[1:-1]]
+    return out
+
+
 def nose_rows() -> Rows:
-    seam, crest, inner, end = (L.v(k) for k in ("nose_seam_x_local", "lip_crest_x", "lip_inner_x", "lip_end_x"))
-    rows = []
-    for a in np.linspace(0, math.pi / 2, 9):
-        x = seam + (crest - seam) * math.sin(a)
-        rows.append(ring(x, L.nose_section(x), L.centre_y(x)))
-    c, t = rows[-1], ring(inner, L.half("opening"), L.v("mouth_center_y"))
+    rows = [_loop(*L.nose_band(math.sin(a))) for a in np.linspace(0, math.pi / 2, 9)]
+    c = rows[-1]
+    t, end = (_loop(*([p[i] for p in L.lip_inner(side)] for side in (1, -1)), L.half("opening"), L.v("mouth_center_y")) for i in (0, 1))
     for a in np.linspace(0, math.pi / 2, 7)[1:]:
         row = c + (t - c) * math.sin(a)
-        row[:, 0] = crest - (crest - inner) * (1 - math.cos(a))
+        row[:, 0] = c[:, 0] - (c[:, 0] - t[:, 0]) * (1 - math.cos(a))
         rows.append(row)
-    return np.array(rows + [t + (k * (end - inner), 0, 0) for k in (0.5, 1.0)])
+    return np.array(rows + [0.5 * (t + end), end])
 
 
 def _array(values: Sequence[float], kind):
@@ -100,14 +104,17 @@ def skin(rows: Rows, spacing: np.ndarray | None = None) -> bd.Face:
     return bd.Face(BRepBuilderAPI_MakeFace(surface, 1e-6).Face())
 
 
-def offset(rows: Rows, by: float, flat_ends: bool = True) -> Rows:
+Ends = tuple[bool, bool]  # is the band's first, and its last, row flat (all at one x)?
+
+
+def offset(rows: Rows, by: float, flat_ends: Ends = (True, True)) -> Rows:
     """The band moved outwards along its own normals (inwards if negative). Flat ends stay in their planes."""
     along = np.gradient(rows, axis=0)
     round_band = np.roll(rows, -1, 1) - np.roll(rows, 1, 1)
     normal = np.cross(round_band, along)
     normal /= np.linalg.norm(normal, axis=2)[:, :, None]
-    if flat_ends:
-        for i in (0, -1):
+    for i, flat in zip((0, -1), flat_ends):
+        if flat:
             normal[i, :, 0] = 0
             normal[i] /= np.linalg.norm(normal[i], axis=1)[:, None]
     middle = rows[0].mean(0)
@@ -116,14 +123,14 @@ def offset(rows: Rows, by: float, flat_ends: bool = True) -> Rows:
     return rows + by * normal
 
 
-def wall(rows: Rows, outer: float, inner: float, flat_ends: bool = True) -> bd.Solid:
+def wall(rows: Rows, outer: float, inner: float, flat_ends: Ends = (True, True)) -> bd.Solid:
     """The solid between two offsets of one band (positive outwards), closed at both ends."""
     out, inn = offset(rows, outer, flat_ends), offset(rows, inner, flat_ends)
     spacing = _spacing(out)
     bands = [skin(out, spacing), skin(inn, spacing)]
     faces = list(bands)
-    for i in (0, -1):
-        if flat_ends:
+    for i, flat in zip((0, -1), flat_ends):
+        if flat:
             a, b = (sorted(f.edges().filter_by(bd.GeomType.BSPLINE), key=lambda e: abs(e.center().X - rows[i, 0, 0]))[0] for f in bands)
             big, small = (a, b) if a.length > b.length else (b, a)
             faces.append(bd.Face(bd.Wire([big]), [bd.Wire([small])]))
@@ -230,7 +237,7 @@ def scoop_wall(thick: float = 1.8) -> bd.Solid:
     """
     rows = scoop_rows()
     spacing = _spacing(rows)
-    hidden = offset(rows, thick, flat_ends=False)  # counted outwards from the throat, which past the lip is the hidden side
+    hidden = offset(rows, thick, (False, False))  # counted outwards from the throat, which past the lip is the hidden side
     body = np.concatenate([hidden[2:3], hidden[LIP + 2 : -2]])
     faces = [
         skin(_between(rows[0], rows[3]), spacing),

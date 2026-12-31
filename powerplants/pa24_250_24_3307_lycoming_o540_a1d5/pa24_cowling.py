@@ -78,7 +78,7 @@ def _body_shell() -> bd.Solid:
 @memo
 def _nose_shell() -> bd.Solid:
     """Uncut wall of nose bowl 22039-03: full sides and chin, a rolled lip, and an opening with two low eyes."""
-    return Q.wall(Q.nose_rows(), 0.0, -SKIN_T)
+    return Q.wall(Q.nose_rows(), 0.0, -SKIN_T, (True, False))
 
 
 @memo

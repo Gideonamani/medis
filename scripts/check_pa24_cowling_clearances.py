@@ -5,6 +5,7 @@ Reads a fresh installation parts cache (`build/pa24.pkl`) and measures the small
   1. Cowling to engine, engine mount, carburetor and firewall
   2. Spinner to nose bowl and to the whole cowling
   3. Propeller blades to cowling over a full turn (36 poses, 10 degrees apart)
+  4. The same over a full turn at every blade angle between the propeller's stops
 
 Distances are between fine meshes that stay within 0.4 mm of the true surfaces, so a gap is good to about 1 mm. Exact
 distances between freeform skins took over ten minutes for one pair. Overlap volumes are exact solid intersections.
@@ -34,6 +35,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from core.explode_paths import mesh_arrays
+from powerplants.pa24_250_24_3307_lycoming_o540_a1d5.spec import PA24_PROPELLER
 
 
 def _bb(shape) -> tuple[float, float, float, float, float, float]:
@@ -169,6 +171,33 @@ def _pair_gap(
         "pairs_under_10mm": under_threshold,
         "pairs_evaluated": evaluated,
     }
+
+
+def turned_blade_gaps(blade: np.ndarray, cowl: dict[str, np.ndarray], angles_deg: list[float]) -> dict[float, tuple[float, str]]:
+    """Smallest gap between a turning blade and the cowling at each blade angle (at the 30 in station), good to about 2 mm.
+
+    A turning blade sweeps out a round body, so blade and cowling are compared by their distance from the axis and along it.
+    """
+    from powerplants.pa24_250_24_3307_lycoming_o540_a1d5 import pa24_propeller as prop
+    from powerplants.pa24_250_24_3307_lycoming_o540_a1d5.spec import PA24_BLADE_STATIONS
+
+    def swept(p: np.ndarray) -> np.ndarray:
+        return np.c_[np.hypot(p[:, 1], p[:, 2]), p[:, 0]]
+
+    shares, twists = zip(*((s[0], s[3]) for s in PA24_BLADE_STATIONS))
+    built = float(np.interp(30.0 * 25.4 / prop.PROP_RADIUS, shares, twists)) + PA24_PROPELLER["blade_pitch_offset_deg"].value
+    tip = blade[np.argmax(swept(blade)[:, 0])] * (0, 1, 1)
+    along = tip / np.linalg.norm(tip)
+    across = np.cross((1.0, 0.0, 0.0), along)
+    p = blade - (prop.X_HUB_BLADE_AXIS, 0, 0)
+    fwd, span, side = p[:, 0], p @ along, p @ across
+    out = {}
+    for angle in angles_deg:
+        a = math.radians(built - angle)  # the built leading edge points this way round
+        x, y = fwd * math.cos(a) - side * math.sin(a), fwd * math.sin(a) + side * math.cos(a)
+        tree = cKDTree(np.c_[np.hypot(span, y), x + prop.X_HUB_BLADE_AXIS])
+        out[angle] = min((float(tree.query(swept(c))[0].min()), label) for label, c in cowl.items())
+    return out
 
 
 def main() -> int:
@@ -361,6 +390,14 @@ def main() -> int:
             f"{row['a']} <-> {row['b']}",
             flush=True,
         )
+
+    low, high = PA24_PROPELLER["blade_angle_low_deg"].value, PA24_PROPELLER["blade_angle_high_deg"].value
+    fine = {rec[0]: _split_to(MESH[rec[0]], 4.0).reshape(-1, 3) for rec in [*nose_bowl, blades[0]]}
+    angles = [round(float(a), 1) for a in np.linspace(low, high, 8)]
+    by_angle = turned_blade_gaps(fine[blades[0][0]], {rec[0]: fine[rec[0]] for rec in nose_bowl}, angles)
+    results["blades_vs_nose_by_blade_angle"] = {str(a): {"gap_mm": round(g, 1), "nearest": lbl} for a, (g, lbl) in by_angle.items()}
+    args.json.write_text(json.dumps(results, indent=2) + "\n")
+    print("[turning blade by angle ] " + ", ".join(f"{a} deg {g:.1f} mm" for a, (g, _) in by_angle.items()), flush=True)
 
     print(f"Wrote {args.json}", flush=True)
     return 0
