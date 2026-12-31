@@ -29,6 +29,7 @@ Airframe-local millimetres: +Y left, +Z up, seen from ahead the aircraft's left 
 | Engine control holes, seal plates `22103-02` | Middle | (−32, −51), (+14, −25), (+42, −51) | Round, 20, each between two screws 38 apart | One control cable each, which one is open | Photo 27 (panel `23066-02`); Fig. 29 lists four plates from 24-2202 up. **Provisional**: N8351P is modified |
 | Upper cable hole | Left only | +400, 0, just below the crossbeam | Round, 21, in a grommet | Two cables leave it on N8266P | Photo 27; A3 |
 | Lower cable hole | Left only | +428, −33 | Round, 21, in a grommet | Electrical, which cable is open | Photo 27; A3 shows a round fitting there |
+| Defroster plate `22352-00` | Middle | +120, 140, in the crown | Tube, 38 | Warm air to the windscreen | Fig. 13B item 26. **Provisional**: A3 shows its hose rising here, the plate is hidden |
 | Hose fitting 1 | Right only | −437, 124, in the crown | Bulkhead fitting | An instrument or fluid line | Position from photo 7 (1959). **Provisional**: A2 shows a group of fittings here, between about Y −390 and −460 |
 
 Symmetry was tested, not assumed. The hot-air boxes, both spigots, the steering flanges and the shaft holes agree left to right within the spread of the measurement, so those pairs share a number or nearly do. The control holes, left cable holes and hose fitting have no partner.
@@ -58,13 +59,16 @@ Photos 7 and 9 lean on photo 27, so they are not independent of it. Still, the r
 
 ## 4. A clear way out
 
-`scripts/check_pa24_firewall_paths.py` runs a straight probe, as thick as the line plus 6 mm all round, forward from each of the 14 outlets past the mount, the other firewall parts and, since step 3B, everything under the cowling.
+`scripts/check_pa24_firewall_paths.py` runs a straight probe, as thick as the line plus 6 mm all round, forward from each of the 15 outlets past the mount, the other firewall parts and, since step 3B, everything under the cowling.
 
 | Outlet | Free straight length | Stopped by |
 |---|---|---|
-| 11 of 14 | 300 mm or more, the reach of the check | nothing |
+| 5 of 15: cabin heat, cabin air, defroster | Joined | Their hoses are modelled since [step 4A](05_hoses_and_leads.md), and the overlap check covers them |
+| 5 of 15 | 300 mm or more, the reach of the check | nothing |
 | Engine control 2 | 256 mm | Elbow of the oil cooler line |
-| Left control shaft | 272 mm | Oil cooler line |
+| Right control shaft | 216 mm; it needs 150 | Right baffle hose |
+| Left control shaft | 183 mm; it needs 150 | Left baffle hose |
+| Upper left cable hole | 129 mm | Left cabin heat hose |
 | Lower left cable hole | 70 mm | Mount truss: the cable must bend before it |
 
 The mount's diagonal tube crosses in front of the space beside each hot-air box, as in A2 and A3, without covering a spigot. The probe is straight and does not know the engine.

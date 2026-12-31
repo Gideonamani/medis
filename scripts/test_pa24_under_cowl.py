@@ -1,4 +1,4 @@
-"""What bolts on under the PA-24-250 cowling: exhaust, baffles, oil cooler and air box (research/04_under_the_cowling.md)."""
+"""What bolts on under the PA-24-250 cowling: exhaust, baffles, oil cooler, air box and air hoses (research/04 and 05)."""
 
 from __future__ import annotations
 
@@ -8,12 +8,14 @@ import unittest
 HAS_CAD = importlib.util.find_spec("build123d") is not None
 if HAS_CAD:
     import build123d as bd
+    import numpy as np
     from core import castings as C
     from core.boolean_guard import guarded
     from core.part_roles import stated_role
     from families.lycoming_parallel_valve.o540 import accessory_housing as AH
     from families.lycoming_parallel_valve.wide_deck import housing_stations_six as HS
     from powerplants.pa24_250_24_3307_lycoming_o540_a1d5 import (
+        pa24_air_hoses as HO,
         pa24_airbox as AB,
         pa24_baffles as BF,
         pa24_exhaust as EX,
@@ -30,6 +32,8 @@ NUMBERS = {
                   "21514-00": 1, "21139-12": 1, "21138-00": 1, "14513-02": 2},
     "OilCooler__": {"18622-00": 1, "21184-00": 1, "21182-00": 1, "21183-00": 1, "21593-00": 1, "21592-00": 1},
     "AirBox__": {"21943-05": 2, "460632": 2, "16559-00": 1},
+    # Fig. 13B items 2, 3, 8, 9, 9a, 21 and 72; Fig. 24A item 44
+    "AirHoses__": {"22502-18": 1, "10525-19": 1, "10525-76": 3, "10525-84": 1, "22502-05": 1, "10525-60": 1, "21932-00": 2},
 }
 
 
@@ -131,6 +135,38 @@ class UnderCowlTests(unittest.TestCase):
         mid = bd.Vector(AB.AB["box_x_fwd"].value, 0.0, (AB.AB["base_z"].value + AB.AB["top_z"].value) / 2)
         self.assertTrue(_dry(inlet.origin, inlet.z_dir, 30.0, 20.0, box), "the coupling is closed")
         self.assertTrue(_dry(turn, (mid - turn).normalized(), (mid - turn).length, 20.0, box), "the duct from the filter is closed")
+
+    def test_air_hoses_join_their_spigots_and_do_not_kink(self) -> None:
+        for name, hose in HO.HOSES.items():
+            solid = self.one("AirHoses__", hose.part)
+            line, last = HO.curve(HO.ports()[hose.start], HO.ports()[hose.end], HO.HOSE_POINTS[name])
+            t = np.linspace(0.0, last, 300)
+            d1, d2 = line(t, 1), line(t, 2)
+            bend = np.linalg.norm(d1, axis=1) ** 3 / np.maximum(np.linalg.norm(np.cross(d1, d2), axis=1), 1e-9)
+            self.assertGreater(bend.min(), 0.95 * HO.outside_diameter(name), f"{name} kinks")
+            for tip, way, od in (HO.ports()[hose.start], HO.ports()[hose.end]):
+                way = way.normalized()
+                # Open where the spigot ends, and rubber all round it.
+                self.assertTrue(_dry(tip - way * 5.0, way, 10.0, od, solid), f"{name} does not go over its spigot")
+                ring = C.cyl_along(tip - way * 5.0, tip - way * 1.0, HO.outside_diameter(name) - 2.8).intersect(solid)
+                self.assertGreater(sum(s.volume for s in ring.solids()), 0.8 * np.pi * od * 1.6 * 4.0, name)
+
+    def test_air_hoses_are_about_as_long_as_piper_cuts_them(self) -> None:
+        for name, hose in HO.HOSES.items():
+            if hose.catalogue_mm:
+                self.assertAlmostEqual(HO.length(HO.centreline(name)), hose.catalogue_mm, delta=0.22 * hose.catalogue_mm, msg=name)
+
+    def test_right_hoses_run_where_photo_a2_shows_them(self) -> None:
+        """Each place is where the line of sight through the middle of the hose crosses that Y (N8266P)."""
+        for name, y, x, z in (("fresh_right", -380.0, -915.0, 22.0), ("heat_right", -340.0, -847.0, -84.0)):
+            line = HO.centreline(name)
+            gap = float(np.linalg.norm(line - (x, y, z), axis=1).min())
+            self.assertLess(gap, 35.0, name)
+
+    def test_the_shroud_is_open_at_all_five_connections(self) -> None:
+        shroud = self.one("Exhaust__", "23489-00")
+        for name, (tip, way, od) in EX.shroud_spigots().items():
+            self.assertTrue(_dry(tip + way, -way, 24.0, od - 4.0, shroud), f"{name} is blocked")
 
     def test_seals_reach_the_cowling(self) -> None:
         for side, word in ((1, "Left"), (-1, "Right")):

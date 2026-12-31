@@ -152,6 +152,18 @@ def _crown_fitting(i: int) -> tuple[Part, bd.Solid, Outlet]:
     return (single_solid(body, label), label, FITTING_BLUE), C.cyl_x(CROWN_X - THROUGH, CROWN_X + THROUGH, 11.5, y, z), Outlet(label, end, y, z, 14.0, carries)
 
 
+def _defrost_plate() -> tuple[Part, bd.Solid, Outlet]:
+    """22352-00: a square plate with a short tube for the defroster hose, in the crown."""
+    y, z, w, od = _v("defrost_plate_y"), _v("defrost_plate_z"), _v("defrost_plate_w"), _v("defrost_tube_od")
+    x0, end = CROWN_X + GAP, CROWN_X + 36.0
+    plate = bd.extrude(bd.Plane((x0, y, z), x_dir=(0, 1, 0), z_dir=(1, 0, 0)) * bd.RectangleRounded(w, w, 6.0), amount=2.0).solids()[0]  # xyz-ok: directions
+    corner = w / 2 - 8.0
+    body = plate.fuse(C.cyl_x(x0, end, od, y, z), *_screws(x0 + 2.0, [(y + a * corner, z + b * corner) for a in (-1, 1) for b in (-1, 1)]))
+    body = body.cut(C.cyl_x(x0 - 1.0, end + 1.0, od - 2.4, y, z))
+    label = "22352_00_Defroster_Air_Plate"
+    return (single_solid(body, label), label, PLATE_ALUMINIUM), C.cyl_x(CROWN_X - THROUGH, CROWN_X + THROUGH, od + 2.0, y, z), Outlet("Defroster_Air", end, y, z, od + 6.0, "warm air from the muffler shroud to the windscreen")
+
+
 def firewall_openings() -> tuple[list[Part], list[bd.Solid], list[bd.Solid], list[Outlet]]:
     """Parts over the openings, cutters for the lower panel, cutters for the crown, and every outlet. Airframe-local."""
     lower, crown = [], []
@@ -166,6 +178,7 @@ def firewall_openings() -> tuple[list[Part], list[bd.Solid], list[bd.Solid], lis
             _grommet(f"Cable_Grommet_LH_{i}", PANEL_X, _v(f"cable_hole_{i}_y"), _v(f"cable_hole_{i}_z"), hole, hole + 8.0, bore, "electrical cables; which ones are not settled")
         )
     crown.append(_crown_fitting(1))
+    crown.append(_defrost_plate())
 
     parts = [p for p, _, _ in lower + crown]
     outlets = [o for _, _, o in lower + crown]

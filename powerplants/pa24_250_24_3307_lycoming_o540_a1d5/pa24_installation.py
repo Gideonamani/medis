@@ -27,6 +27,7 @@ from core.part_roles import carry_role
 from engines.lycoming_o540_a1d5.assemblies.standalone_engine import standalone_groups
 from powerplants.geometry import styled
 from powerplants.pa24_250_24_3307_lycoming_o540_a1d5 import (
+    pa24_air_hoses as AH,
     pa24_airbox as AB,
     pa24_baffles as BF,
     pa24_cowling as CW,
@@ -60,6 +61,7 @@ PREFIX_EXHAUST = "Exhaust__"
 PREFIX_BAFFLES = "Baffles__"
 PREFIX_COOLER = "OilCooler__"
 PREFIX_AIRBOX = "AirBox__"
+PREFIX_AIR_HOSES = "AirHoses__"
 
 # Everything bolted on under the cowling: label prefix, teardown layer and builder.
 UNDER_COWL = (
@@ -67,6 +69,7 @@ UNDER_COWL = (
     (PREFIX_COOLER, "accessories", OC.pa24_oil_cooler_components),
     (PREFIX_EXHAUST, "intake_exhaust", EX.pa24_exhaust_components),
     (PREFIX_AIRBOX, "intake_exhaust", AB.pa24_airbox_components),
+    (PREFIX_AIR_HOSES, "accessories", AH.pa24_air_hose_components),
 )
 
 

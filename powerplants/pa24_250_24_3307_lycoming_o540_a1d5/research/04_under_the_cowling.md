@@ -2,7 +2,7 @@
 
 [Groundwork](00_groundwork.md) · [Layout](01_layout.md) · [Propeller and cowling](02_propeller_and_cowling.md) · [Firewall openings](03_firewall_openings.md) · [#682](https://github.com/Gideonamani/medis/issues/682) · Target: **L2, classroom ready** · Educational study only, never for maintenance.
 
-What bolts on between the engine and the cowling. Hoses, cables, cabin heat ducts and the ignition leads' real routes are step 4. Photographs are private and stay in Drive; A2 and A3 are N8266P with its doors open, seen through cameras solved from the engine's rocker cover screws.
+What bolts on between the engine and the cowling. The air hoses, and the muffler shroud's five connections (this step gave it two), are in [step 4](05_hoses_and_leads.md), as are the ignition leads, cables and lines. Photographs are private and stay in Drive; A2 and A3 are N8266P with its doors open, seen through cameras solved from the engine's rocker cover screws.
 
 ## 1. What each group does and where it comes from
 
@@ -28,7 +28,7 @@ The engine's two cooler port plugs come off, because the cooler lines take their
 | Tail pipe | 63.5 mm, 205 mm left, ends about 100 mm below the cowl | A1; loose-part photo 11 |
 | Side sheets | Close behind the rocker cover flanges, foot at Z −46 | A2, A3 |
 | Seal strip | About 32 mm of it shows with the doors open | A2, A3 |
-| Hose collar in the rear sheets | 74 mm, 302 mm out, Z +62 | A2, A3 |
+| Hose collar in the rear sheets | 76.2 mm (3 in, from the hose; first read as 74), 302 mm out, Z +62 | A2, A3 |
 | Cooler | 200 × 118 mm, tilted 51° | Ruler in installation photo 11; angle from photo 13 |
 | Muffler and shroud diameters, clamps, brackets' feet, cooler line route, air box depths (give or take 20 mm) | Illustrative | Drawn proportions only |
 
@@ -43,7 +43,7 @@ Each value has its status and source in `spec.py`.
 | Seal round the rear corners; A2, A3 | **Fixed here, found by the owner**: the strip turns the corner and runs inboard along each rear sheet. Ours had stopped at the corner and left 24 mm open on the left, up to 60 mm on the right |
 | Left seal, A3 | **Differs, explained**: the real strip springs 5 to 10 mm higher with the door open; ours is drawn as the closed door presses it |
 | Front pieces: scoop shape, turned-up ends, cooler window; installation photos 2, 3 and 13 | **Match** in form; the lip line follows our nose bowl |
-| Orange hoses, plug leads round the covers | Missing here, step 4 |
+| Orange hoses, plug leads round the covers | Hoses added in [step 4](05_hoses_and_leads.md); leads still to come |
 | Nose opening's upper corners, photo 16 (F17) | The crease is gone; the opening's miss in photos 16 and 17 fell from 6.4 to 5.2 mm and from 9.2 to 8.2 mm |
 
 ## 4. Room and overlaps
