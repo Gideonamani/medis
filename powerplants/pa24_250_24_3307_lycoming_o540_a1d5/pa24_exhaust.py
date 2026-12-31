@@ -59,13 +59,11 @@ def _collector_y(side: int, x: float) -> float:
 
 def collector_wire(side: int) -> bd.Wire:
     """Centre line from the front cylinder's port, aft under the others, and round into the muffler's end."""
-    top = port(BANKS[side][0])[0]
+    front = BANKS[side][0]
     z, xm = _v("collector_z"), _v("muffler_x")
     x_rise = xm + _v("collector_rise_dx")
     points = [
-        top,
-        top - bd.Vector(0, 0, 22.0),  # xyz-ok: an offset from the named point beside it
-        bd.Vector(top.X - 24.0, _collector_y(side, top.X), z),
+        *_drop(front),
         bd.Vector(x_rise, _collector_y(side, x_rise), z),
         bd.Vector(xm, _collector_y(side, xm), _v("muffler_z")),
         muffler_axis(side * _v("muffler_half_len")),
@@ -73,13 +71,24 @@ def collector_wire(side: int) -> bd.Wire:
     return filleted_wire(points, bend_r=_v("bend_r"), straight_ends=2.0)
 
 
+def _drop(number: int) -> list[bd.Vector]:
+    """A riser's corners: straight out of the port, then down, outboard and a little aft into the collector's line."""
+    side = 1 if number in BANKS[1] else -1
+    sweep = _v("right_sweep_dx" if side < 0 else "front_sweep_dx" if number == BANKS[1][0] else "riser_sweep_dx")
+    top = port(number)[0]
+    return [
+        top,
+        top - bd.Vector(0, 0, _v("riser_stub")),  # xyz-ok: an offset from the named point beside it
+        bd.Vector(top.X - sweep, _collector_y(side, top.X - sweep), _v("collector_z")),
+    ]
+
+
 def riser_wire(number: int) -> bd.Wire:
     """Centre line of one thin riser, from its port into the collector's side."""
     side = 1 if number in BANKS[1] else -1
-    top, z = port(number)[0], _v("collector_z")
-    x_join = top.X - _v("riser_sweep_dx")
-    corner = bd.Vector(top.X - 6.0, _collector_y(side, top.X), z + 40.0)
-    return filleted_wire([top, top - bd.Vector(0, 0, 22.0), corner, bd.Vector(x_join, _collector_y(side, x_join), z)], bend_r=62.0)  # xyz-ok: an offset from the named point beside it
+    corners = _drop(number)
+    x_join = corners[-1].X - _v("riser_join_dx")
+    return filleted_wire([*corners, bd.Vector(x_join, _collector_y(side, x_join), _v("collector_z"))], bend_r=_v("bend_r"), straight_ends=2.0)
 
 
 def _rod(wire: bd.Wire, d: float) -> bd.Solid:
@@ -99,17 +108,21 @@ def _flange(number: int) -> bd.Solid:
 @memo
 def _stack(side: int) -> bd.Solid:
     """One welded stack: collector, two more risers and three flanges, open right through."""
-    od, small, wall = _v("pipe_od"), _v("riser_od"), _v("pipe_wall")
+    od, mid, small, wall = _v("pipe_od"), _v("mid_od"), _v("riser_od"), _v("pipe_wall")
     line = collector_wire(side)
-    # The front cylinder's riser is as thin as the others until it has turned aft; there it widens into the collector.
+    # The front riser runs on as the collector and grows twice: just ahead of the second riser, and just ahead of the third.
     marks = [k / 300 for k in range(301)]
-    wide = next(k for k in marks if (line @ k).X < port(BANKS[side][0])[0].X - _v("widen_dx"))
-    neck = next(k for k in marks if (line @ k).X < (line @ wide).X + 46.0 and k > 0.05)
-    thin, broad = [(line.trim(0.0, neck), small), *((riser_wire(n), small) for n in BANKS[side][1:])], (line.trim(wide, 1.0), od)
+    at = {n: port(n)[0].X for n in BANKS[side]}
+    steps = [x + _v("widen_ahead") + more for x, more in ((at[BANKS[side][1]], _v("widen_len")), (at[BANKS[side][1]], 0.0), (at[BANKS[side][2]], _v("widen_len")), (at[BANKS[side][2]], 0.0))]
+    first, second, neck, wide = (next(k for k in marks if (line @ k).X < x) for x in steps)
+    risers = [line.trim(0.0, first), *(riser_wire(n) for n in BANKS[side][1:])]
+
+    def cone(k0: float, d0: float, k1: float, d1: float, shrink: float) -> bd.Solid:
+        return bd.Solid.make_loft([bd.Wire.make_circle((d - shrink) / 2, bd.Plane(line @ k, z_dir=line % k)) for k, d in ((k0, d0), (k1, d1))])
 
     def solid(shrink: float) -> list[bd.Solid]:
-        cone = bd.Solid.make_loft([bd.Wire.make_circle((d - shrink) / 2, bd.Plane(line @ k, z_dir=line % k)) for k, d in ((neck, small), (wide, od))])
-        return [cone, *(_rod(w, d - shrink) for w, d in (broad, *thin))]
+        middle = [cone(first, small, second, mid, shrink), _rod(line.trim(second, neck), mid - shrink), cone(neck, mid, wide, od, shrink), _rod(line.trim(wide, 1.0), od - shrink)]
+        return [*middle, *(_rod(w, small - shrink) for w in risers)]
 
     def joined(parts: list[bd.Solid], what: str) -> bd.Solid:
         whole = parts[0]
@@ -119,14 +132,24 @@ def _stack(side: int) -> bd.Solid:
 
     face = port(BANKS[side][0])[0].Z  # every flange face lies in one plane: nothing stands above it
     above = bd.Pos(line.center().X, side * 340.0, face + 25.0) * bd.Box(1200.0, 300.0, 50.0)
-    outer = single_solid(joined([*solid(0.0), *(_flange(n) for n in BANKS[side])], "stack").cut(above), "stack flanges")
+
+    def whole(shrink: float, ends: list[bd.Solid], what: str) -> bd.Solid:
+        """The pipes as one solid, each riser joined to its own piece of `ends` first: all at once, some of them stay loose."""
+        *line_parts, one, two, three = solid(shrink)
+        parts = [*line_parts, *(single_solid(r.fuse(e), what) for r, e in zip((one, two, three), ends, strict=True))]
+        made = joined(parts, what)
+        if made.volume < 0.8 * sum(p.volume for p in parts):  # a fuse that fails can drop a pipe without an error
+            raise ValueError(f"{what} {side}: a pipe was lost")
+        return made
+
+    outer = single_solid(whole(0.0, [_flange(n) for n in BANKS[side]], "stack").cut(above), "stack flanges")
     end, way = line @ 1, line % 1
     # The bore is one solid too, so no slivers are left where the pipes cross. A cut through surfaces this close can fail without an
     # error, so its volume is checked, and it is tried again with a hair more wall.
     for extra in (0.0, 0.03, 0.06, 0.1):
         shrink = 2 * (wall + extra)
-        ports = [C.cyl_z(face - 10.0, face + 3.0, small - shrink, port(n)[0].X, port(n)[0].Y) for n in BANKS[side]]
-        bore = joined([*solid(shrink), *ports, C.cyl_along(end - way, end + way * 3.0, od - shrink)], "stack bore")
+        ports = [C.cyl_z(face, face + 3.0, small - shrink, port(n)[0].X, port(n)[0].Y) for n in BANKS[side]]
+        bore = single_solid(whole(shrink, ports, "stack bore").fuse(C.cyl_along(end - way, end + way * 3.0, od - shrink)), "stack bore")
         cut = outer.cut(bore).solids()
         if len(cut) == 1 and cut[0].is_valid and cut[0].volume < 0.2 * outer.volume:
             return cut[0]
@@ -275,21 +298,22 @@ def heat_spigot() -> tuple[bd.Vector, bd.Vector, float]:
     """Open end, direction and outside diameter of the carburetor heat outlet, under the shroud's front end (view E of Fig. 27A)."""
     x = _v("heat_shroud_x_fwd") - 46.0
     way = bd.Vector(0.0, 0.42, -1.0).normalized()  # xyz-ok: directions
-    return bd.Vector(x, _collector_y(-1, x), _v("collector_z")) + way * (_v("heat_shroud_od") / 2 + 26.0), way, _v("heat_spigot_od")
+    return bd.Vector(x, _collector_y(-1, x), _v("collector_z") - _v("heat_shroud_drop")) + way * (_v("heat_shroud_od") / 2 + 26.0), way, _v("heat_spigot_od")
 
 
 @memo
 def _heat_shroud() -> list[bd.Solid]:
     """756 777: an upper and a lower half screwed together along a flange, from cylinder 5's riser round to the muffler."""
     od, x_fwd = _v("heat_shroud_od"), _v("heat_shroud_x_fwd")
-    line = collector_wire(-1)
+    line = collector_wire(-1).moved(bd.Pos(0.0, 0.0, -_v("heat_shroud_drop")))  # the pipe runs above the shroud's middle
     whole = _trimmed(line, x_fwd, lambda p: p.Y < -_v("heat_shroud_y_end"))
     sleeve = _trimmed(line, x_fwd, lambda p: p.X > x_fwd - 150.0)  # the front part is a wider sleeve over the rest
     end, way, d = heat_spigot()
     root = end - way * (26.0 + 9.0)
     five = _rod(riser_wire(5), _v("riser_od") + 8.0)
     front, ahead = whole @ 0, whole % 0
-    passing = C.cyl_along(front - ahead * 20.0, front + ahead * 20.0, _v("pipe_od") + 0.8)
+    inside = front + bd.Vector(0.0, 0.0, _v("heat_shroud_drop"))
+    passing = C.cyl_along(inside - ahead * 20.0, inside + ahead * 20.0, _v("mid_od") + 0.8)
 
     def half(path: bd.Wire, up: float, inner: float, outer: float, lip: float) -> bd.Solid:
         """Half a tube, with a flat lip each side at the parting plane, swept along `path`."""
@@ -349,7 +373,7 @@ def _hangers() -> list[tuple[bd.Solid, str, str]]:
         out += [(half, name, CLAMP_STEEL) for half, name in zip(halves, names)]
     for n, x in enumerate((_v("shroud_clamp_x_fwd"), _v("shroud_clamp_x_aft")), 1):  # inside the shroud, holding its halves off the pipe
         at = bd.Vector(x, _collector_y(-1, x), _v("collector_z"))
-        out.append((_band(at, bd.Vector(_collector_step(-1, x)), _v("pipe_od") + 0.3, bd.Vector(0, -1, 0)), f"24474-00_Clamp_Stack_Shroud_{n}", CLAMP_STEEL))  # xyz-ok: directions
+        out.append((_band(at, bd.Vector(_collector_step(-1, x)), _v("pipe_od") + 0.3, bd.Vector(0, -1, -0.6)), f"24474-00_Clamp_Stack_Shroud_{n}", CLAMP_STEEL))  # xyz-ok: directions
     a = on_stack + (down - along * down.dot(along)).normalized() * (_v("pipe_od") / 2 + 28.0)
     b = on_tail + (toward - way * toward.dot(way)).normalized() * (_v("tail_od") / 2 + 28.0)
     out.append((_strut(a, b, 12.7), "21194-02_Tube_Tail_Pipe_Support", STACK_STEEL))

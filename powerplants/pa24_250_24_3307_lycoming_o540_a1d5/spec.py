@@ -1312,16 +1312,22 @@ _SPIG = f"{_F27A} item 14, with Fig. 13B: the muffler shroud has two fresh-air i
 PA24_EXHAUST: dict[str, Claim] = {
     "pipe_od": mm_claim("pipe_od", 54.0, REC, f"{_F27A}; photo A3 through its solved camera, at the clamp ahead of the turn: 53 mm, drawn as 2-1/8 in tube"),
     "riser_od": mm_claim("riser_od", 38.1, REC, f"{_F27A}; photo A3: risers 55 to 60 pixels wide where the collector is 82, so 36 to 40 mm; drawn as 1-1/2 in tube"),
-    "widen_dx": mm_claim("widen_dx", 150.0, REC, f"{_F27A}; photo A3: the front riser reaches the full width of the collector ahead of the second riser"),
+    "mid_od": in_claim("mid_od", 1.75, REC, f"{_F27A}; photo A3: between the second and third risers the pipe is 33 pixels wide where the risers are 29 and its rear end is 41, so 43 to 45 mm"),
+    "widen_ahead": mm_claim("widen_ahead", 8.0, REC, f"{_F27A}; photo A3: the pipe is still narrow at 53 mm ahead of the third riser's port and full width at 8 mm ahead of it; drawn alike ahead of the second riser, and on the right side, where the shroud hides it"),
+    "widen_len": mm_claim("widen_len", 45.0, REC, f"{_F27A}; the same reading"),
     "pipe_wall": mm_claim("pipe_wall", 1.2, ILL, f"{_F27A}; thin stainless tube"),
     "flange_t": mm_claim("flange_t", 6.0, ILL, f"{_F27A}; two-hole flange, Fig. 27A items 1 and 2"),
-    "collector_z": mm_claim("collector_z", -193.0, REC, f"{_F27A}; photo A3: collector centre line -194 to -196 between the second and third risers; photo A2: -191 to -192 on the right"),
-    "collector_y_fwd": mm_claim("collector_y_fwd", 378.0, REC, f"{_F27A}; photo A3: with the ports where the engine has them, the sight lines put the risers 335 to 378 mm out; the intake pipes and primer lines need the outer end"),
+    "collector_z": mm_claim("collector_z", -181.0, REC, f"{_F27A}; photo A3: collector centre line at -176 to -181 from the first riser to the clamp; photo A2: -175 to -179 ahead of the right shroud"),
+    "collector_y_fwd": mm_claim("collector_y_fwd", 378.0, REC, f"{_F27A}; photos A2 and A3: the risers hang straight below their own ports when their middle lines stand about 378 mm out; the intake pipes and primer lines need the outer end"),
     "collector_y_aft_left": mm_claim("collector_y_aft_left", 388.0, ILL, f"{_F27A}; drift outboard, to give the turn into the muffler its room (N8217P photo 04 shows the turn standing outboard)"),
     "collector_y_aft_right": mm_claim("collector_y_aft_right", 402.0, ILL, f"{_F27A}; further out than the left: photo A2 shows the shrouded stack passing outside the mount tube"),
     "collector_rise_dx": mm_claim("collector_rise_dx", 130.0, REC, f"{_F27A}; photo A3: the pipe starts to climb about 130 to 190 mm ahead of its turn"),
-    "riser_sweep_dx": mm_claim("riser_sweep_dx", 95.0, REC, f"{_F27A}; photos A2 and A3: the second and third risers curve aft into the collector"),
-    "bend_r": mm_claim("bend_r", 92.0, REC, f"{_F27A}; photo A3: the front riser turns aft on a radius of about 90 to 110 mm"),
+    "riser_stub": mm_claim("riser_stub", 36.0, REC, f"{_F27A}; photos A2 and A3: the risers drop straight for about 50 mm; the bend out to the collector starts inside this length"),
+    "front_sweep_dx": mm_claim("front_sweep_dx", 80.0, REC, f"{_F27A}; photo A3 asks for 110 (left front riser); less, to stay 6 mm clear of cylinder 4's primer line"),
+    "riser_sweep_dx": mm_claim("riser_sweep_dx", 60.0, REC, f"{_F27A}; photo A3: risers 4 and 6 turn aft more tightly than the front one"),
+    "riser_join_dx": mm_claim("riser_join_dx", 60.0, REC, f"{_F27A}; photo A3: the second riser's weld ends about 80 to 110 mm behind its port"),
+    "right_sweep_dx": mm_claim("right_sweep_dx", 67.0, REC, f"{_F27A}; photo A2 asks for about 65 on riser 3 and 100 on risers 1 and 5; less on those two, because our lower plug leads end where such pipes would pass"),
+    "bend_r": mm_claim("bend_r", 92.0, REC, f"{_F27A}; photo A3: the front riser turns aft on a radius of about 90 to 110 mm; each bend takes what its legs leave room for"),
     "muffler_x": mm_claim("muffler_x", -961.0, REC, f"{_F27A}; photo A3: the turn stands 900 to 1,010 mm behind the crank face datum; set near the middle of that range"),
     "muffler_z": mm_claim("muffler_z", -142.0, REC, f"{_F27A}; photo A3: the pipe has climbed to about -138 at its turn"),
     "muffler_half_len": mm_claim("muffler_half_len", 282.0, ILL, f"{_F27A}; fills the space between the two turns; Fig. 27A gives proportions only"),
@@ -1361,9 +1367,25 @@ PA24_EXHAUST: dict[str, Claim] = {
     "shroud_clamp_x_fwd": mm_claim("shroud_clamp_x_fwd", -690.0, ILL, f"{_F27A}; item 4, inside the stack shroud"),
     "shroud_clamp_x_aft": mm_claim("shroud_clamp_x_aft", -800.0, ILL, f"{_F27A}; item 4, inside the stack shroud"),
     "heat_shroud_od": mm_claim("heat_shroud_od", 98.0, REC, f"{_F27A}; photo A2: 96 mm across"),
+    "heat_shroud_drop": mm_claim("heat_shroud_drop", 12.0, REC, f"{_F27A}; photo A2: the shroud's middle line stands at -182 to -195 where the pipe ahead of it stands at -175 to -179"),
     "heat_shroud_x_fwd": mm_claim("heat_shroud_x_fwd", -440.0, REC, f"{_F27A}; photo A2: front end at -409 on the plane of the rocker covers, where the covers themselves read true within 7 mm; about 30 mm less at the shroud's own distance"),
     "heat_shroud_y_end": mm_claim("heat_shroud_y_end", 312.0, ILL, f"{_F27A}; loose-part photo 13: the shroud turns a quarter circle and stops short of the muffler clamp"),
     "heat_spigot_od": mm_claim("heat_spigot_od", 50.8, ILL, f"{_F27A}; carburetor heat hose 10525-60, Fig. 24A item 44"),
+}
+
+# Middle lines of N8266P's exhaust pipes in photos A2 (right) and A3 (left): for each side the solved camera's place, and by cylinder the
+# points where the sight lines cross the plane of the risers. How deep the pipe lies along its sight line is not seen.
+STACKS_SEEN: dict[int, tuple[tuple[float, float, float], dict[int, tuple[tuple[float, float, float], ...]]]] = {
+    1: ((691, 1992, 216), {  # xyz-ok: read from photo A3
+        2: ((-335, 378, -133), (-361, 378, -153), (-396, 378, -168), (-429, 378, -176), (-498, 378, -181), (-594, 384, -178), (-639, 384, -177), (-717, 384, -179), (-799, 384, -181), (-866, 384, -169), (-918, 384, -151)),  # xyz-ok: read from photo A3
+        4: ((-465, 378, -121), (-478, 378, -142), (-498, 378, -158)),  # xyz-ok: read from photo A3
+        6: ((-630, 378, -102), (-643, 378, -130), (-662, 378, -146)),  # xyz-ok: read from photo A3
+    }),
+    -1: ((728, -1678, 339), {  # xyz-ok: read from photo A2
+        1: ((-244, -378, -164), (-381, -384, -175), (-414, -384, -179)),  # xyz-ok: read from photo A2; further aft the shroud hides the pipe
+        3: ((-310, -378, -118), (-324, -378, -137), (-348, -378, -155)),  # xyz-ok: read from photo A2
+        5: ((-492, -378, -104), (-536, -378, -125), (-563, -378, -135)),  # xyz-ok: read from photo A2
+    }),
 }
 
 _F26A = "Piper PA-24 IPC 752-464 (Mar 2009), Fig. 26A (Powerplant extract pp. 10-11)"
