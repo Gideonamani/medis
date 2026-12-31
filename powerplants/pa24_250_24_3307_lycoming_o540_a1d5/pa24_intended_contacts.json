@@ -166,13 +166,6 @@
       "max_mm3": 300,
       "residual": true,
       "reason": "Residual (engines/ untouched): the bare engine's no. 2 upper lead bows about 14 mm through the port door. Step 4 routes the leads under the rocker covers, as photos A2 and A3 show."
-    },
-    {
-      "a": "Cowling__SK928_13_Right_Cowl_Door",
-      "b": "Ignition__67U20612_Lead_T1",
-      "max_mm3": 5,
-      "residual": true,
-      "reason": "Residual (engines/ untouched): the bare engine's no. 1 upper lead grazes the starboard door. Same cause and same remedy as the port side: step 4 routes the leads under the rocker covers."
     }
   ]
 }

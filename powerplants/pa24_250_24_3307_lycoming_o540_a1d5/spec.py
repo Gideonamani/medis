@@ -959,9 +959,9 @@ PA24_COWLING: dict[str, Claim] = {
     ),
     "hinge_y_aft": mm_claim(
         "hinge_y_aft",
-        362.0,
+        290.0,
         REC,
-        "photo measurement of N8333P and N8052P, photos 13 to 17: hinge line at the firewall (range 345 to 384 mm)",
+        "bare top cowls of N8107P (photos 20 to 22) and of the eBay listing in the loose part photos (pp. 2 and 3), cameras fitted to the panel itself: the two hinge lines run almost parallel. Photos 14, 16 and 17 agree, 13 does not (range 265 to 330 mm)",
     ),
     "hinge_y_fwd": mm_claim(
         "hinge_y_fwd",
@@ -1001,27 +1001,27 @@ PA24_COWLING: dict[str, Claim] = {
     ),
     "oil_plate_x_center": mm_claim(
         "oil_plate_x_center",
-        465.0,
+        625.0,
         REC,
-        f"{_IPC25} item 10 (18872-10, 24-1 to 24-3433) & {_COWL_V2} p. 1 (N8107P): port-side top-cowl oil filler access plate center X aligned above O-540 oil filler neck (range 425 to 505 mm)",
+        "bare top cowls of N8107P (photos 20 to 22) and of the eBay listing in the loose part photos (pp. 2 and 3), three views within 45 mm; the engine's oil filler neck 75737 stands at x 582, y 100 (range 600 to 660 mm)",
     ),
     "oil_plate_y_center": mm_claim(
         "oil_plate_y_center",
-        135.0,
+        101.0,
         REC,
-        f"{_IPC25} item 10 (18872-10) & {_COWL_V2} p. 1 (N8107P UPPER 02): port-side (+Y) oil filler access plate center Y (range 105 to 165 mm)",
+        "bare top cowls of N8107P (photos 20 to 22) and of the eBay listing in the loose part photos (pp. 2 and 3): straight hinged edge at y 45, top of the arch at y 157 (range 95 to 108 mm)",
     ),
     "oil_plate_len": mm_claim(
         "oil_plate_len",
-        140.0,
+        130.0,
         REC,
-        f"{_IPC25} item 10 (18872-10) & {_COWL_V2} p. 1: oil filler plate axial length (range 120 to 160 mm)",
+        "bare top cowls of N8107P (photos 20 to 22) and of the eBay listing in the loose part photos (pp. 2 and 3): along the aircraft (range 118 to 142 mm)",
     ),
     "oil_plate_w": mm_claim(
         "oil_plate_w",
-        118.0,
+        112.0,
         REC,
-        f"{_IPC25} item 10 (18872-10) & {_COWL_V2} p. 1: oil filler plate lateral width (range 100 to 135 mm)",
+        "bare top cowls of N8107P (photos 20 to 22) and of the eBay listing in the loose part photos (pp. 2 and 3): from the hinged edge to the top of the arch (range 103 to 120 mm)",
     ),
     "scoop_x_mouth": mm_claim(
         "scoop_x_mouth",
@@ -1091,9 +1091,27 @@ PA24_COWLING: dict[str, Claim] = {
     ),
     "cooling_exit_half_w": mm_claim(
         "cooling_exit_half_w",
-        225.0,
+        290.0,
         REC,
-        f"{_COWL_V2} p. 5 (24_N8107P / 25_N8107P): half-width of aft belly cooling-air exit notch at firewall edge (range 200 to 250 mm)",
+        f"{_COWL_V2} p. 5 and photo 25_N8107P, camera fitted to the bottom cowl's own rails: half width of the cooling-air exit at the firewall edge (range 270 to 305 mm)",
+    ),
+    "cooling_exit_corner_r": mm_claim(
+        "cooling_exit_corner_r",
+        80.0,
+        REC,
+        "photos 24 and 25 of N8107P: large round corner where the exit meets the gear opening's step (range 55 to 105 mm)",
+    ),
+    "vent_blister_x": mm_claim(
+        "vent_blister_x",
+        40.0,
+        REC,
+        "photo 25 of N8107P: middle of the vent hole behind the small starboard blister; also seen on N8333P, photo 18 (range 20 to 60 mm)",
+    ),
+    "vent_blister_y": mm_claim(
+        "vent_blister_y",
+        -350.0,
+        REC,
+        "photo 25 of N8107P, as above; starboard only (range -375 to -330 mm)",
     ),
     "gear_door_x_aft": mm_claim(
         "gear_door_x_aft",

@@ -25,13 +25,18 @@ class CowlLineTests(unittest.TestCase):
     def test_hinge_lines_lie_on_the_skin_where_the_photographs_put_them(self) -> None:
         for hinge, side in ((H.left_cowl_hinge_line(), 1), (H.right_cowl_hinge_line(), -1)):
             aft, fwd = hinge.p0_local, hinge.p1_local
-            self.assertAlmostEqual(side * aft[1], 362.0, delta=15.0)
+            self.assertAlmostEqual(side * aft[1], 290.0, delta=15.0)
             self.assertAlmostEqual(side * (fwd[1] - H.cowl_center_y(fwd[0])), 297.0, delta=15.0)
             for k in range(21):
                 x, y, z = (a + (b - a) * k / 20 for a, b in zip(aft, fwd))
                 off = z - H.cowl_upper_z_at(x, y)
                 self.assertGreater(off, 0.0, f"{hinge.name} sinks into the skin at x {x:.0f}: the open door would cut the top cowl")
                 self.assertLess(off, CW["hinge_barrel_dia"], f"{hinge.name} floats at x {x:.0f}")
+
+    def test_oil_filler_plate_lies_over_the_engine_filler_neck(self) -> None:
+        """The bare top cowls and the engine's own filler 75737 (x 582, y 100 in the airframe) agree on the place."""
+        self.assertLess(abs(582.0 - CW["oil_plate_x_center"]), 0.5 * CW["oil_plate_len"])
+        self.assertLess(abs(100.0 - CW["oil_plate_y_center"]), 0.5 * CW["oil_plate_w"])
 
     def test_firewall_is_the_cowling_aft_section(self) -> None:
         for z in (-500.0, -200.0, 63.0, 200.0):
@@ -56,6 +61,14 @@ class CowlSurfaceTests(unittest.TestCase):
             with self.subTest(name):
                 self.assertTrue(wall.is_valid)
                 self.assertGreater(wall.volume, 0.0)
+
+    def test_oil_filler_plate_is_d_shaped(self) -> None:
+        """A half round outboard and nothing beyond the straight hinged edge inboard."""
+        from powerplants.pa24_250_24_3307_lycoming_o540_a1d5 import pa24_cowling as C
+
+        box = C._oil_plate_prism().bounding_box()
+        self.assertAlmostEqual(box.size.X, CW["oil_plate_len"], delta=0.1)
+        self.assertAlmostEqual(box.size.Y, CW["oil_plate_w"], delta=0.1)
 
     def test_nose_meets_the_body_at_the_seam(self) -> None:
         for point in self.Q.body_rows(0.0, SEAM)[-1][::5]:

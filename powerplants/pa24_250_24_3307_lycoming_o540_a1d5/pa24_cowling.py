@@ -151,15 +151,14 @@ def _door_rail_cutter(above: bool, gap: float = 0.0) -> bd.Solid:
 
 
 def _oil_plate_prism(grow: float = 0.0) -> bd.Solid:
-    """Vertical rounded-rectangle prism locating port-side oil filler plate 18872-10 on SK928-11."""
-    xc = _v("oil_plate_x_center")
-    yc = _v("oil_plate_y_center")
-    hl = 0.5 * _v("oil_plate_len") + grow
-    hw = 0.5 * _v("oil_plate_w") + grow
-    sk = bd.Plane((xc, yc, 120.0), x_dir=(1.0, 0.0, 0.0), z_dir=(0.0, 0.0, 1.0)) * bd.RectangleRounded(  # xyz-ok: vertical oil-door prism
-        2.0 * hl, 2.0 * hw, 14.0
-    )
-    return bd.extrude(sk, 340.0).solid()
+    """Vertical prism with the outline of oil filler door 18872-10: hinged along its straight inboard edge, arched outboard."""
+    xc, yc = _v("oil_plate_x_center"), _v("oil_plate_y_center")
+    r = 0.5 * _v("oil_plate_len")
+    y0, y1 = yc - 0.5 * _v("oil_plate_w"), yc + 0.5 * _v("oil_plate_w")
+    square = _box(xc - r - grow, xc + r + grow, y0 - grow, y1 - r, 120.0, 460.0)
+    arch = C.cyl_along(bd.Vector(xc, y1 - r, 120.0), bd.Vector(xc, y1 - r, 460.0), 2.0 * (r + grow))
+    arch = _meet(arch, _box(xc - 2 * r, xc + 2 * r, y1 - r - 1.0, y1 + r, 120.0, 460.0), "oil door arch")  # only the outboard half
+    return single_solid(square.fuse(arch), "oil door outline")
 
 
 def _build_carb_scoop() -> list[bd.Solid]:
@@ -193,12 +192,46 @@ def _build_carb_scoop() -> list[bd.Solid]:
     return [scoop, bulkhead]
 
 
+def _base_plate(x_round: float, x_front: float, y: float, half_w: float, screws: list[tuple[float, float]]) -> bd.Solid:
+    """Thin plate lying on the belly, square in front and round behind, with its screw heads at (x, distance from the middle)."""
+    plan = _box(x_round, x_front, y - half_w, y + half_w, -720.0, -400.0).fuse(
+        C.cyl_along(bd.Vector(x_round, y, -720.0), bd.Vector(x_round, y, -400.0), 2.0 * half_w)
+    )
+    plate = _meet(Q.body_wall(1.8, 0.5), plan, "belly fitting base")
+    heads = []
+    for x, dy in screws:
+        z = L.lower_z(x, y + dy)
+        n = (z - L.lower_z(x + 1.0, y + dy), z - L.lower_z(x, y + dy + 1.0), 1.0)
+        out = bd.Vector(-n[0], -n[1], -n[2]).normalized()
+        at = bd.Vector(x, y + dy, z)
+        heads.append(C.cyl_along(at + out * 1.2, at + out * 2.8, 6.5))
+    return single_solid(plate.fuse(*heads), "belly fitting base")
+
+
+def _build_vent_blister() -> bd.Solid:
+    """Small vent blister low at the starboard rear, open towards the firewall (photos 18 and 24). Its part number is not known."""
+    x, y = _v("vent_blister_x"), _v("vent_blister_y")
+    lean = math.degrees(math.atan2(L.lower_z(x, y + 30.0) - L.lower_z(x, y - 30.0), 60.0))
+
+    def dome(by: float) -> bd.Solid:
+        egg = bd.scale(bd.Solid.make_sphere(1.0), by=(46.0 + by, 32.0 + by, 22.0 + by))
+        return single_solid(egg.rotate(bd.Axis.X, lean).moved(bd.Location((x, y, L.lower_z(x, y)))), "vent dome")
+
+    foot = _base_plate(x + 20.0, x + 21.0, y, 45.0, [(x + 20.0, -39.0), (x + 20.0, 39.0), (x + 57.0, 14.0), (x + 57.0, -14.0)])
+    aft = _box(-60.0, x - 12.0, y - 90.0, y + 90.0, -760.0, -400.0)
+    blister = foot.fuse(dome(0.0)).cut(dome(-1.8)).cut(aft).cut(_body_volume())
+    return with_role(styled(single_solid(blister, "vent blister"), "Bottom_Cowl_Vent_Blister_RH", COWL_WHITE), "cowl_lower")
+
+
 def _build_cabin_inlets() -> list[bd.Solid]:
     """Paired cabin fresh-air inlets 21933-00: short oval spouts hanging clear of the belly, turned to its slope, beside the gear opening."""
     out: list[bd.Solid] = []
     for side, tag in ((1, "LH"), (-1, "RH")):
         outside, bore = Q.spout_rows(_v("cabin_inlet_x"), side * _v("cabin_inlet_y"), _v("cabin_inlet_w"), _v("cabin_inlet_h"), INLET_RIM)
-        inlet = Q.capped(outside).cut(Q.capped(bore)).cut(_body_volume())
+        x, y, hw = _v("cabin_inlet_x"), side * _v("cabin_inlet_y"), 0.5 * _v("cabin_inlet_w") + INLET_RIM + 15.0
+        # Screwed base: square across the front, round behind (photo 24)
+        foot = _base_plate(x - 132.0 + hw, x - 24.0, y, hw, [(x - 34.0, -hw + 6.0), (x - 34.0, hw - 6.0), (x - 80.0, -hw + 6.0), (x - 80.0, hw - 6.0), (x - 126.0, 0.0)])
+        inlet = Q.capped(outside).fuse(foot).cut(Q.capped(bore)).cut(_body_volume())
         out.append(
             with_role(styled(single_solid(inlet, f"21933-00 inlet {tag}"), f"21933_00_Cabin_Air_Inlet_{tag}", COWL_WHITE), "cowl_lower")
         )
@@ -268,8 +301,8 @@ def _build_oil_filler_assembly(shell: bd.Solid) -> list[bd.Solid]:
         styled(plate_raw, "18872_10_Oil_Filler_Plate", COWL_WHITE),
         "cowl_upper",
     )
-    xs = _v("oil_plate_x_center") - 0.5 * _v("oil_plate_len") + 22.0
-    ys = _v("oil_plate_y_center")
+    xs = _v("oil_plate_x_center")
+    ys = _v("oil_plate_y_center") + 0.5 * _v("oil_plate_w") - 14.0  # at the top of the arch, across from the hinge
     zs = max(H.cowl_upper_z_at(xs + dx, ys + dy, inset=0.0) for dx in (-9.0, -3.0, 3.0, 9.0) for dy in (-9.0, -3.0, 3.0, 9.0))
     washer = C.cyl_along(bd.Vector(xs, ys, zs + 0.8), bd.Vector(xs, ys, zs + 2.3), 16.0).cut(
         C.cyl_along(bd.Vector(xs, ys, zs), bd.Vector(xs, ys, zs + 3.0), 7.5)
@@ -404,12 +437,21 @@ def pa24_cowling_components(
 
     # Bottom cowl 22857-02: strictly below descending lower rail, minus aft cooling exit & nose-gear strut slot
     below_rail = _door_rail_cutter(above=False, gap=0.5 * PANEL_GAP)
-    cooling_cut = _box(-10.0, _v("gear_slot_x_aft"), -_v("cooling_exit_half_w"), _v("cooling_exit_half_w"), -720.0, -250.0)
+    exit_w, exit_x, exit_r = _v("cooling_exit_half_w"), _v("gear_slot_x_aft"), _v("cooling_exit_corner_r")
+    cooling_cut = _box(-10.0, exit_x - exit_r, -exit_w, exit_w, -720.0, -250.0).fuse(
+        _box(-10.0, exit_x, -exit_w + exit_r, exit_w - exit_r, -720.0, -250.0),
+        *(
+            C.cyl_along(bd.Vector(exit_x - exit_r, s * (exit_w - exit_r), -720.0), bd.Vector(exit_x - exit_r, s * (exit_w - exit_r), -250.0), 2.0 * exit_r)
+            for s in (1, -1)
+        ),
+    )
     gear_cut = _box(_v("gear_slot_x_aft") - 2.0, _v("gear_slot_x_fwd"), -_v("gear_slot_half_w"), _v("gear_slot_half_w"), -720.0, -250.0)
     bottom_raw = _meet(aft_body, below_rail, "bottom cowl raw").cut(cooling_cut).cut(gear_cut).cut(scoop_hole)
     for side in (1, -1):  # the hole behind each cabin air inlet
         bore = Q.spout_rows(_v("cabin_inlet_x"), side * _v("cabin_inlet_y"), _v("cabin_inlet_w"), _v("cabin_inlet_h"), INLET_RIM)[1]
         bottom_raw = bottom_raw.cut(Q.capped(bore))
+    vent = (_v("vent_blister_x"), _v("vent_blister_y"))
+    bottom_raw = bottom_raw.cut(C.cyl_along(bd.Vector(*vent, -720.0), bd.Vector(*vent, -400.0), 34.0))
     bottom_cowl = with_role(
         styled(single_solid(bottom_raw, "22857-02 bottom cowl"), "22857_02_Bottom_Cowl", COWL_WHITE),
         "cowl_lower",
@@ -441,6 +483,7 @@ def pa24_cowling_components(
         *_build_oil_filler_assembly(shell),
         *_build_carb_scoop(),
         *_build_cabin_inlets(),
+        _build_vent_blister(),
         *_build_nose_gear_door(gear_door_open_deg),
     ]
 

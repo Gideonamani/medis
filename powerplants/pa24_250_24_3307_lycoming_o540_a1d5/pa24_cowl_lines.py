@@ -70,16 +70,49 @@ def _shoulder(y: float) -> float:
     return math.cos(0.5 * math.pi * min(abs(y) / 420.0, 1.0)) ** 2
 
 
-@lru_cache(maxsize=None)
-def body_section(x: float) -> Section:
+def _blend(x: float) -> Section:
     """Half section of the body at `x`, through the firewall, middle and seam sections, with the measured crown and keel lines."""
     u, m = x / v("nose_seam_x_local"), 0.5
     a, b, c = (u - m) * (u - 1) / m, u * (u - 1) / (m * (m - 1)), u * (u - m) / (1 - m)
     pts = [(a * f[0] + b * k[0] + c * s[0], a * f[1] + b * k[1] + c * s[1]) for f, k, s in zip(half("firewall"), half("middle"), half("seam"))]
     crown, keel = (akima([p[0] for p in CURVES[k]], [p[1] for p in CURVES[k]], x) for k in ("crown", "keel"))
     up, down = crown - pts[0][1], keel - pts[-1][1]
-    out = 0.5 * _port_flank(x)
-    return tuple((y + out * _share(y), z + (up if i < WIDEST else down) * _shoulder(y)) for i, (y, z) in enumerate(pts))
+    return tuple((y, z + (up if i < WIDEST else down) * _shoulder(y)) for i, (y, z) in enumerate(pts))
+
+
+def _hinge_out(x: float) -> float:
+    return v("hinge_y_aft") + (v("hinge_y_fwd") - v("hinge_y_aft")) * x / v("nose_seam_x_local")
+
+
+@lru_cache(maxsize=None)
+def _hinge_heights() -> tuple[float, float, tuple[float, ...]]:
+    """Slope and height of the straight hinge line, and the skin's own height under it at 21 stations.
+
+    A piano hinge has a straight pin, so the skin it is riveted to is straight along it. The line rests on the highest stations.
+    """
+    seam = v("nose_seam_x_local")
+    xs = [seam * i / 20 for i in range(21)]
+    zs = []
+    for x in xs:
+        top = _blend(x)[: WIDEST + 1]
+        zs.append(lerp(_hinge_out(x), [q[0] for q in top], [q[1] for q in top]))
+    mx, mz = sum(xs) / 21, sum(zs) / 21
+    slope = sum((x - mx) * (z - mz) for x, z in zip(xs, zs)) / sum((x - mx) ** 2 for x in xs)
+    return slope, max(z - slope * x for x, z in zip(xs, zs)), tuple(zs)
+
+
+@lru_cache(maxsize=None)
+def body_section(x: float) -> Section:
+    """Half section of the body at `x`: the blend, laid straight along the hinge, with the port side's extra room."""
+    seam = v("nose_seam_x_local")
+    slope, height, skin = _hinge_heights()
+    lift = height + slope * x - akima([seam * i / 20 for i in range(21)], skin, min(max(x, 0.0), seam))
+    at, out = _hinge_out(x), 0.5 * _port_flank(x)
+
+    def bed(y: float) -> float:  # full lift at the hinge, fading out over 160 mm to each side
+        return lift * math.cos(0.5 * math.pi * min(abs(abs(y) - at) / 160.0, 1.0)) ** 2
+
+    return tuple((y + out * _share(y), z + (bed(y) if i < WIDEST else 0.0)) for i, (y, z) in enumerate(_blend(x)))
 
 
 def nose_section(x: float) -> Section:

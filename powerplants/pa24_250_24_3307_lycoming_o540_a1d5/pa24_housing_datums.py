@@ -391,8 +391,8 @@ def _side_hinge_line(name: str, side: int) -> HingeLineDatum:
     from powerplants.pa24_250_24_3307_lycoming_o540_a1d5.spec import PA24_COWLING as CW
 
     seam = CW["nose_seam_x_local"].value
-    # The pin stops 90 mm short of the seam, where the skin starts to fall away towards the nose and a straight pin would stand clear.
-    x0, x1 = 4.0, seam - 90.0
+    # Like the real hinge (loose cowl photos 20 to 22) it runs the whole length of the panel.
+    x0, x1 = 4.0, seam - 6.0
 
     def y_at(x: float) -> float:
         aft, fwd = CW["hinge_y_aft"].value, CW["hinge_y_fwd"].value

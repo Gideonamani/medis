@@ -274,7 +274,7 @@ def spout_rows(x_front: float, y: float, width: float, height: float, thick: flo
 
     outside = band(((0, w + 0.6 * thick, h + 0.6 * thick, hang), (2, w + thick, h + thick, hang), (20, w + thick + 1.5, h + thick + 1.0, 0.93 * hang),
                     (50, w + thick + 2.0, h + thick + 0.5, 0.70 * hang), (90, w + thick - 2.0, h, 0.0), (130, w - 8, h - 4, -1.0 * hang)))
-    bore = band(((-1, w + 0.3, h + 0.3, hang), (3, w, h, hang), (20, w, h, 0.93 * hang), (50, w, h, 0.70 * hang), (130, w - 10, h - 6, -1.0 * hang)))
+    bore = band(((-1, w + 0.3, h + 0.3, hang), (3, w, h, hang), (20, w, h, 0.93 * hang), (50, w, h, 0.70 * hang), (90, w - 5, h - 3, -0.12 * hang), (130, w - 11, h - 7, -1.0 * hang)))
     return outside, bore
 
 
