@@ -187,13 +187,18 @@ def pa24_firewall_components(placement: H.AirframePlacement = H.TRIAL_PLACEMENT)
     inner = [(well_edge_yz()[0][0], angle_top), *well_edge_yz()[:3]]
     x_flat = -step_d + 0.1
 
-    def strip(width: float, x1: float, side: float) -> bd.Solid:
-        """Sheet strip `width` wide along the edge of the opening."""
-        outline = [*inner, *((y + width, z) for y, z in reversed(inner))]
+    def strip(y0: float, y1: float, x1: float, side: float) -> bd.Solid:
+        """Sheet strip along the edge of the opening, from `y0` to `y1` outside it."""
+        outline = [*((y + y0, z) for y, z in inner), *((y + y1, z) for y, z in reversed(inner))]
         return prism_yz([(side * y, z) for y, z in outline], x_flat, x1)
 
     for side, pn, tag in ((1.0, "22259_05", "LH"), (-1.0, "22259_08", "RH")):
-        angle = strip(flat_w, x_flat + angle_t, side).fuse(strip(angle_t, x_flat + 16.0, side))
+        # The upright stands on the outer edge of the foot (photo 27).
+        angle = strip(0.0, flat_w, x_flat + angle_t, side).fuse(strip(flat_w - angle_t, flat_w, x_flat + 16.0, side))
+        # Photo 27 shows bare sheet at the outer screws of the control cable seals, so the foot is cut away beside them.
+        level, web_y = FW[f"control_hole_{3 if side > 0 else 1}_z"].value, FW["well_angle_top_y"].value - angle_t - 0.5
+        near, far = sorted((side * (web_y - flat_w - 2.0), side * web_y))
+        angle = angle.cut(_box_local(x_flat - 1.0, x_flat + 20.0, near, far, level - 14.0, level + 14.0))
         add(angle, f"{pn}_Wheel_Well_Angle_{tag}", FIREWALL_CHANNEL)
 
     shelf_hw = inner[0][0] - 0.2

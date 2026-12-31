@@ -345,6 +345,16 @@ def pa24_mount_truss_local() -> bd.Solid:
         strap = strap.cut(C.cyl_along(hole_c - strap_normal * 12.0, hole_c + strap_normal * 12.0, 6.5))
     solids.append(single_solid(strap, "RH lower mount strap"))
 
+    # 8. Three small flat tabs along the right lower outer leg, below the strap: hangers for the exhaust support and line clamps (AWI_21497-38.jpg)
+    leg = (pf_lr - pt_tr).normalized()
+    out_way = (y_dir * -1.0 - leg * leg.dot(y_dir * -1.0)).normalized()
+    for frac in (0.60, 0.72, 0.84):  # xyz-ok: shares of the leg's length
+        root = pt_tr + (pf_lr - pt_tr) * frac
+        face = bd.Plane(root + out_way * (0.5 * main_od + EM["hanger_tab_reach"].value / 2 - 1.5), x_dir=out_way, z_dir=leg)
+        tab = bd.extrude(face * bd.RectangleRounded(EM["hanger_tab_reach"].value + 3.0, 16.0, 3.0), amount=EM["hanger_tab_t"].value).solids()[0]
+        hole = root + out_way * (0.5 * main_od + EM["hanger_tab_reach"].value * 0.55)
+        solids.append(tab.cut(C.cyl_along(hole - leg * 8.0, hole + leg * 8.0, 6.5)).solids()[0])
+
     # Fuse complete welded 21497-38 truss and re-cut every functional bore cleanly
     truss: bd.Shape = solids[0]
     for s in solids[1:]:

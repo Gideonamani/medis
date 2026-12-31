@@ -104,12 +104,12 @@ def _hinge_heights() -> tuple[float, float, tuple[float, ...]]:
 
 
 @lru_cache(maxsize=None)
-def body_section(x: float) -> Section:
-    """Half section of the body at `x`: the blend, laid straight along the hinge, with the port side's extra room."""
+def body_section(x: float, side: int = 1) -> Section:
+    """Half section of the body at `x`: the blend, laid straight along the hinge; the port side has some extra room."""
     seam = v("nose_seam_x_local")
     slope, height, skin = _hinge_heights()
     lift = height + slope * x - akima([seam * i / 20 for i in range(21)], skin, min(max(x, 0.0), seam))
-    at, out = _hinge_out(x), 0.5 * _port_flank(x)
+    at, out = _hinge_out(x), _port_flank(x) if side > 0 else 0.0
 
     def bed(y: float) -> float:  # full lift at the hinge, fading out over 160 mm to each side
         return lift * math.cos(0.5 * math.pi * min(abs(abs(y) - at) / 160.0, 1.0)) ** 2
@@ -180,15 +180,13 @@ def nose_section(x: float, side: int) -> Section:
 
 
 def _share(y: float) -> float:
-    """How much of the port flank a point of the half section takes: none up to the hinge line, all of it from 395 mm out."""
-    t = min(max((abs(y) - 315.0) / 80.0, 0.0), 1.0)
+    """How much of the port flank a point of the half section takes: none up to the hinge line, all of it from 432 mm out."""
+    t = min(max((abs(y) - 372.0) / 60.0, 0.0), 1.0)
     return t * t * (3.0 - 2.0 * t)
 
 
 def _port_flank(x: float) -> float:
-    """Extra room on the port side. Half of it widens the section and half moves its middle, so the starboard side stays put.
-
-    Above the hinge line the width is not changed, so there the whole top moves over by that half (9 mm at most)."""
+    """Extra room on the port side, outboard of the hinge line only, so that the top and both hinges stay straight."""
     flank = CURVES["port_flank"]
     return akima([p[0] for p in flank], [p[1] for p in flank], x) if flank[0][0] < x < flank[-1][0] else 0.0
 
@@ -197,13 +195,18 @@ def centre_y(x: float) -> float:
     """The cowl's own middle: on the centreline at the firewall, drawn over towards the spinner at the nose."""
     seam, crest = v("nose_seam_x_local"), v("lip_crest_x")
     if x <= seam:
-        return v("nose_seam_center_y") * x / seam + 0.5 * _port_flank(x)
+        return v("nose_seam_center_y") * x / seam
     return v("nose_seam_center_y") + (v("mouth_center_y") - v("nose_seam_center_y")) * _turned((x - seam) / (crest - seam))
 
 
+def hinge_y(x: float, side: int) -> float:
+    """Where the straight hinge line of one side door runs."""
+    return v("nose_seam_center_y") * x / v("nose_seam_x_local") + side * _hinge_out(x)
+
+
 def section(x: float, side: int = 1) -> Section:
-    """Half section at `x`. Only the nose bowl differs from side to side."""
-    return body_section(x) if x <= v("nose_seam_x_local") else nose_section(x, side)
+    """Half section at `x`, on the port (+1) or starboard (-1) side."""
+    return body_section(x, side) if x <= v("nose_seam_x_local") else nose_section(x, side)
 
 
 def upper_z(x: float, y: float) -> float:

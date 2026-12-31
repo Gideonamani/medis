@@ -22,6 +22,14 @@ sys.path.insert(0, str(ROOT))
 from core.explode_paths import static_overlaps  # noqa: E402
 
 
+def rule_of(rules: list[dict], a: str, b: str, v: float) -> dict | None:
+    """The rule that names the pair, if the overlap keeps within its cap."""
+    for r in rules:
+        if (a.startswith(r["a"]) and b.startswith(r["b"])) or (a.startswith(r["b"]) and b.startswith(r["a"])):
+            return r if v <= r["max_mm3"] else None
+    return None
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--parts-cache", type=Path, required=True)
@@ -43,15 +51,8 @@ def main() -> int:
         print(f"  {v / 1000:9.2f} cm3  {a}  x  {b}")
     if args.allow:
         rules = json.loads(args.allow.read_text())["rules"]
-
-        def rule_of(a, b, v):
-            for r in rules:
-                if (a.startswith(r["a"]) and b.startswith(r["b"])) or (a.startswith(r["b"]) and b.startswith(r["a"])):
-                    return r if v <= r["max_mm3"] else None
-            return None
-
-        residual = [(a, b, v) for a, b, v in rows if (rule_of(a, b, v) or {}).get("residual")]
-        bad = [(a, b, v) for a, b, v in rows if rule_of(a, b, v) is None]
+        residual = [(a, b, v) for a, b, v in rows if (rule_of(rules, a, b, v) or {}).get("residual")]
+        bad = [(a, b, v) for a, b, v in rows if rule_of(rules, a, b, v) is None]
         print(f"{len(rows) - len(bad) - len(residual)} overlaps are intended contacts within their cap, "
               f"{len(residual)} are labelled residuals (known defects, tight caps), {len(bad)} are not covered:")
         for a, b, v in residual:

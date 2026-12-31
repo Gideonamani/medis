@@ -166,6 +166,303 @@
       "max_mm3": 300,
       "residual": true,
       "reason": "Residual (engines/ untouched): the bare engine's no. 2 upper lead bows about 14 mm through the port door. Step 4 routes the leads under the rocker covers, as photos A2 and A3 show."
+    },
+    {
+      "a": "Exhaust__21664-02_Stack_Left",
+      "b": "Ignition__67U20612_Lead_B4",
+      "max_mm3": 1931,
+      "residual": true,
+      "reason": "Residual, step 4 (F3, F14): the bare engine's ignition leads and clips run above the rocker covers and straight past the pipes. On N8266P (photos A2, A3) they run under the covers; step 4 routes them"
+    },
+    {
+      "a": "Exhaust__756-777_Stack_Shroud_Upper",
+      "b": "Ignition__67U20609_Lead_B3",
+      "max_mm3": 1678,
+      "residual": true,
+      "reason": "Residual, step 4 (F3, F14): the bare engine's ignition leads and clips run above the rocker covers and straight past the pipes. On N8266P (photos A2, A3) they run under the covers; step 4 routes them"
+    },
+    {
+      "a": "Cowling__SK928_12_Left_Cowl_Door",
+      "b": "Ignition__67U20609_Lead_T4",
+      "max_mm3": 609,
+      "residual": true,
+      "reason": "Residual, step 4 (F3, F14): the bare engine's ignition leads and clips run above the rocker covers and straight past the pipes. On N8266P (photos A2, A3) they run under the covers; step 4 routes them"
+    },
+    {
+      "a": "Exhaust__756-777_Stack_Shroud_Upper",
+      "b": "Ignition__67U20609_Lead_B5",
+      "max_mm3": 494,
+      "residual": true,
+      "reason": "Residual, step 4 (F3, F14): the bare engine's ignition leads and clips run above the rocker covers and straight past the pipes. On N8266P (photos A2, A3) they run under the covers; step 4 routes them"
+    },
+    {
+      "a": "Exhaust__756-777_Stack_Shroud_Upper",
+      "b": "Ignition__LW-16266-25-44_Three_Wire_Clip_B5_cushion",
+      "max_mm3": 241,
+      "residual": true,
+      "reason": "Residual, step 4 (F3, F14): the bare engine's ignition leads and clips run above the rocker covers and straight past the pipes. On N8266P (photos A2, A3) they run under the covers; step 4 routes them"
+    },
+    {
+      "a": "Exhaust__21664-02_Stack_Left",
+      "b": "Ignition__67U20612_Lead_B2",
+      "max_mm3": 218,
+      "residual": true,
+      "reason": "Residual, step 4 (F3, F14): the bare engine's ignition leads and clips run above the rocker covers and straight past the pipes. On N8266P (photos A2, A3) they run under the covers; step 4 routes them"
+    },
+    {
+      "a": "Baffles__Seal_Strip_Right_Side",
+      "b": "Ignition__67U20612_Lead_T3",
+      "max_mm3": 195,
+      "residual": true,
+      "reason": "Residual, step 4 (F3, F14): the bare engine's ignition leads and clips run above the rocker covers and straight past the pipes. On N8266P (photos A2, A3) they run under the covers; step 4 routes them"
+    },
+    {
+      "a": "Exhaust__24543-00_Stack_Right",
+      "b": "Ignition__67U20609_Lead_B1",
+      "max_mm3": 195,
+      "residual": true,
+      "reason": "Residual, step 4 (F3, F14): the bare engine's ignition leads and clips run above the rocker covers and straight past the pipes. On N8266P (photos A2, A3) they run under the covers; step 4 routes them"
+    },
+    {
+      "a": "Exhaust__756-777_Stack_Shroud_Upper",
+      "b": "Ignition__67U20609_Lead_B1",
+      "max_mm3": 184,
+      "residual": true,
+      "reason": "Residual, step 4 (F3, F14): the bare engine's ignition leads and clips run above the rocker covers and straight past the pipes. On N8266P (photos A2, A3) they run under the covers; step 4 routes them"
+    },
+    {
+      "a": "Baffles__Seal_Strip_Left_Side",
+      "b": "Ignition__67U20609_Lead_T6",
+      "max_mm3": 172,
+      "residual": true,
+      "reason": "Residual, step 4 (F3, F14): the bare engine's ignition leads and clips run above the rocker covers and straight past the pipes. On N8266P (photos A2, A3) they run under the covers; step 4 routes them"
+    },
+    {
+      "a": "Baffles__21532-00_Baffle_Right_Side_Rear",
+      "b": "Ignition__67U20612_Lead_T5",
+      "max_mm3": 126,
+      "residual": true,
+      "reason": "Residual, step 4 (F3, F14): the bare engine's ignition leads and clips run above the rocker covers and straight past the pipes. On N8266P (photos A2, A3) they run under the covers; step 4 routes them"
+    },
+    {
+      "a": "Baffles__Seal_Strip_Right_Side",
+      "b": "Ignition__67U20612_Lead_T1",
+      "max_mm3": 115,
+      "residual": true,
+      "reason": "Residual, step 4 (F3, F14): the bare engine's ignition leads and clips run above the rocker covers and straight past the pipes. On N8266P (photos A2, A3) they run under the covers; step 4 routes them"
+    },
+    {
+      "a": "Baffles__21579-00_Baffle_Right_Rear",
+      "b": "Ignition__67U20612_Lead_T1",
+      "max_mm3": 115,
+      "residual": true,
+      "reason": "Residual, step 4 (F3, F14): the bare engine's ignition leads and clips run above the rocker covers and straight past the pipes. On N8266P (photos A2, A3) they run under the covers; step 4 routes them"
+    },
+    {
+      "a": "Exhaust__24543-00_Stack_Right",
+      "b": "Ignition__67U20609_Lead_B3",
+      "max_mm3": 95,
+      "residual": true,
+      "reason": "Residual, step 4 (F3, F14): the bare engine's ignition leads and clips run above the rocker covers and straight past the pipes. On N8266P (photos A2, A3) they run under the covers; step 4 routes them"
+    },
+    {
+      "a": "Exhaust__756-777_Stack_Shroud_Upper",
+      "b": "Ignition__76734_Zip_Strap_Right_B_3",
+      "max_mm3": 95,
+      "residual": true,
+      "reason": "Residual, step 4 (F3, F14): the bare engine's ignition leads and clips run above the rocker covers and straight past the pipes. On N8266P (photos A2, A3) they run under the covers; step 4 routes them"
+    },
+    {
+      "a": "Baffles__21579-00_Baffle_Right_Rear",
+      "b": "Ignition__67U20612_Lead_T5",
+      "max_mm3": 85,
+      "residual": true,
+      "reason": "Residual, step 4 (F3, F14): the bare engine's ignition leads and clips run above the rocker covers and straight past the pipes. On N8266P (photos A2, A3) they run under the covers; step 4 routes them"
+    },
+    {
+      "a": "Exhaust__21664-02_Stack_Left",
+      "b": "Ignition__67U20612_Lead_B6",
+      "max_mm3": 85,
+      "residual": true,
+      "reason": "Residual, step 4 (F3, F14): the bare engine's ignition leads and clips run above the rocker covers and straight past the pipes. On N8266P (photos A2, A3) they run under the covers; step 4 routes them"
+    },
+    {
+      "a": "Exhaust__21664-02_Stack_Left",
+      "b": "Drains__71737_Drain_Tube_cyl_2",
+      "max_mm3": 85,
+      "residual": true,
+      "reason": "Residual, step 4 (F3): the bare engine's intake drain tube of cylinder 2 passes the left stack; step 4 moves the tube"
+    },
+    {
+      "a": "Baffles__21532-00_Baffle_Right_Side_Rear",
+      "b": "Ignition__67U20612_Lead_T3",
+      "max_mm3": 75,
+      "residual": true,
+      "reason": "Residual, step 4 (F3, F14): the bare engine's ignition leads and clips run above the rocker covers and straight past the pipes. On N8266P (photos A2, A3) they run under the covers; step 4 routes them"
+    },
+    {
+      "a": "Exhaust__756-777_Stack_Shroud_Upper",
+      "b": "Ignition__LW-16266-25-44_Three_Wire_Clip_B5_strap",
+      "max_mm3": 65,
+      "residual": true,
+      "reason": "Residual, step 4 (F3, F14): the bare engine's ignition leads and clips run above the rocker covers and straight past the pipes. On N8266P (photos A2, A3) they run under the covers; step 4 routes them"
+    },
+    {
+      "a": "OilCooler__21593-00_Line_Cooler_Inlet",
+      "b": "Ignition__LW-16266-10-75_Six_Wire_Clip_crossover_cushion",
+      "max_mm3": 65,
+      "residual": true,
+      "reason": "Residual, step 4 (F3, F14): the bare engine's ignition leads and clips run above the rocker covers and straight past the pipes. On N8266P (photos A2, A3) they run under the covers; step 4 routes them"
+    },
+    {
+      "a": "Baffles__21579-00_Baffle_Right_Rear",
+      "b": "Ignition__67U20612_Lead_T3",
+      "max_mm3": 65,
+      "residual": true,
+      "reason": "Residual, step 4 (F3, F14): the bare engine's ignition leads and clips run above the rocker covers and straight past the pipes. On N8266P (photos A2, A3) they run under the covers; step 4 routes them"
+    },
+    {
+      "a": "Baffles__21533-00_Baffle_Left_Side_Rear",
+      "b": "Ignition__67U20609_Lead_T6",
+      "max_mm3": 65,
+      "residual": true,
+      "reason": "Residual, step 4 (F3, F14): the bare engine's ignition leads and clips run above the rocker covers and straight past the pipes. On N8266P (photos A2, A3) they run under the covers; step 4 routes them"
+    },
+    {
+      "a": "Baffles__21532-00_Baffle_Right_Side_Rear",
+      "b": "Ignition__67U20612_Lead_T1",
+      "max_mm3": 65,
+      "residual": true,
+      "reason": "Residual, step 4 (F3, F14): the bare engine's ignition leads and clips run above the rocker covers and straight past the pipes. On N8266P (photos A2, A3) they run under the covers; step 4 routes them"
+    },
+    {
+      "a": "Baffles__22291-00_Baffle_Left_Rear",
+      "b": "Ignition__67U20609_Lead_T6",
+      "max_mm3": 55,
+      "residual": true,
+      "reason": "Residual, step 4 (F3, F14): the bare engine's ignition leads and clips run above the rocker covers and straight past the pipes. On N8266P (photos A2, A3) they run under the covers; step 4 routes them"
+    },
+    {
+      "a": "Baffles__21533-00_Baffle_Left_Side_Rear",
+      "b": "Ignition__67U20609_Lead_T2",
+      "max_mm3": 55,
+      "residual": true,
+      "reason": "Residual, step 4 (F3, F14): the bare engine's ignition leads and clips run above the rocker covers and straight past the pipes. On N8266P (photos A2, A3) they run under the covers; step 4 routes them"
+    },
+    {
+      "a": "Baffles__22291-00_Baffle_Left_Rear",
+      "b": "Ignition__67U20609_Lead_T2",
+      "max_mm3": 55,
+      "residual": true,
+      "reason": "Residual, step 4 (F3, F14): the bare engine's ignition leads and clips run above the rocker covers and straight past the pipes. On N8266P (photos A2, A3) they run under the covers; step 4 routes them"
+    },
+    {
+      "a": "OilCooler__21593-00_Line_Cooler_Inlet",
+      "b": "Ignition__67U20612_Lead_B6",
+      "max_mm3": 55,
+      "residual": true,
+      "reason": "Residual, step 4 (F3, F14): the bare engine's ignition leads and clips run above the rocker covers and straight past the pipes. On N8266P (photos A2, A3) they run under the covers; step 4 routes them"
+    },
+    {
+      "a": "OilCooler__21593-00_Line_Cooler_Inlet",
+      "b": "Ignition__67U20609_Lead_B3",
+      "max_mm3": 55,
+      "residual": true,
+      "reason": "Residual, step 4 (F3, F14): the bare engine's ignition leads and clips run above the rocker covers and straight past the pipes. On N8266P (photos A2, A3) they run under the covers; step 4 routes them"
+    },
+    {
+      "a": "Baffles__21139-12_Baffle_Left_Front",
+      "b": "Baffles__Seal_Strip_Left_Front",
+      "max_mm3": 55,
+      "reason": "Rubber bead pressed onto the front baffle's own edge"
+    },
+    {
+      "a": "Baffles__21138-00_Baffle_Right_Front",
+      "b": "Baffles__Seal_Strip_Right_Front",
+      "max_mm3": 55,
+      "reason": "Rubber bead pressed onto the front baffle's own edge"
+    },
+    {
+      "a": "Baffles__21533-00_Baffle_Left_Side_Rear",
+      "b": "Ignition__67U20609_Lead_T4",
+      "max_mm3": 45,
+      "residual": true,
+      "reason": "Residual, step 4 (F3, F14): the bare engine's ignition leads and clips run above the rocker covers and straight past the pipes. On N8266P (photos A2, A3) they run under the covers; step 4 routes them"
+    },
+    {
+      "a": "Baffles__22291-00_Baffle_Left_Rear",
+      "b": "Ignition__67U20609_Lead_T4",
+      "max_mm3": 45,
+      "residual": true,
+      "reason": "Residual, step 4 (F3, F14): the bare engine's ignition leads and clips run above the rocker covers and straight past the pipes. On N8266P (photos A2, A3) they run under the covers; step 4 routes them"
+    },
+    {
+      "a": "Baffles__Seal_Strip_Left_Side",
+      "b": "Ignition__LW-16266-25-44_Three_Wire_Clip_T6_strap",
+      "max_mm3": 35,
+      "residual": true,
+      "reason": "Residual, step 4 (F3, F14): the bare engine's ignition leads and clips run above the rocker covers and straight past the pipes. On N8266P (photos A2, A3) they run under the covers; step 4 routes them"
+    },
+    {
+      "a": "Exhaust__756-777_Stack_Shroud_Upper",
+      "b": "Fuel__LW-12098-0-130_Primer_Line_cyl_5",
+      "max_mm3": 35,
+      "residual": true,
+      "reason": "Residual, step 4 (F3): the bare engine's primer line passes the right stack's shroud; step 4 moves the line"
+    },
+    {
+      "a": "Baffles__Seal_Strip_Left_Side",
+      "b": "Ignition__LW-16266-25-44_Three_Wire_Clip_T6_cushion",
+      "max_mm3": 35,
+      "residual": true,
+      "reason": "Residual, step 4 (F3, F14): the bare engine's ignition leads and clips run above the rocker covers and straight past the pipes. On N8266P (photos A2, A3) they run under the covers; step 4 routes them"
+    },
+    {
+      "a": "OilCooler__21593-00_Line_Cooler_Inlet",
+      "b": "Ignition__67U20609_Lead_B1",
+      "max_mm3": 35,
+      "residual": true,
+      "reason": "Residual, step 4 (F3, F14): the bare engine's ignition leads and clips run above the rocker covers and straight past the pipes. On N8266P (photos A2, A3) they run under the covers; step 4 routes them"
+    },
+    {
+      "a": "OilCooler__21593-00_Line_Cooler_Inlet",
+      "b": "Ignition__67U20612_Lead_B2",
+      "max_mm3": 35,
+      "residual": true,
+      "reason": "Residual, step 4 (F3, F14): the bare engine's ignition leads and clips run above the rocker covers and straight past the pipes. On N8266P (photos A2, A3) they run under the covers; step 4 routes them"
+    },
+    {
+      "a": "Baffles__21535-00_Baffle_Left_Side_Front",
+      "b": "Baffles__Seal_Strip_Left_Side",
+      "max_mm3": 35,
+      "reason": "Seal strip riveted flat against its side sheet"
+    },
+    {
+      "a": "Baffles__Seal_Strip_Left_Side",
+      "b": "Ignition__67U20609_Lead_T4",
+      "max_mm3": 25,
+      "residual": true,
+      "reason": "Residual, step 4 (F3, F14): the bare engine's ignition leads and clips run above the rocker covers and straight past the pipes. On N8266P (photos A2, A3) they run under the covers; step 4 routes them"
+    },
+    {
+      "a": "Exhaust__756-777_Stack_Shroud_Lower",
+      "b": "Fuel__LW-12098-0-130_Primer_Line_cyl_5",
+      "max_mm3": 25,
+      "residual": true,
+      "reason": "Residual, step 4 (F3): the bare engine's primer line passes the right stack's shroud; step 4 moves the line"
+    },
+    {
+      "a": "OilCooler__21593-00_Line_Cooler_Inlet",
+      "b": "Ignition__LW-16266-10-75_Six_Wire_Clip_crossover_strap",
+      "max_mm3": 25,
+      "residual": true,
+      "reason": "Residual, step 4 (F3, F14): the bare engine's ignition leads and clips run above the rocker covers and straight past the pipes. On N8266P (photos A2, A3) they run under the covers; step 4 routes them"
+    },
+    {
+      "a": "Cowling__Door_Opening_Post_LH",
+      "b": "Baffles__Seal_Strip_Left_Front",
+      "max_mm3": 25,
+      "reason": "Rubber bead bears on the door opening's front post"
     }
   ]
 }

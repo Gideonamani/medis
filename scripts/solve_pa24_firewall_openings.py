@@ -51,6 +51,8 @@ N8266P_BOX_SIDE = {
     "hot": {"a2": ((187.5, 346.0), (208.0, 346.0)), "a3": ((784.0, 318.0), (746.0, 321.0))},
     "cabin": {"a2": ((217.0, 474.0), (254.0, 478.5)), "a3": ((731.0, 461.0), (684.0, 464.0))},
 }
+# Where the cables leave the left side of N8266P's firewall in A3: the only later, unmodified firewall that shows these holes.
+N8266P_CABLES = {"cable_lh_1": (753.8, 261.5), "cable_lh_2": (766.0, 292.0)}
 SIDE_PHOTOS = {"a2": ("A2_N8266P_Right_side_open", "starboard", -1.0), "a3": ("A3_N8266P_Left_side_open", "port", 1.0)}
 
 
@@ -63,7 +65,7 @@ def _plane_x(name: str) -> float:
         return PANEL_X + FW[f"{name.split('_')[0]}_box_depth"].value
     if name.startswith("shaft") or name.endswith(("angle_rh_top", "angle_lh_top")):
         return BEAM_X
-    return CROWN_X if name.startswith(("crown", "wiring")) else PANEL_X
+    return CROWN_X if name.startswith("crown") else PANEL_X
 
 
 def _anchor(name: str) -> tuple[float, float, float]:
@@ -130,6 +132,9 @@ def located() -> dict[str, dict[str, list[tuple[float, float]]]]:
             if name.startswith("mount_"):
                 continue  # not on the firewall: see scripts/solve_pa24_nose_gear_points.py
             out[name][key] = [_locate(f.camera, pixel, _plane_x(name)) for f in fits]
+    stem, side, _ = SIDE_PHOTOS["a3"]
+    for name, pixel in N8266P_CABLES.items():
+        out[name]["a3"] = [_locate(f.camera, pixel, PANEL_X) for f in mount.solve_side_photo(stem, side).fits]
     return dict(out)
 
 
@@ -156,10 +161,6 @@ def ranges() -> dict[str, tuple[float, float]]:
         values = [p[axis] for n in names for rows in at[n].values() for p in rows]
         return pc.span([abs(v) for v in values] if size else values)
 
-    # Photo 9 puts the upright angle itself too far inboard at this height, so read the grommet from the angle's edge.
-    gaps = [g[0] - a[0] for g, a in zip(at["grommet_lh"]["photo9"], at["angle_lh_beside_grommet"]["photo9"])]
-    beside_angle = pc.span([FW["well_angle_top_y"].value + g for g in gaps])
-
     out = {
         "hot_box_inner_y": over(0, "hot_rh_inner", "hot_lh_inner", size=True),
         "hot_box_front_inner_y": over(0, "hot_rh_front_in", "hot_lh_front_in", size=True),
@@ -185,16 +186,11 @@ def ranges() -> dict[str, tuple[float, float]]:
         "well_angle_top_y": over(0, "angle_rh_top", "angle_lh_top", "angle_rh_kink", "angle_lh_kink", size=True),
         "wheel_well_top_z": over(1, "well_top", "angle_rh_kink", "angle_lh_kink"),
         "wheel_well_bottom_half_w": over(0, "panel_corner_rh", "panel_corner_lh", size=True),
-        "control_seal_y": over(0, "control_seal_rh"),
-        "control_seal_z": over(1, "control_seal_rh"),
-        "grommet_y": beside_angle,
-        "grommet_z": over(1, "grommet_lh"),
-        "wiring_y": over(0, "wiring_lh"),
-        "wiring_z": over(1, "wiring_lh"),
     }
-    for i in range(1, 6):
-        out[f"crown_fitting_{i}_y"] = over(0, f"crown_fitting_{i}")
-        out[f"crown_fitting_{i}_z"] = over(1, f"crown_fitting_{i}")
+    # The 1959 firewall's own control seal, grommet, wiring hole and crown fittings are measured too, and not used: later
+    # firewalls differ there. Only fitting 1 agrees with N8266P (A2).
+    for ours, picked in {**{f"control_hole_{i}": f"control_hole_{i}" for i in (1, 2, 3)}, "cable_hole_1": "cable_lh_1", "cable_hole_2": "cable_lh_2", "crown_fitting_1": "crown_fitting_1"}.items():
+        out[f"{ours}_y"], out[f"{ours}_z"] = over(0, picked), over(1, picked)
     return out
 
 

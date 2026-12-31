@@ -30,15 +30,14 @@ LIP = 6  # row of `scoop_rows` where the lip ends and the open surface begins
 Rows = np.ndarray  # rows of matching points: (row, round the band, xyz)
 
 
-def ring(x: float, half: L.Section, y_centre: float) -> np.ndarray:
-    """Both halves of a section, once round from the bottom centre."""
-    port = np.array(half)[::-1]
-    yz = np.r_[port, port[-2:0:-1] * (-1, 1)] + (y_centre, 0)
+def ring(x: float, half: L.Section, y_centre: float, starboard: L.Section | None = None) -> np.ndarray:
+    """Both halves of a section, once round from the bottom centre; the second mirrors the first unless it is given."""
+    yz = np.r_[np.array(half)[::-1], np.array(starboard or half)[1:-1] * (-1, 1)] + (y_centre, 0)
     return np.c_[np.full(len(yz), x), yz]
 
 
 def body_rows(aft: float, fwd: float, count: int = 17) -> Rows:
-    return np.array([ring(x, L.body_section(float(x)), L.centre_y(float(x))) for x in np.linspace(aft, fwd, count)])
+    return np.array([ring(x, L.body_section(float(x), 1), L.centre_y(float(x)), L.body_section(float(x), -1)) for x in np.linspace(aft, fwd, count)])
 
 
 def _loop(port: Sequence[float], starboard: Sequence[float], half: L.Section, y_centre: float) -> np.ndarray:
