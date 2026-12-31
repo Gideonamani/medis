@@ -86,7 +86,8 @@ The mount's diagonal tube crosses in front of the space beside each hot-air box,
 
 - 42 firewall solids, up from 27, all valid, none overlapping another.
 - Static interference on the whole aircraft, 1,904 solids: 18 intended contacts, 15 known residuals and none uncovered, the same as before this step. No part of the firewall touches the mount, engine or cowling.
-- **F18 fixed.** The blade check took the pitch axis from a corner of the blade tip, 1.7° off. It now comes from the design. Blade to lower cowl lip at the coarse stop: @@BLADE@@, first published as 5.8 mm. The shape did not change.
+- The 32 Comanche tests pass, two of them new. The seven engine positions (firewall distance ±50 mm, pitch and yaw ±1°) keep at least 59 mm between firewall and engine.
+- **F18 fixed.** The blade check took the pitch axis from a corner of the blade tip, 1.7° off. It now comes from the design. Blade to lower cowl lip at the coarse stop: 3.2 mm, first published as 5.8 mm. The shape did not change.
 - Pictures, private because they hold other people's photographs, in `2026-12-31 Comanche firewall openings` (`159WezXe3jlUka-fUUWPdXrd-anUr8SlX`):
 
 | File | Drive ID | SHA-256 |
