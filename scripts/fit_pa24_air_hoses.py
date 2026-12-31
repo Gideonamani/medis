@@ -66,11 +66,15 @@ def triangles(glb: Path) -> dict[str, list[np.ndarray]]:
     return out
 
 
+def shaft_travel() -> list:
+    """The room the two control-wheel shafts need in front of the firewall."""
+    place = H.airframe_placement(H.TRIAL_PLACEMENT)
+    return [place * C.cyl_x(o.x, o.x + SHAFT_TRAVEL, o.dia, o.y, o.z) for o in FO.firewall_openings()[3] if o.name.startswith("Control_Shaft")]
+
+
 def obstacles(glb: Path) -> list[np.ndarray]:
     kept = [mesh for name, meshes in triangles(glb).items() if not LEFT_OUT.search(name) for mesh in meshes]
-    place = H.airframe_placement(H.TRIAL_PLACEMENT)
-    shafts = [place * C.cyl_x(o.x, o.x + SHAFT_TRAVEL, o.dia, o.y, o.z) for o in FO.firewall_openings()[3] if o.name.startswith("Control_Shaft")]
-    return [*kept, *(mesh_from_shape(part, 0.5) for part in (EX._muffler_shroud(), *shafts))]
+    return [*kept, *(mesh_from_shape(part, 0.5) for part in (EX._muffler_shroud(), *shaft_travel()))]
 
 
 def main() -> int:

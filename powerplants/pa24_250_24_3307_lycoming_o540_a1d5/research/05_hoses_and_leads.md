@@ -75,7 +75,8 @@ The bare engine carries its leads along the outside of the rocker covers and the
 
 ### Checks and archive
 
-- **Overlaps at rest:** known residuals fall from 56 to 8: seven primer line contacts and one drain tube, all for 4C. The full run on the final geometry is still to be recorded here.
+- **Overlaps at rest:** known residuals fall from 56 to 8: seven primer line contacts and one drain tube, all taken up in [step 4C](06_cables_and_lines.md). Full run on the final geometry (`4017ec1`): 22 intended contacts, 0 uncovered.
+- **Closed doors:** the nearest plug elbow, on plug 2, stands 5.7 mm off the left door. The cowling clearance check printed 0.0 mm for it because a triangle without area in its mesh read as touching; fixed in 4C, and it now agrees with the solids to 0.1 mm.
 - **Firewall:** all 15 outlets are clear or joined to their hose.
 - **Photo comparison** through the solved cameras of A2 and A3: the lower leads' clips, their shrinking bundle and the loops to the plugs **match** on both sides. Private, because it holds another person's photographs: `2026-12-31_step4b_photo_vs_model_A2_A3.jpg`, Drive `1DinhNxFBiA7PZ851I5jZUmYTya1_3sCD`, SHA-256 `a5a3ce48c0660ac3097efff49a1ab4843da8a13694048dbe8030b8571d2e42fe`.
 

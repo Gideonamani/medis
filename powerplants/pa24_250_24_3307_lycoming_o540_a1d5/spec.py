@@ -630,6 +630,13 @@ PA24_FIREWALL: dict[str, Claim] = {
         REC,
         f"{_OPENINGS}: engine control hole 3 of 3 in the middle bay, height",
     ),
+    "control_hole_4_y": mm_claim(
+        "control_hole_4_y",
+        27.0,
+        REC,
+        f"{_OPENINGS}: hole in the crown of the 1959 firewall, straight behind the tachometer drive. Fig. 29 draws the tachometer cable through a seal plate of its own, the fourth 22103-02. Provisional: not seen on a firewall from 24-2299 up",
+    ),
+    "control_hole_4_z": mm_claim("control_hole_4_z", 164.0, REC, "as control_hole_4_y"),
     "control_hole_dia": mm_claim(
         "control_hole_dia",
         20.0,
@@ -1425,11 +1432,9 @@ PA24_OIL_COOLER: dict[str, Claim] = {
     "outer_foot_x": mm_claim("outer_foot_x", -157.0, ILL, f"{_F28}; on the left front side baffle"),
     "outer_foot_y": mm_claim("outer_foot_y", 383.0, ILL, f"{_F28}; on the left front side baffle"),
     "outer_foot_z": mm_claim("outer_foot_z", -49.0, ILL, f"{_F28}; on the left front side baffle"),
-    "line_od": mm_claim("line_od", 12.7, DRV, f"{_F28}; No. 8 fittings, so 1/2 in tube"),
-    "run_z": mm_claim("run_z", -256.0, ILL, f"{_F28}; below the intake pipes, above the lower cowl"),
-    "run_y_in": mm_claim("run_y_in", 262.0, ILL, f"{_F28}; between the sump and the left exhaust stack"),
-    "run_y_out": mm_claim("run_y_out", 282.0, ILL, f"{_F28}; between the sump and the left exhaust stack"),
-    "cross_x": mm_claim("cross_x", -790.0, ILL, f"{_F28}; between the two lower mount tubes"),
+    "elbow_out_deg": scalar_claim("elbow_out_deg", -98.0, "deg", ILL, f"{_F28}; down: the oil filter, left magneto and fuel pump of this model stand round the port"),
+    "elbow_out_reach": mm_claim("elbow_out_reach", 30.0, ILL, f"{_F28}; past the ignition leads' six-wire clip"),
+    "elbow_in_deg": scalar_claim("elbow_in_deg", 25.0, "deg", REC, f"{_F28}; photo A3 (N8266P): the hose comes from inboard, high behind the rear baffle"),
 }
 
 PA24_AIRBOX: dict[str, Claim] = {
@@ -1885,3 +1890,75 @@ LEAD_TRUNKS: dict[str, tuple[tuple[float, float, float], ...]] = {
 # How the three leads stand round their trunk: the rear cylinder's from straight up, in degrees, and which way round the other two follow.
 # Reconstructed: chosen so that no two leads touch where they join and leave the bundle.
 LEAD_PLACES: dict[str, tuple[float, int]] = {"upper_right": (60.0, 1), "upper_left": (240.0, 1), "lower_right": (220.0, -1), "lower_left": (260.0, -1)}
+
+_IPC29 = "PA-24 parts catalogue 752-464 Fig. 29, serial 24-2299 and up"
+_IPC30 = "PA-24 parts catalogue 752-464 Fig. 30B, serial 24-2299 and up"
+_PUMPS = "The mount's lower right strap has two bolt holes that face ahead (photo AWI_21497-38); the pair is bolted to its front. Sight lines of installation photos 12 and 14 (N6494P, an earlier aircraft) put the inboard fitting 20 mm and the outboard one 60 mm from this; there the pair stands more square across, so its angle here is an assumption"
+
+# Step 4C: control cables, fuel hoses, oil breather and drain. See research/06_cables_and_lines.md.
+PA24_LINES: dict[str, Claim] = {
+    "cable_od": mm_claim("cable_od", 6.4, ILL, f"{_IPC29}: sheath of the engine control cables, 1/4 in"),
+    "tach_od": mm_claim("tach_od", 7.5, ILL, f"{_IPC29}: the tachometer's drive cable, drawn but not numbered"),
+    "cable_bend": mm_claim("cable_bend", 60.0, ILL, "least bend of a control cable here"),
+    "oil_od": mm_claim("oil_od", 26.0, REC, "photo A3 (N8266P): 26 mm across, through the solved camera; fits a size 8 hose in fire sleeve (Fig. 28 lists size 8 elbows)"),
+    "oil_bend": mm_claim("oil_bend", 117.3, D, "Danfoss Aeroquip 303-8 product page: least bend 4.620 in; the bend in photo A3 measures about 145 mm"),
+    "hose_od": mm_claim("hose_od", 17.0, ILL, f"{_IPC30}: hoses 17766 are size 6; photos A2, A3 and 14 show them in orange fire sleeve, whose size is judged by eye"),
+    "hose_bend": mm_claim("hose_bend", 63.5, DRV, "least bend of a size 6 aircraft-type fuel hose, 2.5 in (Danfoss Aeroquip FCA0603); a stiffer size 6 hose needs more"),
+    "pressure_od": mm_claim("pressure_od", 13.0, ILL, f"{_IPC30} item 14: fuel pressure hose 17766-43, smaller than the fuel hoses in the figure"),
+    "pressure_bend": mm_claim("pressure_bend", 50.8, DRV, "least bend of a size 4 hose of the same series, 2 in (Danfoss Aeroquip FCA0403)"),
+    "fuel_tube_od": mm_claim("fuel_tube_od", 9.525, DRV, f"{_IPC30} item 24: rigid line 23317-00 between size 6 (3/8 in) fittings"),
+    "fuel_tube_bend": mm_claim("fuel_tube_bend", 24.0, ILL, "usual bend of a 3/8 in aluminium tube, 15/16 in"),
+    "breather_od": mm_claim("breather_od", 19.05, ILL, "Fig. 24A items 19 to 21: tubes 22495-00 and 22494-00 in moulded elbows 21459-00, which also go over the 71651 fitting"),
+    "breather_bend": mm_claim("breather_bend", 34.0, ILL, "bend of the breather tubes and elbows"),
+    "drain_tube_len": mm_claim("drain_tube_len", 137.2, DRV, "Fig. 24A item 33: tube 13586-54; the dash number read as tenths of an inch"),
+    "drain_tube_od": mm_claim("drain_tube_od", 12.7, ILL, "Fig. 24A item 33, over the nipple of valve 14184-00"),
+    "pump_x": mm_claim("pump_x", -830.0, REC, f"electric fuel pumps 481 666, middle of the pair. {_PUMPS}"),
+    "pump_y": mm_claim("pump_y", -256.6, REC, "as pump_x"),
+    "pump_z": mm_claim("pump_z", -493.0, REC, "as pump_x"),
+    "pump_turn_deg": scalar_claim("pump_turn_deg", -26.497, "deg", REC, "how far the pair is turned from square across the aircraft: along the strap"),
+    "pump_od": mm_claim("pump_od", 38.0, ILL, "photo 12 and Fig. 30B item 71: two round cans side by side; the largest that fits with both tees between the two tubes in front of the strap"),
+    "pump_h": mm_claim("pump_h", 112.0, ILL, "as pump_od"),
+    "pump_pitch": mm_claim("pump_pitch", 40.0, ILL, "as pump_od"),
+    "pump_tee_out": mm_claim("pump_tee_out", 49.0, REC, "as pump_od; photo 12 shows the tees wider apart, about 130 mm"),
+    "supply_y": mm_claim("supply_y", -237.0, ILL, f"{_IPC30} items 54, 62 and 63: the fuel strainer's elbow comes through the firewall beside the pumps; its place is in no photo. Airframe axes"),
+    "supply_z": mm_claim("supply_z", -395.0, ILL, "as supply_y"),
+    "breather_end_x": mm_claim("breather_end_x", -1000.0, ILL, "Fig. 24A item 21 and photo 4: the breather goes down the right side by the firewall; it must end in an opening of the belly"),
+    "breather_end_y": mm_claim("breather_end_y", -190.0, ILL, "as breather_end_x"),
+    "breather_end_z": mm_claim("breather_end_z", -600.0, ILL, "as breather_end_x"),
+    "mixture_turn_deg": scalar_claim("mixture_turn_deg", 46.0, "deg", ILL, "the mixture lever clamps on its stem in any place; turned from the bare engine's so that a cable from the firewall moves it"),
+    "outlet_tee_deg": scalar_claim("outlet_tee_deg", 240.0, "deg", REC, f"{_IPC30} items 28 and 68: which way the tee in the engine pump's outlet is screwed round; chosen for the room beside the magneto leads"),
+    "primer_tee_shift": mm_claim("primer_tee_shift", 15.0, REC, "the left primer tee of the bare engine (dossier 16 of the O-540-A4E5) stands in the mount's lower left leg; moved forward along its line"),
+    "primer_5_turn_deg": scalar_claim("primer_5_turn_deg", -31.0, "deg", REC, "the clamp that holds cylinder 5's primer line, turned round its intake pipe to clear the carburetor heat shroud on the right stack"),
+    "inlet_elbow_deg": scalar_claim("inlet_elbow_deg", 120.0, "deg", REC, "as outlet_tee_deg: the elbow in the engine pump's inlet looks down and back, toward the electric pumps"),
+    "rod_od": mm_claim("rod_od", 4.8, ILL, f"{_IPC29}: threaded end of a control cable, 3/16 in"),
+    "ferrule_od": mm_claim("ferrule_od", 9.5, ILL, f"{_IPC29}: swivel tube at the end of a control cable"),
+    "ferrule_len": mm_claim("ferrule_len", 44.0, ILL, "as ferrule_od"),
+}
+
+# Places on N8266P's oil return hose, from photo A3 through its solved camera. The photograph gives the ray; how far out along it is taken from the baffle hose it lies on.
+LINES_SEEN: dict[str, tuple[tuple[float, float, float], ...]] = {
+    "oil_in": ((-878, 262, 109), (-862, 330, 71), (-863, 355, 11), (-862, 345, -48), (-819, 320, -113), (-759, 300, -160)),  # xyz-ok: read from photo A3
+}
+
+# Corners of each line between its two ends. Reconstructed: written by scripts/fit_pa24_lines.py.
+LINE_POINTS: dict[str, tuple[tuple[float, float, float], ...]] = {
+    "governor": ((-118.1, 118.3, 3.9), (-161.4, 132.6, -77.6), (-257.9, 157.2, -98.7), (-784.9, 138.8, -72.0), (-999.7, -26.8, -21.7), (-1076.8, -34.4, -25.0)),  # xyz-ok: fitted path, scripts/fit_pa24_lines.py
+    "throttle": ((-603.5, -84.0, -397.3), (-740.5, -85.6, -278.2), (-930.5, -85.0, -53.9), (-1069.4, -79.6, -55.5)),  # xyz-ok: fitted path, scripts/fit_pa24_lines.py
+    "mixture": ((-666.3, -35.4, -393.3), (-717.0, -34.1, -341.7), (-930.5, -57.1, -50.1), (-1007.0, -69.6, -37.9), (-1069.3, -79.6, -46.5)),  # xyz-ok: fitted path, scripts/fit_pa24_lines.py
+    "carb_heat": ((-438.5, 87.0, -500.0), (-721.7, 84.3, -239.1), (-805.8, -0.7, -113.0), (-977.6, -3.3, -53.2), (-1072.6, -6.5, -50.5)),  # xyz-ok: fitted path, scripts/fit_pa24_lines.py
+    "tach": ((-815.7, 0.0, 114.3), (-1059.3, -20.4, 164.0)),  # xyz-ok: fitted path, scripts/fit_pa24_lines.py
+    "breather": ((-898.6, 35.0, 140.0), (-1053.8, 26.0, -30.3), (-1025.0, -113.4, -383.3), (-1000.0, -190.0, -589.2)),  # xyz-ok: fitted path, scripts/fit_pa24_lines.py
+    "oil_out": ((-820.5, -37.4, -120.1), (-823.7, -27.8, -189.5), (-800.1, 86.2, -269.6), (-751.5, 318.0, -298.7), (-431.4, 234.1, -268.5), (-316.5, 204.1, -257.6), (-146.2, 184.0, -228.4)),  # xyz-ok: fitted path, scripts/fit_pa24_lines.py
+    "oil_in": ((-778.0, 135.0, 128.7), (-793.9, 195.4, 151.2), (-862.1, 353.5, 204.9), (-869.6, 347.1, -36.3), (-707.8, 290.4, -231.1), (-157.6, 368.0, -228.4)),  # xyz-ok: fitted path, scripts/fit_pa24_lines.py
+    "fuel_supply": ((-851.9, -212.7, -184.5), (-972.6, -280.0, -395.0)),  # xyz-ok: fitted path, scripts/fit_pa24_lines.py
+    "fuel_inlet": ((-740.7, -157.4, -449.0), (-870.6, 4.6, -224.8)),  # xyz-ok: fitted path, scripts/fit_pa24_lines.py
+    "fuel_outlet": ((-818.9, -278.9, -397.3), (-821.6, -240.1, -334.0), (-835.8, -76.3, -75.1), (-897.7, 104.8, 7.6), (-830.3, 116.7, -81.8)),  # xyz-ok: fitted path, scripts/fit_pa24_lines.py
+    "fuel_tube": ((-780.7, 125.7, -167.2), (-676.6, 102.3, -285.5), (-590.3, 96.3, -307.2), (-481.0, 89.1, -307.7)),  # xyz-ok: fitted path, scripts/fit_pa24_lines.py
+    "fuel_pressure": ((-577.6, 89.1, -357.8), (-606.3, -198.5, -293.1), (-657.1, -286.1, -209.7), (-858.0, -466.9, 52.5), (-977.4, -480.6, 123.5)),  # xyz-ok: fitted path, scripts/fit_pa24_lines.py
+    "primer_right": ((-697.2, -193.4, -194.3), (-702.7, -175.4, -203.8), (-757.5, -31.2, -271.7), (-762.0, -21.2, -275.0)),  # xyz-ok: fitted path, scripts/fit_pa24_lines.py
+    "primer_left": ((-703.4, 186.4, -183.0), (-713.6, 131.4, -195.5), (-762.0, 39.8, -275.0)),  # xyz-ok: fitted path, scripts/fit_pa24_lines.py
+    "drain_2": ((-153.4, 373.9, -79.6), (-194.3, 372.1, -106.2), (-241.9, 338.4, -146.8), (-310.6, 273.1, -142.0), (-339.7, 253.9, -111.0)),  # xyz-ok: fitted path, scripts/fit_pa24_lines.py
+}
+
+for _group, _claims in (("air_hoses", PA24_AIR_HOSES), ("ignition_leads", PA24_IGNITION_LEADS), ("lines", PA24_LINES)):
+    ALL_CLAIMS.update({f"{_group}.{_k}": _v for _k, _v in _claims.items()})

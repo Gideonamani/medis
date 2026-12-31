@@ -12,8 +12,9 @@ Scope up to step 3 (issue #682): static firewall-forward installation of:
 
   - Under the cowling: baffles 21977, exhaust 21579/21698, oil cooler 21682 and carburetor air box 21943-05
   - Air hoses (step 4A) and the ignition leads as they run in the aircraft (step 4B), in place of the bare engine's
+  - Control cables, fuel hoses, electric fuel pumps, breather and oil drain (step 4C); the primer lines rerouted past the mount
 
-Control cables, fluid lines and animation clips follow in steps 4C and 5.
+Animation clips follow in step 5.
 """
 
 from __future__ import annotations
@@ -37,6 +38,7 @@ from powerplants.pa24_250_24_3307_lycoming_o540_a1d5 import (
     pa24_firewall as FW,
     pa24_housing_datums as H,
     pa24_ignition_leads as IL,
+    pa24_lines as PL,
     pa24_oil_cooler as OC,
     pa24_propeller as PR,
 )
@@ -65,6 +67,7 @@ PREFIX_COOLER = "OilCooler__"
 PREFIX_AIRBOX = "AirBox__"
 PREFIX_AIR_HOSES = "AirHoses__"
 PREFIX_LEADS = "IgnitionLeads__"
+PREFIX_LINES = "Lines__"
 
 # Everything bolted on under the cowling: label prefix, teardown layer and builder.
 UNDER_COWL = (
@@ -74,6 +77,7 @@ UNDER_COWL = (
     (PREFIX_AIRBOX, "intake_exhaust", AB.pa24_airbox_components),
     (PREFIX_AIR_HOSES, "accessories", AH.pa24_air_hose_components),
     (PREFIX_LEADS, "harness_tubing", IL.pa24_ignition_lead_components),
+    (PREFIX_LINES, "harness_tubing", PL.pa24_line_components),
 )
 
 
@@ -194,8 +198,8 @@ def pa24_installation_parts(
                 raw_eng.extend(build(*args))
         else:
             raw_eng = list(engine_parts)
-        if include_under_cowl:  # the cooler's lines go where the bare engine has plugs, and the leads run another way
-            raw_eng = [s for s in raw_eng if s.label not in OC.REPLACED_ENGINE_PARTS and not IL.replaces(s.label)]
+        if include_under_cowl:  # the cooler's lines go where the bare engine has plugs, and some leads and lines run another way
+            raw_eng = [s for s in raw_eng if s.label not in OC.REPLACED_ENGINE_PARTS and not IL.replaces(s.label) and not PL.replaces(s.label)]
         parts.extend(LayerPart(s, layer_of(s.label)) for s in raw_eng)
     return parts
 

@@ -1,0 +1,75 @@
+# Control cables, fuel and oil lines, breather and drain (step 4C)
+
+[`pa24_lines.py`](../pa24_lines.py). What still ran nowhere after the air hoses and ignition leads: the engine's controls, its fuel, its breather and its oil drain. Part numbers are from the PA-24 parts catalogue 752-464 (private), Fig. 24A (oil and breather), 29 (controls) and 30B (fuel), for serial 24-2299 and up.
+
+## What was built
+
+| Line | From | To | Evidence |
+|---|---|---|---|
+| Throttle `455 185` | Throttle lever's hole, through ball joint `19987-00` | Seal plate 1, below the mixture cable | Fig. 29; bracket `21189-00` on the sump as drawn |
+| Mixture `23177-00` | Mixture lever's hole | Seal plate 1, a two-hole grommet `22104-05` | Fig. 29. The lever is turned 46° on its stem, so that a cable from the firewall can move it |
+| Propeller governor `22633-02` | Ball stud on the governor lever, pulling square to the lever | Seal plate 2 | Fig. 29: the cable comes up ahead of the governor, held by bracket `22475-00` on a governor stud |
+| Carburetor heat `455 177` | Arm of the air box flap | Seal plate 3 | Fig. 29; bracket `21177-00` |
+| Tachometer drive | Tachometer shaft in the accessory housing | Seal plate 4, high in the crown | Fig. 29 draws it through a plate of its own |
+| Breather `22494-00` with elbow `21459-00` | Fitting `71651` | Open end low on the right, beside the nose gear well | Fig. 24A; photo 4 shows a pale tube down the firewall there |
+| Fuel supply `17766-19` | Elbow in the firewall (fuel strainer behind it) | Inboard fitting of the electric pumps | Fig. 30B |
+| Fuel hoses `17766-20` ×2 | Electric pumps | Engine pump's inlet, and the tee in its outlet | Fig. 30B |
+| Fuel tube `23317-00` | Tee in the engine pump's outlet | Carburetor | Fig. 30B |
+| Fuel pressure `17766-43` | Carburetor elbow `22114-00` | Upper right hose fitting | Fig. 30B |
+| **Oil cooler hoses** `21593-00`, `21592-00` | Engine's two cooler ports | Oil cooler's two ports | Fig. 28 for numbers and size 8 fittings; photo A3 for what they are and where they run |
+| Two electric pumps `481 666`, cross tubes `21657-00` ×2 | Bolted to the two-hole strap of the mount | | Fig. 30B; photos 12 and 14 (N6494P) |
+| Oil drain valve `14184-00`, tube `13586-54` | Left drain hole of the sump, in place of its plug | | Fig. 24A |
+
+- **Primer lines and one oil drain tube.** The bare engine's lines ran through the mount and the exhaust in eight places (finding F3). In the installation the left tee stands 15 mm further forward, the clamp of cylinder 5's line is turned 31° round its intake pipe, and three lines and the drain tube of cylinder 2 take other routes. `families/` and `engines/` are unchanged.
+- **How the routes were found.** [`fit_pa24_lines.py`](../../../scripts/fit_pa24_lines.py) searches a grid of the whole bay for a way through, then moves the corners until each line keeps its room and its bends fit. The travel of both control-wheel shafts counts as an obstacle.
+
+## The oil cooler hoses
+
+Step 3 drew these as bare metal tubes, 12.7 mm thick, because Fig. 28 calls them "line assembly". Gideon saw that the real ones are thick and orange. Photo A3 (N8266P) shows **two hoses in orange fire sleeve**, so the photograph now decides:
+
+- **Thickness 26 mm**, measured through the photograph's solved camera. That fits a size 8 hose in a sleeve.
+- **Least bend 117.3 mm** (4.620 in), Danfoss's figure for Aeroquip `303-8`. The bend in the photograph measures about 145 mm.
+- **The return hose** follows the photograph: from high behind the rear baffle, over the baffle hose, down outside it, then forward inside the exhaust. Five of six places read from the photograph lie within 17 mm. The first is 64 mm off, because the hose cannot bend tightly enough to stay lower there.
+- **The supply hose does not follow it.** In the photograph the second hose also comes down on the left. Our lower port is shut in by the oil filter, the left magneto and the fuel pump, so this hose goes down, under the pump and across to join the other. Either N8266P's oil leaves the engine somewhere else, or something round that port differs from our model. Tracked as F26.
+
+The same look at hose data changed the fuel hoses: their least bends were guesses (62 and 50 mm) and are now those of a size 6 and a size 4 hose, 63.5 and 50.8 mm.
+
+## Where the pumps stand
+
+The mount's lower right strap has two bolt holes that look ahead. The pair is bolted there. Two photographs of N6494P, solved for camera position, give the inboard fitting within 20 mm of this and the outboard one within 60 mm. **They do not agree on the angle:** in the photograph the pair stands more square across the aircraft than our strap does. N6494P is an earlier aircraft. The cans are drawn as large as fits between the two tubes with a fitting each side.
+
+## Provisional
+
+| What | Why | What would settle it |
+|---|---|---|
+| Which cable uses which hole (F22) | Fig. 29 shows four plates, not their places. Each cable takes the hole nearest its lever | A close photograph of a firewall from 24-2202 up |
+| Place of the fourth plate, 27 mm left and 164 mm up | From the 1959 firewall, straight behind the drive | The same |
+| Place of the fuel supply elbow | In no photo | A photograph of the lower right firewall |
+| Every route between two ends | Fitted, not seen. N8266P's photographs show the hoses only in part | Photographs from below and behind the engine |
+| Angle and size of the pumps | See above | A photograph of the pumps on an aircraft from 24-2299 up |
+| Diameters of cables and hoses, fire sleeve | Judged by eye | Hardware |
+
+## Left out, and why
+
+- **Blast tube `22502-21` and shroud `23107-00`** that cool the engine's fuel pump (Fig. 24A and 30B). The shroud's shape is not clear in the figure, and the magneto leads stand close round the pump. Tracked as F25.
+- **The second hose's upper run** in photo A3; see above (F26).
+- **The zip tie** that holds the two hoses together halfway down: ours are not side by side there.
+- **The primer's line from the cockpit** to the union on the engine. Fig. 30B does not show it; the union keeps its cap.
+- **A grey rigid tube on N8266P's left baffle**, probably a manifold pressure line. Not on N6494P and not identified.
+
+## Checks
+
+- **Overlaps at rest** (crank at 0°, doors closed, 1 mm³): 14 intended contacts, 0 known defects and 0 uncovered. The last 8 known defects, primer lines and a drain tube, are gone, and so are their entries in the allow list.
+- **Room round the lines:** at least 4.8 mm from any other part away from their own ends, except the rigid fuel tube, which has 3.0 mm. Plug leads and air hoses: 4.8 mm at the closest, at the defroster hose.
+- **Closed cowling:** the nearest line is the end of the fuel pressure hose, 5.1 mm from the right door's frame. The propeller clears the cowling by 20.6 mm, as before.
+- **Firewall:** all 16 openings are clear, or joined to their hose or cable (`scripts/check_pa24_firewall_paths.py`).
+- **Tests:** nine new ones in `scripts/test_pa24_lines.py`: numbers and counts, bends, room between lines, control-wheel shafts, levers, seals, fuel and oil connections, and the feet of every clamp.
+- **Photo comparison** through the solved cameras of A2 and A3. The return oil hose and the fuel pressure hose **match** in route; the second oil hose **differs** (F26). Private, because it holds another person's photographs: `2026-12-31_step4c_photo_vs_model_A2_A3.jpg`, Drive `1sCR0R3qWEz5Ww_PFI4opHIi-bJCvYaRs`, SHA-256 `52bf4e54191bd54a6e348ecfd5ea22c7828fc16f62fcbd75fc1ec729c750bd35`.
+- **Not run:** the sensitivity study over other mount distances (`scripts/check_pa24_sensitivity.py`).
+
+## Worth reusing
+
+- **A parts list names a part; a photograph shows what it is.** "Line assembly" became a metal tube in step 3, although photo A3 already showed two thick orange hoses.
+- **Read a hole's middle from its axis, not from its face.** The centre of a round face lies on its surface. Bolts placed there cut into the strap by half a hole.
+- **A check can be wrong too.** The clearance check called a plug elbow touching when it was 5.7 mm clear. Measure one pair another way before changing geometry, and before merging on a clean result.
+- **Do not run CAD booleans in a forked process.** The kernel's own threads do not survive the fork and the job hangs without an error. Do the mesh work in the workers and the booleans in the parent.

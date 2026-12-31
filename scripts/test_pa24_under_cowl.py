@@ -31,7 +31,7 @@ NUMBERS = {
                   "21685-04": 1, "21685-02": 1, "21686-02": 1, "22020-00": 1, "21167-00": 1, "21194-02": 1},
     "Baffles__": {"21535-00": 1, "21513-00": 1, "21533-00": 1, "21530-00": 1, "21512-00": 1, "21532-00": 1, "22291-00": 1, "21579-00": 1,
                   "21514-00": 1, "21139-12": 1, "21138-00": 1, "14513-02": 2},
-    "OilCooler__": {"18622-00": 1, "21184-00": 1, "21182-00": 1, "21183-00": 1, "21593-00": 1, "21592-00": 1},
+    "OilCooler__": {"18622-00": 1, "21184-00": 1, "21182-00": 1, "21183-00": 1},
     "AirBox__": {"21943-05": 2, "460632": 2, "16559-00": 1},
     # Fig. 13B items 2, 3, 8, 9, 9a, 21 and 72; Fig. 24A item 44
     "AirHoses__": {"22502-18": 1, "10525-19": 1, "10525-76": 3, "10525-84": 1, "22502-05": 1, "10525-60": 1, "21932-00": 2},
@@ -109,21 +109,6 @@ class UnderCowlTests(unittest.TestCase):
                 for w in (-0.38, 0.0, 0.38):
                     at = plane.from_local_coords((u * OC.OC["window_w"].value, w * OC.OC["window_h"].value, 80.0))
                     self.assertTrue(_dry(at, plane.z_dir * -1.0, 84.0, 4.0, sheet), f"{start} covers the cooler at {u}, {w}")
-
-    def test_cooler_lines_run_from_the_engine_ports_to_the_cooler(self) -> None:
-        ports = OC.cooler_ports()
-        cooler = self.one("OilCooler__", "18622-00")
-        for start, yz, depth, port, elbows in (
-            ("21593-00", HS.COOLER_SUPPLY_YZ, HS.COOLER_SUPPLY_DEPTH, ports[0], ("458931_Elbow_Engine_Outlet", "458931_Elbow_Cooler_Inlet")),
-            ("21592-00", HS.COOLER_RETURN_YZ, HS.COOLER_RETURN_DEPTH, ports[1], ("458932_Elbow_Engine_Inlet", "458931_Elbow_Cooler_Outlet")),
-        ):
-            line = self.one("OilCooler__", start)
-            near, far = (self.one("OilCooler__", e) for e in elbows)
-            self.assertLess(near.distance_to(bd.Vertex(*AH.K.point((*yz, depth)))), 0.2)
-            self.assertLess(far.distance_to(bd.Vertex(*port[0])), 0.2)
-            self.assertLess(far.distance_to(cooler), 0.2)
-            for elbow in (near, far):
-                self.assertLess(elbow.distance_to(line), 0.2)
 
     def test_air_box_joins_filter_and_carburetor(self) -> None:
         box = self.one("AirBox__", "21943-05_Carburetor_Air_Box")

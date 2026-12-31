@@ -23,10 +23,10 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from core import castings as C  # noqa: E402
-from powerplants.pa24_250_24_3307_lycoming_o540_a1d5 import pa24_air_hoses as AH, pa24_housing_datums as H  # noqa: E402
+from powerplants.pa24_250_24_3307_lycoming_o540_a1d5 import pa24_air_hoses as AH, pa24_housing_datums as H, pa24_lines as PL  # noqa: E402
 from powerplants.pa24_250_24_3307_lycoming_o540_a1d5.pa24_engine_mount import pa24_engine_mount_components  # noqa: E402
 from powerplants.pa24_250_24_3307_lycoming_o540_a1d5.pa24_firewall import pa24_firewall_components  # noqa: E402
-from powerplants.pa24_250_24_3307_lycoming_o540_a1d5.pa24_firewall_openings import Outlet, firewall_openings  # noqa: E402
+from powerplants.pa24_250_24_3307_lycoming_o540_a1d5.pa24_firewall_openings import Outlet, cable_heights, firewall_openings  # noqa: E402
 from powerplants.pa24_250_24_3307_lycoming_o540_a1d5.pa24_installation import UNDER_COWL  # noqa: E402
 
 GAP_MM = 6.0  # smallest gap between a line and the mount that still leaves room for a clamp or chafe sleeve
@@ -51,10 +51,17 @@ def _box(key: int, part: bd.Solid) -> bd.BoundBox:
 
 
 def joined_by(outlet: Outlet, parts: list[bd.Solid]) -> str:
-    """The modelled hose that goes over this outlet's open end, if there is one."""
+    """The modelled hose or cables that go over or through this outlet's open end, if there are any."""
     names = {h.part for h in AH.HOSES.values() if h.end == outlet.name}
-    rim = C.cyl_x(outlet.x - 8.0, outlet.x - 2.0, outlet.dia - 6.0, outlet.y, outlet.z)
-    return next((p.label for p in parts if p.label in names and rim.distance_to(p) < 1.5), "")
+    rim = C.cyl_x(outlet.x - 8.0, outlet.x - 2.0, max(outlet.dia - 6.0, 1.0), outlet.y, outlet.z)
+    hose = next((p.label for p in parts if p.label in names and rim.distance_to(p) < 1.5), "")
+    lines = PL.AT_OPENING.get(outlet.name, ())
+    if hose or not lines:
+        return hose
+    ends = [f"Hose_End_{line}_2" if outlet.name.startswith("Firewall_Hose") else PL.LINES[line].part for line in lines]
+    places = [bd.Vertex(outlet.x, outlet.y, outlet.z + up) for up in cable_heights(outlet.name)]
+    held = [next((p for p in parts if p.label == end), None) for end in ends]
+    return " and ".join(ends) if all(p is not None and min(p.distance_to(v) for v in places) < 1.5 for p in held) else ""
 
 
 def free_length(outlet: Outlet, obstacles: list[bd.Solid], reach: float = REACH_MM) -> tuple[float, str, float]:
