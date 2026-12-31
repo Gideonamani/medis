@@ -59,7 +59,7 @@ The mount's lower right strap has two bolt holes that look ahead. The pair is bo
 
 ## Checks
 
-- **Overlaps at rest** (crank at 0°, doors closed, 1 mm³): 14 intended contacts, 0 known defects and 0 uncovered. The last 8 known defects, primer lines and a drain tube, are gone, and so are their entries in the allow list.
+- **Overlaps at rest** (crank at 0°, doors closed, 1 mm³): 22 intended contacts (14 rules), 0 known defects and 0 uncovered. The last 8 known defects, primer lines and a drain tube, are gone, and so are their entries in the allow list.
 - **Room round the lines:** at least 4.8 mm from any other part away from their own ends, except the rigid fuel tube, which has 3.0 mm. Plug leads and air hoses: 4.8 mm at the closest, at the defroster hose.
 - **Closed cowling:** the nearest line is the end of the fuel pressure hose, 5.1 mm from the right door's frame. The propeller clears the cowling by 20.6 mm, as before.
 - **Firewall:** all 16 openings are clear, or joined to their hose or cable (`scripts/check_pa24_firewall_paths.py`).
