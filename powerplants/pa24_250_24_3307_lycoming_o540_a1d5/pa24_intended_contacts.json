@@ -463,6 +463,13 @@
       "b": "Baffles__Seal_Strip_Left_Front",
       "max_mm3": 25,
       "reason": "Rubber bead bears on the door opening's front post"
+    },
+    {
+      "a": "AirHoses__22502-05_Hose_Defroster",
+      "b": "Ignition__67U20609_Lead_T6",
+      "max_mm3": 265,
+      "residual": true,
+      "reason": "Residual, step 4B: the bare engine's lead passes behind the housing where the defroster hose rises; step 4B gives the leads their own routes"
     }
   ]
 }

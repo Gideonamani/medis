@@ -36,6 +36,9 @@ SIDE_NUMBERS = {1: ("21535-00", "21513-00", "21533-00"), -1: ("21530-00", "21512
 SIDE_WORD = {1: "Left", -1: "Right"}
 
 
+COLLAR_LEN = 34.0  # hose collar in each rear sheet
+
+
 def _v(key: str) -> float:
     return float(BA[key].value)
 
@@ -145,6 +148,12 @@ def _hose_collar(side: int) -> tuple[bd.Vector, float]:
     return bd.Vector(rear_x(side), side * _v("collar_y"), _v("collar_z")), _v("collar_od")
 
 
+def hose_collar_port(side: int) -> tuple[bd.Vector, bd.Vector, float]:
+    """Open end, way out and outside diameter of that collar."""
+    at, od = _hose_collar(side)
+    return at - bd.Vector(COLLAR_LEN, 0, 0), bd.Vector(-1, 0, 0), od  # xyz-ok: directions
+
+
 def _rear_at(side: int, y: float) -> float:
     """Where the rear sheet stands `y` out from the middle: flat on the left, stepped aft beside the bracket on the right."""
     if side > 0:
@@ -205,7 +214,7 @@ def _rear_sheet(side: int) -> bd.Solid:
     prism = bd.extrude(face * _outline(outline), amount=side * 500.0).solids()[0]
     sheet = single_solid(standing.intersect(prism), "rear sheet")
     collar, od = _hose_collar(side)
-    tube = C.cyl_x(collar.X - 34.0, collar.X - T / 2, od, collar.Y, collar.Z).fuse(C.cyl_x(collar.X - 32.0, collar.X - 28.0, od + 2.4, collar.Y, collar.Z))
+    tube = C.cyl_x(collar.X - COLLAR_LEN, collar.X - T / 2, od, collar.Y, collar.Z).fuse(C.cyl_x(collar.X - 32.0, collar.X - 28.0, od + 2.4, collar.Y, collar.Z))
     bore = C.cyl_x(collar.X - 40.0, collar.X + 10.0, od - 2 * T, collar.Y, collar.Z)
     return single_solid(sheet.fuse(tube).cut(bore), f"rear sheet {side}")
 

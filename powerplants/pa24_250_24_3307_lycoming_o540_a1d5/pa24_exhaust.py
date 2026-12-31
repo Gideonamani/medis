@@ -205,14 +205,33 @@ def _tail_pipe() -> bd.Solid:
     return single_solid(pipe.cut(bd.Pos(end.X, end.Y, end.Z - 100.0) * bd.Box(300.0, 300.0, 200.0 + 24.0)), "tail pipe")
 
 
+# Name: (way out of the open end, spec key of its outside diameter). Fig. 27A item 14 and Fig. 13B items 8, 9, 9a, 21 and 72.
+SPIGOTS = {  # xyz-ok: directions
+    "fresh_right": ((0.0, -0.85, 0.50), "fresh_spigot_od"),  # xyz-ok: direction
+    "fresh_left": ((0.25, 0.50, 0.83), "fresh_spigot_od"),  # xyz-ok: direction
+    "heat_right": ((0.86, -0.45, 0.20), "heat_out_od"),  # xyz-ok: direction
+    "heat_left": ((0.10, 0.99, 0.10), "heat_out_od"),  # xyz-ok: direction
+    "defrost": ((0.0, 0.0, 1.0), "defrost_spigot_od"),  # xyz-ok: direction
+}
+SPIGOT_STRAIGHT = 38.0
+
+
 def shroud_spigots() -> dict[str, tuple[bd.Vector, bd.Vector, float]]:
-    """Name to (centre of the open end, direction out, outside diameter) of the muffler shroud's two hose spigots (Fig. 27A item 14)."""
-    r = _v("shroud_od") / 2
-    out: dict[str, tuple[bd.Vector, bd.Vector, float]] = {}
-    for name, y, way in (("fresh_air_in", _v("spigot_in_y"), bd.Vector(0.25, -0.25, 1.0)), ("cabin_heat_out", _v("spigot_out_y"), bd.Vector(-0.35, 0.0, -1.0))):  # xyz-ok: directions
-        w = way.normalized()
-        out[name] = (muffler_axis(y) + w * (r + 34.0), w, _v("spigot_od"))
-    return out
+    """Name to (centre of the open end, direction out, outside diameter) of the muffler shroud's five hose spigots."""
+    return {name: (bd.Vector(*(_v(f"{name}_{a}") for a in "xyz")), bd.Vector(*way).normalized(), _v(od)) for name, (way, od) in SPIGOTS.items()}
+
+
+def _spigot_wire(name: str, past: float = 0.0) -> bd.Wire:
+    """Middle line of a spigot, from inside the shroud to its open end, `past` mm further at both ends."""
+    tip, way, od = shroud_spigots()[name]
+    corner = tip - way * SPIGOT_STRAIGHT
+    axis = muffler_axis(_v(f"{name}_root_y"))
+    radial = bd.Vector(corner.X - axis.X, 0.0, corner.Z - axis.Z).normalized()
+    root = axis + radial * (_v("shroud_od") / 2 - 40.0)  # deep enough for the whole rim of the pipe to be inside
+    ahead = (corner - root).normalized()
+    if ahead.dot(way) > 0.99999:
+        return bd.Wire(bd.Edge.make_line(root - (tip - root).normalized() * past, tip + (tip - root).normalized() * past))
+    return filleted_wire([root - ahead * past, corner, tip + way * past], bend_r=min(od * 0.55, (corner - root).length * 0.9))
 
 
 @memo
@@ -220,18 +239,19 @@ def _muffler_shroud() -> bd.Solid:
     half, od = _v("shroud_half_len"), _v("shroud_od")
     a, b = muffler_axis(-half), muffler_axis(half)
     skin, hollow = C.cyl_along(a, b, od), C.cyl_along(a + bd.Vector(0, SHROUD_WALL, 0), b - bd.Vector(0, SHROUD_WALL, 0), od - 2 * SHROUD_WALL)
-    bores = []
-    for end, way, d in shroud_spigots().values():
-        root = end - way * (34.0 + od / 2 - 10.0)
-        skin = skin.fuse(C.cyl_along(root, end, d), C.cyl_along(end - way * 6.0, end - way * 3.0, d + 2.0))
-        bores.append(C.cyl_along(root, end + way, d - 2 * SHROUD_WALL))
     neck = C.cyl_along(a - bd.Vector(0, 5, 0), b + bd.Vector(0, 5, 0), _muffler_radius_at(half - 3.0) * 2 + 1.0)  # xyz-ok: an offset from the named point beside it
     top = tail_points()[0]
     outlet = C.cyl_along(muffler_axis(top.Y), top - bd.Vector(0, 0, 60), _v("tail_od") + 6.0)  # xyz-ok: an offset from the named point beside it
     # The long seam, closed by clip 21247-00: a folded lip along the shroud's back.
     lip_at = bd.Vector(-1.0, 0.0, 0.35).normalized()  # xyz-ok: directions
     lip = bd.extrude(bd.Plane(muffler_axis(-half + 6.0) + lip_at * (od / 2 + 3.0), x_dir=lip_at, z_dir=(0, 1, 0)) * bd.Rectangle(9.0, 3.2), amount=2 * half - 12.0).solids()[0]  # xyz-ok: directions
-    return single_solid(skin.fuse(lip).cut(hollow, neck, outlet, *bores), "muffler shroud")
+    skin = skin.fuse(lip)
+    for name, (end, way, d) in shroud_spigots().items():
+        skin = skin.fuse(_rod(_spigot_wire(name), d)).fuse(C.cyl_along(end - way * 6.0, end - way * 3.0, d + 2.0))
+    shell = skin.cut(hollow).cut(neck).cut(outlet)
+    for name, (_end, _way, d) in shroud_spigots().items():
+        shell = shell.cut(_rod(_spigot_wire(name, 8.0), d - 2 * SHROUD_WALL))
+    return single_solid(shell, "muffler shroud")
 
 
 def _muffler_radius_at(y: float) -> float:

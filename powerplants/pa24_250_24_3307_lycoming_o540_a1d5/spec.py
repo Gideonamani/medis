@@ -690,6 +690,30 @@ PA24_FIREWALL: dict[str, Claim] = {
         ILL,
         f"{_OPENINGS}: left cable grommets: room for two cables as in A3",
     ),
+    "defrost_plate_y": mm_claim(
+        "defrost_plate_y",
+        120.0,
+        REC,
+        f"{_OPENINGS}: defroster plate 22352-00 (Fig. 13B item 26). Provisional: {_N8266P} A3 shows the hose going to the crown left of the middle; the plate itself is hidden",
+    ),
+    "defrost_plate_z": mm_claim(
+        "defrost_plate_z",
+        140.0,
+        REC,
+        f"{_OPENINGS}: height of the defroster plate, provisional like its Y",
+    ),
+    "defrost_plate_w": mm_claim(
+        "defrost_plate_w",
+        76.0,
+        ILL,
+        f"{_OPENINGS}: square plate 22352-00 in the proportions of Fig. 13B, about twice its tube",
+    ),
+    "defrost_tube_od": mm_claim(
+        "defrost_tube_od",
+        38.0,
+        ILL,
+        f"{_OPENINGS}: tube of the defroster plate; the hose in {_N8266P} A3 is about 1-1/2 in across",
+    ),
     "crown_fitting_1_y": mm_claim(
         "crown_fitting_1_y",
         -437.0,
@@ -1277,6 +1301,7 @@ PA24_BLADE_STATIONS: tuple[tuple[float, float, float, float], ...] = (
 # Under the cowling (step 3B). Positions are engine axes, read through the solved cameras of N8266P photos A2 and A3.
 _F27A = "Piper PA-24 IPC 752-464 (Mar 2009), Fig. 27A (Powerplant extract pp. 12-14)"
 
+_SPIG = f"{_F27A} item 14, with Fig. 13B: the muffler shroud has two fresh-air inlets, two cabin-heat outlets and one for the defroster"
 PA24_EXHAUST: dict[str, Claim] = {
     "pipe_od": mm_claim("pipe_od", 54.0, REC, f"{_F27A}; photo A3 through its solved camera, at the clamp ahead of the turn: 53 mm, drawn as 2-1/8 in tube"),
     "riser_od": mm_claim("riser_od", 38.1, REC, f"{_F27A}; photo A3: risers 55 to 60 pixels wide where the collector is 82, so 36 to 40 mm; drawn as 1-1/2 in tube"),
@@ -1296,9 +1321,29 @@ PA24_EXHAUST: dict[str, Claim] = {
     "muffler_od": mm_claim("muffler_od", 112.0, ILL, f"{_F27A}; inside the shroud, Fig. 27A cutaway"),
     "shroud_od": mm_claim("shroud_od", 136.0, ILL, f"{_F27A}; loose-part photo 12: a quarter of its length"),
     "shroud_half_len": mm_claim("shroud_half_len", 222.0, ILL, f"{_F27A}; loose-part photo 12 proportions"),
-    "spigot_od": mm_claim("spigot_od", 63.0, ILL, f"{_F27A}; hose spigots of Fig. 27A item 14; photo 03 shows a large hose on the right one"),
-    "spigot_in_y": mm_claim("spigot_in_y", -150.0, REC, f"{_F27A}; photo 03 (N8217P): the hose from the right rear baffle ends on the muffler shroud, right of the middle"),
-    "spigot_out_y": mm_claim("spigot_out_y", -20.0, ILL, f"{_F27A}; towards the cabin heat box; Fig. 27A shows the second spigot, not its angle"),
+    "fresh_spigot_od": in_claim("fresh_spigot_od", 3.0, DRV, f"{_SPIG}; hose 22502-18, Fig. 13B item 8, is 3 in inside"),
+    "heat_out_od": in_claim("heat_out_od", 2.0, DRV, f"{_SPIG}; hoses 10525-76 and -84, Fig. 13B items 9 and 9a, are 2 in inside"),
+    "defrost_spigot_od": mm_claim("defrost_spigot_od", 38.0, ILL, f"{_SPIG}; the small tube of Fig. 27A item 14, for the defroster hose 22502-05"),
+    "fresh_right_root_y": mm_claim("fresh_right_root_y", -150.0, REC, f"{_SPIG}; the big elbow at the right end; photos 03 (N8217P) and A2: the hose from the right rear baffle comes down to it"),
+    "fresh_right_x": mm_claim("fresh_right_x", -965.0, REC, f"{_SPIG}; open end of that spigot"),
+    "fresh_right_y": mm_claim("fresh_right_y", -262.0, REC, f"{_SPIG}; open end of that spigot"),
+    "fresh_right_z": mm_claim("fresh_right_z", -30.0, REC, f"{_SPIG}; open end of that spigot"),
+    "fresh_left_root_y": mm_claim("fresh_left_root_y", 150.0, REC, f"{_SPIG}; on the front near the left end; photo A3: the hose from the left rear baffle comes down to it at about (-890, 270, -90)"),
+    "fresh_left_x": mm_claim("fresh_left_x", -898.5, REC, f"{_SPIG}; open end of that spigot"),
+    "fresh_left_y": mm_claim("fresh_left_y", 223.0, REC, f"{_SPIG}; open end of that spigot"),
+    "fresh_left_z": mm_claim("fresh_left_z", -49.4, REC, f"{_SPIG}; open end of that spigot"),
+    "heat_right_root_y": mm_claim("heat_right_root_y", -100.0, REC, f"{_SPIG}; on the front, inboard of the big elbow; photos 03 and A2: the hose leaves it forwards and loops back to the cabin box"),
+    "heat_right_x": mm_claim("heat_right_x", -884.0, REC, f"{_SPIG}; open end of that spigot"),
+    "heat_right_y": mm_claim("heat_right_y", -168.0, REC, f"{_SPIG}; open end of that spigot"),
+    "heat_right_z": mm_claim("heat_right_z", -52.0, REC, f"{_SPIG}; open end of that spigot"),
+    "heat_left_root_y": mm_claim("heat_left_root_y", 152.0, REC, f"{_SPIG}; high at the left end; photo A3: the hose starts at about (-950, 300, 5)"),
+    "heat_left_x": mm_claim("heat_left_x", -966.0, REC, f"{_SPIG}; open end of that spigot"),
+    "heat_left_y": mm_claim("heat_left_y", 252.0, REC, f"{_SPIG}; open end of that spigot"),
+    "heat_left_z": mm_claim("heat_left_z", -2.0, REC, f"{_SPIG}; open end of that spigot"),
+    "defrost_root_y": mm_claim("defrost_root_y", 40.0, REC, f"{_SPIG}; on top near the middle; Fig. 13B item 21 leaves the shroud there"),
+    "defrost_x": mm_claim("defrost_x", -968.0, REC, f"{_SPIG}; open end of that spigot"),
+    "defrost_y": mm_claim("defrost_y", 40.0, REC, f"{_SPIG}; open end of that spigot"),
+    "defrost_z": mm_claim("defrost_z", -34.0, REC, f"{_SPIG}; open end of that spigot"),
     "tail_od": mm_claim("tail_od", 63.5, REC, f"{_F27A}; photo A1: 65 to 75 mm wide; drawn as 2-1/2 in tube"),
     "tail_y": mm_claim("tail_y", 205.0, REC, f"{_F27A}; photo A1: 200 to 230 mm left of the centre line"),
     "tail_bend_z": mm_claim("tail_bend_z", -430.0, REC, f"{_F27A}; loose-part photo 11: a gentle bend near the middle"),
@@ -1334,7 +1379,7 @@ PA24_BAFFLES: dict[str, Claim] = {
     "rear_inner_y": mm_claim("rear_inner_y", 136.0, ILL, f"{_F26A}; between the crankcase and the mount eye"),
     "collar_y": mm_claim("collar_y", 302.0, REC, f"{_F26A}; photo A3: the hose leaves near the rear outer corner; Fig. 26A item 7"),
     "collar_z": mm_claim("collar_z", 62.0, REC, f"{_F26A}; photo A3: middle of the hose collar at 64; photo A2: 85 before the camera offset"),
-    "collar_od": mm_claim("collar_od", 74.0, REC, f"{_F26A}; photo A3: collar 67 mm across; photo A2: 65 mm; the hose slips over it"),
+    "collar_od": in_claim("collar_od", 3.0, DRV, f"{_F26A}; the hoses on them, 22502-18 and 10525-19 (Fig. 13B items 8 and 72), are 3 in inside"),
     "bracket_clear_y": mm_claim("bracket_clear_y", 236.0, ILL, f"{_F26A}; items 5 and 7 are cut away round the engine's upper mount bracket, which reaches 228 mm out"),
     "right_step_y": mm_claim("right_step_y", 250.0, REC, f"{_F26A}; photo A2: the inner part of the right rear sheet stands farther aft than the outer"),
     "centre_x": mm_claim("centre_x", -684.0, ILL, f"{_F26A}; ahead of the mount's upper cross tube"),
@@ -1750,4 +1795,34 @@ ALL_CLAIMS: dict[str, Claim] = {
     **{f"baffles.{k}": v for k, v in PA24_BAFFLES.items()},
     **{f"oil_cooler.{k}": v for k, v in PA24_OIL_COOLER.items()},
     **{f"airbox.{k}": v for k, v in PA24_AIRBOX.items()},
+}
+
+_F13B = "Piper PA-24 IPC 752-464 (Mar 2009), Fig. 13B (systems extract pp. 16-19)"
+
+PA24_AIR_HOSES: dict[str, Claim] = {
+    "wall": mm_claim("wall", 1.6, ILL, f"{_F13B}; two-ply orange hose, as on N8266P and N8217P"),
+    "rib": mm_claim("rib", 1.3, ILL, "photos A2 and A3 (N8266P): the wire spiral stands out as ribs"),
+    "rib_pitch": mm_claim("rib_pitch", 9.0, REC, "photo 03 (N8217P): 28 to 34 ribs show along the 14 in hose"),
+    "overlap": mm_claim("overlap", 20.0, ILL, f"{_F13B}; how far a hose is pushed over its spigot"),
+    "clamp_w": mm_claim("clamp_w", 12.0, ILL, "photos A2 and A3: worm-drive clamps"),
+    "clamp_back": mm_claim("clamp_back", 11.0, ILL, "photos A2 and A3: a clamp stands over the spigot, close to the end of the hose"),
+    "cabin_tube_od": in_claim("cabin_tube_od", 2.0, DRV, f"{_F13B} item 3: the hose on tube 21932-00 is 2 in inside"),
+    "scoop_hole_back": mm_claim("scoop_hole_back", 100.0, DRV, "middle of the hole that the scoop's bore makes in the belly skin"),
+    "scoop_hole_lift": mm_claim("scoop_hole_lift", 5.8, DRV, "from the outside of the belly to the foot of the tube, which stands just clear of the curved skin"),
+    "scoop_tube_run": mm_claim("scoop_tube_run", 66.0, ILL, f"{_F13B} item 2: a short funnel that turns the air aft"),
+    "scoop_tube_rise": mm_claim("scoop_tube_rise", 54.0, ILL, f"{_F13B} item 2: height of the funnel"),
+    "scoop_foot_w": mm_claim("scoop_foot_w", 66.0, ILL, f"{_F13B} item 2: oval foot over the hole"),
+    "scoop_foot_l": mm_claim("scoop_foot_l", 62.0, ILL, f"{_F13B} item 2: oval foot over the hole"),
+}
+
+# Points each hose passes between its two ends, in engine axes. Reconstructed: written by scripts/fit_pa24_air_hoses.py.
+HOSE_POINTS: dict[str, tuple[tuple[float, float, float], ...]] = {
+    "fresh_right": ((-761.6, -329.6, 54.5), (-797.1, -367.3, 40.3), (-893.1, -381.4, 13.2)),  # xyz-ok: fitted path, scripts/fit_pa24_air_hoses.py
+    "fresh_left": ((-786.6, 300.5, 57.2), (-857.0, 267.7, 16.7)),  # xyz-ok: fitted path, scripts/fit_pa24_air_hoses.py
+    "heat_right": ((-816.4, -254.6, -46.6), (-821.7, -348.0, -75.0), (-870.5, -474.2, -95.6)),  # xyz-ok: fitted path, scripts/fit_pa24_air_hoses.py
+    "heat_left": ((-935.1, 348.3, 2.9), (-935.9, 402.9, -53.3)),  # xyz-ok: fitted path, scripts/fit_pa24_air_hoses.py
+    "carb": ((-472.2, -302.6, -374.2), (-410.0, -190.0, -480.0)),  # xyz-ok: fitted path, scripts/fit_pa24_air_hoses.py
+    "fresh_air_right": ((-702.3, -316.0, -433.8), (-819.9, -440.0, -390.0)),  # xyz-ok: fitted path, scripts/fit_pa24_air_hoses.py
+    "fresh_air_left": ((-756.4, 277.1, -401.2), (-833.2, 391.0, -359.4)),  # xyz-ok: fitted path, scripts/fit_pa24_air_hoses.py
+    "defrost": ((-888.4, 117.6, 67.6), (-868.9, 160.9, 143.8), (-915.0, 141.3, 193.1)),  # xyz-ok: fitted path, scripts/fit_pa24_air_hoses.py
 }

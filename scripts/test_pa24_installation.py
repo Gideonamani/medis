@@ -314,7 +314,7 @@ class PA24LayoutGeometryTests(unittest.TestCase):
         to_local = H.airframe_placement(H.TRIAL_PLACEMENT).inverse()
         firewall = [p.moved(to_local) for p in pa24_firewall_components()]
         outlets = firewall_openings()[3]
-        self.assertEqual(len(outlets), 14)
+        self.assertEqual(len(outlets), 15)
         for o in outlets:
             if o.name.startswith("Firewall_Hose_Fitting"):
                 continue  # a fitting carries the fluid through its own bore; its body fills the hole
