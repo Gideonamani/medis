@@ -1869,7 +1869,7 @@ PA24_IGNITION_LEADS: dict[str, Claim] = {
     "tie_between": mm_claim("tie_between", 90.0, ILL, "behind the middle cylinder's plug: a strap on the two leads left"),
     "elbow_turn_right": scalar_claim("elbow_turn_right", 35.0, "deg", ILL, "an elbow end: a straight one does not leave room for the lead's bend inside the side sheet. No photo shows the top plugs"),
     "elbow_turn_left": scalar_claim("elbow_turn_left", -15.0, "deg", ILL, "as elbow_turn_right; the cowl stands closer over the left plugs, so these lie flatter"),
-    "elbow_reach": mm_claim("elbow_reach", 13.0, ILL, "from the plug's tip to the middle of the elbow"),
+    "elbow_reach": mm_claim("elbow_reach", 7.0, ILL, "from the plug's tip to the middle of the elbow: a low elbow, because the closed left door stands 14 mm off the tip of plug 2"),
     "elbow_od": mm_claim("elbow_od", 9.7, ILL, "as the straight end's ferrule in families/lycoming_parallel_valve/placement.py"),
     "elbow_out": mm_claim("elbow_out", 16.0, ILL, "from the middle of the elbow to where the lead leaves it"),
 }

@@ -37,6 +37,8 @@ if str(ROOT) not in sys.path:
 from core.explode_paths import mesh_arrays
 from powerplants.pa24_250_24_3307_lycoming_o540_a1d5.spec import PA24_PROPELLER
 
+LEAD_GAP_MM = 2.0  # an ignition lead or its plug end nearer than this to the closed cowling fails the check. Seals may touch
+
 
 def _bb(shape) -> tuple[float, float, float, float, float, float]:
     b = shape.bounding_box()
@@ -402,7 +404,10 @@ def main() -> int:
     print("[turning blade by angle ] " + ", ".join(f"{a} deg {g:.1f} mm" for a, (g, _) in by_angle.items()), flush=True)
 
     print(f"Wrote {args.json}", flush=True)
-    return 0
+    touching = [r for r in results["cowl_vs_engine"]["pairs_under_10mm"] if r["b"].startswith("IgnitionLeads__") and r["gap_mm"] < LEAD_GAP_MM]
+    for row in touching:
+        print(f"TOO CLOSE {row['gap_mm']:.3f} mm: {row['a']} <-> {row['b']}", flush=True)
+    return 1 if touching else 0
 
 
 if __name__ == "__main__":

@@ -69,7 +69,7 @@ The bare engine carries its leads along the outside of the rocker covers and the
 | What | Why | What would settle it |
 |---|---|---|
 | Grommet holes in rear sheets `22291-00` and `21579-00`, at 360 mm out and 111 mm up | The bundle goes up behind the sheet in A2; where it goes through is hidden | A photograph of the back of either rear sheet |
-| Elbow ends at the six top plugs | A straight end leaves no room for the lead to bend inside the side sheet | A photograph of the top plugs with the cowling off |
+| Low elbow ends at the six top plugs, bent 7 mm above the tip | A straight end leaves no room for the lead to bend inside the side sheet, and the closed left door stands 14 mm off the tip of plug 2 | A photograph of the top plugs with the cowling off |
 | Upper leads' run over the heads, held by straps only | Hidden | The same photograph |
 | The three-wire plates `LW-M-2376` and brackets `72815` are left off | On the bare engine they hold the upper leads above the magnetos. Here the leads go out sideways, and two of the brackets touched the mount (F1) | A photograph from behind the engine |
 
@@ -82,5 +82,6 @@ The bare engine carries its leads along the outside of the rocker covers and the
 ### Worth reusing
 
 - **Sweep tubes along arcs, not splines.** Sweeping a circle along a long spline failed on some leads and gave volumes up to 40% wrong on others, while still reporting a valid solid. The same curve as touching arcs is exact to 0.1% and lighter. Compare a swept part's volume with its length times its section.
+- **Check the ends too, against the closed cowling.** The path fitter measured the leads, not their elbows, and the first elbow on plug 2 touched the closed door by 0.04 mm³, too little for the overlap check to report. `check_pa24_cowling_clearances.py` found it and now fails on it, and a test covers all six.
 - **Check a bundle against itself.** Clearance to the engine says nothing about leads that cross inside their own bundle. Turning the three places round the trunk removed every crossing.
 
