@@ -34,3 +34,15 @@ Step 4 comes in three parts: **4A air hoses (this section)**, 4B ignition leads,
 | Funnel `21932-00` | Proportions of Fig. 13B only; our two cold air hoses are 55 and 87 mm longer than Piper's, so the funnel or the box may stand elsewhere | The loose part |
 
 N8266P also carries other hoses in orange sleeves near the firewall. They are later oil or fuel lines, not these.
+
+### Checks and archive
+
+- **Tests:** 46 Comanche tests pass, 4 of them new: hoses stand on their spigots, do not kink, are near Piper's lengths, and the right ones lie where A2 shows them; the shroud is open at all five connections.
+- **Overlaps at rest:** 2,007 solids, 22 intended contacts, 56 known residuals, 0 not covered. One residual is new: the defroster hose meets the bare engine's lead T6, which 4B moves.
+- **Firewall:** all 15 outlets are clear or joined to their hose. The control shafts keep 216 mm (right) and 183 mm (left) of the 150 mm they need.
+- **Photo comparison** through the solved cameras of A2 and A3: both right hoses and both left hoses **match** in route; on N8266P the left heater hose starts a little lower. Private, because it holds another person's photographs: `2026-12-31_step4a_photo_vs_model_A2_A3.jpg`, Drive `12of9kgQ8VsCaap62o8iuKrtigkqstbCM`, SHA-256 `3f30614a6706c07578b788c6bb227dc30e2b767aa61da14604e8887d580e0775`.
+
+### Worth reusing
+
+- **A matching length is not a matching route.** The first right baffle hose fitted Piper's length almost exactly and still blocked a control. Check a moving part's whole travel as an obstacle before fitting anything near it.
+- **Stitch thin pipes, do not cut them.** Building the hoses from their outside, inside and end faces takes 3 seconds; cutting one loft from another took 99.
