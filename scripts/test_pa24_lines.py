@@ -12,15 +12,15 @@ if HAS_CAD:
     from core.boolean_guard import guarded
     from core.part_roles import stated_role
     from accessories.marvel_schebler_ma45 import geometry as ma45
-    from engines.lycoming_o540_a1d5.subassemblies import rear_gears
+    from engines.lycoming_o540_a1d5.subassemblies import accessories, rear_gears
     from families.lycoming_parallel_valve.o540 import accessory_housing as AH, carburetor_mount, oil_sump
     from families.lycoming_parallel_valve.wide_deck import housing_stations_six as HS
-    from powerplants.pa24_250_24_3307_lycoming_o540_a1d5 import pa24_airbox as AB, pa24_engine_mount as EM, pa24_firewall_openings as FO, pa24_lines as PL, pa24_oil_cooler as OC
+    from powerplants.pa24_250_24_3307_lycoming_o540_a1d5 import pa24_airbox as AB, pa24_engine_mount as EM, pa24_exhaust as EX, pa24_firewall_openings as FO, pa24_lines as PL, pa24_oil_cooler as OC
     from scripts.fit_pa24_air_hoses import shaft_travel
 
 # IPC 752-464 Fig. 24A, 29 and 30B for serial 24-3307: part number and how many separate solids carry it.
 NUMBERS = {"22633-02": 1, "455185": 1, "23177-00": 1, "455177": 1, "22494-00": 1, "17766-19": 1, "17766-20": 2, "17766-43": 1, "23317-00": 1, "481666": 2,
-           "21657-00": 2, "14184-00": 1, "13586-54": 1, "19987-00": 4, "21189-00": 1, "21177-00": 1, "22475-00": 1, "LW-12098": 5, "21593-00": 1, "21592-00": 1, "458931": 3, "458932": 1, "454933": 2}
+           "21657-00": 2, "14184-00": 1, "13586-54": 1, "19987-00": 4, "21189-00": 1, "21177-00": 1, "22475-00": 1, "LW-12098": 5, "21593-00": 1, "21592-00": 1, "458931": 3, "458932": 1, "454933": 2, "21150-03": 1}
 
 
 @unittest.skipUnless(HAS_CAD, "needs the CAD toolchain")
@@ -49,7 +49,8 @@ class LineTests(unittest.TestCase):
             self.assertGreaterEqual(radii.min(), PL.bend(name) - 0.01, name)
             for other in names[:i]:
                 gap = min(float(np.linalg.norm(self.runs[other][0] - p, axis=1).min()) for p in points) - (PL.size(name) + PL.size(other)) / 2
-                self.assertGreater(gap, 1.5, f"{name} touches {other}")
+                tied = {name, other} == {"oil_in", "oil_out"}  # these two are strapped together
+                self.assertGreater(gap, 1.0 if tied else 1.5, f"{name} touches {other}")
 
     def test_oil_hoses_join_engine_and_cooler(self) -> None:
         """Each hose ends in two elbows, which screw into the housing's own port and the cooler's; the return follows the route in photo A3."""
@@ -66,9 +67,38 @@ class LineTests(unittest.TestCase):
                 socket = self.parts[f"Hose_End_{name}_{n}"]
                 self.assertLess(elbow.distance_to(socket), 0.2, name)
                 self.assertLess(socket.distance_to(self.parts[PL.LINES[name].part]), 0.2, name)
-        points = self.runs["oil_in"][0]
-        for seen in PL.SEEN["oil_in"][1:]:  # at the first, the hose's least bend carries it 64 mm higher over the baffle hose
-            self.assertLess(np.linalg.norm(points - np.array(seen), axis=1).min(), 25.0, f"away from the photograph at {seen}")
+        for name in ("oil_in", "oil_out"):  # places read from photo A3, whose depth is only known to about 25 mm
+            for seen in PL.SEEN[name]:
+                self.assertLess(np.linalg.norm(self.runs[name][0] - np.array(seen), axis=1).min(), 32.0, f"{name} away from the photograph at {seen}")
+
+    def test_both_oil_hoses_go_over_the_top_behind_the_mounts_upper_tube(self) -> None:
+        """Photo A3 (N8266P): from behind the left rear baffle, under the mount's upper left tube, then down inside the exhaust, tied side by side."""
+        collector_y = EX.EX["collector_y_fwd"].value
+        a, b = (np.array(p) for p in ((-1066.6, 423.2, 22.8), (-704.2, 203.4, 168.1)))  # xyz-ok: axis of the mount's upper left tube
+        tube = (b - a) / np.linalg.norm(b - a)
+        for name in ("oil_in", "oil_out"):
+            line = self.runs[name][0]
+            over = line[(line[:, 0] < -780.0) & (line[:, 1] > 100.0)]
+            self.assertGreater(over[:, 2].max(), 60.0, f"{name} does not go over the top")
+            off = line - a - np.outer((line - a) @ tube, tube)
+            k = int(np.linalg.norm(off, axis=1).argmin())
+            self.assertLess(off[k][2], 0.0, f"{name} passes above the tube")
+            self.assertLess(off[k][1], 0.0, f"{name} passes outboard of the tube")
+            low = line[(line[:, 2] < -120.0) & (line[:, 0] < -200.0)]
+            self.assertLess(low[:, 1].max(), collector_y - 5.0, f"{name} is not inside the exhaust")
+        gap = np.linalg.norm(self.runs["oil_in"][0][:, None] - self.runs["oil_out"][0][None], axis=2).min() - PL.size("oil_in")
+        self.assertLess(gap, 10.0)
+
+    def test_four_lines_at_the_firewalls_upper_right(self) -> None:
+        """N8266P and G-ODAL: three hoses on fittings and a thinner line through a hole of its own (#682, F28)."""
+        outlets = PL._outlets()
+        for name, opening in (("manifold", "Firewall_Hose_Fitting_1"), ("fuel_pressure", "Firewall_Hose_Fitting_2"), ("oil_pressure", "Firewall_Hose_Fitting_3"), ("primer_feed", "Primer_Line_Grommet")):
+            end = PL._seats()[name][1].at
+            self.assertLess((end - outlets[opening]).length, 0.1, name)
+        housing = next(s for s in accessories.housing_parts() if "housing" in s.label.lower() and s.volume > 1e5)
+        self.assertLess(self.one("Elbow_Oil_Pressure_Tap").distance_to(housing), 0.3)
+        self.assertLess(self.one("Hose_End_manifold_1").distance_to(self.one("Union_Manifold_Pressure")), 0.1)
+        self.assertLess(self.one("Tube_Manifold_Pressure").distance_to(self.one("Union_Manifold_Pressure")), 0.1)
 
     def test_control_wheel_shafts_stay_free(self) -> None:
         for shaft in shaft_travel():

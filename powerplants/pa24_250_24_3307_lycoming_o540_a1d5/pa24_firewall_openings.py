@@ -17,6 +17,7 @@ import build123d as bd
 from core import castings as C
 from core.materials import Palette
 from core.primitives import hex_head
+from families.lycoming_parallel_valve.o540 import plumbing as PB
 from powerplants.geometry import single_solid
 from powerplants.pa24_250_24_3307_lycoming_o540_a1d5.spec import PA24_FIREWALL as FW
 
@@ -33,6 +34,9 @@ FITTING_BLUE = "#3f62a8"
 TWIN_PITCH = 9.0  # between the two cables of grommet 22104-05
 # Which cable goes through which hole is provisional (finding F22): each takes the one nearest its lever.
 CONTROLS = {1: "throttle and mixture cables", 2: "propeller governor cable", 3: "carburetor heat cable", 4: "tachometer cable"}
+
+# The three hose fittings at the upper right. Three pressure hoses come off with the engine (service manual 753-516, 7A-28); which stands where is inferred from the way each runs in photo A2.
+CROWN_HOSES = {1: "manifold pressure hose", 2: "fuel pressure hose", 3: "oil pressure hose"}
 
 Part = tuple[bd.Solid, str, str]  # shape, label, colour
 
@@ -161,7 +165,7 @@ def _crown_fitting(i: int) -> tuple[Part, bd.Solid, Outlet]:
     body = nut.fuse(C.cyl_x(CROWN_X + 5.0, end, 11.0, y, z))
     body = body.cut(C.cyl_x(CROWN_X - 1.0, end + 1.0, 6.0, y, z))
     label = f"Firewall_Hose_Fitting_{i}"
-    carries = "an engine instrument, primer or vacuum hose; which one is not settled"
+    carries = CROWN_HOSES[i]
     return (single_solid(body, label), label, FITTING_BLUE), C.cyl_x(CROWN_X - THROUGH, CROWN_X + THROUGH, 11.5, y, z), Outlet(label, end, y, z, 14.0, carries)
 
 
@@ -191,7 +195,9 @@ def firewall_openings() -> tuple[list[Part], list[bd.Solid], list[bd.Solid], lis
         lower.append(
             _grommet(f"Cable_Grommet_LH_{i}", PANEL_X, _v(f"cable_hole_{i}_y"), _v(f"cable_hole_{i}_z"), hole, hole + 8.0, bore, "electrical cables; which ones are not settled")
         )
-    crown.append(_crown_fitting(1))
+    crown.extend(_crown_fitting(i) for i in CROWN_HOSES)
+    hole = _v("crown_line_hole")
+    crown.append(_grommet("Primer_Line_Grommet", CROWN_X, _v("crown_line_y"), _v("crown_line_z"), hole, hole + 8.0, PB.LINE_OD + 0.2, "the primer line, by inference; the thin fourth line of photo A2"))
     crown.append(_defrost_plate())
 
     parts = [q for p, _, _ in lower + crown for q in (p if isinstance(p, list) else [p])]

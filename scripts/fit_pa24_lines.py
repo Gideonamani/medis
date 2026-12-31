@@ -62,7 +62,7 @@ def rounded(points: np.ndarray, radius: float, step: float = 4.0) -> tuple[np.nd
         a, b = points[k] + way[k] * cut[k], points[k + 1] - way[k] * cut[k + 1]
         out.append(a + (b - a) * np.linspace(0, 1, max(2, int(np.linalg.norm(b - a) / step) + 1))[:, None])
         if k + 1 < len(run) and cut[k + 1] > 0.1:
-            t, w = np.linspace(0, 1, 7)[1:-1, None], np.cos(half[k])  # a rational quadratic with this weight is the round arc
+            t, w = np.linspace(0, 1, max(7, int(2 * half[k] * radius / step) + 2))[1:-1, None], np.cos(half[k])  # a rational quadratic with this weight is the round arc
             c = points[k + 1] + way[k + 1] * cut[k + 1]
             out.append(((1 - t) ** 2 * b + 2 * w * t * (1 - t) * points[k + 1] + t**2 * c) / ((1 - t) ** 2 + 2 * w * t * (1 - t) + t**2))
     return np.vstack(out), float(short.sum()), (float(run[0] - want[1]), float(run[-1] - want[-2]))

@@ -94,7 +94,7 @@ class PA24SpecAndDatumsTests(unittest.TestCase):
         from scripts.solve_pa24_firewall_openings import ranges
 
         found = ranges()
-        self.assertGreaterEqual(len(found), 37)
+        self.assertGreaterEqual(len(found), 43)
         for key, (lo, hi) in found.items():
             with self.subTest(param=key):
                 value = PA24_FIREWALL[key].value
@@ -314,17 +314,19 @@ class PA24LayoutGeometryTests(unittest.TestCase):
         to_local = H.airframe_placement(H.TRIAL_PLACEMENT).inverse()
         firewall = [p.moved(to_local) for p in pa24_firewall_components()]
         outlets = firewall_openings()[3]
-        self.assertEqual(len(outlets), 16)
+        self.assertEqual(len(outlets), 19)
         for o in outlets:
             if o.name.startswith("Firewall_Hose_Fitting"):
                 continue  # a fitting carries the fluid through its own bore; its body fills the hole
             for up in cable_heights(o.name):
-                wire = C.cyl_x(-120.0, o.x + 5.0, 30.0 if "Air" in o.name else 8.0, o.y, o.z + up)
+                wire = C.cyl_x(-120.0, o.x + 5.0, 30.0 if "Air" in o.name else 3.0 if "Primer" in o.name else 8.0, o.y, o.z + up)
                 blocked = [p.volume for p in firewall if (wire & p) is not None and sum(s.volume for s in (wire & p).solids()) > 0.01]
                 self.assertEqual(blocked, [], f"{o.name} is closed")
         self.assertEqual([r["opening"] for r in check() if not r["clear"]], [])
         names = {o.name for o in outlets}
         self.assertTrue({"Engine_Control_1", "Engine_Control_2", "Engine_Control_3", "Engine_Control_4", "Cable_Grommet_LH_1", "Cable_Grommet_LH_2"} <= names)
+        # Photos of N8266P and G-ODAL: three hose fittings and a fourth, thinner line at the upper right (#682, F28).
+        self.assertTrue({"Firewall_Hose_Fitting_1", "Firewall_Hose_Fitting_2", "Firewall_Hose_Fitting_3", "Primer_Line_Grommet"} <= names)
         self.assertEqual([n for n in names if n.startswith("Cable_Grommet_RH")], [])
         beam_low = PA24_FIREWALL["crossbeam_z"].value - 0.5 * PA24_FIREWALL["crossbeam_h"].value
         self.assertTrue(all(o.z < beam_low for o in outlets if o.name.startswith(("Engine_Control", "Cable")) and o.name != "Engine_Control_4"), "cables leave below the crossbeam")
