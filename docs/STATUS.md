@@ -8,6 +8,7 @@ Web budget for published models: 16 MiB transfer (gzip), 40 MiB decoded (`releas
 
 | Engine | Subassembly modules | Assembly modules | `@model` entry points | Research dossiers | Configurations |
 |---|---|---|---|---|---|
+| `continental_io520_f` | 0 | 0 | 0 | 1 | 0 |
 | `lycoming_io320_b1a` | 34 | 9 | 49 | 24 | 2 |
 | `lycoming_o320_d2g` | 0 | 0 | 0 | 0 | 1 |
 | `lycoming_o320_d2j` | 8 | 1 | 7 | 8 | 1 |
@@ -36,6 +37,19 @@ Fasteners, washers, gaskets and other small parts, each from the engine's own pa
 ## Specification evidence
 
 Every number in an engine's `spec.py` carries an evidence category. Only documented, derived and measured values rest directly on a source; reconstructed and illustrative values do not.
+
+### `continental_io520_f` (63 claims, 97% documented, derived or measured)
+
+| Category | Claims | Share |
+|---|---|---|
+| documented | 46 | 73% |
+| derived | 3 | 5% |
+| measured | 12 | 19% |
+| reconstructed | 1 | 2% |
+| illustrative | 0 | 0% |
+| unresolved | 1 | 2% |
+
+Unresolved: `cam_offset_z`
 
 ### `lycoming_io320_b1a` (317 claims, 38% documented, derived or measured)
 

@@ -1,0 +1,166 @@
+"""Evidence-tagged core specification for the Continental big-bore six-cylinder family (millimetres).
+
+Covers shared 470 / 520 / 550 core architecture (with 520-series 5.25 x 4.00 in defaults) and explicitly separates
+documented OEM values from calibrated-drawing measurements and unresolved core datums (`CONT-CORE:CORE-DATUM-01`,
+`CONT-CORE:CORE-BED-01`). See `families/continental_big_bore/research/00_continental_core_datums.md`.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+
+from core.evidence import Claim, EvidenceStatus, in_claim, scalar_claim
+
+D = EvidenceStatus.DOCUMENTED
+DRV = EvidenceStatus.DERIVED
+M = EvidenceStatus.MEASURED
+REC = EvidenceStatus.RECONSTRUCTED
+UNR = EvidenceStatus.UNRESOLVED
+
+
+class Values:
+    """Attribute-style numeric lookup over a `dict[str, Claim]` specification."""
+
+    def __init__(self, spec: Mapping[str, Claim], label: str) -> None:
+        self._spec = spec
+        self._label = label
+
+    def __getattr__(self, name: str) -> float:
+        try:
+            return float(self._spec[name].value)
+        except KeyError as exc:
+            raise AttributeError(f"{self._label} spec has no claim {name!r}") from exc
+
+    def claim(self, name: str) -> Claim:
+        return self._spec[name]
+
+
+CONTINENTAL_520_CORE: dict[str, Claim] = {
+    # Core reciprocating geometry (TCDS E5CE & X30039)
+    "cylinder_count": scalar_claim("cylinder_count", 6.0, "count", D, "FAA TCDS E5CE Rev. 26 p. 2; X30039 Table III"),
+    "bore": in_claim("bore", 5.250, D, "FAA TCDS E5CE Rev. 26 p. 2; X30039 Table XII Ref. 1 (5.251-5.253 in new)"),
+    "stroke": in_claim("stroke", 4.000, D, "FAA TCDS E5CE Rev. 26 p. 2; X30039 Table III"),
+    "crank_radius": in_claim("crank_radius", 2.000, DRV, "Half of documented 4.000 in stroke (E5CE p. 2)"),
+    "conrod_length": in_claim(
+        "conrod_length", 6.625, D,
+        "X30039 Fig. 5-8 (p. 5-8, PDF p. 68): 6.623-6.627 in center-to-center",
+        "6.625 in (6.623-6.627 in)",
+    ),
+    "piston_pin_bushing_id": in_claim(
+        "piston_pin_bushing_id", 1.1268, D,
+        "X30039 Fig. 5-8 (p. 5-8): 1.1267-1.1269 in bore",
+        "1.1268 in",
+    ),
+    "piston_pin_od": in_claim(
+        "piston_pin_od", 1.1244, DRV,
+        "X30039 Fig. 5-8 bushing ID (1.1268 in) minus Table XII Ref. 38 midpoint clearance (0.0024 in)",
+        "1.1244 in",
+    ),
+    # Crankshaft journals & counterweight hardware (X30039 Table XII)
+    "main_journal_dia": in_claim(
+        "main_journal_dia", 2.3745, D,
+        "X30039 Table XII Ref. 47 (p. 6-20): STD main & thrust journal 2.374-2.375 in (Sandcast / non-B heavy)",
+        "2.3745 in",
+    ),
+    "crankpin_dia": in_claim(
+        "crankpin_dia", 2.2495, D,
+        "X30039 Table XII Ref. 48 (p. 6-20): STD crankpin 2.249-2.250 in",
+        "2.2495 in",
+    ),
+    "damper_bushing_bore": in_claim(
+        "damper_bushing_bore", 0.624, D,
+        "X30039 Table XII Ref. 53 (p. 6-20): 0.622-0.626 in",
+        "0.624 in",
+    ),
+    "damper_pin_4th_dia": in_claim("damper_pin_4th_dia", 0.4745, D, "X30039 Table XII Ref. 53 (0.474-0.475 in)"),
+    "damper_pin_5th_dia": in_claim("damper_pin_5th_dia", 0.5275, D, "X30039 Table XII Ref. 53 (0.527-0.528 in)"),
+    "damper_pin_6th_dia": in_claim("damper_pin_6th_dia", 0.5564, D, "X30039 Table XII Ref. 53 (0.5554-0.5574 in)"),
+    # Integral ARP-502 Type I propeller shaft flange (TCDS E5CE)
+    "prop_flange_od": in_claim("prop_flange_od", 4.875, D, "FAA TCDS E5CE Rev. 26 p. 2: ARP-502 Type I, 4-7/8 in OD"),
+    "prop_bolt_circle_dia": in_claim("prop_bolt_circle_dia", 4.000, D, "FAA TCDS E5CE Rev. 26 p. 2: six 1/2 in holes on 4 in BCD"),
+    "prop_bolt_dia": in_claim("prop_bolt_dia", 0.500, D, "FAA TCDS E5CE Rev. 26 p. 2: six 1/2 in bolt holes"),
+    "prop_bolt_count": scalar_claim("prop_bolt_count", 6.0, "count", D, "FAA TCDS E5CE Rev. 26 p. 2"),
+    "prop_flange_thickness": in_claim(
+        "prop_flange_thickness", 0.46, M,
+        "Calibrated from X30039 Fig. 6-2 Chart 2 (p. 6-27, scale 30.564 px/in); provisional +/-1.5 mm",
+        "0.46 in",
+    ),
+    # Valves (X30039 Table XII)
+    "intake_valve_length": in_claim("intake_valve_length", 4.814, D, "X30039 Table XII Ref. 21 (4.804-4.824 in)"),
+    "exhaust_valve_length": in_claim("exhaust_valve_length", 4.816, D, "X30039 Table XII Ref. 22 (4.806-4.826 in)"),
+    "intake_valve_seat_angle": scalar_claim("intake_valve_seat_angle", 60.0, "deg", D, "X30039 Table XII Ref. 19 (59 deg 45' - 60 deg 15')"),
+    "exhaust_valve_seat_angle": scalar_claim("exhaust_valve_seat_angle", 45.0, "deg", D, "X30039 Table XII Ref. 20 (45 deg 00' - 45 deg 30')"),
+    # Crankcase core envelope & through-bolts (X30039 Table XII & calibrated Fig. 6-2 Charts 1-2)
+    "crankcase_through_bolt_length": in_claim(
+        "crankcase_through_bolt_length", 10.75, D,
+        "X30039 Table XII Ref. 67 (p. 6-20) & Table XIII Ref. T3 (1/2-20 dowel-type, qty 8)",
+        "10.75 in",
+    ),
+    "crankcase_half_width": in_claim(
+        "crankcase_half_width", 3.90, M,
+        "Calibrated from X30039 Fig. 6-2 Chart 1 (p. 6-26, 26.181 px/in): CL to cylinder mounting deck face (+/-3 mm)",
+        "3.90 in",
+    ),
+    "crankcase_top_height": in_claim(
+        "crankcase_top_height", 4.69, M,
+        "Calibrated from X30039 Fig. 6-2 Chart 1 (p. 6-26): crank CL to top split-flange spine (+/-3 mm)",
+        "4.69 in",
+    ),
+    "sump_flange_drop": in_claim(
+        "sump_flange_drop", 6.08, M,
+        "Calibrated from X30039 Fig. 6-2 Chart 1 (p. 6-26): crank CL to bottom sump rail gasket face (+/-3 mm)",
+        "6.08 in",
+    ),
+    "prop_flange_to_case_nose": in_claim(
+        "prop_flange_to_case_nose", 2.00, M,
+        "Calibrated from X30039 Fig. 6-2 Chart 2 (p. 6-27, 30.564 px/in): prop flange front face to case nose (+/-2 mm)",
+        "2.00 in",
+    ),
+    "crankcase_length": in_claim(
+        "crankcase_length", 28.83, M,
+        "Calibrated from X30039 Fig. 6-2 Chart 2 (p. 6-27): case nose oil-seal face to rear oil-pump face (+/-5 mm)",
+        "28.83 in",
+    ),
+    "cyl_bay_pitch": in_claim(
+        "cyl_bay_pitch", 7.59, M,
+        "Calibrated from X30039 Fig. 6-2 Chart 2 (p. 6-27): uniform same-bank pitch across bays 6-4-2 and 5-3-1 (+/-3 mm)",
+        "7.59 in",
+    ),
+    "bank_stagger": in_claim(
+        "bank_stagger", 2.38, M,
+        "Calibrated from X30039 Fig. 6-2 Chart 2 (p. 6-27): left bank (2-4-6) forward of right bank (1-3-5) (+/-2.5 mm)",
+        "2.38 in",
+    ),
+    "cyl_6_aft_of_nose": in_claim(
+        "cyl_6_aft_of_nose", 6.48, M,
+        "Calibrated from X30039 Fig. 6-2 Chart 2 (p. 6-27): forward-most left cylinder (#6) CL aft of case nose (+/-3 mm)",
+        "6.48 in",
+    ),
+    # Unresolved core datum — explicitly preserved conflict between Chart 1 (4.29 in) and Chart 2 (4.70 in)
+    "cam_offset_z": in_claim(
+        "cam_offset_z", 4.50, UNR,
+        "CONT-CORE:CORE-DATUM-01 conflict: X30039 Chart 1 scales 4.29 in (108.9 mm) vs Chart 2 scales 4.70 in (119.3 mm); provisional midpoint +/-5.2 mm pending Continental blueprint or gear pitch-circle confirmation",
+        "4.29-4.70 in (unresolved)",
+    ),
+    # Sandcast bed-mount spacing (X30039 Fig. 1-11 & E5CE Note 6)
+    "sandcast_bed_mount_pitch_x": in_claim(
+        "sandcast_bed_mount_pitch_x", 17.10, D,
+        "X30039 Fig. 1-11 (p. 1-8): fore-aft spacing between Sandcast bed-mount bosses; E5CE Note 6 extends -A case/mounts to -F",
+        "17.10 in",
+    ),
+    "sandcast_bed_mount_half_y": in_claim(
+        "sandcast_bed_mount_half_y", 7.62, D,
+        "X30039 Fig. 1-11 (p. 1-8): lateral half-span from crank CL (15.24 in full)",
+        "7.62 in",
+    ),
+    "sandcast_bed_mount_drop_z": in_claim(
+        "sandcast_bed_mount_drop_z", 8.20, D,
+        "X30039 Fig. 1-11 (p. 1-8): vertical drop below crankshaft CL to bed-mount boss centerline",
+        "8.20 in",
+    ),
+    "sandcast_prop_to_front_mount_x": in_claim(
+        "sandcast_prop_to_front_mount_x", 11.94, M,
+        "CONT-CORE:CORE-BED-01: calibrated from X30039 Fig. 1-11 (12.018 px/in); +/-5 mm provisional for standalone L2, controlled drawing required for Step 4 airframe mount",
+        "11.94 in (measured +/-5 mm)",
+    ),
+}

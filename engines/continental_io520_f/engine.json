@@ -1,0 +1,15 @@
+{
+  "schema": "medis.engine/v1",
+  "order": 100,
+  "model": "IO-520-F",
+  "family": "continental_big_bore",
+  "type_certificate": "E5CE",
+  "parts_catalogue": "X-30040A",
+  "notes": "285 hp continuous / 300 hp takeoff, six-cylinder Sandcast Continental with rear belt-driven alternator, front-right oil cooler, cam-below-crankshaft, and continuous-flow fuel injection. Target level L2 (classroom ready); Step 2 groundwork complete, awaiting independent E08 review before 3D CAD starts (#707).",
+  "model_id": "continental-io520-f",
+  "short": "io520f",
+  "part_names": "grouped",
+  "running_gear": "continental_big_bore",
+  "size_gaps": {},
+  "draft": "Step 2 L2 groundwork (E01-E08 dossiers, spec.py, interfaces.py, registered OEM manuals and photos) is complete; 3D CAD subassemblies, standalone_engine.py, full-assembly checks, and animated GLB release await independent review of the E08 handover (#707)."
+}

@@ -45,6 +45,11 @@
       {
         "id": "lycoming_o540_a1d5",
         "repo_path": "engines/lycoming_o540_a1d5"
+      },
+      {
+        "id": "continental_io520_f",
+        "repo_path": "engines/continental_io520_f",
+        "drive_folder_id": "1q2XHYIWdfoBRl2ENBhyzZiWW3dEo-UZX"
       }
     ],
     "powerplants": [
@@ -6036,6 +6041,253 @@
       "integrity_check": "2026-12-30: the hash is the index file's. Each photograph has Drive's byte count, and a SHA-256 where it was opened for the checklist.",
       "cited_by": [
         "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/research/00_groundwork.md"
+      ]
+    },
+    {
+      "id": "faa-tcds-e5ce-r26",
+      "doc_no": "TCDS E5CE Rev. 26",
+      "title": "Type Certificate Data Sheet No. E5CE: Continental IO-520-A through -NB, L/IO-520-P",
+      "publisher": "Federal Aviation Administration",
+      "kind": "type-certificate-data-sheet",
+      "edition": "Revision 26, 2 November 2011",
+      "applicability": "Continental IO-520-A, -B, -BA, -BB, -C, -CB, -D, -E, -F, -J, -K, -L, -M, -MB, -N, -NB and L/IO-520-P",
+      "purpose": "Establishes certified IO-520-F bore, stroke, ratings (285 hp cont / 300 hp takeoff), dry weight, basic CG, ARP-502 Type I propeller flange, fuel injection P/N 639172A3, accessory drive ratios (Note 4), counterweights (Note 5), and IO-520-F vs IO-520-A commonality (Note 6).",
+      "supports": [
+        "continental_io520_f"
+      ],
+      "source": {
+        "landing_url": "https://drs.faa.gov/browse/excelExternalWindow/3915185C295FDD9686258846004F1E30.0001",
+        "download_url": "http://tctcds.seaplaneops.com/e5cer26.pdf",
+        "retrieved": "2026-12-31",
+        "provenance": "FAA TCDS E5CE Rev. 26 mirror (SeaPlane Operations), uploaded to MEDIS/Reference/Continental/ and cross-checked against FAA DRS Rev. 27 metadata."
+      },
+      "file": {
+        "name": "FAA_TCDS_E5CE_Rev26.pdf",
+        "bytes": 27533,
+        "pages": 6,
+        "sha256": "365a748843f84eb411718d3076c70c36102ab5747a7f1f6dd7d0c8f657b958fc"
+      },
+      "drive": {
+        "id": "1rFBHBk9jrf9Qhr-wIoPabnVEcsFY10C7",
+        "path": "MEDIS/Reference/Continental/FAA_TCDS_E5CE_Rev26.pdf"
+      },
+      "integrity_check": "2026-12-31: SHA-256 and byte count verified before and after upload to MEDIS/Reference/Continental/.",
+      "cited_by": [
+        "families/continental_big_bore/research/00_continental_core_datums.md",
+        "families/continental_big_bore/spec.py",
+        "engines/continental_io520_f/research/00_io520_f_groundwork_dossier.md",
+        "engines/continental_io520_f/spec.py"
+      ]
+    },
+    {
+      "id": "continental-x30039-io520-oh",
+      "doc_no": "X30039",
+      "title": "IO-520 Series Aircraft Engine Overhaul Manual",
+      "publisher": "Continental Motors, Inc.",
+      "kind": "overhaul-manual",
+      "edition": "Initial September 1977; Change 1, 31 August 2011",
+      "applicability": "Continental IO-520-A, B, BA, BB, C, CB, D, E, F, J, K, L, M & MB (Sandcast and Permold)",
+      "purpose": "Primary dimensional and mechanical reference for IO-520-F: Table XII wear/new limits (bore, crankpin, main journals, valves, through-bolts, starter adapter journals), Fig. 5-8 connecting rod 6.625 in C-to-C length, Fig. 1-11 Sandcast bed-mount spacing (17.10 x 15.24 in, -8.20 in), Fig. 2-2 Sandcast gear train ratios, and Fig. 6-2 Charts 1-4 cross-sections.",
+      "supports": [
+        "continental_io520_f"
+      ],
+      "source": {
+        "landing_url": null,
+        "download_url": null,
+        "retrieved": "2026-12-25",
+        "provenance": "Project Drive copy filed in MEDIS/Reference/Continental/ on 2026-12-25; original download address not recorded."
+      },
+      "file": {
+        "name": "X30039.pdf",
+        "bytes": 6442181,
+        "pages": 142,
+        "sha256": "b7e6f5377f0f8d3b15f3f74076ba8cf07c221036e80a2957c37aa5e88645788e"
+      },
+      "drive": {
+        "id": "1KR5T-Y6b4VGYeHB16lMfGzeJM5RbnWfy",
+        "path": "MEDIS/Reference/Continental/X30039.pdf"
+      },
+      "integrity_check": "2026-12-31: Hash and page count computed from the Drive copy in MEDIS/Reference/Continental/.",
+      "cited_by": [
+        "families/continental_big_bore/research/00_continental_core_datums.md",
+        "families/continental_big_bore/spec.py",
+        "families/continental_big_bore/interfaces.py",
+        "engines/continental_io520_f/research/00_io520_f_groundwork_dossier.md",
+        "engines/continental_io520_f/spec.py"
+      ]
+    },
+    {
+      "id": "continental-x30040a-io520-ipc",
+      "doc_no": "X-30040A",
+      "title": "Illustrated Parts Catalog for IO-520 Series Aircraft Engines",
+      "publisher": "Continental Motors Corporation",
+      "kind": "parts-catalog",
+      "edition": "May 1969",
+      "applicability": "Continental IO-520-A through IO-520-L, including Section VI IO-520-F Spec 2 & Spec 3A (pp. F1-F8)",
+      "purpose": "Authoritative OEM parts breakdown and exploded assembly illustrations for the IO-520-F (Sandcast crankcase 631596, crankshaft 631716A2, camshaft 535661, conrod 633403, cylinder 635448A1, sump 633412, -F balance tube 633125, starter adapter 635050A4, oil cooler 630050, S6RN-25 magnetos 631237, and belt 539547-31.19).",
+      "supports": [
+        "continental_io520_f"
+      ],
+      "source": {
+        "landing_url": null,
+        "download_url": null,
+        "retrieved": "2026-12-25",
+        "provenance": "Project Drive copy filed in MEDIS/Reference/Continental/ on 2026-12-25; original download address not recorded."
+      },
+      "file": {
+        "name": "X30040A.pdf",
+        "bytes": 8051500,
+        "pages": 101,
+        "sha256": "098c565e96ede269206485a82c162e252792b97c58997db6de5840d94856fd7a"
+      },
+      "drive": {
+        "id": "18k5baRgP0A4Q0uXzyJnIp39HTUxdOqku",
+        "path": "MEDIS/Reference/Continental/X30040A.pdf"
+      },
+      "integrity_check": "2026-12-31: Hash and page count computed from the Drive copy in MEDIS/Reference/Continental/.",
+      "cited_by": [
+        "families/continental_big_bore/research/00_continental_core_datums.md",
+        "engines/continental_io520_f/research/00_io520_f_groundwork_dossier.md",
+        "engines/continental_io520_f/spec.py",
+        "engines/continental_io520_f/interfaces.py"
+      ]
+    },
+    {
+      "id": "continental-x30618-io520-permold-oi",
+      "doc_no": "X30618",
+      "title": "IO-520 Permold Series Engine Operation and Installation Manual",
+      "publisher": "Continental Motors, Inc.",
+      "kind": "operator-manual",
+      "edition": "Initial March 1994; Change 1, 31 August 2011",
+      "applicability": "Continental IO-520-B, BA, BB, C, CB, M & MB (Permold sister models)",
+      "purpose": "Provides Permold IO-520 installation drawings (Figs. 6-10-01 to 6-10-03) and overall 33.56 in non-crossflow cylinder width for CONT-CORE Sandcast vs Permold comparison.",
+      "supports": [
+        "continental_io520_f"
+      ],
+      "source": {
+        "landing_url": null,
+        "download_url": null,
+        "retrieved": "2026-12-25",
+        "provenance": "Project Drive copy filed in MEDIS/Reference/Continental/ on 2026-12-25; original download address not recorded."
+      },
+      "file": {
+        "name": "Operation-Installation.pdf",
+        "bytes": 6819161,
+        "pages": 78,
+        "sha256": "1c6461422eb7e377bbbd66755a3a893791be3a730c10c2cfca1759303127edd0"
+      },
+      "drive": {
+        "id": "1inPh17R_se3aEMJ7iMeSHsbHzqLtPHLJ",
+        "path": "MEDIS/Reference/Continental/Operation-Installation.pdf"
+      },
+      "integrity_check": "2026-12-31: Hash and page count computed from the Drive copy in MEDIS/Reference/Continental/.",
+      "cited_by": [
+        "families/continental_big_bore/research/00_continental_core_datums.md",
+        "engines/continental_io520_f/research/00_io520_f_groundwork_dossier.md",
+        "engines/continental_io520_f/spec.py"
+      ]
+    },
+    {
+      "id": "continental-m0-standard-practice",
+      "doc_no": "M-0 (2017-01-15)",
+      "title": "Standard Practice Maintenance Manual (M-0)",
+      "publisher": "Continental Motors, Inc.",
+      "kind": "maintenance-manual",
+      "edition": "15 January 2017 (Change 3)",
+      "applicability": "All Continental avgas spark-ignited aircraft engines including IO-520, TSIO-520, GTSIO-520, IO-470, IO-550",
+      "purpose": "Master Continental maintenance practices, Chapter 10 5.250 in cylinder barrel dimensional tables (Tables 10-7/10-8), torque standards, and handedness notes.",
+      "supports": [
+        "continental_io520_f"
+      ],
+      "source": {
+        "landing_url": null,
+        "download_url": "https://pceonline.com/wp-content/uploads/2017/04/M-0standardpractice2017-01-15.pdf",
+        "retrieved": "2026-12-29",
+        "provenance": "Project Drive copy filed in MEDIS/Reference/Continental/ on 2026-12-29; source URL recorded in Continental 520 Engine Family Reference."
+      },
+      "file": {
+        "name": "M-0standardpractice2017-01-15.pdf",
+        "bytes": 29244956,
+        "pages": 516,
+        "sha256": "b7cacb931fc2f92da638c838ad194b1f83972a58b3ae9a917a5b0b71fc1b7b76"
+      },
+      "drive": {
+        "id": "1x0WSZjYYwNCxHKRuxDvtqzQxXfkLd5_4",
+        "path": "MEDIS/Reference/Continental/M-0standardpractice2017-01-15.pdf"
+      },
+      "integrity_check": "2026-12-31: Hash and page count computed from the Drive copy in MEDIS/Reference/Continental/.",
+      "cited_by": [
+        "families/continental_big_bore/research/00_continental_core_datums.md",
+        "engines/continental_io520_f/research/00_io520_f_groundwork_dossier.md"
+      ]
+    },
+    {
+      "id": "continental-520-specsheet",
+      "doc_no": "Continental-520-SpecSheet-2026",
+      "title": "Continental 520 Avgas Engine Series Specification Sheet",
+      "publisher": "Continental Aerospace Technologies, Inc.",
+      "kind": "product-brochure",
+      "edition": "2026 (v4 Web)",
+      "applicability": "All current Continental IO-520, TSIO-520, and GTSIO-520 models",
+      "purpose": "Confirms current production IO-520-F metric/imperial bore, stroke, displacement (8514 cm3), 285 hp / 213 kW rating, 8.5:1 CR, and 454 lb (206 kg) typical dressed dry weight.",
+      "supports": [
+        "continental_io520_f"
+      ],
+      "source": {
+        "landing_url": "https://continental.aero/",
+        "download_url": "https://continental.aero/media-kit/collateral/specsheets/Continental-Avgas-520-Engine-Series-A4.pdf",
+        "retrieved": "2026-12-29",
+        "provenance": "Official Continental Aerospace Technologies product specification sheet archived in MEDIS/Reference/Continental/."
+      },
+      "file": {
+        "name": "Continental-specsheet-Avgas-520-Engine-Series-v4_WEB.pdf",
+        "bytes": 369596,
+        "pages": 2,
+        "sha256": "d9f89546064d628821a876e2794d4dda732f582e4a75a53e192f64581a929c4d"
+      },
+      "drive": {
+        "id": "1GfWIk2iQZ0GL5nv_XReJBuN0pnN3Cotj",
+        "path": "MEDIS/Reference/Continental/Continental-specsheet-Avgas-520-Engine-Series-v4_WEB.pdf"
+      },
+      "integrity_check": "2026-12-31: Hash and page count computed from the Drive copy in MEDIS/Reference/Continental/.",
+      "cited_by": [
+        "families/continental_big_bore/research/00_continental_core_datums.md",
+        "engines/continental_io520_f/research/00_io520_f_groundwork_dossier.md",
+        "engines/continental_io520_f/spec.py"
+      ]
+    },
+    {
+      "id": "medis-continental-520-family-ref",
+      "doc_no": "MEDIS-CONT-520-FAMILY-20261229",
+      "title": "Continental 520 Engine Family Reference (Step 1 Family Dossier PDF Snapshot)",
+      "publisher": "MEDIS Project",
+      "kind": "research-dossier",
+      "edition": "2026-12-29 PDF snapshot of living Google Doc 1WV5DDW3eAfvW2NQwAMrVGM-Ag5q4AscB0VWrPCwLXGE",
+      "applicability": "Continental IO-520, LIO-520, TSIO-520, LTSIO-520, GTSIO-520 family taxonomy and comparison with 470 / 550 / Lycoming 540",
+      "purpose": "Step 1 family dossier establishing 520-series model taxonomy, Sandcast vs Permold split, starter adapter identification matrix, AD/SB history, and primary source index.",
+      "supports": [
+        "continental_io520_f"
+      ],
+      "source": {
+        "landing_url": "https://docs.google.com/document/d/1WV5DDW3eAfvW2NQwAMrVGM-Ag5q4AscB0VWrPCwLXGE/edit",
+        "download_url": null,
+        "retrieved": "2026-12-29",
+        "provenance": "MEDIS Step 1 living family dossier exported to PDF and archived in MEDIS/Reference/Continental/."
+      },
+      "file": {
+        "name": "Continental 520 Engine Family Reference.pdf",
+        "bytes": 487527,
+        "pages": 28,
+        "sha256": "8bbc228c66bb2ada36dbe092746b9367005933f9ab541d8d5d0d72310043da58"
+      },
+      "drive": {
+        "id": "12HycMt4e4fBXvlupm5vsV82CMg_IqYG6",
+        "path": "MEDIS/Reference/Continental/Continental 520 Engine Family Reference.pdf"
+      },
+      "integrity_check": "2026-12-31: Hash and page count computed from the Drive copy in MEDIS/Reference/Continental/.",
+      "cited_by": [
+        "families/continental_big_bore/research/00_continental_core_datums.md",
+        "engines/continental_io520_f/research/00_io520_f_groundwork_dossier.md"
       ]
     }
   ]

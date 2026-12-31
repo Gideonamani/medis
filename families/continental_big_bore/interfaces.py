@@ -1,0 +1,130 @@
+"""Shared mating datums and conventions for the Continental big-bore six-cylinder family (millimetres).
+
+MEDIS World Frame:
+  +X : Forward (toward propeller flange)
+  +Y : Left / Port (pilot's left looking forward; Cylinders #2, #4, #6)
+  -Y : Right / Starboard (Cylinders #1, #3, #5)
+  +Z : Up (toward crankcase top spine / fuel flow divider)
+  Origin (0, 0, 0) : Crankshaft centerline at the forward face of the crankcase nose oil-seal housing.
+
+Continental differences from Lycoming encoded here:
+  - Cylinder numbering runs REAR-TO-FRONT (right: #1 rear, #3 mid, #5 front; left: #2 rear, #4 mid, #6 front).
+  - Left bank (#6, #4, #2) sits forward (+X) of right bank (#5, #3, #1) (`X30039` Sec. 2-3b).
+  - Single camshaft sits DIRECTLY BELOW (`-Z`) the crankshaft centerline (`X30039` Fig. 6-2 Charts 1 & 2).
+  - Standard right-hand rotation is clockwise viewed from the rear looking forward (`-X` viewing direction, i.e.
+    right-hand rule negative about `+X`, matching `CRANK_ROTATION_SIGN = -1`).
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from core.engine_interface import CylinderStation, flat_engine_cylinders
+from families.continental_big_bore.spec import CONTINENTAL_520_CORE, Values
+
+_CORE = Values(CONTINENTAL_520_CORE, "continental_520_core")
+
+# Standard right-hand Continental rotation: clockwise viewed from the rear looking forward (+X).
+CRANK_ROTATION_SIGN: int = -1
+FIRING_ORDER: tuple[int, ...] = (1, 6, 3, 2, 5, 4)  # X30039 Table II (p. 1-2)
+
+# Primary axial stations (X = 0 at forward crankcase nose oil-seal face)
+X_CRANKCASE_NOSE: float = 0.0
+X_PROP_FLANGE_FRONT: float = _CORE.prop_flange_to_case_nose
+X_PROP_FLANGE_BACK: float = X_PROP_FLANGE_FRONT - _CORE.prop_flange_thickness
+X_CRANKCASE_REAR: float = -_CORE.crankcase_length
+
+# Camshaft & sump vertical datums (below crankshaft centerline, -Z)
+Z_CRANKSHAFT_CL: float = 0.0
+Z_CAMSHAFT_CL: float = -_CORE.cam_offset_z  # UNRESOLVED CONT-CORE:CORE-DATUM-01 (single datum parameter)
+Z_SUMP_FLANGE: float = -_CORE.sump_flange_drop
+
+
+@dataclass(frozen=True)
+class BedMountPad:
+    """Single Continental lower-crankcase bed-mount boss coordinate in the engine world frame (mm)."""
+
+    name: str
+    x: float
+    y: float
+    z: float
+
+
+@dataclass(frozen=True)
+class GearRatioSpec:
+    """Documented gear-train speed ratio relative to crankshaft (X30039 Fig. 2-2 / TCDS E5CE Note 4)."""
+
+    name: str
+    ratio_to_crank: float  # driven speed / crankshaft speed
+    rotation_note: str
+    source: str
+
+
+def cylinder_x_stations(
+    cyl6_aft_of_nose: float = _CORE.cyl_6_aft_of_nose,
+    bay_pitch: float = _CORE.cyl_bay_pitch,
+    bank_stagger: float = _CORE.bank_stagger,
+) -> dict[int, float]:
+    """Axial X coordinates (mm) for Continental rear-to-front cylinders #1..#6.
+
+    Left bank (#6 front, #4 mid, #2 rear) is forward (+X) of right bank (#5 front, #3 mid, #1 rear) by `bank_stagger`.
+    """
+    x6 = -cyl6_aft_of_nose
+    x4 = x6 - bay_pitch
+    x2 = x4 - bay_pitch
+    x5 = x6 - bank_stagger
+    x3 = x4 - bank_stagger
+    x1 = x2 - bank_stagger
+    return {1: x1, 2: x2, 3: x3, 4: x4, 5: x5, 6: x6}
+
+
+def cylinders(
+    crank_radius: float = _CORE.crank_radius,
+    deck_half_width: float = _CORE.crankcase_half_width,
+    head_lift: float = 0.0,
+) -> dict[int, CylinderStation]:
+    """Build the 6 Continental cylinder stations in MEDIS world coordinates."""
+    return flat_engine_cylinders(
+        cylinder_x_stations(),
+        FIRING_ORDER,
+        crank_sign=CRANK_ROTATION_SIGN,
+        deck_half_width=deck_half_width,
+        crank_radius=crank_radius,
+        head_lift=head_lift,
+    )
+
+
+def sandcast_bed_mount_pads(
+    x_prop_front: float = X_PROP_FLANGE_FRONT,
+    prop_to_front_mount: float = _CORE.sandcast_prop_to_front_mount_x,
+    pitch_x: float = _CORE.sandcast_bed_mount_pitch_x,
+    half_y: float = _CORE.sandcast_bed_mount_half_y,
+    drop_z: float = _CORE.sandcast_bed_mount_drop_z,
+) -> tuple[BedMountPad, ...]:
+    """Four Sandcast bed-mount boss centers (`X30039` Fig. 1-11 & `E5CE` Note 6)."""
+    x_fwd = x_prop_front - prop_to_front_mount
+    x_aft = x_fwd - pitch_x
+    z_mnt = -drop_z
+    return (
+        BedMountPad("front_left", x_fwd, +half_y, z_mnt),
+        BedMountPad("front_right", x_fwd, -half_y, z_mnt),
+        BedMountPad("rear_left", x_aft, +half_y, z_mnt),
+        BedMountPad("rear_right", x_aft, -half_y, z_mnt),
+    )
+
+
+# Documented Sandcast gear train speed ratios (`X30039` Fig. 2-2, p. 2-4 & `E5CE` Note 4)
+SANDCAST_GEAR_TRAIN: tuple[GearRatioSpec, ...] = (
+    GearRatioSpec("crankshaft_gear", 1.0, "CW viewed from rear", "X30039 Fig. 2-2 item 1"),
+    GearRatioSpec("camshaft_cluster_gear", 0.5, "CCW viewed from rear", "X30039 Fig. 2-2 item 3"),
+    GearRatioSpec("governor_drive_bevel", 0.5, "Front of camshaft", "X30039 Fig. 2-2 item 6"),
+    GearRatioSpec("governor_driven_bevel", 1.0, "CW facing modified AND 20010 pad", "X30039 Fig. 2-2 item 7; E5CE Note 4"),
+    GearRatioSpec("oil_pump_drive_shaftgear", 0.5, "Splined to cam gear", "X30039 Fig. 2-2 item 8"),
+    GearRatioSpec("tachometer_drive_shaft", 0.5, "AS-54 pad, optional rotation", "X30039 Fig. 2-2 items 10-11; E5CE Note 4"),
+    GearRatioSpec("idler_gear", 0.652, "CCW viewed from rear", "X30039 Fig. 2-2 item 12"),
+    GearRatioSpec("left_magneto_drive_gear", 1.5, "CW facing rear pad (AND 20000 spline)", "X30039 Fig. 2-2 item 14; E5CE Note 4"),
+    GearRatioSpec("right_magneto_drive_gear", 1.5, "CW facing rear pad (AND 20000 spline)", "X30039 Fig. 2-2 item 15; E5CE Note 4"),
+    GearRatioSpec("fuel_pump_drive_gear", 1.0, "Driven by cam cluster gear", "X30039 Fig. 2-2 item 23"),
+    GearRatioSpec("starter_drive", 1.0 / 32.0, "CC facing starter pad (32:1 reduction)", "X30039 Fig. 2-2 items 16-22; E5CE Note 4"),
+    GearRatioSpec("generator_belt_drive", 2.0, "CC facing generator pad (belt off starter adapter)", "E5CE Note 4"),
+)

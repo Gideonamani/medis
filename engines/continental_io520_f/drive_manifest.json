@@ -1,0 +1,118 @@
+{
+  "engine_id": "continental_io520_f",
+  "engine_name": "Continental IO-520-F",
+  "drive_root_folder_id": "1q2XHYIWdfoBRl2ENBhyzZiWW3dEo-UZX",
+  "drive_root_url": "https://drive.google.com/drive/folders/1q2XHYIWdfoBRl2ENBhyzZiWW3dEo-UZX",
+  "living_document_id": "1lbFmfUKQEFkU50qo4Q3j_G0H7PIkTh7prfSiaygOT44",
+  "living_document_url": "https://docs.google.com/document/d/1lbFmfUKQEFkU50qo4Q3j_G0H7PIkTh7prfSiaygOT44/edit",
+  "manuals": {
+    "FAA_TCDS_E5CE_Rev26.pdf": {
+      "drive_id": "1rFBHBk9jrf9Qhr-wIoPabnVEcsFY10C7",
+      "doc_no": "TCDS E5CE Rev. 26",
+      "pages": 6,
+      "sha256": "365a748843f84eb411718d3076c70c36102ab5747a7f1f6dd7d0c8f657b958fc",
+      "bytes": 27533,
+      "applicability": "exact-model (IO-520-F certification basis, ratings, CG, ARP-502 Type I flange, accessory drive pads, Notes 1-14)"
+    },
+    "X30039.pdf": {
+      "drive_id": "1KR5T-Y6b4VGYeHB16lMfGzeJM5RbnWfy",
+      "doc_no": "X30039",
+      "pages": 142,
+      "sha256": "b7e6f5377f0f8d3b15f3f74076ba8cf07c221036e80a2957c37aa5e88645788e",
+      "bytes": 6442181,
+      "applicability": "exact-model (IO-520 Series Overhaul Manual: Sandcast & Permold, Figs. 1-1/1-2/1-11, Fig. 2-2 gear train, Fig. 5-8 rod length, Table XII & Charts 1-4)"
+    },
+    "X30040A.pdf": {
+      "drive_id": "18k5baRgP0A4Q0uXzyJnIp39HTUxdOqku",
+      "doc_no": "X-30040A",
+      "pages": 101,
+      "sha256": "098c565e96ede269206485a82c162e252792b97c58997db6de5840d94856fd7a",
+      "bytes": 8051500,
+      "applicability": "exact-model (IO-520 Series Illustrated Parts Catalog, May 1969: Sandcast ADEFJKL/AF/F figures + Section VI IO-520-F Spec 2/3A pp. F1-F8)"
+    },
+    "Operation-Installation.pdf": {
+      "drive_id": "1inPh17R_se3aEMJ7iMeSHsbHzqLtPHLJ",
+      "doc_no": "X30618",
+      "pages": 78,
+      "sha256": "1c6461422eb7e377bbbd66755a3a893791be3a730c10c2cfca1759303127edd0",
+      "bytes": 6819161,
+      "applicability": "sister-variant (IO-520 Permold Operation & Installation Manual: Figs. 6-10-01 to 6-10-03 for CONT-CORE Sandcast vs Permold comparison)"
+    },
+    "M-0standardpractice2017-01-15.pdf": {
+      "drive_id": "1x0WSZjYYwNCxHKRuxDvtqzQxXfkLd5_4",
+      "doc_no": "M-0 (2017-01-15)",
+      "pages": 516,
+      "sha256": "b7cacb931fc2f92da638c838ad194b1f83972a58b3ae9a917a5b0b71fc1b7b76",
+      "bytes": 29244956,
+      "applicability": "family-reference (Continental Standard Practice Maintenance Manual: Ch. 10 5.250 in cylinder barrel dimensions & standard overhaul practices)"
+    },
+    "Continental-specsheet-Avgas-520-Engine-Series-v4_WEB.pdf": {
+      "drive_id": "1GfWIk2iQZ0GL5nv_XReJBuN0pnN3Cotj",
+      "doc_no": "Continental-520-SpecSheet-2026",
+      "pages": 2,
+      "sha256": "d9f89546064d628821a876e2794d4dda732f582e4a75a53e192f64581a929c4d",
+      "bytes": 369596,
+      "applicability": "exact-model (2026 Continental 520 series specification table: IO-520-F 285 hp, 454 lb dressed)"
+    },
+    "Continental 520 Engine Family Reference.pdf": {
+      "drive_id": "12HycMt4e4fBXvlupm5vsV82CMg_IqYG6",
+      "doc_no": "MEDIS-CONT-520-FAMILY-20261229",
+      "pages": 28,
+      "sha256": "8bbc228c66bb2ada36dbe092746b9367005933f9ab541d8d5d0d72310043da58",
+      "bytes": 487527,
+      "applicability": "family-dossier (Step 1 MEDIS family dossier PDF snapshot; living Google Doc 1WV5DDW3eAfvW2NQwAMrVGM-Ag5q4AscB0VWrPCwLXGE)"
+    }
+  },
+  "subfolders": {
+    "Research_Photos": "1UyCjCvR40KqrS9BOjjUWV_ExfZrVHCfD",
+    "Exports_STEP": "123AkD5Z-h8aAnHwNmCqEmxLGyBB6EKUK",
+    "Exports_GLB": "1WrYhFPIV58u_bmY96_fJnFz9SHgXrja6",
+    "QA_Renders": "1YAbiVoVbMzdgZ75b7m9gSmsyvYxYaDWH"
+  },
+  "research_photos": {
+    "IO_520_MODEL_TELEDYNE_CONTINENTAL_MOTORS_AIRCRAFT_PISTON_ENGINE_-_NARA_-_17497548.jpg": {
+      "drive_id": "11GJTrwi7MWDtMPui7FG0JX_0p8Imh_XS",
+      "parent_folder_id": "1UyCjCvR40KqrS9BOjjUWV_ExfZrVHCfD",
+      "license": "Public domain (US NARA 17497548)",
+      "applicability": "exact-sandcast (right-front 3/4 view matching X30039 Fig. 1-1: front-right oil cooler, front crossover balance tube, gold crankcase & rocker covers)"
+    },
+    "Continental_Aircraft_Engine.jpg": {
+      "drive_id": "1qakrCNX56WC6D-avqUrNMbIBknzBbln1",
+      "parent_folder_id": "1UyCjCvR40KqrS9BOjjUWV_ExfZrVHCfD",
+      "license": "CC BY-SA 3.0 (Wikimedia Commons)",
+      "applicability": "exact-sandcast-installed (right-front uncowled Cessna installation showing front-right oil cooler ahead of #5 cylinder)"
+    },
+    "Continental_IO-520_2.jpg": {
+      "drive_id": "1v_YAZGU4Q7aDbnnUO8LU3QhMFawZD0SV",
+      "parent_folder_id": "1UyCjCvR40KqrS9BOjjUWV_ExfZrVHCfD",
+      "license": "CC BY-SA 3.0 (Wikimedia Commons)",
+      "applicability": "sister-permold-only (front-right gear alternator, rear-left oil cooler; use ONLY for shared cylinders, rocker covers, fuel spider, top spine & rear mags)"
+    },
+    "Continental_IO-520_l.jpg": {
+      "drive_id": "1OrkZJlC19fMdpjAj22CbXb-mgAgWffkH",
+      "parent_folder_id": "1UyCjCvR40KqrS9BOjjUWV_ExfZrVHCfD",
+      "license": "CC BY-SA 3.0 (Wikimedia Commons)",
+      "applicability": "sister-permold-only (left-front 3/4 view; confirms lower-left front governor pad and cylinder barrel flange pattern)"
+    }
+  },
+  "artifacts": {
+    "verify_chart1_v2.png": {
+      "drive_id": "1yrSUA9h29BcVY8h3NJmDIzVv0b8p5e0T",
+      "parent_folder_id": "1YAbiVoVbMzdgZ75b7m9gSmsyvYxYaDWH",
+      "kind": "calibrated_drawing_crosshair_audit",
+      "source_figure": "X30039 Fig. 6-2 Chart 1 of 4 (p. 6-26)"
+    },
+    "verify_chart2_v2.png": {
+      "drive_id": "1Opx6cqHT_pV6SQwTobVaxyTte4OD-tIo",
+      "parent_folder_id": "1YAbiVoVbMzdgZ75b7m9gSmsyvYxYaDWH",
+      "kind": "calibrated_drawing_crosshair_audit",
+      "source_figure": "X30039 Fig. 6-2 Chart 2 of 4 (p. 6-27)"
+    },
+    "verify_fig1_11.png": {
+      "drive_id": "1IvE1YbDXukAbTC6-8q4Z1bRjPF8jUwSp",
+      "parent_folder_id": "1YAbiVoVbMzdgZ75b7m9gSmsyvYxYaDWH",
+      "kind": "calibrated_drawing_crosshair_audit",
+      "source_figure": "X30039 Fig. 1-11 (p. 1-8)"
+    }
+  }
+}
