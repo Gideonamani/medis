@@ -1,6 +1,6 @@
 {
   "photo": "27_N8351P_Firewall_and_bare_mount_modified.jpg",
-  "note": "Bare firewall and mount almost square from the front. N8351P is modified, so it gives arrangement and position, not detail. Anchors: the four mount boss plates and the four firewall feet. `inner` is the inner edge of an air box's plate, on the firewall; front_in, front_out, top, bottom and spigot are on the box's front face. The shafts are on the front face of the crossbeam, everything else on the panel.",
+  "note": "Bare firewall and mount almost square from the front. N8351P is modified, so it gives arrangement and position, not detail. Anchors: the four mount boss plates and the four firewall feet. `inner` is the inner edge of an air box's plate, on the firewall; front_in, front_out, top, bottom and spigot are on the box's front face. The shafts are on the front face of the crossbeam, everything else on the panel. The `mount_` points are on the engine mount and are used only by scripts/solve_pa24_nose_gear_points.py.",
   "image_size": [
     695,
     525
@@ -183,6 +183,30 @@
     "cabin_lh_spigot": [
       508.1,
       376.2
+    ],
+    "mount_trunnion_right": [
+      239.4,
+      436.9
+    ],
+    "mount_trunnion_left": [
+      411.2,
+      440.0
+    ],
+    "mount_drag_link_right": [
+      262.5,
+      414.4
+    ],
+    "mount_drag_link_left": [
+      381.5,
+      416.9
+    ],
+    "mount_center_retract_boss": [
+      320.6,
+      346.9
+    ],
+    "mount_retract_tip": [
+      320.0,
+      374.4
     ]
   }
 }

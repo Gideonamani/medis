@@ -53,6 +53,7 @@ Every updated parameter below remains `reconstructed` (`REC`) and is enforced to
 | `firewall.lower_fitting_y` | `450.0` | **`450.0`** | `0.0` | `446.6` to `454.4` (`AWI_21497-38.jpg`) | `reconstructed` |
 | `firewall.lower_corner_y` | `505.0` | **`488.0`** | `-17.0` | Smooth curved lower cheek at `Z = -495 mm` clearing `20503-00/-01` inside `18 mm` flange | `reconstructed` |
 | `firewall.bottom_z` | `-550.0` | **`-565.0`** | `-15.0` | SM Fig. 2-1 side view at STA 49 (`78-5/8 in` wheelbase scale: `~-571 mm`) | `measured` |
+| *Nose gear points below* | | | | *Replaced in [step 3A](03_firewall_openings.md): one photograph and an assumed forward position put them about 90 mm too high* | |
 | `mount.trunnion_y` (`x_loc=334`) | `184.0` | **`188.0`** | `+4.0` | `187.4` to `189.9` (`AWI_21497-38.jpg`, `|yc| < 2 mm`) | `reconstructed` |
 | `mount.trunnion_z` (`x_loc=334`) | `-355.0` | **`-357.0`** | `-2.0` | `-359.0` to `-355.7` (`AWI_21497-38.jpg`) | `reconstructed` |
 | `mount.drag_lug_x_local` | `115.0` | **`40.0`** | `-75.0` | `20` to `60 mm` (`AWI_21497-38.jpg` base plane & Inst. Photo 8 beside wheel well) | `reconstructed` |

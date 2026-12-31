@@ -7,18 +7,18 @@ compared with earlier mounts in `PA-24-250_Installation_Reference_Photos_2026-12
     coaxial with the O-540-A1D5's four mount bracket eyes (`case.PADS` upper, `oil_sump.PADS` lower)
     at the 1,120 mm trial placement — built rigid in airframe-local coordinates so the mount does
     not stretch during engine perturbation tests
-  - Front rectangular box frame (top cross-tube, left/right side tubes, bottom cross-tube on the
-    lower socket-to-trunnion stubs with central welded nose-gear retract/steering boss)
+  - Front rectangular box frame (top cross-tube, left/right side tubes, bottom cross-tube level with the
+    lower sockets, with the nose-gear retraction bracket hanging from it near the centreline)
   - Top-center V-brace converging to the 5th firewall attach sleeve (`AN4-22A`, Fig. 24A-11)
   - Four outer longitudinal struts from upper and lower rings to the upper firewall corner sleeves
     (`20493-00/-01`)
   - Nose landing gear support structure integral to the lower mount:
-      * Paired shouldered nose-gear mounting trunnion blocks (`17164-04`, Fig. 24A-1b) beneath the
-        lower engine rings
+      * Paired shouldered nose-gear mounting trunnion blocks (`17164-04`, Fig. 24A-1b) on long legs
+        about 190 mm below the lower engine rings
       * Lower outer A-frame legs to the lower firewall corner sleeves (`20503-00/-01`)
-      * Aft-inboard legs to paired shouldered nose-gear drag-link clevis lugs (`20803-00`,
+      * Aft-inboard legs to paired shouldered nose-gear drag-link eyes (`20803-00`,
         Fig. 24A-1a) framing the firewall nose-wheel well opening (both transverse 12.7 mm pivot
-        bores and 20.0 mm inner fork slots re-cut cleanly after complete truss fusion)
+        bores re-cut cleanly after complete truss fusion)
       * Starboard lower flat two-hole mounting strap (`AWI_21497-38.jpg`)
   - Four complete Parker LORD `J-3804-20` (Piper `475 122`, Fig. 24A-13 & SM Fig. 7A-7 Sketch A)
     shock mount assemblies, each built in airframe-local coordinates as separate valid labelled
@@ -88,19 +88,14 @@ def _tube(p0: bd.Vector, p1: bd.Vector, od: float) -> bd.Solid:
     return C.cyl_along(p0, p1, od)
 
 
-def _clevis_lug_blank(center: bd.Vector, od: float, cheek_t: float, gap: float) -> bd.Solid:
-    """Paired vertical steel clevis cheeks united by an upper bridge clear of the pivot bore & fork slot."""
-    half_span = 0.5 * gap + cheek_t
+def _drag_link_eye(center: bd.Vector, side: float) -> bd.Solid:
+    """Eye of one drag-link lug: a plain block bored sideways, with the shoulder of bushing 20803-00 on its inboard face."""
     y_dir = bd.Vector(*H.Y_AXIS)
-    left_ear = C.cyl_along(center + y_dir * (0.5 * gap), center + y_dir * half_span, od)
-    right_ear = C.cyl_along(center - y_dir * half_span, center - y_dir * (0.5 * gap), od)
-    # Upper bridge sits cleanly above the 12.7 mm bore (R=6.35) and fork slot (top at +0.34*od)
-    bridge_z0 = center.Z + 0.35 * od
-    bridge_h = 0.35 * od
-    bridge = bd.Solid.make_box(od * 0.78, 2.0 * half_span, bridge_h).moved(
-        bd.Location((center.X - 0.39 * od, center.Y - half_span, bridge_z0))
-    )
-    return single_solid(left_ear.fuse(right_ear).fuse(bridge), "drag link clevis blank")
+    half_t = 0.5 * EM["drag_lug_t"].value
+    eye = C.cyl_along(center - y_dir * half_t, center + y_dir * half_t, EM["drag_lug_od"].value)
+    inboard = center - y_dir * (side * half_t)
+    shoulder = C.cyl_along(inboard + y_dir * (side * 1.0), inboard - y_dir * (side * 4.0), EM["drag_lug_od"].value - 8.0)
+    return single_solid(eye.fuse(shoulder), "drag link eye")
 
 
 def _rubber_half(
@@ -184,8 +179,8 @@ def pa24_mount_truss_local() -> bd.Solid:
 
     Sized for the 1,120 mm trial placement (`TRIAL_PLACEMENT`) so moving the engine in the
     sensitivity study never stretches or distorts the mount. Every functional bore (4 engine-mount
-    ring holes, 5 firewall attach sleeves, 2 nose-gear trunnions, and 2 nose-gear drag-link clevis
-    bores + fork slots) is re-cut AFTER complete truss fusion.
+    ring holes, 5 firewall attach sleeves, 2 nose-gear trunnions, and 2 nose-gear drag-link
+    bores) is re-cut AFTER complete truss fusion.
     """
     eyes = H.engine_mount_eyes()
     fw_feet = {k: bd.Vector(*v) for k, v in H.firewall_mount_feet_local().items()}
@@ -256,25 +251,35 @@ def pa24_mount_truss_local() -> bd.Solid:
     # 3. Front rectangular box frame linking the four mount sockets (AWI_21497-38.jpg)
     p_ul, p_ur = ring_nodes["upper_left"], ring_nodes["upper_right"]
     p_ll, p_lr = ring_nodes["lower_left"], ring_nodes["lower_right"]
-    # Lower horizontal cross-tube welds onto the lower socket-to-trunnion stubs just below the lower rings
-    # (as seen in AWI_21497-38.jpg), clearing the LW-13901 rear oil sump lip cleanly.
-    p_bot_l = p_ll + (gear_lugs["trunnion_left"] - p_ll) * 0.28
-    p_bot_r = p_lr + (gear_lugs["trunnion_right"] - p_lr) * 0.28
-
     solids.append(_tube(_ring_anchor_local(*ring_axes["upper_left"], p_ur, cup_od), _ring_anchor_local(*ring_axes["upper_right"], p_ul, cup_od), brace_od))
+    # The lower cross-tube is level with the lower sockets in both AWI_21497-38.jpg and N8351P photo 27
+    p_bot_l, p_bot_r = _ring_anchor_local(*ring_axes["lower_left"], p_lr, cup_od), _ring_anchor_local(*ring_axes["lower_right"], p_ll, cup_od)
     solids.append(_tube(p_bot_l, p_bot_r, brace_od))
     solids.append(_tube(_ring_anchor_local(*ring_axes["upper_left"], p_ll, cup_od), _ring_anchor_local(*ring_axes["lower_left"], p_ul, cup_od), main_od))
     solids.append(_tube(_ring_anchor_local(*ring_axes["upper_right"], p_lr, cup_od), _ring_anchor_local(*ring_axes["lower_right"], p_ur, cup_od), main_od))
 
-    # Central nose-gear retract / steering boss welded at midpoint of lower horizontal cross-tube
-    mid_bot = (p_bot_l + p_bot_r) * 0.5
-    boss_od = EM["center_retract_boss_od"].value
-    mid_boss = C.cyl_along(mid_bot - x_dir * 12.0, mid_bot + x_dir * 12.0, boss_od)
-    mid_web = bd.Solid.make_box(10.0, boss_od * 1.55, brace_od * 1.35).moved(
-        bd.Location((mid_bot.X - 5.0, mid_bot.Y - 0.775 * boss_od, mid_bot.Z - 0.675 * brace_od))
+    # Nose-gear retraction bracket under the middle of the cross-tube (N8351P photo 27, AWI_21497-38.jpg): a collar on
+    # the tube, an upright tube standing in front of one triangular plate, and a flared foot that carries the pin
+    along = (p_bot_l - p_bot_r).normalized()
+    retract_y = EM["retract_y"].value  # not the middle of the tube, which the engine's offset carries to port
+    mid_bot = p_bot_r + along * ((retract_y - p_bot_r.Y) / along.Y)
+    tip = bd.Vector(EM["retract_tip_x_local"].value, retract_y, EM["retract_tip_z"].value)
+    down = (tip - mid_bot).normalized()
+    aft = down.cross(along).normalized()
+    aft = aft if aft.X < 0 else -aft
+    pin_od = EM["retract_tube_od"].value
+    half_w = 0.5 * EM["retract_gusset_w"].value
+    outline = [mid_bot + along * half_w, tip + along * 11.0, tip - along * 11.0, mid_bot - along * half_w]
+    plate_face = bd.make_face(bd.Polyline(*(q + aft * 4.0 for q in outline), close=True).edges())
+    solids.extend(
+        [
+            C.cyl_along(mid_bot - along * half_w, mid_bot + along * half_w, brace_od + 6.0),
+            _tube(mid_bot, tip, pin_od),
+            single_solid(bd.extrude(plate_face, amount=3.5, dir=aft), "retraction bracket plate"),
+            C.cyl_along(tip - down * 7.0, tip + down * 2.0, pin_od + 9.0),
+        ]
     )
-    solids.extend([mid_boss, mid_web])
-    ring_bores.append(C.cyl_along(mid_bot - x_dir * 16.0, mid_bot + x_dir * 16.0, 14.0))
+    ring_bores.append(C.cyl_along(tip - down * 16.0, tip + down * 6.0, 8.0))
 
     # 4. Top-center V-brace converging from both upper sockets to the 5th firewall sleeve
     for side in ("left", "right"):
@@ -287,7 +292,7 @@ def pa24_mount_truss_local() -> bd.Solid:
         solids.append(_tube(_ring_anchor_local(*ring_axes[f"upper_{side}"], pf_u, cup_od), pf_u, main_od))
         solids.append(_tube(_ring_anchor_local(*ring_axes[f"lower_{side}"], pf_u, cup_od), pf_u, brace_od))
 
-    # 6. Nose landing gear trunnion blocks (17164-04), drag-link clevis lugs (20803-00), and lower A-frame legs
+    # 6. Nose landing gear trunnion blocks (17164-04), drag-link eyes (20803-00), and lower A-frame legs
     y_dir = bd.Vector(*H.Y_AXIS)
     z_dir = bd.Vector(*H.Z_AXIS)
     trun_od = EM["trunnion_od"].value
@@ -295,9 +300,6 @@ def pa24_mount_truss_local() -> bd.Solid:
     trun_len = EM["trunnion_len"].value
     drag_od = EM["drag_lug_od"].value
     drag_id = EM["drag_lug_id"].value
-    drag_t = EM["drag_lug_cheek_t"].value
-    drag_gap = EM["drag_lug_gap"].value
-    drag_half_span = 0.5 * drag_gap + drag_t
 
     gear_bores: list[bd.Solid] = []
     for side in ("left", "right"):
@@ -306,7 +308,7 @@ def pa24_mount_truss_local() -> bd.Solid:
         pf_l = fw_anchors[f"lower_{side}"]
         low_key = f"lower_{side}"
 
-        # Horizontal transverse nose-gear trunnion bushing block (17164-04) + vertical stub to lower socket
+        # Horizontal transverse nose-gear trunnion bushing block (17164-04) + the long leg down from the lower socket
         trun_slv = C.cyl_along(pt_t - y_dir * (0.5 * trun_len), pt_t + y_dir * (0.5 * trun_len), trun_od)
         solids.append(trun_slv)
         gear_bores.append(C.cyl_along(pt_t - y_dir * (0.5 * trun_len + 6.0), pt_t + y_dir * (0.5 * trun_len + 6.0), trun_id))
@@ -316,41 +318,34 @@ def pa24_mount_truss_local() -> bd.Solid:
         solids.append(_tube(_ring_anchor_local(*ring_axes[low_key], pf_l, cup_od), pf_l, main_od))
         solids.append(_tube(pt_t, pf_l, main_od))
 
-        # Aft-inboard nose gear drag-link leg from trunnion block onto upper clevis bridge (20803-00)
-        lug_top = pt_d + z_dir * (0.50 * drag_od)
-        solids.append(_tube(pt_t, lug_top, main_od))
-        solids.append(_clevis_lug_blank(pt_d, drag_od, drag_t, drag_gap))
-
-        # Re-cut BOTH the 12.7 mm transverse drag-link pivot bore AND the 20.0 mm inner fork slot AFTER fusion
-        gear_bores.append(C.cyl_along(pt_d - y_dir * (drag_half_span + 6.0), pt_d + y_dir * (drag_half_span + 6.0), drag_id))
-        slot_h = 1.0 * drag_od
-        slot_box = bd.Solid.make_box(drag_od * 1.4, drag_gap, slot_h).moved(
-            bd.Location((pt_d.X - 0.7 * drag_od, pt_d.Y - 0.5 * drag_gap, pt_d.Z - 0.66 * drag_od))
-        )
-        gear_bores.append(slot_box)
+        # Leg from the trunnion back to the drag-link lug: it meets the eye from ahead and below, as in both photographs
+        solids.append(_tube(pt_t, pt_d + x_dir * (0.30 * drag_od) - z_dir * (0.22 * drag_od), v_od))
+        solids.append(_drag_link_eye(pt_d, 1.0 if side == "left" else -1.0))
+        gear_bores.append(C.cyl_along(pt_d - y_dir * drag_od, pt_d + y_dir * drag_od, drag_id))
 
     # 7. Starboard lower welded two-hole strap plate bridging right outer leg & right drag-link leg (AWI_21497-38.jpg)
     pt_tr = gear_lugs["trunnion_right"]
     pt_dr = gear_lugs["drag_link_right"]
     pf_lr = fw_anchors["lower_right"]
-    p_strap_out = pt_tr + (pf_lr - pt_tr) * 0.62
-    p_strap_in = pt_tr + (pt_dr - pt_tr) * 0.62
+    p_strap_out = pt_tr + (pf_lr - pt_tr) * 0.50
+    p_strap_in = pt_tr + (pt_dr - pt_tr) * 0.64
     strap_vec = p_strap_in - p_strap_out
     strap_len = strap_vec.length
     strap_mid = (p_strap_out + p_strap_in) * 0.5
     strap_t = EM["rh_brace_plate_t"].value
     strap_dir = strap_vec.normalized()
-    strap_plane = bd.Plane(strap_mid, x_dir=strap_dir, z_dir=bd.Vector(*H.X_AXIS))
+    strap_normal = (x_dir - strap_dir * strap_dir.X).normalized()  # on edge, its face to the front, so both holes show from ahead
+    strap_plane = bd.Plane(strap_mid, x_dir=strap_dir, z_dir=strap_normal)
     strap = bd.Solid.make_box(strap_len, 22.0, strap_t).moved(
         bd.Location((-0.5 * strap_len, -11.0, -0.5 * strap_t))
     )
     strap = strap_plane.location * strap
     for frac in (-0.24, 0.24):
         hole_c = strap_mid + strap_dir * (frac * strap_len)
-        strap = strap.cut(C.cyl_along(hole_c - x_dir * 12.0, hole_c + x_dir * 12.0, 6.5))
+        strap = strap.cut(C.cyl_along(hole_c - strap_normal * 12.0, hole_c + strap_normal * 12.0, 6.5))
     solids.append(single_solid(strap, "RH lower mount strap"))
 
-    # Fuse complete welded 21497-38 truss and re-cut every functional bore and clevis slot cleanly
+    # Fuse complete welded 21497-38 truss and re-cut every functional bore cleanly
     truss: bd.Shape = solids[0]
     for s in solids[1:]:
         truss = truss.fuse(s)

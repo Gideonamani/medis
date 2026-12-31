@@ -101,6 +101,21 @@ class PA24SpecAndDatumsTests(unittest.TestCase):
                 value = PA24_FIREWALL[key].value
                 self.assertTrue(lo - 0.05 <= value <= hi + 0.05, f"{key}={value:.1f} outside [{lo:.1f}, {hi:.1f}]")
 
+    @unittest.skipUnless(HAS_SCIPY and HAS_BUILD123D, "requires scipy and build123d")
+    def test_nose_gear_points_agree_in_two_photographs(self) -> None:
+        """One photograph cannot place a point: the attachments and the retraction bracket come from two crossing sight lines."""
+        from scripts.solve_pa24_nose_gear_points import ranges, solve
+
+        for name, rows in solve().items():
+            self.assertLess(sorted(rows[:, 3])[len(rows) // 2], 10.0, f"{name}: the two photographs disagree")
+        for key, (lo, hi) in ranges().items():
+            with self.subTest(param=key):
+                value = PA24_ENGINE_MOUNT[key].value
+                self.assertTrue(lo - 0.05 <= value <= hi + 0.05, f"{key}={value:.1f} outside [{lo:.1f}, {hi:.1f}]")
+        bosses = [e.center for k, e in H.engine_mount_eyes().items() if k.startswith("lower")]
+        lowest = min(H.world_point_to_airframe(tuple(c))[2] for c in bosses)
+        self.assertLess(PA24_ENGINE_MOUNT["trunnion_z"].value, lowest - 150.0, "the nose gear hangs well below the lower bosses")
+
     @unittest.skipUnless(HAS_SCIPY, "requires scipy for pinhole camera solve")
     def test_thrust_angle_and_offset_agree_across_four_photos(self) -> None:
         """Verify A2, A3, AWI, and Photo 26 agree within 1 deg and 15 mm with free focal lengths (F6)."""
@@ -349,7 +364,7 @@ class PA24LayoutGeometryTests(unittest.TestCase):
             self.assertGreater(vol, 1.0, f"Expected F1 rigid bracket {lbl} contact with 21497-38 (> 1 mm3), got {vol:.2f}")
 
     def test_mount_functional_bores_clear_virtual_pins(self) -> None:
-        """Permanent pin-clearance check on trunnions, drag-link clevises (+ fork slots), mount rings, and firewall sleeves."""
+        """Permanent pin-clearance check on trunnions, drag-link eyes, mount rings, and firewall sleeves."""
         import build123d as bd
         from core import castings as C
 
@@ -359,8 +374,6 @@ class PA24LayoutGeometryTests(unittest.TestCase):
         lugs = H.nose_gear_lugs_local()
         trun_len = PA24_ENGINE_MOUNT["trunnion_len"].value
         drag_od = PA24_ENGINE_MOUNT["drag_lug_od"].value
-        drag_gap = PA24_ENGINE_MOUNT["drag_lug_gap"].value
-        drag_span = drag_gap + 2.0 * PA24_ENGINE_MOUNT["drag_lug_cheek_t"].value
 
         def overlap_mm3(tool: bd.Solid) -> float:
             inter = truss.intersect(tool)
@@ -372,14 +385,11 @@ class PA24LayoutGeometryTests(unittest.TestCase):
             pin = C.cyl_along(pt - y_dir * (0.5 * trun_len + 10.0), pt + y_dir * (0.5 * trun_len + 10.0), 15.9)
             self.assertEqual(overlap_mm3(pin), 0.0, f"Trunnion {side} bore obstructed for 15.9 mm pin")
 
-        # 2. Left & right nose-gear drag-link clevises (12.7 mm bore -> 12.6 mm test pin + inner fork slot clearance)
+        # 2. Left & right nose-gear drag-link eyes (12.7 mm bore -> 12.6 mm test pin)
         for side in ("left", "right"):
             pt = bd.Vector(*H.airframe_point_to_world(lugs[f"drag_link_{side}"]))
-            pin = C.cyl_along(pt - y_dir * (0.5 * drag_span + 10.0), pt + y_dir * (0.5 * drag_span + 10.0), 12.6)
-            self.assertEqual(overlap_mm3(pin), 0.0, f"Drag-link clevis {side} bore obstructed for 12.6 mm pin")
-            # Virtual drag-link tongue inside the 20.0 mm fork gap (19.6 mm wide, 22 mm dia cylinder centered on pivot)
-            tongue = C.cyl_along(pt - y_dir * (0.5 * drag_gap - 0.2), pt + y_dir * (0.5 * drag_gap - 0.2), 0.68 * drag_od)
-            self.assertEqual(overlap_mm3(tongue), 0.0, f"Drag-link clevis {side} inner fork slot obstructed")
+            pin = C.cyl_along(pt - y_dir * drag_od, pt + y_dir * drag_od, 12.6)
+            self.assertEqual(overlap_mm3(pin), 0.0, f"Drag-link eye {side} bore obstructed for 12.6 mm pin")
 
         # 3. Four engine-mount ring bolt bores (11.5 mm bore -> 11.11 mm AN7 test pin)
         for name, eye in H.engine_mount_eyes().items():

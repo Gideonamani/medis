@@ -59,7 +59,20 @@ Photos 7 and 9 lean on photo 27, so they are not independent of it. Still, the r
 
 The mount's diagonal tube crosses in front of the space beside each hot-air box, as in A2 and A3, without covering a spigot. The probe is straight and knows only the mount and the firewall. Engine, exhaust and baffles are checked when the real lines are routed.
 
-## 5. Beside the photographs
+## 5. The mount's lower half (found by the owner)
+
+The owner saw in the comparison that the nose gear attachments sat too high and that the bracket in the middle was missing. Both were right. Step 1 read them from one photograph and assumed how far forward they sit; one photograph gives only a sight line. `scripts/solve_pa24_nose_gear_points.py` crosses the sight lines of two photographs, the loose `21497-38` from below and N8351P from ahead. They pass within 14 mm of each other at every point, typically 1 to 8 mm, so the modified N8351P has the same mount here.
+
+| Point | Step 1 (x, y, z) | Now (x, y, z) | Range |
+|---|---|---|---|
+| Nose gear trunnions `17164-04` | 334, ±188, −357 | **443, ±168, −450** | x 429 to 460, z −459 to −442 |
+| Drag-link lugs `20803-00` | 40, ±143, −512 | **6, ±147, −490** | x −25 to 7, z −492 to −482 |
+| Lower cross-tube | hung below the sockets | **level with the lower sockets** | z −285 to −280 |
+| Retraction bracket | a round boss | **collar, upright tube, triangular plate and foot; end at 375, −15, −336** | x 370 to 381, z −340 to −333 |
+
+The two-hole strap moved to match. The form of the drag-link lugs, and the small tab that points forward from the bracket on the loose mount, stay open.
+
+## 6. Beside the photographs
 
 | Checked | Result |
 |---|---|
@@ -68,9 +81,9 @@ The mount's diagonal tube crosses in front of the space beside each hot-air box,
 | Control seal, right hose fittings, photo 7; grommet and wiring hole, photo 9 | **Match**, within the wider spread of those cameras |
 | Hot-air box colour and shape, A2 and A3 | **Match**; the hose clamp hides the spigot |
 | Firewall outline, photo 27 | **Differs**: our crown is up to 40 mm fuller at the shoulders and our lower corners are cut in more. The outline is shared with the cowling, which fits N8266P, and N8351P is modified |
-| Mount side tubes and lower ends, photo 27 | **Differs**: N8351P has a different mount. Ours follows the loose `21497-38` |
+| Mount: all tubes, nose gear legs, retraction bracket, strap; photo 27 and the loose `21497-38` | **Match**. Our tubes look slightly thicker than the loose mount's |
 
-## 6. Evidence pending
+## 7. Evidence pending
 
 | Question | Affects | What would settle it |
 |---|---|---|
@@ -78,11 +91,12 @@ The mount's diagonal tube crosses in front of the space beside each hot-air box,
 | Which cable uses the left grommet, the governor control or the tachometer shaft | Step 4 | Cowling-off photograph of the left side, close up |
 | Which hoses use the crown fittings, and fitting 4 at (−310, 137), left out because it almost touches fitting 5 | Step 4 | Close view of the right crown |
 | Holes seen only on the 1959 firewall, not modelled: right (−357, −75), (−263, −52), (−371, −500), (−162, −340), (−136, −375), crown (−333, 153); left (188, −369), (303, −366), crown (27, 164), (113, 115), (327, 117); centre (−33, −79) | None yet | A firewall from 24-2299 or later |
+| Form of the drag-link lugs; the retraction bracket's forward tab | Nose gear, not modelled | Close view of the lower mount |
 | Steering boot part number and shape | The flanges have no bellows | IPC or a photograph |
 | The large doubler on the right half, and the top cowl's rear brackets `21445-00` | Looks only; brackets go with 3B | Fig. 5G detail or a photograph |
 | Firewall outline at shoulders and lower corners | Cowling fit | Bare firewall of an unmodified aircraft, square from ahead |
 
-## 7. Checks and archive
+## 8. Checks and archive
 
 - 42 firewall solids, up from 27, all valid, none overlapping another.
 - Static interference on the whole aircraft, 1,904 solids: 18 intended contacts, 15 known residuals and none uncovered, the same as before this step. No part of the firewall touches the mount, engine or cowling.
@@ -92,11 +106,13 @@ The mount's diagonal tube crosses in front of the space beside each hot-air box,
 
 | File | Drive ID | SHA-256 |
 |---|---|---|
-| `firewall_photo_vs_model.jpg` | `1wJYe9xsEqRNzthQdJ-ZKf_VhgQOZTGhC` | `119e93888a76c3ed408a3f1d31123cf606bd897e4797ee949e362414fe37e237` |
+| `firewall_photo_vs_model_2.jpg` (the one without `_2` shows the old mount) | `1zOOH2RXdLU7RIIVVVa4YuJvsQmJtIs6X` | `b5b0e9437f1307020e9264c58da7fc6bef52199fbe9026ecb2683ebfaa86af40` |
+| `mount_photo_vs_model.jpg` | `1A11p7LyOS4jUDE5-ic9lOtg8hgiJjtY_` | `c21ec4eaf376960694d767af0f8d70eac45994ffa4bff8aab829596ce16f35ca` |
 | `firewall_overlays_27_7_9.jpg` | `1sfLpC_2owzab7gpDAhKqk5rmHmV5HQUm` | `1642dd04d5e5e38f9bc9710cca4b8053587a7e939661a6c93b2b2c4b195e9ddc` |
 | `air_boxes_A2_A3_vs_model.jpg` | `1e75VMNa0vW1CwBxTzWIkDMsXK2C8HCoq` | `6989753d8eefa933173483b98f84164432e6a7c3a9b8e8151e29b4cdb63e7d32` |
 
-## 8. Takeaway
+## 9. Takeaway
 
 - **Ask what a hole carries before drawing it.** The parts catalogue named every opening, and each name led to a real part with a shape, a hose size and a side. The first model drew holes and never asked.
 - **Check a photograph's age before measuring from it.** The best photograph of the bare firewall shows air boxes of an earlier design than ours. Its other openings still help.
+- **Never place a point from one photograph.** Cross two sight lines, and report how far they miss.

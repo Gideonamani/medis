@@ -573,12 +573,9 @@ def _model_mount_segments_world(
 
     # Approximate aft socket tube weld nodes (ring_front - 21 mm along ring axis -> ~18 mm aft in X)
     rn = {k: v + np.array([-18.0, 0.0, 0.0]) for k, v in rings.items()}
-    p_bot_l = rn["lower_left"] + (lugs["trunnion_left"] - rn["lower_left"]) * 0.28
-    p_bot_r = rn["lower_right"] + (lugs["trunnion_right"] - rn["lower_right"]) * 0.28
-
     segs: list[tuple[str, np.ndarray, np.ndarray]] = [
         ("box_top", rn["upper_left"], rn["upper_right"]),
-        ("box_bot", p_bot_l, p_bot_r),
+        ("box_bot", rn["lower_left"], rn["lower_right"]),
         ("box_lh", rn["upper_left"], rn["lower_left"]),
         ("box_rh", rn["upper_right"], rn["lower_right"]),
         ("v_lh", rn["upper_left"], feet["upper_center"]),

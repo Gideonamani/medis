@@ -127,6 +127,8 @@ def located() -> dict[str, dict[str, list[tuple[float, float]]]]:
     out: dict[str, dict[str, list[tuple[float, float]]]] = defaultdict(dict)
     for key, (picks, fits) in solve_all().items():
         for name, pixel in picks.targets.items():
+            if name.startswith("mount_"):
+                continue  # not on the firewall: see scripts/solve_pa24_nose_gear_points.py
             out[name][key] = [_locate(f.camera, pixel, _plane_x(name)) for f in fits]
     return dict(out)
 
