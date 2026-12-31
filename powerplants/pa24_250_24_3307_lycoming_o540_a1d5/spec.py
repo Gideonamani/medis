@@ -1826,3 +1826,62 @@ HOSE_POINTS: dict[str, tuple[tuple[float, float, float], ...]] = {
     "fresh_air_left": ((-756.4, 277.1, -401.2), (-833.2, 391.0, -359.4)),  # xyz-ok: fitted path, scripts/fit_pa24_air_hoses.py
     "defrost": ((-888.4, 117.6, 67.6), (-868.9, 160.9, 143.8), (-915.0, 141.3, 193.1)),  # xyz-ok: fitted path, scripts/fit_pa24_air_hoses.py
 }
+
+
+# --- Step 4B: ignition leads ------------------------------------------------------------------------------------------
+
+_A23 = "photos A2 and A3 (N8266P, doors open)"
+PA24_IGNITION_LEADS: dict[str, Claim] = {
+    "cross_x": mm_claim("cross_x", -790.0, REC, "the six lower leads' clamp, moved forward and down from the bare engine's place to clear oil line 21593-00"),
+    "cross_z": mm_claim("cross_z", -186.0, REC, "as cross_x"),
+    "cross_down_right": mm_claim("cross_down_right", 86.0, REC, "o540/harness_routes.py UNDER_FUEL_PUMP: where the right magneto's leads come down"),
+    "cross_down_left": mm_claim("cross_down_left", 130.0, REC, "o540/harness_routes.py UNDER_FUEL_PUMP: outboard of the fuel pump"),
+    "cross_level_right": mm_claim("cross_level_right", 34.0, REC, "o540/harness_routes.py UNDER_FUEL_PUMP"),
+    "cross_level_left": mm_claim("cross_level_left", 104.0, REC, "o540/harness_routes.py UNDER_FUEL_PUMP"),
+    "cross_slant_end": mm_claim("cross_slant_end", -56.0, REC, "o540/harness_routes.py UNDER_FUEL_PUMP"),
+    "cross_lean_right": scalar_claim("cross_lean_right", 30.0, "deg", REC, "o540/harness_routes.py SLANT_DEG: how far the right magneto's leads lean inboard on their way down"),
+    "cross_lean_left": scalar_claim("cross_lean_left", 26.0, "deg", REC, "as cross_lean_right, turned to clear the left magneto's upper leads"),
+    "spread_length": mm_claim("spread_length", 90.0, ILL, "from the clamp to where three leads run as one round bundle"),
+    "cover_y": mm_claim("cover_y", 402.0, M, f"{_A23}: the lower leads' clips stand 400 to 405 out, below the rocker covers"),
+    "cover_z": mm_claim("cover_z", -54.0, REC, f"{_A23}: clips read at -21 to -46 on the right; hung from the cover's lowest screw at -31"),
+    "cover_lead_in": mm_claim("cover_lead_in", 40.0, ILL, "straight run behind the rear cover's clip"),
+    "clip_hold": mm_claim("clip_hold", 10.0, ILL, "a lead leaves the bundle just ahead of its own cover's clip"),
+    "loop_ahead": mm_claim("loop_ahead", 45.0, ILL, f"{_A23}: each lower lead loops down and back to its plug"),
+    "loop_y": mm_claim("loop_y", 418.0, ILL, f"{_A23}: as loop_ahead"),
+    "loop_z": mm_claim("loop_z", -107.0, ILL, f"{_A23}: as loop_ahead"),
+    "gather_x": mm_claim("gather_x", -908.0, ILL, "where the upper leads' trunk starts behind the magneto cap"),
+    "gather_length": mm_claim("gather_length", 70.0, ILL, "along the trunk to where the three upper leads run together"),
+    "ferrule_straight": mm_claim("ferrule_straight", 32.0, ILL, "straight inside the ferrule at the magneto cap"),
+    "cap_straight": mm_claim("cap_straight", 72.0, ILL, "straight out of the magneto cap"),
+    "hole_straight": mm_claim("hole_straight", 14.0, ILL, "straight run each side of the baffle's grommet"),
+    "hole_y": mm_claim("hole_y", 360.0, REC, "photo A2: the right upper leads climb the rear sheet outboard of the hose collar, at y 340 and z 32, and go in above it"),
+    "hole_z": mm_claim("hole_z", 111.0, REC, "as hole_y; the hole itself is hidden in both photos"),
+    "hole_dia": mm_claim("hole_dia", 17.0, ILL, "hole for a rubber grommet that takes three 5 mm leads"),
+    "run_after": mm_claim("run_after", 82.0, ILL, "from the rear sheet to where the upper leads run straight"),
+    "run_y": mm_claim("run_y", 317.0, REC, "over the cylinder heads, inboard of the top plugs; hidden in every photo"),
+    "run_z": mm_claim("run_z", 124.0, REC, "as run_y"),
+    "upper_leave_right": mm_claim("upper_leave_right", 62.0, ILL, "how far behind its elbow an upper lead leaves the bundle"),
+    "upper_leave_left": mm_claim("upper_leave_left", 75.0, ILL, "as upper_leave_right"),
+    "tie_upper_1": mm_claim("tie_upper_1", 150.0, ILL, "along the bundle from the magneto; the bag 01P19762-4-17 has twelve 76734 straps"),
+    "tie_upper_2": mm_claim("tie_upper_2", 330.0, ILL, "as tie_upper_1"),
+    "tie_lower_1": mm_claim("tie_lower_1", 130.0, ILL, "along the bundle from the six-wire clamp"),
+    "tie_lower_2": mm_claim("tie_lower_2", 260.0, ILL, "as tie_lower_1"),
+    "tie_between": mm_claim("tie_between", 90.0, ILL, "behind the middle cylinder's plug: a strap on the two leads left"),
+    "elbow_turn_right": scalar_claim("elbow_turn_right", 35.0, "deg", ILL, "an elbow end: a straight one does not leave room for the lead's bend inside the side sheet. No photo shows the top plugs"),
+    "elbow_turn_left": scalar_claim("elbow_turn_left", -15.0, "deg", ILL, "as elbow_turn_right; the cowl stands closer over the left plugs, so these lie flatter"),
+    "elbow_reach": mm_claim("elbow_reach", 13.0, ILL, "from the plug's tip to the middle of the elbow"),
+    "elbow_od": mm_claim("elbow_od", 9.7, ILL, "as the straight end's ferrule in families/lycoming_parallel_valve/placement.py"),
+    "elbow_out": mm_claim("elbow_out", 16.0, ILL, "from the middle of the elbow to where the lead leaves it"),
+}
+
+# Points the middle of each bundle passes, as (x, outboard, z). Reconstructed: written by scripts/fit_pa24_ignition_leads.py.
+LEAD_TRUNKS: dict[str, tuple[tuple[float, float, float], ...]] = {
+    "upper_right": ((-928.9, 149.3, 15.6), (-920.1, 192.0, 13.8), (-812.5, 277.2, -8.0), (-728.6, 356.2, 2.2), (-714.6, 373.9, 59.6)),  # xyz-ok: fitted path, scripts/fit_pa24_ignition_leads.py
+    "upper_left": ((-923.2, 131.2, 26.3), (-901.3, 181.9, 69.2), (-810.2, 237.6, 14.0), (-770.3, 292.1, -17.1), (-722.4, 375.9, -2.0), (-741.6, 383.4, 43.0)),  # xyz-ok: fitted path, scripts/fit_pa24_ignition_leads.py
+    "lower_right": ((-767.2, 82.9, -180.4), (-764.2, 250.4, -120.4), (-715.0, 350.0, -70.0)),  # xyz-ok: fitted path, scripts/fit_pa24_ignition_leads.py
+    "lower_left": ((-762.2, 181.5, -182.2), (-760.6, 263.3, -125.5), (-717.4, 350.2, -71.9)),  # xyz-ok: fitted path, scripts/fit_pa24_ignition_leads.py
+}
+
+# How the three leads stand round their trunk: the rear cylinder's from straight up, in degrees, and which way round the other two follow.
+# Reconstructed: chosen so that no two leads touch where they join and leave the bundle.
+LEAD_PLACES: dict[str, tuple[float, int]] = {"upper_right": (60.0, 1), "upper_left": (240.0, 1), "lower_right": (220.0, -1), "lower_left": (260.0, -1)}

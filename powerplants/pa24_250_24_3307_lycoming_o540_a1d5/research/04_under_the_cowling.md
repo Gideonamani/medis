@@ -43,7 +43,7 @@ Each value has its status and source in `spec.py`.
 | Seal round the rear corners; A2, A3 | **Fixed here, found by the owner**: the strip turns the corner and runs inboard along each rear sheet. Ours had stopped at the corner and left 24 mm open on the left, up to 60 mm on the right |
 | Left seal, A3 | **Differs, explained**: the real strip springs 5 to 10 mm higher with the door open; ours is drawn as the closed door presses it |
 | Front pieces: scoop shape, turned-up ends, cooler window; installation photos 2, 3 and 13 | **Match** in form; the lip line follows our nose bowl |
-| Orange hoses, plug leads round the covers | Hoses added in [step 4](05_hoses_and_leads.md); leads still to come |
+| Orange hoses, plug leads round the covers | Hoses and leads added in [step 4](05_hoses_and_leads.md) |
 | Nose opening's upper corners, photo 16 (F17) | The crease is gone; the opening's miss in photos 16 and 17 fell from 6.4 to 5.2 mm and from 9.2 to 8.2 mm |
 
 ## 4. Room and overlaps
