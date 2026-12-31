@@ -1,5 +1,5 @@
 {
-  "description": "Allowlist for static interference on the PA-24-250 Comanche (24-3081 to 24-3321, lookup 24-3307) + O-540-A1D5 PR #1 layout (1,120 mm trial, 1,844 solids total). Airframe-to-airframe (64 installation solids: 27 firewall + 1 mount truss + 36 shock-mount parts including separate AN960-716 washers, castellated AN310-7 nuts, and AN380-3-3 cotter pins) and all hard-structure engine-to-airframe pairs have ZERO unintended overlap. Rules below cover only: (A) 18 inherited internal pairs inside the untouched bare O-540-A1D5 engine, and (B) 14 tight sub-0.45 cm3 residual grazes where the straight 21497-38 vertical side tubes and lower-right AN7-27 bolt head cross the bare engine's standalone rear ignition harness and primer tubing (engines/ untouched in PR #1; tracked individually in research/01_layout.md for O-540-A1D5 & PR #4 routing review).",
+  "description": "Allowlist for static interference on the PA-24-250 Comanche (24-3081 to 24-3321, lookup 24-3307) + O-540-A1D5 PR #1 layout (1,120 mm trial, 1,844 solids total). Airframe-to-airframe (64 installation solids: 27 firewall + 1 mount truss + 36 shock-mount parts including separate AN960-716 washers, castellated AN310-7 nuts, and AN380-3-3 cotter pins) and all hard-structure engine-to-airframe pairs have ZERO unintended overlap. Rules below cover only the inherited internal pairs inside the untouched bare O-540-A1D5 engine and the installation's own seals and clamps. The residual grazes of the bare engine's ignition harness, primer lines and drain tube are gone: steps 4B and 4C replaced those parts in the installation.",
   "tolerance_mm3": 1.0,
   "rules": [
     {
@@ -63,48 +63,6 @@
       "reason": "Inherited bare O-540-A1D5 (engines/ untouched): primer clamp gripping #6 intake pipe (0.003 cm3)"
     },
     {
-      "a": "Mount__21497_38_Engine_Mount_Truss",
-      "b": "Fuel__LW-12098-0-130_Primer_Line_Right",
-      "max_mm3": 355,
-      "residual": true,
-      "reason": "Residual (engines/ untouched): standalone bare-engine RH primer line crosses directly behind lower-right 12A19770 mount eye and socket (0.17 cm3) and, since step 3A raised the lower cross tube to its photographed height, the end of that tube (0.17 cm3); flagged for O-540-A1D5 routing review"
-    },
-    {
-      "a": "Mount__21497_38_Engine_Mount_Truss",
-      "b": "Fuel__Primer_Nut_Left_1",
-      "max_mm3": 50,
-      "residual": true,
-      "reason": "Residual (engines/ untouched): standalone bare-engine LH primer B-nut grazes straight LH vertical mount tube (0.043 cm3)"
-    },
-    {
-      "a": "Mount__AN7_27_Shock_Bolt_lower_right",
-      "b": "Fuel__LW-12098-0-130_Primer_Line_Right",
-      "max_mm3": 45,
-      "residual": true,
-      "reason": "Residual (engines/ untouched): standalone bare-engine RH primer line passes 4.55 mm from lower-right 12A19770 bolt axis, grazing AN7-27 hex head (0.037 cm3); flagged for O-540-A1D5 owner"
-    },
-    {
-      "a": "Mount__21497_38_Engine_Mount_Truss",
-      "b": "Fuel__LW-12098-0-100_Primer_Line_Left",
-      "max_mm3": 18,
-      "residual": true,
-      "reason": "Residual (engines/ untouched): standalone bare-engine LH primer line grazes straight LH vertical mount tube (0.013 cm3)"
-    },
-    {
-      "a": "Mount__21497_38_Engine_Mount_Truss",
-      "b": "Fuel__STD-853_Primer_Tee_Left",
-      "max_mm3": 3,
-      "residual": true,
-      "reason": "Residual (engines/ untouched): standalone bare-engine LH primer tee corner touches straight LH vertical mount tube (0.001 cm3)"
-    },
-    {
-      "a": "Exhaust__21664-02_Stack_Left",
-      "b": "Drains__71737_Drain_Tube_cyl_2",
-      "max_mm3": 85,
-      "residual": true,
-      "reason": "Residual, step 4 (F3): the bare engine's intake drain tube of cylinder 2 passes the left stack; step 4 moves the tube"
-    },
-    {
       "a": "Baffles__21139-12_Baffle_Left_Front",
       "b": "Baffles__Seal_Strip_Left_Front",
       "max_mm3": 55,
@@ -117,24 +75,10 @@
       "reason": "Rubber bead pressed onto the front baffle's own edge"
     },
     {
-      "a": "Exhaust__756-777_Stack_Shroud_Upper",
-      "b": "Fuel__LW-12098-0-130_Primer_Line_cyl_5",
-      "max_mm3": 35,
-      "residual": true,
-      "reason": "Residual, step 4 (F3): the bare engine's primer line passes the right stack's shroud; step 4 moves the line"
-    },
-    {
       "a": "Baffles__21535-00_Baffle_Left_Side_Front",
       "b": "Baffles__Seal_Strip_Left_Side",
       "max_mm3": 35,
       "reason": "Seal strip riveted flat against its side sheet"
-    },
-    {
-      "a": "Exhaust__756-777_Stack_Shroud_Lower",
-      "b": "Fuel__LW-12098-0-130_Primer_Line_cyl_5",
-      "max_mm3": 25,
-      "residual": true,
-      "reason": "Residual, step 4 (F3): the bare engine's primer line passes the right stack's shroud; step 4 moves the line"
     },
     {
       "a": "Cowling__Door_Opening_Post_LH",

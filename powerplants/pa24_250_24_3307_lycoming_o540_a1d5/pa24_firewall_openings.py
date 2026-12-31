@@ -30,6 +30,10 @@ FRESH_BOX_PAINT = "#33363a"  # black on N8266P
 PLATE_ALUMINIUM = "#b9bdbf"
 FITTING_BLUE = "#3f62a8"
 
+TWIN_PITCH = 9.0  # between the two cables of grommet 22104-05
+# Which cable goes through which hole is provisional (finding F22): each takes the one nearest its lever.
+CONTROLS = {1: "throttle and mixture cables", 2: "propeller governor cable", 3: "carburetor heat cable", 4: "tachometer cable"}
+
 Part = tuple[bd.Solid, str, str]  # shape, label, colour
 
 
@@ -113,22 +117,31 @@ def _steering_flange(side: str) -> tuple[Part, bd.Solid, Outlet]:
     return (single_solid(ring, label), label, PLATE_ALUMINIUM), C.cyl_x(PANEL_X - THROUGH, PANEL_X + THROUGH, bore, y, z), outlet
 
 
-def _control_seal(i: int) -> tuple[Part, bd.Solid, Outlet]:
-    """Oval plate with a screw either side of the cable, over one of the three control holes in the middle bay."""
-    y, z = _v(f"control_hole_{i}_y"), _v(f"control_hole_{i}_z")
+def cable_heights(name: str) -> tuple[float, ...]:
+    """How far above the middle of opening `name` each cable through it runs."""
+    return (-TWIN_PITCH / 2, TWIN_PITCH / 2) if name == "Engine_Control_1" else (0.0,)
+
+
+def _control_seal(i: int) -> tuple[list[Part], bd.Solid, Outlet]:
+    """Oval plate 22103-02 with a screw either side, and the rubber grommet in it that the cables pass (Fig. 29). Number 1 takes two cables,
+    22104-05; the others one, 22104-07. Number 4, for the tachometer, is in the crown."""
+    y, z, front = _v(f"control_hole_{i}_y"), _v(f"control_hole_{i}_z"), CROWN_X if i == 4 else PANEL_X
     pitch, width, bore, hole = _v("control_screw_pitch"), _v("control_plate_w"), _v("control_cable_dia"), _v("control_hole_dia")
-    ear = 4.6
+    ear, neck = 4.6, 17.0
     with bd.BuildSketch(bd.Plane.YZ) as sk:
         bd.Circle(width / 2)
         with bd.Locations((-pitch / 2, 0), (pitch / 2, 0)):
             bd.Circle(ear)
         bd.make_hull()
-    x0, x1 = PANEL_X + GAP, PANEL_X + GAP + 2.0
+    x0, x1 = front + GAP, front + GAP + 2.0
     plate = bd.extrude(sk.sketch, amount=x1 - x0).fuse(*_screws(x1 - x0, [(-pitch / 2, 0.0), (pitch / 2, 0.0)], 5.5))
-    plate = plate.moved(bd.Location((x0, y, z))).cut(C.cyl_x(x0 - 1.0, x1 + 1.0, bore, y, z))
-    label = f"22103_02_Control_Cable_Seal_Plate_{i}"
-    outlet = Outlet(f"Engine_Control_{i}", x1, y, z, bore, "one engine control cable; which one is not settled")
-    return (single_solid(plate, label), label, PLATE_ALUMINIUM), C.cyl_x(PANEL_X - THROUGH, PANEL_X + THROUGH, hole, y, z), outlet
+    plate = plate.moved(bd.Location((x0, y, z))).cut(C.cyl_x(x0 - 1.0, x1 + 1.0, neck, y, z))
+    rubber = C.cyl_x(x0 - 3.0, x1 + 1.0, neck - 0.1, y, z).fuse(C.cyl_x(x1 + 0.05, x1 + 3.0, neck + 4.0, y, z))
+    rubber = rubber.cut(*(C.cyl_x(x0 - 5.0, x1 + 5.0, bore, y, z + dz) for dz in cable_heights(f"Engine_Control_{i}")))
+    label, seal = f"22103_02_Control_Cable_Seal_Plate_{i}", f"{'22104_05' if i == 1 else '22104_07'}_Control_Cable_Grommet_{i}"
+    outlet = Outlet(f"Engine_Control_{i}", x1 + 3.0, y, z, bore, CONTROLS[i])
+    parts = [(single_solid(plate, label), label, PLATE_ALUMINIUM), (single_solid(rubber, seal), seal, Palette.RUBBER_HOSE)]
+    return parts, C.cyl_x(front - THROUGH, front + THROUGH, hole, y, z), outlet
 
 
 def _grommet(label: str, x: float, y: float, z: float, hole: float, od: float, bore: float, carries: str) -> tuple[Part, bd.Solid, Outlet]:
@@ -172,6 +185,7 @@ def firewall_openings() -> tuple[list[Part], list[bd.Solid], list[bd.Solid], lis
         lower.append(_air_box("cabin", side, "22492_00", FRESH_BOX_PAINT))
         lower.append(_steering_flange(side))
     lower.extend(_control_seal(i) for i in range(1, 4))
+    crown.append(_control_seal(4))
     hole, bore = _v("cable_hole_dia"), _v("cable_grommet_bore")
     for i in (1, 2):
         lower.append(
@@ -180,7 +194,7 @@ def firewall_openings() -> tuple[list[Part], list[bd.Solid], list[bd.Solid], lis
     crown.append(_crown_fitting(1))
     crown.append(_defrost_plate())
 
-    parts = [p for p, _, _ in lower + crown]
+    parts = [q for p, _, _ in lower + crown for q in (p if isinstance(p, list) else [p])]
     outlets = [o for _, _, o in lower + crown]
     y, z, dia = _v("control_shaft_y"), _v("control_shaft_z"), _v("control_shaft_dia")
     for tag, s in (("LH", 1.0), ("RH", -1.0)):

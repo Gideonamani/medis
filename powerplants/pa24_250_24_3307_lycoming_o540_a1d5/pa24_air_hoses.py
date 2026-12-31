@@ -1,8 +1,8 @@
-"""Piper PA-24-250 air hoses under the cowling: IPC 752-464 Fig. 13B (cabin heat, defroster, fresh air) and Fig. 24A item 44 (carburetor heat).
+"""Piper PA-24-250 air hoses under the cowling: IPC 752-464 Fig. 13B (cabin heat, defroster, fresh air) and Fig. 24A items 34 (fuel pump) and 44 (carburetor heat).
 
 Cooling air leaves the baffles behind each rear cylinder through a 3 in hose, is warmed in the muffler shroud, and goes on to the two cabin
 boxes and the defroster. Two more hoses bring cold air from the scoops under the belly. The last takes hot air from the right exhaust stack
-to the carburetor air box.
+to the carburetor air box. A thin one brings cooling air from the left rear baffle to the shroud round the engine's fuel pump.
 
 Every hose runs between a spigot on one part and a spigot on another; `HOSES` names both. The points between were fitted by
 `scripts/fit_pa24_air_hoses.py`, which keeps them clear of everything else and no tighter than the hose can bend. Built in engine axes.
@@ -24,7 +24,7 @@ from scipy.interpolate import CubicSpline
 from core import castings as C
 from core.part_roles import with_role
 from core.shape_ops import single_solid, styled
-from powerplants.pa24_250_24_3307_lycoming_o540_a1d5 import pa24_airbox as AB, pa24_baffles as BF, pa24_cowl_lines as L, pa24_exhaust as EX, pa24_firewall_openings as FO, pa24_housing_datums as H
+from powerplants.pa24_250_24_3307_lycoming_o540_a1d5 import pa24_airbox as AB, pa24_baffles as BF, pa24_cowl_lines as L, pa24_exhaust as EX, pa24_firewall_openings as FO, pa24_housing_datums as H, pa24_pump_shroud as PSH
 from powerplants.pa24_250_24_3307_lycoming_o540_a1d5.spec import PA24_AIR_HOSES as AH, PA24_COWLING as CW, HOSE_POINTS
 
 SYSTEM_TAG = "cabin_air"
@@ -54,6 +54,7 @@ HOSES = {
     "fresh_air_right": Hose("10525-76_Hose_Cabin_Air_RH", "scoop_right", "Fresh_Air_RH", 18.0 * 25.4),
     "fresh_air_left": Hose("10525-76_Hose_Cabin_Air_LH", "scoop_left", "Fresh_Air_LH", 18.0 * 25.4),
     "defrost": Hose("22502-05_Hose_Defroster", "shroud_defrost", "Defroster_Air", 22.5 * 25.4),
+    "blast": Hose("22502-21_Tube_Fuel_Pump_Air_Blast", "baffle_blast", "pump_shroud", None),  # Fig. 24A item 34, Fig. 30B item 70
 }
 
 CLAMP_TURN = {"heat_left": 180.0}  # degrees round the hose, where the screw would touch the next one
@@ -78,6 +79,7 @@ def _scoop_tube(side: int) -> tuple[bd.Vector, Port]:
 def ports() -> dict[str, Port]:
     out: dict[str, Port] = {f"shroud_{name}": p for name, p in EX.shroud_spigots().items()}
     out["stack_shroud"], out["air_box"] = EX.heat_spigot(), AB.heat_spigot()
+    out["baffle_blast"], out["pump_shroud"] = BF.blast_port(), PSH.spigot()
     place = H.airframe_placement(H.TRIAL_PLACEMENT)
     placed = lambda p: (place * bd.Pos(*p)).position  # noqa: E731
     for side, name in ((-1, "right"), (1, "left")):

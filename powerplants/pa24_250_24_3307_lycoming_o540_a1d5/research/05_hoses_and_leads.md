@@ -6,7 +6,7 @@ Step 4 comes in three parts: [4A air hoses](#4a-air-hoses), [4B ignition leads](
 
 ## 4A. Air hoses
 
-[`pa24_air_hoses.py`](../pa24_air_hoses.py), 26 solids: eight hoses, a clamp at each end, and the two funnels over the belly scoops.
+[`pa24_air_hoses.py`](../pa24_air_hoses.py), 29 solids: nine hoses, a clamp at each end, and the two funnels over the belly scoops.
 
 | Hose | What it does | From → to | Source | Piper's length | Ours |
 |---|---|---|---|---|---|
@@ -16,6 +16,7 @@ Step 4 comes in three parts: [4A air hoses](#4a-air-hoses), [4B ignition leads](
 | `10525-84`, 2 in | Warm air to the cabin, left | Shroud → box `22343-00` | Fig. 13B items 9, 9a | 16 in, 406 mm | 326 mm |
 | `10525-76`, 2 in (two) | Cold air to the cabin | Scoop funnel `21932-00` → box `22492-00` | Fig. 13B items 2, 3 | 18 in, 457 mm | 504 mm right, 536 mm left |
 | `22502-05` | Warm air to the windscreen | Shroud → plate `22352-00` in the crown | Fig. 13B item 21 | 22½ in, 572 mm | 522 mm |
+| `22502-21`, 3/4 in | Cooling air to the engine's fuel pump | Left rear baffle → shroud `23107-00` | Fig. 24A item 34, Fig. 30B item 70 | Not printed | 321 mm |
 | `10525-60`, 2 in | Hot air to the carburetor air box, against ice | Right stack's shroud → air box | Fig. 24A item 44 | Not printed | 433 mm |
 
 **How the paths were found.** Both ends of every hose are spigots on parts that already stand in the model. [`fit_pa24_air_hoses.py`](../../../scripts/fit_pa24_air_hoses.py) finds the points between: clear of every other part, no tighter a bend than the hose can take, and as near Piper's length as that allows.
@@ -75,7 +76,8 @@ The bare engine carries its leads along the outside of the rocker covers and the
 
 ### Checks and archive
 
-- **Overlaps at rest:** known residuals fall from 56 to 8: seven primer line contacts and one drain tube, all for 4C. The full run on the final geometry is still to be recorded here.
+- **Overlaps at rest:** known residuals fall from 56 to 8: seven primer line contacts and one drain tube, all taken up in [step 4C](06_cables_and_lines.md). Full run on the final geometry (`4017ec1`): 22 intended contacts, 0 uncovered.
+- **Closed doors:** the nearest plug elbow, on plug 2, stands 5.7 mm off the left door. The cowling clearance check printed 0.0 mm for it because a triangle without area in its mesh read as touching; fixed in 4C, and it now agrees with the solids to 0.1 mm.
 - **Firewall:** all 15 outlets are clear or joined to their hose.
 - **Photo comparison** through the solved cameras of A2 and A3: the lower leads' clips, their shrinking bundle and the loops to the plugs **match** on both sides. Private, because it holds another person's photographs: `2026-12-31_step4b_photo_vs_model_A2_A3.jpg`, Drive `1DinhNxFBiA7PZ851I5jZUmYTya1_3sCD`, SHA-256 `a5a3ce48c0660ac3097efff49a1ab4843da8a13694048dbe8030b8571d2e42fe`.
 

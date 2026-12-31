@@ -26,7 +26,7 @@ Airframe-local millimetres: +Y left, +Z up, seen from ahead the aircraft's left 
 | Fresh-air box `22492-00` | Left | +447, −370 (spigot) | The same, 122 wide at the firewall | As the right one | As the right one |
 | Steering rod flange | Right, left | −143 and +139, −277 | Flange 82, hole 40 | Nose wheel steering rods, through rubber bellows | Photos 27, 7 and 9; installation photo 8 for the purpose |
 | Control-wheel shaft hole | Both | ±270, +59, in the crossbeam | Round, 24 | The control-wheel shafts, which slide forward | Photos 27 and 7; A2 |
-| Engine control holes, seal plates `22103-02` | Middle | (−32, −51), (+14, −25), (+42, −51) | Round, 20, each between two screws 38 apart | One control cable each, which one is open | Photo 27 (panel `23066-02`); Fig. 29 lists four plates from 24-2202 up. **Provisional**: N8351P is modified |
+| Engine control holes, seal plates `22103-02` | Middle | (−32, −51), (+14, −25), (+42, −51) | Round, 20, each between two screws 38 apart | Plate 1: throttle and mixture; 2: governor; 3: carburetor heat; a fourth, for the tachometer, is in the crown at (+27, +164) (step 4C) | Photo 27 (panel `23066-02`); Fig. 29 lists four plates from 24-2202 up. **Provisional**: N8351P is modified |
 | Upper cable hole | Left only | +400, 0, just below the crossbeam | Round, 21, in a grommet | Two cables leave it on N8266P | Photo 27; A3 |
 | Lower cable hole | Left only | +428, −33 | Round, 21, in a grommet | Electrical, which cable is open | Photo 27; A3 shows a round fitting there |
 | Defroster plate `22352-00` | Middle | +120, 140, in the crown | Tube, 38 | Warm air to the windscreen | Fig. 13B item 26. **Provisional**: A3 shows its hose rising here, the plate is hidden |
@@ -107,7 +107,7 @@ The two-hole strap moved to match. The form of the drag-link lugs, and the small
 | Question | Affects | What would settle it |
 |---|---|---|
 | Exact box depths and the shape of the inner side | Room beside the exhaust | A ruled photograph of `22343-00` and `22492-00` |
-| What each cable hole and control hole carries (F22), and where the fourth plate `22103-02` goes | Step 4 | Close photograph of a firewall from 24-2202 up |
+| What each cable hole and control hole carries (F22), and where the fourth plate `22103-02` goes | Assumed in [step 4C](06_cables_and_lines.md) | Close photograph of a firewall from 24-2202 up |
 | How many fittings the right crown has, exactly where, and which hose each takes | Step 4 | Close view of the right crown |
 | The left fresh-air box is 12 mm narrower than the right, though `22492-00` is one part number, two off (F23) | Looks only | Both boxes, square from ahead |
 | Holes seen only on the 1959 firewall, not modelled: control seal (−111, −81), grommet (103, −36), wiring hole (424, 119), crown fittings (−347, 124), (−311, 162), (−309, 112), (−310, 137); right (−357, −75), (−263, −52), (−371, −500), (−162, −340), (−136, −375), crown (−333, 153); left (188, −369), (303, −366), crown (27, 164), (113, 115), (327, 117); centre (−33, −79) | None yet | A firewall from 24-2299 or later |

@@ -21,6 +21,8 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import multiprocessing
+import os
 import pickle
 import sys
 import time
@@ -37,7 +39,7 @@ if str(ROOT) not in sys.path:
 from core.explode_paths import mesh_arrays
 from powerplants.pa24_250_24_3307_lycoming_o540_a1d5.spec import PA24_PROPELLER
 
-LEAD_GAP_MM = 2.0  # an ignition lead or its plug end nearer than this to the closed cowling fails the check. Seals may touch
+LEAD_GAP_MM = 2.0  # an ignition lead, cable or hose nearer than this to the closed cowling fails the check. Seals may touch
 
 
 def _bb(shape) -> tuple[float, float, float, float, float, float]:
@@ -84,7 +86,7 @@ def _points_to_triangles(p: np.ndarray, t: np.ndarray) -> np.ndarray:
     n = np.cross(ab, ac)
     nn = np.maximum((n * n).sum(1), 1e-12)
     v, w = (np.cross(ap, ac) * n).sum(1) / nn, (np.cross(ab, ap) * n).sum(1) / nn
-    inside = (v >= 0) & (w >= 0) & (v + w <= 1)
+    inside = (nn > 1e-9) & (v >= 0) & (w >= 0) & (v + w <= 1)  # a triangle without area has no inside: its edges count
     best = np.where(inside, np.abs((ap * n).sum(1)) / np.sqrt(nn), np.inf)
     for q, d in ((a, ab), (a, ac), (t[:, 1], t[:, 2] - t[:, 1])):
         k = np.clip(((p - q) * d).sum(1) / np.maximum((d * d).sum(1), 1e-12), 0, 1)
@@ -154,16 +156,12 @@ def _pair_gap(
             min_gap = d
             min_pair = (la, lb)
         if d < threshold_mm:
-            vol = 0.0
-            if d < CHORD:
-                inter = sa.intersect(sb)
-                vol = float(sum(s.volume for s in inter.solids())) if inter else 0.0
             under_threshold.append(
                 {
                     "a": la,
                     "b": lb,
                     "gap_mm": round(d, 3),
-                    "overlap_mm3": round(vol, 3),
+                    "overlap_mm3": 0.0,  # filled in by `_with_overlaps`
                 }
             )
     under_threshold.sort(key=lambda r: (r["gap_mm"], -r["overlap_mm3"], r["a"], r["b"]))
@@ -173,6 +171,53 @@ def _pair_gap(
         "pairs_under_10mm": under_threshold,
         "pairs_evaluated": evaluated,
     }
+
+
+GROUPS: dict[str, tuple[list, list]] = {}  # what each comparison is between; the worker processes inherit it, and MESH, by fork
+WORKERS = min(4, os.cpu_count() or 1)
+
+
+def _share(task: tuple[str, int, int, float]) -> tuple[str, dict, float]:
+    """One comparison, or every `of`-th part of its first group."""
+    key, part, of, threshold = task
+    start = time.time()
+    a, b = GROUPS[key]
+    return key, _pair_gap(a[part::of], b, threshold_mm=threshold), time.time() - start
+
+
+def _with_overlaps(row: dict, solids: dict[str, bd.Solid]) -> dict:
+    """Volume shared by a pair that touches. Not in the worker processes: the CAD kernel's own threads do not survive a fork."""
+    if row["gap_mm"] < CHORD:
+        inter = solids[row["a"]].intersect(solids[row["b"]])
+        row["overlap_mm3"] = round(float(sum(s.volume for s in inter.solids())), 3) if inter else 0.0
+    return row
+
+
+def _joined(shares: list[dict]) -> dict:
+    """The comparisons of the parts of one group, as one."""
+    best = min(shares, key=lambda s: s["min_gap_mm"] if s["min_gap_mm"] is not None else math.inf)
+    under = sorted((r for s in shares for r in s["pairs_under_10mm"]), key=lambda r: (r["gap_mm"], -r["overlap_mm3"], r["a"], r["b"]))
+    return {"min_gap_mm": best["min_gap_mm"], "closest_pair": best["closest_pair"], "pairs_under_10mm": under, "pairs_evaluated": sum(s["pairs_evaluated"] for s in shares)}
+
+
+def _blade_pose(deg: float) -> tuple[float, float, str, str]:
+    """Nearest a blade comes to the cowling with the propeller turned by `deg`: angle, gap, blade, cowling part."""
+    blades, cowl = GROUPS["blades"]
+    th = math.radians(deg)
+    r_mat = np.array([[1.0, 0.0, 0.0], [0.0, math.cos(th), -math.sin(th)], [0.0, math.sin(th), math.cos(th)]])
+    box_of = {rec[0]: rec[2] for rec in cowl}
+    rough = [(float(ctree.query(bpts @ r_mat.T, workers=1)[0].min()), bl, cl) for bl, _, _, bpts, _ in blades for cl, _, _, _, ctree in cowl]
+    rough.sort()
+    best = rough[0]
+    for d, bl, cl in rough:
+        if d > best[0] + 12.0:
+            break
+        turned = MESH[bl] @ r_mat.T
+        box = tuple(v for lo, hi in zip(turned.min(axis=(0, 1)), turned.max(axis=(0, 1))) for v in (lo, hi))
+        d = _surface_distance(turned, MESH[cl], box, box_of[cl], d)
+        if d < best[0]:
+            best = (d, bl, cl)
+    return (deg, *best)
 
 
 def turned_blade_gaps(blade: np.ndarray, cowl: dict[str, np.ndarray], angles_deg: list[float]) -> dict[float, tuple[float, str]]:
@@ -287,17 +332,29 @@ def main() -> int:
 
     args.json.parent.mkdir(parents=True, exist_ok=True)
     results: dict[str, dict] = {}
-    for key, ga, gb in (
-        ("spinner_vs_nose_bowl", spinner, nose_bowl),
-        ("spinner_vs_cowl", spinner, cowl),
-        ("cowl_vs_carburetor", cowl, carb),
-        ("cowl_vs_mount", cowl, mount),
-        ("cowl_vs_firewall", cowl, firewall),
-        ("cowl_vs_engine", cowl, engine_near),
-    ):
-        ts = time.time()
-        res = _pair_gap(ga, gb, threshold_mm=args.threshold_mm)
-        res["elapsed_s"] = round(time.time() - ts, 2)
+    GROUPS.update({
+        "spinner_vs_nose_bowl": (spinner, nose_bowl),
+        "spinner_vs_cowl": (spinner, cowl),
+        "cowl_vs_carburetor": (cowl, carb),
+        "cowl_vs_mount": (cowl, mount),
+        "cowl_vs_firewall": (cowl, firewall),
+        "cowl_vs_engine": (cowl, engine_near),
+        "blades": (blades, cowl),
+    })
+    split = {"cowl_vs_engine": 12, "cowl_vs_firewall": 4, "cowl_vs_mount": 4}
+    keys = [k for k in GROUPS if k != "blades"]
+    ts = time.time()
+    n_steps = int(round(360.0 / args.blade_step_deg))
+    with multiprocessing.get_context("fork").Pool(WORKERS) as pool:
+        turning = pool.map_async(_blade_pose, [k * args.blade_step_deg for k in range(n_steps)], chunksize=1)
+        found = pool.map(_share, [(k, i, split.get(k, 1), args.threshold_mm) for k in keys for i in range(split.get(k, 1))], chunksize=1)
+        mesh_poses: list[tuple[float, float, str, str]] = turning.get()
+    solids = dict(all_parts)
+    for key in keys:
+        res = _joined([share for k, share, _s in found if k == key])
+        for row in res["pairs_under_10mm"]:
+            _with_overlaps(row, solids)
+        res["elapsed_s"] = round(sum(s for k, _share_, s in found if k == key), 2)
         results[key] = res
         args.json.write_text(json.dumps(results, indent=2) + "\n")
         print(
@@ -310,32 +367,9 @@ def main() -> int:
             print(f"    {row['gap_mm']:6.3f} mm (ov={row['overlap_mm3']:6.2f} mm3): {row['a']} <-> {row['b']}", flush=True)
 
     # Full 360-degree turn of the two Hartzell V8433N-7 blades around crankshaft axis (+X)
-    ts = time.time()
     crank_axis = bd.Axis(bd.Vector(0.0, 0.0, 0.0), bd.Vector(1.0, 0.0, 0.0))
-    n_steps = int(round(360.0 / args.blade_step_deg))
     cowl_by_label = {rec[0]: rec[1] for rec in cowl}
     blade_by_label = {rec[0]: rec[1] for rec in blades}
-    mesh_poses: list[tuple[float, float, str, str]] = []
-    for k in range(n_steps):
-        deg = k * args.blade_step_deg
-        th = math.radians(deg)
-        c_th, s_th = math.cos(th), math.sin(th)
-        r_mat = np.array([[1.0, 0.0, 0.0], [0.0, c_th, -s_th], [0.0, s_th, c_th]])
-        rough = []
-        for bl, _, _, bpts, _ in blades:
-            rb = bpts @ r_mat.T
-            rough += [(float(ctree.query(rb, workers=1)[0].min()), bl, cl) for cl, _, _, _, ctree in cowl]
-        rough.sort()
-        best_m = rough[0]
-        for d_m, bl, cl in rough:
-            if d_m > best_m[0] + 12.0:
-                break
-            turned = MESH[bl] @ r_mat.T
-            box = tuple(v for lo, hi in zip(turned.min(axis=(0, 1)), turned.max(axis=(0, 1))) for v in (lo, hi))
-            d_m = _surface_distance(turned, MESH[cl], box, _bb(cowl_by_label[cl]), d_m)
-            if d_m < best_m[0]:
-                best_m = (d_m, bl, cl)
-        mesh_poses.append((deg, best_m[0], best_m[1], best_m[2]))
 
     # Verify the tightest 4 poses AND every pose with mesh distance < 12 mm via exact OCCT boolean overlap check
     ranked_degs = {p[0] for p in sorted(mesh_poses, key=lambda r: r[1])[:4]} | {p[0] for p in mesh_poses if p[1] < 12.0}
@@ -404,7 +438,7 @@ def main() -> int:
     print("[turning blade by angle ] " + ", ".join(f"{a} deg {g:.1f} mm" for a, (g, _) in by_angle.items()), flush=True)
 
     print(f"Wrote {args.json}", flush=True)
-    touching = [r for r in results["cowl_vs_engine"]["pairs_under_10mm"] if r["b"].startswith("IgnitionLeads__") and r["gap_mm"] < LEAD_GAP_MM]
+    touching = [r for r in results["cowl_vs_engine"]["pairs_under_10mm"] if r["b"].startswith(("IgnitionLeads__", "Lines__")) and r["gap_mm"] < LEAD_GAP_MM]
     for row in touching:
         print(f"TOO CLOSE {row['gap_mm']:.3f} mm: {row['a']} <-> {row['b']}", flush=True)
     return 1 if touching else 0
