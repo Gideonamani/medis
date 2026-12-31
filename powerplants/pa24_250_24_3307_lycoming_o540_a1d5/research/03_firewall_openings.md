@@ -70,6 +70,8 @@ The owner saw in the comparison that the nose gear attachments sat too high and 
 | Lower cross-tube | hung below the sockets | **level with the lower sockets** | z −285 to −280 |
 | Retraction bracket | a round boss | **collar, upright tube, triangular plate and foot; end at 375, −15, −336** | x 370 to 381, z −340 to −333 |
 
+The raised cross-tube also touches the bare engine's right primer line, which already crossed the mount socket: that known overlap grows from 0.20 to 0.34 cm³. Two photographs place the tube, so the line must move, in step 4 (finding F3).
+
 The two-hole strap moved to match. The form of the drag-link lugs, and the small tab that points forward from the bracket on the loose mount, stay open.
 
 ## 6. Beside the photographs

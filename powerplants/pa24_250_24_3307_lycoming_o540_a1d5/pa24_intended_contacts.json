@@ -93,9 +93,9 @@
     {
       "a": "Mount__21497_38_Engine_Mount_Truss",
       "b": "Fuel__LW-12098-0-130_Primer_Line_Right",
-      "max_mm3": 215,
+      "max_mm3": 355,
       "residual": true,
-      "reason": "Residual (engines/ untouched): standalone bare-engine RH primer line crosses directly behind lower-right 12A19770 mount eye and socket (0.20 cm3); flagged for O-540-A1D5 routing review"
+      "reason": "Residual (engines/ untouched): standalone bare-engine RH primer line crosses directly behind lower-right 12A19770 mount eye and socket (0.17 cm3) and, since step 3A raised the lower cross tube to its photographed height, the end of that tube (0.17 cm3); flagged for O-540-A1D5 routing review"
     },
     {
       "a": "Mount__21497_38_Engine_Mount_Truss",
