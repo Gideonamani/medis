@@ -1387,6 +1387,9 @@ PA24_BAFFLES: dict[str, Claim] = {
     "collar_y": mm_claim("collar_y", 302.0, REC, f"{_F26A}; photo A3: the hose leaves near the rear outer corner; Fig. 26A item 7"),
     "collar_z": mm_claim("collar_z", 62.0, REC, f"{_F26A}; photo A3: middle of the hose collar at 64; photo A2: 85 before the camera offset"),
     "collar_od": in_claim("collar_od", 3.0, DRV, f"{_F26A}; the hoses on them, 22502-18 and 10525-19 (Fig. 13B items 8 and 72), are 3 in inside"),
+    "blast_od": in_claim("blast_od", 0.75, DRV, f"{_F26A}; the blast tube 22502-21 on it, Fig. 24A item 34 and 30B item 70, also fits the 3/4 in inlet of shroud 23107-00"),
+    "blast_y": mm_claim("blast_y", 234.0, REC, f"{_F26A}; item 7: the smallest of the three holes, inboard of the hose collar: 55 mm by the sheet's own width, 120 mm by the collar's; taken where the tube passes between the collar and the engine mount"),
+    "blast_z": mm_claim("blast_z", 57.0, REC, f"{_F26A}; as blast_y, 5 mm below the collar's middle"),
     "bracket_clear_y": mm_claim("bracket_clear_y", 236.0, ILL, f"{_F26A}; items 5 and 7 are cut away round the engine's upper mount bracket, which reaches 228 mm out"),
     "right_step_y": mm_claim("right_step_y", 250.0, REC, f"{_F26A}; photo A2: the inner part of the right rear sheet stands farther aft than the outer"),
     "centre_x": mm_claim("centre_x", -684.0, ILL, f"{_F26A}; ahead of the mount's upper cross tube"),
@@ -1827,6 +1830,7 @@ HOSE_POINTS: dict[str, tuple[tuple[float, float, float], ...]] = {
     "heat_right": ((-816.4, -254.6, -46.6), (-821.7, -348.0, -75.0), (-870.5, -474.2, -95.6)),  # xyz-ok: fitted path, scripts/fit_pa24_air_hoses.py
     "heat_left": ((-935.1, 348.3, 2.9), (-935.9, 402.9, -53.3)),  # xyz-ok: fitted path, scripts/fit_pa24_air_hoses.py
     "carb": ((-472.2, -302.6, -374.2), (-410.0, -190.0, -480.0)),  # xyz-ok: fitted path, scripts/fit_pa24_air_hoses.py
+    "blast": ((-778.7, 232.0, -20.6), (-806.9, 217.5, -70.9), (-821.0, 198.8, -92.1)),  # xyz-ok: fitted path, scripts/fit_pa24_air_hoses.py
     "fresh_air_right": ((-702.3, -316.0, -433.8), (-819.9, -440.0, -390.0)),  # xyz-ok: fitted path, scripts/fit_pa24_air_hoses.py
     "fresh_air_left": ((-756.4, 277.1, -401.2), (-833.2, 391.0, -359.4)),  # xyz-ok: fitted path, scripts/fit_pa24_air_hoses.py
     "defrost": ((-888.4, 117.6, 67.6), (-868.9, 160.9, 143.8), (-915.0, 141.3, 193.1)),  # xyz-ok: fitted path, scripts/fit_pa24_air_hoses.py
@@ -1840,12 +1844,18 @@ PA24_IGNITION_LEADS: dict[str, Claim] = {
     "cross_x": mm_claim("cross_x", -790.0, REC, "the six lower leads' clamp, moved forward and down from the bare engine's place to clear oil line 21593-00"),
     "cross_z": mm_claim("cross_z", -186.0, REC, "as cross_x"),
     "cross_down_right": mm_claim("cross_down_right", 86.0, REC, "o540/harness_routes.py UNDER_FUEL_PUMP: where the right magneto's leads come down"),
-    "cross_down_left": mm_claim("cross_down_left", 130.0, REC, "o540/harness_routes.py UNDER_FUEL_PUMP: outboard of the fuel pump"),
+    "cross_down_left": mm_claim("cross_down_left", 125.0, REC, "o540/harness_routes.py UNDER_FUEL_PUMP: outboard of the fuel pump"),
     "cross_level_right": mm_claim("cross_level_right", 34.0, REC, "o540/harness_routes.py UNDER_FUEL_PUMP"),
     "cross_level_left": mm_claim("cross_level_left", 104.0, REC, "o540/harness_routes.py UNDER_FUEL_PUMP"),
     "cross_slant_end": mm_claim("cross_slant_end", -56.0, REC, "o540/harness_routes.py UNDER_FUEL_PUMP"),
     "cross_lean_right": scalar_claim("cross_lean_right", 30.0, "deg", REC, "o540/harness_routes.py SLANT_DEG: how far the right magneto's leads lean inboard on their way down"),
-    "cross_lean_left": scalar_claim("cross_lean_left", 26.0, "deg", REC, "as cross_lean_right, turned to clear the left magneto's upper leads"),
+    "cross_lean_left": scalar_claim("cross_lean_left", -24.0, "deg", REC, "the left magneto's lean back outboard below their knee, behind the air inlet of the fuel pump's shroud"),
+    "cross_shroud_end": mm_claim("cross_shroud_end", -128.0, REC, "how low the left magneto's lower leads come straight down, to pass behind the air inlet of the fuel pump's shroud 23107-00 and its tube"),
+    "cross_layer_near": mm_claim("cross_layer_near", -880.0, REC, "as cross_shroud_end: how far aft they come down, between that inlet and the muffler's shroud"),
+    "cross_knee": mm_claim("cross_knee", -42.0, REC, "as cross_shroud_end: where they start to slant forward, below the upper leads' own caps"),
+    "cross_knee_lean": scalar_claim("cross_knee_lean", 32.0, "deg", REC, "as cross_knee: how far they lean inboard down to there, past the upper leads"),
+    "cross_far_lower": mm_claim("cross_far_lower", 16.0, REC, "as cross_shroud_end: the two farther aft turn forward this much lower, so that the third passes over them"),
+    "cross_layer_far": mm_claim("cross_layer_far", -882.0, REC, "as cross_layer_near"),
     "spread_length": mm_claim("spread_length", 90.0, ILL, "from the clamp to where three leads run as one round bundle"),
     "cover_y": mm_claim("cover_y", 402.0, M, f"{_A23}: the lower leads' clips stand 400 to 405 out, below the rocker covers"),
     "cover_z": mm_claim("cover_z", -54.0, REC, f"{_A23}: clips read at -21 to -46 on the right; hung from the cover's lowest screw at -31"),
@@ -1945,7 +1955,7 @@ LINE_POINTS: dict[str, tuple[tuple[float, float, float], ...]] = {
     "governor": ((-118.1, 118.3, 3.9), (-161.4, 132.6, -77.6), (-257.9, 157.2, -98.7), (-784.9, 138.8, -72.0), (-999.7, -26.8, -21.7), (-1076.8, -34.4, -25.0)),  # xyz-ok: fitted path, scripts/fit_pa24_lines.py
     "throttle": ((-603.5, -84.0, -397.3), (-740.5, -85.6, -278.2), (-930.5, -85.0, -53.9), (-1069.4, -79.6, -55.5)),  # xyz-ok: fitted path, scripts/fit_pa24_lines.py
     "mixture": ((-666.3, -35.4, -393.3), (-717.0, -34.1, -341.7), (-930.5, -57.1, -50.1), (-1007.0, -69.6, -37.9), (-1069.3, -79.6, -46.5)),  # xyz-ok: fitted path, scripts/fit_pa24_lines.py
-    "carb_heat": ((-438.5, 87.0, -500.0), (-721.7, 84.3, -239.1), (-805.8, -0.7, -113.0), (-977.6, -3.3, -53.2), (-1072.6, -6.5, -50.5)),  # xyz-ok: fitted path, scripts/fit_pa24_lines.py
+    "carb_heat": ((-486.5, 87.0, -500.0), (-836.0, 109.9, -203.0), (-879.4, 99.5, -151.9), (-891.2, 42.9, -78.4), (-992.4, -5.7, -53.7), (-1066.3, -6.2, -50.5)),  # xyz-ok: fitted path, scripts/fit_pa24_lines.py
     "tach": ((-815.7, 0.0, 114.3), (-1059.3, -20.4, 164.0)),  # xyz-ok: fitted path, scripts/fit_pa24_lines.py
     "breather": ((-898.6, 35.0, 140.0), (-1053.8, 26.0, -30.3), (-1025.0, -113.4, -383.3), (-1000.0, -190.0, -589.2)),  # xyz-ok: fitted path, scripts/fit_pa24_lines.py
     "oil_out": ((-820.5, -37.4, -120.1), (-823.7, -27.8, -189.5), (-800.1, 86.2, -269.6), (-751.5, 318.0, -298.7), (-431.4, 234.1, -268.5), (-316.5, 204.1, -257.6), (-146.2, 184.0, -228.4)),  # xyz-ok: fitted path, scripts/fit_pa24_lines.py
@@ -1960,5 +1970,37 @@ LINE_POINTS: dict[str, tuple[tuple[float, float, float], ...]] = {
     "drain_2": ((-153.4, 373.9, -79.6), (-194.3, 372.1, -106.2), (-241.9, 338.4, -146.8), (-310.6, 273.1, -142.0), (-339.7, 253.9, -111.0)),  # xyz-ok: fitted path, scripts/fit_pa24_lines.py
 }
 
-for _group, _claims in (("air_hoses", PA24_AIR_HOSES), ("ignition_leads", PA24_IGNITION_LEADS), ("lines", PA24_LINES)):
+_P23107 = "nine photographs of shroud 23107-00 off PA-24-250 24-3357 (private, Drive folder 1odskYMBG3siaP9hImaGVOa-7CG54WNOt), scaled by its lug holes, which take the pump's screws 44.3 mm apart"
+
+PA24_PUMP_SHROUD: dict[str, Claim] = {
+    "sheet_t": mm_claim("sheet_t", 1.3, REC, f"{_P23107}; photo 5: edge of the sheet"),
+    "width": mm_claim("width", 90.0, REC, f"{_P23107}; photo 6: 88 across, plus 2 so that it passes the ports of the modelled pump"),
+    "depth": mm_claim("depth", 85.0, REC, f"{_P23107}; photos 6 and 7: 81 to 85 from the lugs to the round back"),
+    "crown_len": mm_claim("crown_len", 90.0, REC, f"{_P23107}; photos 1, 7 and 8: 83 to 92 along the back"),
+    "skirt_len": mm_claim("skirt_len", 73.0, REC, f"{_P23107}; photo 7: length of the two sides"),
+    "slope_start": mm_claim("slope_start", 28.0, REC, f"{_P23107}; photo 7: how far from the back the foot starts to slope up to the sides"),
+    "hole_x": mm_claim("hole_x", 32.0, REC, f"{_P23107}; photo 6: middle of the round opening from the lugs; the pump's own axis is 31.8 there"),
+    "hole_dia": mm_claim("hole_dia", 62.0, ILL, f"photo 6 of the same part measures 46 to 48. Drawn larger because the dome of the modelled pump LW-15472 is 60 wide at this height (finding F27)"),
+    "mouth_w": mm_claim("mouth_w", 25.0, REC, f"{_P23107}; photo 3: gap between the two horns of the plate"),
+    "lug_drop": mm_claim("lug_drop", 7.4, REC, f"{_P23107}; photos 5 and 7: 6 to 8 from the lug holes to the end plate, just clear of the washers"),
+    "lug_hole": mm_claim("lug_hole", 10.1, DRV, "lets the pump's 3/8 in screws STD-1882 through"),
+    "washer_od": mm_claim("washer_od", 14.6, REC, f"{_P23107}; photo 7: washers fixed to the lugs"),
+    "flange_t": mm_claim("flange_t", 8.31, DRV, "accessories/lycoming_lw15472: thickness of the pump's flange, where the lugs lie"),
+    "screw_shift": mm_claim("screw_shift", 1.43, DRV, "lug and washer, less the pump's own washer STD-33 that they replace"),
+    "spigot_od": in_claim("spigot_od", 0.75, REC, f"{_P23107}; photos 6 and 8: 17 to 18 mm, taken as 3/4 in tube"),
+    "spigot_reach": mm_claim("spigot_reach", 71.0, REC, f"{_P23107}; photo 6: open end from the middle"),
+    "spigot_in": mm_claim("spigot_in", 18.0, REC, f"{_P23107}; photo 6: middle of the tube from the back"),
+    "spigot_down": mm_claim("spigot_down", 36.0, REC, f"{_P23107}; photos 1 and 8: middle of the tube from the end plate"),
+    "port_x": mm_claim("port_x", 32.0, REC, f"{_P23107}; photos 5 and 7: 31 and 33 from the lugs to the holes over the pump's two ports"),
+    "port_shift": mm_claim("port_shift", 5.0, ILL, "each hole moved this far toward its port of the modelled pump, whose two ports stand 11 off the axis; within the reading error of 3 plus 2 (finding F27)"),
+    "port_down": mm_claim("port_down", 48.5, REC, f"{_P23107}; photo 7: the same holes from the end plate"),
+    "port_dia": mm_claim("port_dia", 36.0, REC, f"{_P23107}; photo 7: 35 to 36"),
+    "window_from": mm_claim("window_from", -30.0, REC, f"{_P23107}; photos 3 and 8: window under the end plate, from beside the air inlet; the pump's vent spout looks out of it"),
+    "window_to": mm_claim("window_to", 19.0, REC, f"{_P23107}; as window_from, other end"),
+    "window_len": mm_claim("window_len", 22.0, REC, f"{_P23107}; photo 8: height of that window"),
+    "tab_leg": mm_claim("tab_leg", 24.0, REC, f"{_P23107}; photo 2: riveted tab inside the back"),
+    "tab_hole_x": mm_claim("tab_hole_x", 65.0, REC, f"{_P23107}; photos 2 and 4: its hole 18 to 19 from the back, on the circle of the pump's cover screws"),
+}
+
+for _group, _claims in (("air_hoses", PA24_AIR_HOSES), ("ignition_leads", PA24_IGNITION_LEADS), ("lines", PA24_LINES), ("pump_shroud", PA24_PUMP_SHROUD)):
     ALL_CLAIMS.update({f"{_group}.{_k}": _v for _k, _v in _claims.items()})

@@ -38,10 +38,23 @@ The same look at hose data changed the fuel hoses: their least bends were guesse
 
 The mount's lower right strap has two bolt holes that look ahead. The pair is bolted there. Two photographs of N6494P, solved for camera position, give the inboard fitting within 20 mm of this and the outboard one within 60 mm. **They do not agree on the angle:** in the photograph the pair stands more square across the aircraft than our strap does. N6494P is an earlier aircraft. The cans are drawn as large as fits between the two tubes with a fitting each side.
 
+## The fuel pump's cooling shroud
+
+Shroud `23107-00` (Fig. 30B item 69, 24-3081 and up) and blast tube `22502-21` (item 70, and Fig. 24A item 34) keep the engine's fuel pump cool. The first draft of this step left them out because the figure is a small sketch. Gideon then supplied nine photographs of the part itself, tagged `23107-00`, off **N8107P, serial 24-3357, 1962**. Piper lists one number for 24-3081 and up, so the part also belongs on 24-3307. The photographs are private: Drive folder `1odskYMBG3siaP9hImaGVOa-7CG54WNOt`.
+
+- **Scale.** The two lugs go under the pump's own mounting screws, which are 44.3 mm apart. That gives a channel 88 wide, 85 deep and 73 to 90 long in 1.3 mm sheet, with a 3/4 in air inlet.
+- **Cross-check.** With the lugs on those screws, the middle of the round opening falls 32 mm behind the flange. The axis of our pump is 31.8 mm behind it. The two side holes fall on the pump's two ports, the window under the end plate on its vent spout, and the riveted tab on the circle of its cover screws.
+- **Which way round.** Fig. 30B, seen from the left, and the photographs both put the air inlet on the left.
+- **Where the air comes from.** Fig. 24A shows the tube coming from the back of the engine's baffles. Fig. 26A item 7, the left rear baffle, has three holes. The largest is the hose collar and the smallest, inboard of it, is taken for this tube. The figure gives 55 to 120 mm between them, depending on what it is scaled by. At 68 mm the tube passes between the collar and the engine mount, so it stands there.
+- **What moved.** The left magneto's three lower leads now come down behind the air inlet. The carburetor heat cable was fitted again and passes behind it too.
+
+**Two things the shroud says about our pump `LW-15472` (F27).** The round opening measures 46 to 48 mm, but the dome of our pump is 60 mm wide at that height, so the opening is drawn at 62 mm. The tab needs a cover screw straight behind the pump's axis, and ours stand 30 degrees either side of that. Both belong to `accessories/lycoming_lw15472`, which four engines share, so they are not changed here.
+
 ## Provisional
 
 | What | Why | What would settle it |
 |---|---|---|
+| Place of the blast tube's hole in the left rear baffle, and the tube's route | The hole is read from Fig. 26A, a sketch; the route is fitted | A photograph of the left rear baffle from behind |
 | Which cable uses which hole (F22) | Fig. 29 shows four plates, not their places. Each cable takes the hole nearest its lever | A close photograph of a firewall from 24-2202 up |
 | Place of the fourth plate, 27 mm left and 164 mm up | From the 1959 firewall, straight behind the drive | The same |
 | Place of the fuel supply elbow | In no photo | A photograph of the lower right firewall |
@@ -51,7 +64,6 @@ The mount's lower right strap has two bolt holes that look ahead. The pair is bo
 
 ## Left out, and why
 
-- **Blast tube `22502-21` and shroud `23107-00`** that cool the engine's fuel pump (Fig. 24A and 30B). The shroud's shape is not clear in the figure, and the magneto leads stand close round the pump. Tracked as F25.
 - **The second hose's upper run** in photo A3; see above (F26).
 - **The zip tie** that holds the two hoses together halfway down: ours are not side by side there.
 - **The primer's line from the cockpit** to the union on the engine. Fig. 30B does not show it; the union keeps its cap.

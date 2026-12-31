@@ -6,7 +6,7 @@ Step 4 comes in three parts: [4A air hoses](#4a-air-hoses), [4B ignition leads](
 
 ## 4A. Air hoses
 
-[`pa24_air_hoses.py`](../pa24_air_hoses.py), 26 solids: eight hoses, a clamp at each end, and the two funnels over the belly scoops.
+[`pa24_air_hoses.py`](../pa24_air_hoses.py), 29 solids: nine hoses, a clamp at each end, and the two funnels over the belly scoops.
 
 | Hose | What it does | From → to | Source | Piper's length | Ours |
 |---|---|---|---|---|---|
@@ -16,6 +16,7 @@ Step 4 comes in three parts: [4A air hoses](#4a-air-hoses), [4B ignition leads](
 | `10525-84`, 2 in | Warm air to the cabin, left | Shroud → box `22343-00` | Fig. 13B items 9, 9a | 16 in, 406 mm | 326 mm |
 | `10525-76`, 2 in (two) | Cold air to the cabin | Scoop funnel `21932-00` → box `22492-00` | Fig. 13B items 2, 3 | 18 in, 457 mm | 504 mm right, 536 mm left |
 | `22502-05` | Warm air to the windscreen | Shroud → plate `22352-00` in the crown | Fig. 13B item 21 | 22½ in, 572 mm | 522 mm |
+| `22502-21`, 3/4 in | Cooling air to the engine's fuel pump | Left rear baffle → shroud `23107-00` | Fig. 24A item 34, Fig. 30B item 70 | Not printed | 321 mm |
 | `10525-60`, 2 in | Hot air to the carburetor air box, against ice | Right stack's shroud → air box | Fig. 24A item 44 | Not printed | 433 mm |
 
 **How the paths were found.** Both ends of every hose are spigots on parts that already stand in the model. [`fit_pa24_air_hoses.py`](../../../scripts/fit_pa24_air_hoses.py) finds the points between: clear of every other part, no tighter a bend than the hose can take, and as near Piper's length as that allows.

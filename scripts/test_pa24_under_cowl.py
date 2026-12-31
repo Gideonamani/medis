@@ -21,7 +21,9 @@ if HAS_CAD:
         pa24_exhaust as EX,
         pa24_housing_datums as H,
         pa24_ignition_leads as IL,
+        pa24_lines as PL,
         pa24_oil_cooler as OC,
+        pa24_pump_shroud as PS,
     )
     from powerplants.pa24_250_24_3307_lycoming_o540_a1d5.pa24_installation import UNDER_COWL
 
@@ -33,8 +35,9 @@ NUMBERS = {
                   "21514-00": 1, "21139-12": 1, "21138-00": 1, "14513-02": 2},
     "OilCooler__": {"18622-00": 1, "21184-00": 1, "21182-00": 1, "21183-00": 1},
     "AirBox__": {"21943-05": 2, "460632": 2, "16559-00": 1},
-    # Fig. 13B items 2, 3, 8, 9, 9a, 21 and 72; Fig. 24A item 44
-    "AirHoses__": {"22502-18": 1, "10525-19": 1, "10525-76": 3, "10525-84": 1, "22502-05": 1, "10525-60": 1, "21932-00": 2},
+    # Fig. 13B items 2, 3, 8, 9, 9a, 21 and 72; Fig. 24A items 34 and 44
+    "AirHoses__": {"22502-18": 1, "10525-19": 1, "10525-76": 3, "10525-84": 1, "22502-05": 1, "10525-60": 1, "21932-00": 2, "22502-21": 1},
+    "PumpShroud__": {"23107-00": 4, "STD-1882": 2},  # Fig. 30B item 69: sheet, tab and two riveted washers, with the pump's own screws
     # Lycoming's harness bag 01P19762-4-17: each lead with its end, each clip with its cushion, twelve straps
     "IgnitionLeads__": {"67U20612": 12, "67U20609": 12, "LW-16266-25-44": 4, "LW-14060": 4, "LW-16266-25-25": 4, "LW-16266-10-75": 2, "76734": 12, "STD-1874": 6},
 }
@@ -155,6 +158,25 @@ class UnderCowlTests(unittest.TestCase):
         shroud = self.one("Exhaust__", "23489-00")
         for name, (tip, way, od) in EX.shroud_spigots().items():
             self.assertTrue(_dry(tip + way, -way, 24.0, od - 4.0, shroud), f"{name} is blocked")
+
+    def test_the_fuel_pump_shroud_hangs_on_the_pumps_screws_and_passes_its_ports(self) -> None:
+        shroud = next(p for p in self.parts["PumpShroud__"] if p.label == "23107-00_Fuel_Pump_Shroud")
+        screws = [p for p in self.parts["PumpShroud__"] if p.label.startswith("STD-1882")]
+        self.assertEqual(len(screws), 2)
+        aft = bd.Vector(-1, 0, 0)  # xyz-ok: a direction
+        for screw in screws:
+            middle = screw.center()
+            seat = bd.Vector(PS.frame().origin.X, middle.Y, middle.Z)
+            self.assertTrue(_dry(seat - aft * 3.0, aft, 10.0, 9.5, shroud), "a lug's hole is off its screw")
+            self.assertFalse(_dry(seat - aft * 3.0, aft, 10.0, 13.0, shroud), "no lug under a screw")
+        for port, way in ((PL.PUMP_IN, PL.PUMP_WAY * -1.0), (PL.PUMP_OUT, PL.PUMP_WAY)):
+            self.assertTrue(_dry(port - way * 6.0, way, 14.0, 14.0, shroud), "a fuel port is covered")
+        tip, way, od = PS.spigot()
+        self.assertTrue(_dry(tip + way, -way, 45.0, od - 4.0, shroud), "the air inlet is blocked")
+
+    def test_the_blast_tube_starts_at_an_open_tube_in_the_left_rear_baffle(self) -> None:
+        tip, way, od = BF.blast_port()
+        self.assertTrue(_dry(tip + way, -way, BF.BLAST_LEN + 10.0, od - 4.0, self.one("Baffles__", "22291-00")))
 
     def test_each_magneto_fires_its_own_banks_top_plugs_and_the_others_lower_ones(self) -> None:
         self.assertEqual(sorted((lead.cylinder, lead.upper) for lead in IL.leads()), [(n, up) for n in range(1, 7) for up in (False, True)])

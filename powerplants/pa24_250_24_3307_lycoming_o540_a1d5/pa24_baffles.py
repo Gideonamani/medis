@@ -37,6 +37,7 @@ SIDE_WORD = {1: "Left", -1: "Right"}
 
 
 COLLAR_LEN = 34.0  # hose collar in each rear sheet
+BLAST_LEN = 28.0  # tube for the fuel pump's cooling air, left rear sheet
 
 
 def _v(key: str) -> float:
@@ -154,6 +155,11 @@ def hose_collar_port(side: int) -> tuple[bd.Vector, bd.Vector, float]:
     return at - bd.Vector(COLLAR_LEN, 0, 0), bd.Vector(-1, 0, 0), od  # xyz-ok: directions
 
 
+def blast_port() -> tuple[bd.Vector, bd.Vector, float]:
+    """The small tube in the left rear sheet that feeds the fuel pump's shroud: open end, way out and outside diameter."""
+    return bd.Vector(rear_x(1) - BLAST_LEN, _v("blast_y"), _v("blast_z")), bd.Vector(-1, 0, 0), _v("blast_od")  # xyz-ok: directions
+
+
 def _rear_at(side: int, y: float) -> float:
     """Where the rear sheet stands `y` out from the middle: flat on the left, stepped aft beside the bracket on the right."""
     if side > 0:
@@ -223,7 +229,12 @@ def _rear_sheet(side: int) -> bd.Solid:
     bore = C.cyl_x(collar.X - 40.0, collar.X + 10.0, od - 2 * T, collar.Y, collar.Z)
     y, z = lead_hole(side)
     leads = C.cyl_x(x - 20.0, x + 20.0, float(LE["hole_dia"].value), side * y, z)
-    return single_solid(sheet.fuse(tube).cut(bore, leads), f"rear sheet {side}")
+    holes = [bore, leads]
+    if side > 0:
+        tip, _way, od = blast_port()
+        tube = tube.fuse(C.cyl_x(tip.X, x - T / 2, od, tip.Y, tip.Z))
+        holes.append(C.cyl_x(tip.X - 1.0, x + 10.0, od - 2 * T, tip.Y, tip.Z))
+    return single_solid(sheet.fuse(tube).cut(*holes), f"rear sheet {side}")
 
 
 @memo

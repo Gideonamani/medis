@@ -12,6 +12,7 @@ Built in engine axes. See research/05_hoses_and_leads.md.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from functools import cache
 import math
 import re
@@ -46,6 +47,7 @@ def _v(key: str) -> float:
 
 CROSSING = HR.Crossing(_v("cross_x"), _v("cross_z"), (_v("cross_down_right"), _v("cross_down_left")), (_v("cross_level_right"), _v("cross_level_left")),
                        _v("cross_slant_end"), (_v("cross_lean_right"), _v("cross_lean_left")))
+BEHIND_SHROUD = replace(CROSSING, slant_end=_v("cross_shroud_end"))
 
 _BARE_LEADS = re.compile(r"^Ignition__(67U\d+_Lead|LW-16266|LW-14060|LW-M-2376|72815|STD-692|STD-425|STD-670|76734|STD-1874)")
 
@@ -171,9 +173,26 @@ def _upper(side: int, cylinder: int, slot: np.ndarray, line: np.ndarray) -> np.n
     return np.vstack([*ferrule, start[:-1], slot[join:leave], finish, *(end - way * k for k in np.arange(2.0, _v("elbow_out") - 2.0, 2.0))])  # on into the elbow
 
 
+def _from_magneto(side: int, cylinder: int) -> np.ndarray:
+    """A lower lead as on the bare engine, from its cap to the clamp and beyond. Those of the left magneto come down straighter and slant
+    forward: behind the air inlet of the fuel pump's shroud and ahead of the muffler."""
+    if side > 0:
+        return HR.lower_lead(side, cylinder, CROSSING).samples(4.0)[0]
+    line = HR.lower_lead(side, cylinder, BEHIND_SHROUD)
+    points = [np.array(p) for p in line.points]
+    far = cylinder not in HR.NEAR[-side]
+    points[2][0] = _v("cross_layer_far" if far else "cross_layer_near")
+    points[2][2] -= _v("cross_far_lower") if far else 0.0
+    # First past the upper leads' own caps, leaning inboard, then slanting forward.
+    knee = points[1] + np.array([0.0, np.tan(np.radians(_v("cross_knee_lean"))), -1.0]) * (points[1][2] - _v("cross_knee"))  # xyz-ok: a direction
+    points[2][1] = knee[1] + np.tan(np.radians(_v("cross_lean_left"))) * (knee[2] - points[2][2])
+    radii = HR._radii(line)
+    return HR.fillet([*points[:2], knee, *points[2:]], [*radii[:2], HR.BEND_R, *radii[2:]]).samples(4.0)[0]
+
+
 def _lower(side: int, cylinder: int, slot: np.ndarray, line: np.ndarray) -> np.ndarray:
     level = CROSSING.level[side > 0]
-    engine = HR.lower_lead(side, cylinder, CROSSING).samples(4.0)[0] * (1, side, 1)  # xyz-ok: a mirror
+    engine = _from_magneto(side, cylinder) * (1, side, 1)  # xyz-ok: a mirror
     crossed = engine[: int(np.argmax(engine[:, 1] * side > level - 12.0)) + 1]  # the caps, the slant and the clamp, as on the bare engine
     join = int(np.argmax(np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1)) > _v("spread_length")))
     tip, axis = _plug(cylinder, False)

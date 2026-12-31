@@ -25,11 +25,13 @@ from scipy.spatial import cKDTree
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from core.routing.passage import Grid, astar, build_grid, mesh_from_shape, shortcut  # noqa: E402
-from powerplants.pa24_250_24_3307_lycoming_o540_a1d5 import pa24_lines as PL  # noqa: E402
+from powerplants.pa24_250_24_3307_lycoming_o540_a1d5 import pa24_air_hoses as AH, pa24_ignition_leads as IL, pa24_lines as PL, pa24_pump_shroud as PS  # noqa: E402
 from scripts.fit_pa24_air_hoses import shaft_travel, triangles  # noqa: E402
 
 STEP, CLEAR = 4.0, 6.0
 FITTING_R = 9.0  # half the thickness of the fittings at the ends of the other lines
+#: Fitted themselves, so built fresh rather than read from the GLB.
+FRESH = re.compile(r"^(IgnitionLeads__67U\d+_Lead_|AirHoses__(22502-21|Hose_Clamp_blast)|PumpShroud__23107-00_Fuel_Pump_Shroud$)")
 ENDS = 34.0  # mm at each end where the line is still beside the part that holds it
 OWN = re.compile(r"^(Lines__|Propeller__|OilCooler__(2159|45893|454933))")
 
@@ -38,8 +40,8 @@ def grid_of(glb: Path) -> Grid:
     kept = glb.with_suffix(".lines_grid.pkl")
     if kept.exists() and kept.stat().st_mtime > glb.stat().st_mtime:
         return pickle.loads(kept.read_bytes())  # written by this script
-    meshes = [m for name, found in triangles(glb).items() if not (OWN.search(name) or PL.replaces(name)) for m in found]
-    meshes += [mesh_from_shape(s) for s in (*shaft_travel(), *PL.fixed_shapes())]
+    meshes = [m for name, found in triangles(glb).items() if not (OWN.search(name) or FRESH.search(name) or PL.replaces(name)) for m in found]
+    meshes += [mesh_from_shape(s) for s in (*shaft_travel(), *PL.fixed_shapes(), *IL._cables(), PS._shroud(), AH._hose("blast"))]
     grid = build_grid(meshes, (-1095, -545, -640), (-10, 480, 205), STEP)  # xyz-ok: the engine bay
     kept.write_bytes(pickle.dumps(grid))
     return grid
