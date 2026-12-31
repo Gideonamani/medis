@@ -10,7 +10,7 @@ What bolts on between the engine and the cowling. Hoses, cables, cabin heat duct
 |---|---|---|---|
 | **Exhaust** ([`pa24_exhaust.py`](../pa24_exhaust.py), 17 solids) | Three cylinders a side join in one stack; both stacks enter one muffler across the back; one tail pipe leaves low on the left | Stacks `21664-02` left, `24543-00` right; muffler `23159-00`; tail pipe `21580-00` | Fig. 27A; SL 414, SL 431, SB 210 |
 | **Heat shrouds** (in the same file) | Take warm air off the hot pipes: the muffler's for the cabin, the right stack's for the carburetor | `23489-00`; `756 777` in two halves | Fig. 27A items 3 and 14 |
-| **Baffles and seals** ([`pa24_baffles.py`](../pa24_baffles.py), 18 solids) | Make a closed space above the cylinders, so air must pass down between the fins. The red strip closes the gap to the cowl | Side sheets, rear sheets `22291-00` and `21579-00`, centre `21514-00`, front pieces `21139-12` and `21138-00`, tie rods `14513-02` | Fig. 26A, drawing `21977` |
+| **Baffles and seals** ([`pa24_baffles.py`](../pa24_baffles.py), 20 solids) | Make a closed space above the cylinders, so air must pass down between the fins. The red strip closes the gap to the cowl | Side sheets, rear sheets `22291-00` and `21579-00`, centre `21514-00`, front pieces `21139-12` and `21138-00`, tie rods `14513-02` | Fig. 26A, drawing `21977` |
 | **Oil cooler** ([`pa24_oil_cooler.py`](../pa24_oil_cooler.py), 20 solids) | Cools the oil in air taken through a window in the left front baffle | Cooler `18622-00`; brackets `21182-00`, `21183-00`, `21184-00`; lines `21593-00`, `21592-00` | Fig. 28 |
 | **Air box** ([`pa24_airbox.py`](../pa24_airbox.py), 12 solids) | Carries filtered air from the scoop to the carburetor; a flap can take hot air instead | Box `21943-05`, oval filter `460 632`, coupling `16559-00` | Fig. 24A items 36 to 44 |
 | **Inside the cowling** ([`pa24_cowl_inner.py`](../pa24_cowl_inner.py), 11 solids) | Frames in the doors, rails they close on, posts at the front of the openings, joint strips in the lower nose | No separate part numbers in the IPC | Loose-part photos 1 to 6; A2, A3 |
@@ -40,6 +40,7 @@ Each value has its status and source in `spec.py`.
 |---|---|
 | Rocker covers, risers, collector, right stack's shroud; A2, A3 | **Match** |
 | Top cowl's edge over the red seal; A2, A3 | **Fixed here**: it was about 45 mm off. See [02, section 4.4](02_propeller_and_cowling.md) |
+| Seal round the rear corners; A2, A3 | **Fixed here, found by the owner**: the strip turns the corner and runs inboard along each rear sheet. Ours had stopped at the corner and left 24 mm open on the left, up to 60 mm on the right |
 | Left seal, A3 | **Differs, explained**: the real strip springs 5 to 10 mm higher with the door open; ours is drawn as the closed door presses it |
 | Front pieces: scoop shape, turned-up ends, cooler window; installation photos 2, 3 and 13 | **Match** in form; the lip line follows our nose bowl |
 | Orange hoses, plug leads round the covers | Missing here, step 4 |
@@ -47,7 +48,7 @@ Each value has its status and source in `spec.py`.
 
 ## 4. Room and overlaps
 
-All on the final build of 1,979 solids.
+All on the final build of 1,981 solids.
 
 **Overlaps at rest:** 22 intended contacts, 55 known residuals, 0 not covered. Step 3A had 15 residuals. The other 40 are the bare engine's own parts: ignition leads and their clips, one primer line and one drain tube, which run through the new exhaust, shrouds, baffles and seals. The largest is `1.68 cm³` (lead B4 through the left stack). Photos A2 and A3 show the leads below the rocker covers, where step 4 puts them. Each has a cap and a reason in `pa24_intended_contacts.json`. The new intended contacts are rubber seals on the metal they press.
 
@@ -75,6 +76,7 @@ An engine on rubber mounts moves several millimetres, so the gaps under 10 mm be
 |---|---|---|
 | Height of the side doors (F13) and turn of the nose lip (F16) | Cowl heights, blade gap | As in #682 |
 | Wiring hole, left crown: the loose 1959 firewall puts it 423 to 433 mm out, but there it would cut the edge flange of the outline that fits N8266P. Ours is at 410 mm; the test allows 15 mm for this one | Harness route, step 4 | Bare firewall of an aircraft near 24-3307 |
+| How the seal closes round the two upper mount brackets | Small openings beside them | Photograph from above with the top cowl off |
 | Baffle brackets `21146-00` (two) and `21518-00`, top cowl rear brackets `21445-00`, shroud clip `21247-00` | Small parts, not modelled | A close photograph, or the part |
 | Muffler and shroud diameters | Room at the firewall | A ruled photograph of the loose muffler |
 | Air box depths and the flap's lever | Heat cable, step 4 | Side view of `21943-05` |
@@ -91,10 +93,12 @@ An engine on rubber mounts moves several millimetres, so the gaps under 10 mm be
 | `photo_vs_model_A2_A3.jpg` | `1eyzAtXpyUPUR3SQiL9T2VrTjlmbqq2Us` | `427df61a5bb5218117ecb3cf01412cce077444cc605b467148bf408dd197f254` |
 | `before_the_wider_top.jpg` | `1qFqaqQ_17yzQbiZVVasw2-_1BQtqV0B7` | `072e4bd8a4a731a9d2022bf65114380226b70a29511ee0bd6745791182ef2d9c` |
 | `closed_photos_16_17.jpg` | `1wQ2ZsfTc2kYdYO7K6aWFIV6BEzbL-cm9` | `09fad530bd834c9e6859f94b93fa606c301ee27cf9bde3715e519d36203f5e9d` |
+| `rear_seal_before_after.jpg` | `113Yx0KBzMhYNyft6HhXMgunRBG0HFk4a` | `1a907a84110f27685120ad0472cafcc1eb7c534ddbe8f2b64f576655241fb9bd` |
 | `nose_and_inside.jpg` | `1UbDruBvQXh9ChvsJcdXUj3pGzIG4xqM6` | `0c3c00ebbce22e267c73a648236789e6052b682d0116a5dd515dbf4d102eed10` |
 
 ## 7. Worth reusing
 
 - **Add the neighbours, then compare again.** The hinge line's 45 mm miss was on record for a step, but nobody could see it until the seal stood beside it.
 - **Say which photograph outranks which, and why.** Three closed views and two loose panels agreed on a narrower top. Two open-door views with known engine parts right beside the line settled it.
+- **Look down on it with the lid off.** Both side views matched the photographs while two rear strips were missing; one view from above showed it.
 - **Cut thin curved sheets once.** Join the flat-sided cutters first. After a chain of cuts on the cowl's lining, one door frame had a negative volume and no error.

@@ -139,6 +139,13 @@ class UnderCowlTests(unittest.TestCase):
                 cut = seal.intersect(bd.Pos(x, 0, 0) * bd.Box(2.0, 1200.0, 1200.0))
                 top = max((v.center() for s in cut.solids() for v in s.vertices()), key=lambda p: p.Z)
                 self.assertLess(BF.roof(x, top.Y) - top.Z, 6.0, f"{word} seal stands off the cowl at x {x}")
+            rear, sheet = self.one("Baffles__", f"Seal_Strip_{word}_Rear"), self.one("Baffles__", "22291-00" if side > 0 else "21579-00")
+            self.assertLess(rear.distance_to(seal), 0.1, f"{word} seal is open at the rear corner")
+            for y in (245.0, 300.0, 365.0):  # from beside the engine's mount bracket out to the corner
+                slab = bd.Pos(0, side * y, 0) * bd.Box(4000.0, 2.0, 1200.0)
+                top, bare = (max((v.center() for s in part.intersect(slab).solids() for v in s.vertices()), key=lambda p: p.Z) for part in (rear, sheet))
+                self.assertLess(BF.roof(top.X, top.Y) - top.Z, 6.0, f"{word} rear seal stands off the cowl at y {y}")
+                self.assertGreater(top.Z, bare.Z + 15.0, f"{word} rear sheet is bare at y {y}")
 
 
 if __name__ == "__main__":

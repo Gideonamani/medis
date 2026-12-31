@@ -120,14 +120,21 @@ def _side_seal(side: int) -> bd.Solid:
     y0, t = _v("side_y") + T + 0.1, _v("seal_t")
     lean = _v("seal_lean")
     rows = []
-    x0, x1 = _v("front_end_x") - 1.0, rear_x(side) + 1.0
+    x0, x1 = _v("front_end_x") - 1.0, rear_x(side) - 12.0
     for i in range(13):
         x = x0 + (x1 - x0) * i / 12
         top = _side_top(x, side)
         touch = min(roof(x, side * (y0 - lean)), roof(x, side * (y0 - lean + t))) - 2.0
         section = [(y0, top - 5.0), (y0, top + 2.0), (y0 - lean, touch), (y0 - lean + t, touch), (y0 + t, top + 3.0), (y0 + t, top - 5.0)]
         rows.append([(x, side * a, z) for a, z in section])
-    return _ribbon(rows)
+    return _mitred(_ribbon(rows), side, 1)
+
+
+def _mitred(strip: bd.Solid, side: int, keep: int) -> bd.Solid:
+    """Cut a strip at 45 degrees where the side strip (`keep` 1) turns the rear corner into the rear strip (`keep` -1)."""
+    corner = bd.Vector(rear_x(side) - T - 0.1, side * (_v("side_y") + T + 0.1), 100.0)
+    half = bd.Plane(corner, x_dir=(0, 0, 1), z_dir=(keep, side * keep, 0))  # xyz-ok: directions
+    return single_solid(strip.intersect(bd.extrude(half * bd.Rectangle(1200.0, 2400.0), amount=1200.0).solids()[0]), "mitred strip")
 
 
 # --- Rear sheets ---------------------------------------------------------------------------------------------------
@@ -138,6 +145,48 @@ def _hose_collar(side: int) -> tuple[bd.Vector, float]:
     return bd.Vector(rear_x(side), side * _v("collar_y"), _v("collar_z")), _v("collar_od")
 
 
+def _rear_at(side: int, y: float) -> float:
+    """Where the rear sheet stands `y` out from the middle: flat on the left, stepped aft beside the bracket on the right."""
+    if side > 0:
+        return rear_x(side)
+    step, inner_x = _v("right_step_y"), _v("rear_x_left")
+    return inner_x + (rear_x(side) - inner_x) * min(max((y - step + 14.0) / 20.0, 0.0), 1.0)
+
+
+def _rear_top(side: int, y: float) -> float:
+    return roof(_rear_at(side, y), side * y) - _v("seal_gap")
+
+
+@memo
+def _rear_seal(side: int) -> bd.Solid:
+    """The same red strip, turned round the corner and along the rear sheet to the engine's mount bracket: riveted behind the sheet
+    and leaning forward to the cowl."""
+    t, lean, y1 = _v("seal_t"), _v("seal_lean"), _v("side_y") + 14.0
+
+    def row(x: float, y: float, ax: float, ay: float) -> list[tuple[float, float, float]]:
+        """Section at a point behind the sheet; (ax, ay) is the way it leans, scaled so that the strip keeps its width round a bend."""
+        top = roof(x, side * y) - _v("seal_gap")
+        touch = min(roof(x + k * ax, side * (y + k * ay)) for k in (lean, lean - t)) - 2.0
+        section = ((0.0, top - 5.0), (0.0, top + 2.0), (lean, touch), (lean - t, touch), (-t, top + 3.0), (-t, top - 5.0))
+        return [(x + k * ax, side * (y + k * ay), z) for k, z in section]
+
+    back = T + 0.1
+    if side > 0:
+        y0 = _v("bracket_clear_y") + 2.0
+        return _mitred(_ribbon([row(rear_x(side) - back, y0 + (y1 - y0) * i / 8, 1.0, 0.0) for i in range(9)]), side, -1)
+    # On the right it follows the sheet's step beside the bracket as well: two straight runs that meet on the bend's halving line.
+    step, x_in = _v("right_step_y"), _v("rear_x_left")
+    run_x, run_y = rear_x(side) - x_in, 20.0
+    length = math.hypot(run_x, run_y)
+    nx, ny = run_y / length, -run_x / length
+    bend = (1.0, ny / (1.0 + nx))
+    corner = (rear_x(side) - back, step + 6.0 - back * bend[1])
+    end = (corner[0] - run_x * 0.9, corner[1] - run_y * 0.9)
+    outer = _ribbon([row(*corner, *bend), *(row(corner[0], corner[1] + (y1 - corner[1]) * i / 8, 1.0, 0.0) for i in range(1, 9))])
+    inner = bd.Solid.make_loft([bd.Wire.make_polygon([bd.Vector(*p) for p in r], close=True) for r in (row(*corner, *bend), row(*end, nx, ny))], ruled=True)
+    return single_solid(_mitred(outer, side, -1).fuse(inner), "right rear strip")
+
+
 @memo
 def _rear_sheet(side: int) -> bd.Solid:
     """22291-00 on the left, 21579-00 on the right: from the side sheet in to the crankcase, cut away round the engine's mount bracket
@@ -146,7 +195,7 @@ def _rear_sheet(side: int) -> bd.Solid:
     inner_x, low, corner = _v("rear_x_left"), _v("rear_bottom_z"), _v("side_bottom_z")
     clear = _v("bracket_clear_y")
     ys = [clear + (y_out - clear) * i / 9 for i in range(10)]
-    outline = [(y, roof(inner_x, side * y) - _v("seal_gap")) for y in reversed(ys)] + [(clear, 84.0), (y_in + 28.0, 72.0), (y_in + 20.0, low + 8.0), (300.0, low), (y_out, corner)]
+    outline = [(y, _rear_top(side, y)) for y in reversed(ys)] + [(clear, 84.0), (y_in + 28.0, 72.0), (y_in + 20.0, low + 8.0), (300.0, low), (y_out, corner)]
     # Seen from above: flat on the left; the right sheet steps aft beside the bracket, to end behind the last cylinder like the left.
     step = _v("right_step_y")
     plan = [(x, y_out), (x, y_in - 10.0)] if side > 0 else [(x, y_out), (x, step + 6.0), (inner_x, step - 14.0), (inner_x, y_in - 10.0)]
@@ -310,6 +359,7 @@ def pa24_baffle_components() -> list[bd.Solid]:
             out.append(styled(sheet, f"{number}_Baffle_{word}_Side_{where}", SHEET_BLACK))
         out.append(styled(_side_seal(side), f"Seal_Strip_{word}_Side", SEAL_RED))
         out.append(styled(_rear_sheet(side), f"{'22291-00' if side > 0 else '21579-00'}_Baffle_{word}_Rear", SHEET_BLACK))
+        out.append(styled(_rear_seal(side), f"Seal_Strip_{word}_Rear", SEAL_RED))
         front, seal = _front_piece(side)
         out.append(styled(front, f"{'21139-12' if side > 0 else '21138-00'}_Baffle_{word}_Front", SHEET_BLACK))
         out.append(styled(seal, f"Seal_Strip_{word}_Front", SEAL_RED))
