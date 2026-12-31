@@ -75,6 +75,28 @@ _FINISH_SPECS: dict[str, tuple[str, str, dict[str, Any]]] = {
             "clearcoat_roughness": 0.24,
         },
     ),
+    "continental_gold_enamel": (
+        "#b89c68",
+        "aluminum",
+        {
+            "label": "Continental factory gold enamel",
+            "metalness": 0.48,
+            "roughness": 0.38,
+            "clearcoat": 0.42,
+            "clearcoat_roughness": 0.22,
+        },
+    ),
+    "nitrided_barrel": (
+        Palette.NITRIDED_BARREL,
+        "alloy_steel",
+        {
+            "label": "Nitrided blue-black steel cylinder barrel",
+            "metalness": 0.72,
+            "roughness": 0.42,
+            "clearcoat": 0.25,
+            "clearcoat_roughness": 0.26,
+        },
+    ),
     "machined_aluminum": (
         Palette.MACHINED_ALUMINUM,
         "aluminum",

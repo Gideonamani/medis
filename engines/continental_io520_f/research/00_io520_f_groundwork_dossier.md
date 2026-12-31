@@ -172,3 +172,24 @@ Full machine-readable claims live in [`engines/continental_io520_f/spec.py`](../
   2. Calibrated pixel crosshairs on `X30039` Charts 1 and 2 revealed a `0.41 in` (`10.4 mm`) conflict in crankshaft-to-camshaft vertical offset (`4.29 in` vs `4.70 in`), proving Table-of-Limits diagrams are reference illustrations rather than 1:1 dimensional blueprints.
   3. Visual photo inspection caught that Wikimedia's `Continental_IO-520_2.jpg` and `Continental_IO-520_l.jpg` show a **Permold** engine (front-right gear alternator, rear-left oil cooler), whereas `NARA 17497548` and `Continental_Aircraft_Engine.jpg` show the **Sandcast** `IO-520-F` architecture.
 - **Practice carried forward:** Always visually verify pixel-measurement crosshairs on two independent drawings before promoting any scaled reading, keep conflicting readings explicitly `unresolved` with a single parameterized datum in `interfaces.py`, and audit every Wikimedia/salvage photo for Sandcast vs. Permold cues (alternator and oil-cooler ends) before citing it for exterior packaging.
+
+---
+
+## 9. Wave 1 Core CAD Audit & Design Reflection (`antigravity/io520-f-wave1-core-cad`)
+
+- **PR #708 Review Items Resolved:**
+  1. Fixed `starter_drive` `ratio_to_crank` from `1.0 / 32.0` to `32.0` in `families/continental_big_bore/interfaces.py` (`SANDCAST_GEAR_TRAIN`) and `scripts/test_continental_io520_spec.py`.
+  2. Corrected `CRANK_ROTATION_SIGN` from `-1` to `+1` (CW viewed from rear looking along `+X`, matching right-hand rule and `core/engine_interface.py`) with a 6-cylinder TDC firing-phase (`1-6-3-2-5-4`) unit test.
+- **10 DP Gear-Train Cross-Check (`CONT-CORE:CORE-DATUM-01`):**
+  - A `10 DP` (`2.54 mm` module) spur-gear set — `30T` crank (`536421`), `60T` cam (`631845`), `36T` cam cluster (`535662`), `18T` fuel pump, `46T` idler (`534757`), and dual `20T` magneto gears (`629076`) — reproduces every ratio in `X30039` Fig. 2-2 simultaneously (`30/60 = 0.500`, `30/46 = 0.6522`, `30/20 = 1.500`, `0.5 * 36/18 = 1.000`) and yields an exact crank-to-cam center distance of `4.500 in` (`114.30 mm`), sitting squarely between the `4.29 in` (Chart 1) and `4.70 in` (Chart 2) crosshair readings. `cam_offset_z` remains tagged `unresolved` in `spec.py` until confirmed by a Continental blueprint or physical crankcase measurement.
+- **Wave 1 Validation Ladder (`scripts/check_io520_wave1_core.py`):**
+  - **Rung 1 (Validity):** `148/148` core solids valid (`0` invalid, `0` duplicates, unique object IDs); `143/143` cutaway solids valid.
+  - **Rung 2 (Spec Dimensions):** `overall_width = 855.42 mm` (vs. `852.42 mm` + `1.5 mm`/side embossed nameplate), `prop_flange_od = 123.825 mm` (exact `4.875 in`), `bank_stagger = 60.45 mm` (exact `2.38 in`), `bed_mount_z = -208.28 mm` (exact `-8.20 in`), `crank_nose = +58.8 mm`.
+  - **Rung 3 (Static & 6-Pose Sweep Interference, tol `0.5 mm³`, empty allowlist):** `0` static overlaps at `0°` and `0` overlaps (`max = 0.00 mm³`) across all 6 poses (`0°, 60°, 120°, 180°, 240°, 300°`).
+  - **Rung 4 (STEP `BRepCheck_Analyzer` Round-Trip):** `148/148` solids valid (`0` BRep errors, `19.11 MB`).
+  - **Static Visual Freeze (Reopened GLBs):** Archived in `MEDIS/Engines/Continental IO-520-F/QA_Renders/2026-12-31 Wave 1 Core CAD/` (`18MnoyyTfW-9EjIbTkCv_fxijKd9_Br0M`): Sheet A (`1LyOTzff1mmfSgn62fJ1GKymfgzwDn2d4`), Sheet B public comparison vs. `NARA 17497548` (`155HyzAE0wkkxqwESmCrGnhvBTZbF6SaY`), Sheets C/D open/cutaway/exploded (`1G6x-Q19LXLUtRdGBIrXdIiecJ1Sk5ZoM`).
+- **Wave 1 Design Reflection (reusable practices):**
+  1. **Always run a multi-angle crank sweep before Visual Freeze:** Static `0°` interference was `0.00 mm³`, yet the 6-pose sweep immediately caught a `189.82 mm³` dynamic graze between the left-bank connecting-rod big-end bolt flange and the upper crankcase ceiling at `60°`, `180°`, and `300°`. Adding a `±66 mm × +92 mm` arched crank-bay clearance pocket cleared all 6 poses while keeping `> 10 mm` sandcast roof wall thickness.
+  2. **Never call mutating `.move()` on cached `build123d` templates:** `.move()` mutates in place (aliasing cylinders/pistons across loop iterations), whereas `.moved()` returns a clean independent copy.
+  3. **In `build123d 0.13.0`, primitive `Box`/`Cylinder` leaves are childless `Compound`s, not `Solid` instances:** Leaf-flattening audit helpers must check `not getattr(shape, "children", None)` rather than `isinstance(shape, bd.Solid)` so primitive labels are preserved.
+

@@ -49,6 +49,14 @@ class ContinentalIO520FSpecTest(unittest.TestCase):
             self.assertAlmostEqual(
                 abs(I.CYLINDERS[left].fire_offset_deg - I.CYLINDERS[right].fire_offset_deg), 360.0, places=3,
             )
+        # Rotating crank by CRANK_ROTATION_SIGN * fire_offset_deg about +X puts each cylinder at TDC (bank_sign * R, 0)
+        for cyl, st in I.CYLINDERS.items():
+            py, pz = st.crankpin_vec_yz
+            ang = math.radians(I.CRANK_ROTATION_SIGN * st.fire_offset_deg)
+            y_fire = py * math.cos(ang) - pz * math.sin(ang)
+            z_fire = py * math.sin(ang) + pz * math.cos(ang)
+            self.assertAlmostEqual(y_fire, st.bank_sign * st.crank_radius, places=3, msg=f"cyl {cyl} Y at firing TDC")
+            self.assertAlmostEqual(z_fire, 0.0, places=3, msg=f"cyl {cyl} Z at firing TDC")
 
     def test_sandcast_bed_mount_spacing(self) -> None:
         pads = {p.name: p for p in I.BED_MOUNT_PADS}
@@ -65,7 +73,7 @@ class ContinentalIO520FSpecTest(unittest.TestCase):
         self.assertAlmostEqual(ratios["right_magneto_drive_gear"], 1.5, places=4)
         self.assertAlmostEqual(ratios["governor_driven_bevel"], 1.0, places=4)
         self.assertAlmostEqual(ratios["idler_gear"], 0.652, places=4)
-        self.assertAlmostEqual(ratios["starter_drive"], 1.0 / 32.0, places=5)
+        self.assertAlmostEqual(ratios["starter_drive"], 32.0, places=4)
         self.assertAlmostEqual(ratios["generator_belt_drive"], 2.0, places=4)
 
 

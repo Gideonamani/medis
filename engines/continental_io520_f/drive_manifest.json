@@ -113,6 +113,73 @@
       "parent_folder_id": "1YAbiVoVbMzdgZ75b7m9gSmsyvYxYaDWH",
       "kind": "calibrated_drawing_crosshair_audit",
       "source_figure": "X30039 Fig. 1-11 (p. 1-8)"
+    },
+    "wave1_sheet_A_exterior.png": {
+      "drive_id": "1LyOTzff1mmfSgn62fJ1GKymfgzwDn2d4",
+      "parent_folder_id": "18MnoyyTfW-9EjIbTkCv_fxijKd9_Br0M",
+      "bytes": 1040789,
+      "sha256": "2887465212da1273b659fd1c6e588e61df2a3ccff08494f44a2182920ecba1a5",
+      "kind": "reopened_glb_qa_sheet_A",
+      "description": "Wave 1 Core reopened-GLB multi-angle exterior sheet (front-right 3/4, front-left 3/4, rear-left 3/4, front, top, bottom)"
+    },
+    "wave1_sheet_B_public_comparison.png": {
+      "drive_id": "155HyzAE0wkkxqwESmCrGnhvBTZbF6SaY",
+      "parent_folder_id": "18MnoyyTfW-9EjIbTkCv_fxijKd9_Br0M",
+      "bytes": 2255648,
+      "sha256": "80be5bfc7e2de6fa23802a6fef00c1a54d7e2eb82ff7b23a5273ab11426d3546",
+      "kind": "reopened_glb_qa_sheet_B_public",
+      "description": "Wave 1 Core reopened-GLB side-by-side comparison vs public-domain NARA 17497548 and Wikimedia Sandcast IO-520 photos"
+    },
+    "wave1_sheet_CD_internals_cutaway_exploded.png": {
+      "drive_id": "1G6x-Q19LXLUtRdGBIrXdIiecJ1Sk5ZoM",
+      "parent_folder_id": "18MnoyyTfW-9EjIbTkCv_fxijKd9_Br0M",
+      "bytes": 1289928,
+      "sha256": "ac3ed16a3c1585657e6617d7c4f91e54b923b82b684e3bfe87fcb35145341857",
+      "kind": "reopened_glb_qa_sheets_CD",
+      "description": "Wave 1 Core reopened-GLB open internals, 10 DP rear gear train, cutaway-red section cutaway, and fast static exploded preview"
+    },
+    "wave1_validation_report.json": {
+      "drive_id": "1reL7W7bV6ifXkYDpLqsMXuuhUyySpVUq",
+      "parent_folder_id": "18MnoyyTfW-9EjIbTkCv_fxijKd9_Br0M",
+      "bytes": 2503,
+      "sha256": "03461ba397713fbd0492ee6b1275631731925b018b9cb6364ce4a139361058d8",
+      "kind": "validation_ladder_report",
+      "description": "Wave 1 Rungs 1-4 validation report (148/148 solids valid, 0 static/6-pose sweep overlaps, 148/148 STEP BRepCheck valid)"
+    },
+    "continental_io520_f_wave1_core.step": {
+      "drive_id": "1LP6EVC8h2SC-x5FkXEH3V0AlgBIolSxB",
+      "parent_folder_id": "123AkD5Z-h8aAnHwNmCqEmxLGyBB6EKUK",
+      "bytes": 19109783,
+      "sha256": "9f279b55535216c29fbb3bf03bb43951e20b0adb65903d4baef070f282fcbfc8",
+      "kind": "wave1_step_export",
+      "description": "Wave 1 Core STEP export verified with BRepCheck_Analyzer (148/148 valid solids)"
+    },
+    "continental_io520_f_wave1_core.glb": {
+      "drive_id": "1FPuqkl4-aNju7R7YwXAOcYIHr8hPdcVP",
+      "parent_folder_id": "1WrYhFPIV58u_bmY96_fJnFz9SHgXrja6",
+      "bytes": 6112372,
+      "sha256": "98b1d6b9f9a01c72ba9148fee067a456be81d1065ca50429ca972ec3610e7839",
+      "kind": "wave1_glb_export",
+      "tessellation": "tolerance=0.05 mm, angle=5.0 deg",
+      "description": "Wave 1 Core closed engine static GLB (148 parts; motion clips deferred to Wave 3 release)"
+    },
+    "continental_io520_f_wave1_open.glb": {
+      "drive_id": "1BgliyCP8AqcRSLl-CVacGUtqrPpkjg-8",
+      "parent_folder_id": "1WrYhFPIV58u_bmY96_fJnFz9SHgXrja6",
+      "bytes": 5264836,
+      "sha256": "fb089fcf219f575e96d41aa58a878f92f71a5b2b7571b8347ad3464b1ed6bbd9",
+      "kind": "wave1_glb_export",
+      "tessellation": "tolerance=0.05 mm, angle=5.0 deg",
+      "description": "Wave 1 Open Core static GLB (99 parts, right crankcase & right bank removed for internal inspection)"
+    },
+    "continental_io520_f_wave1_cutaway.glb": {
+      "drive_id": "1Y2SjJogszyQDdKmKSwUYr4g10iHKazEI",
+      "parent_folder_id": "1WrYhFPIV58u_bmY96_fJnFz9SHgXrja6",
+      "bytes": 8287600,
+      "sha256": "f4ede71559b491fe57e1acff97312e140a95d70e6174c8e8056187531fa6f64a",
+      "kind": "wave1_glb_export",
+      "tessellation": "tolerance=0.05 mm, angle=5.0 deg",
+      "description": "Wave 1 Section Cutaway static GLB (143 parts, cutaway_red #c62828 section faces across right crankcase & right bank)"
     }
   }
 }
