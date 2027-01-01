@@ -115,9 +115,13 @@ def cad_unit_test_modules() -> list[str]:
     return [m for m in unit_test_modules() if CAN_SKIP.search((SCRIPTS / f"{m.split('.')[1]}.py").read_text(encoding="utf-8"))]
 
 
-def _other_cad_tests(pa30: bool) -> list[str]:
-    """The ones without a check of their own; the PA-30's build its cowling and take minutes."""
-    return [m for m in cad_unit_test_modules() if m not in (*MOTION_TESTS, *CACHE_TESTS) and m.startswith("scripts.test_pa30_") == pa30]
+AIRCRAFT_TESTS = ("scripts.test_pa24_", "scripts.test_pa30_")  # they build a whole powerplant and take minutes: a shard each
+
+
+def _other_cad_tests(aircraft: str | None = None) -> list[str]:
+    """The modules of one aircraft's own check, or the ones without a check of their own."""
+    return [m for m in cad_unit_test_modules() if m not in (*MOTION_TESTS, *CACHE_TESTS)
+            and (m.startswith(aircraft) if aircraft else not m.startswith(AIRCRAFT_TESTS))]
 
 
 FILLET = "Fillet algorithm failed under cad 0.11.20 / build123d 0.13.0 / OCP 8.0.1.1; it failed the same way on main before CI existed."
@@ -126,7 +130,8 @@ CHECKS: tuple[Check, ...] = (
     Check("components-validate", (PY, "-m", "components", "validate"), "fast"),
     Check("checkpoints", (PY, "scripts/check_checkpoints.py"), "fast"),
     Check("spec-invariants", (PY, "scripts/test_io320_spec.py"), "fast"),
-    Check("unit-tests", (PY, "scripts/run_unit_tests.py", *unit_test_modules(), "--elsewhere", *cad_unit_test_modules()), "fast"),
+    Check("unit-tests", (PY, "scripts/run_unit_tests.py", *unit_test_modules(), "--elsewhere", *cad_unit_test_modules()), "fast",
+          timeout=1800),  # 40 s without the CAD toolchain; the `general` shard has it, so there every CAD test runs here too
     Check("part-versions", (PY, "scripts/check_part_versions.py"), "fast"),
     Check("layers", (PY, "scripts/check_layers.py"), "fast"),
     Check("compile", (PY, "-m", "compileall", "-q", "core", "families", "components", "engines", "powerplants", "accessories", "scripts"), "fast"),
@@ -134,11 +139,13 @@ CHECKS: tuple[Check, ...] = (
     Check("build-oil-sump", (PY, "scripts/smoke_build.py", "engines.lycoming_io320_b1a.subassemblies.oil_sump_accessory", "build_oil_sump"), "cad"),
     # A study no assembly uses: nothing else would build it.
     Check("build-oil-pump-study", (PY, "scripts/smoke_build.py", "engines.lycoming_io320_b1a.subassemblies.accessory_housing_oil_pump", "build_accessory"), "cad"),
-    # Skipped by `unit-tests`, which has no build123d. Together these four hold every module that can skip.
+    # Skipped by `unit-tests`, which has no build123d. Together these five hold every module that can skip.
     Check("geometry-cache", (PY, "scripts/run_unit_tests.py", *CACHE_TESTS), "cad"),
-    Check("cad-unit-tests", (PY, "scripts/run_unit_tests.py", *_other_cad_tests(pa30=False)), "cad",
+    Check("cad-unit-tests", (PY, "scripts/run_unit_tests.py", *_other_cad_tests()), "cad",
           timeout=1800, shard="unit-tests"),
-    Check("cad-unit-tests-pa30", (PY, "scripts/run_unit_tests.py", *_other_cad_tests(pa30=True)), "cad",
+    Check("cad-unit-tests-pa24", (PY, "scripts/run_unit_tests.py", *_other_cad_tests("scripts.test_pa24_")), "cad",
+          timeout=1800, shard="unit-tests-pa24"),
+    Check("cad-unit-tests-pa30", (PY, "scripts/run_unit_tests.py", *_other_cad_tests("scripts.test_pa30_")), "cad",
           timeout=1800, shard="unit-tests-pa30"),
     # The shared operating mechanism, the valve train and the bakes that use them.
     Check("motion-tests", (PY, "scripts/run_unit_tests.py", *MOTION_TESTS), "cad"),

@@ -1,12 +1,13 @@
-"""Preview Lab library cards of the engines, used on their first bake (#330).
+"""Preview Lab library cards of the engines and the aircraft, used on their first bake (#330).
 
 A standalone accessory gets its first card from `bake_accessory.registry_entry`; an engine gets it from
-its registry entry, through here. The bake fills in the files, metrics and clips; what a person wrote (name, status, scope,
-disclaimer) is kept on every later bake. Standard library only.
+its registry entry and an aircraft's powerplant from the `card.json` in its folder, through here. The bake
+fills in the files, metrics and clips; what a person wrote (name, status, scope, disclaimer) is kept on every later bake. Standard library only.
 """
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -17,3 +18,5 @@ if str(ROOT) not in sys.path:
 from core.engine_registry import ENGINES  # noqa: E402
 
 FIRST_CARDS: dict[str, dict] = {e.model_id: e.record["card"] for e in ENGINES.values() if e.record.get("card")}
+FIRST_CARDS |= {card["id"]: card for path in sorted((ROOT / "powerplants").glob("*/card.json"))
+                for card in [json.loads(path.read_text(encoding="utf-8"))]}

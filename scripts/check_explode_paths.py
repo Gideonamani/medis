@@ -79,6 +79,10 @@ def build_parts(model: str) -> list[tuple[str, object]]:
                 for gname, fn, args in standalone_groups(crank_deg=REST_CRANK_DEG, engine_id=ENGINE_ID):
                     eng.extend(cached_list(f"o360_a4m_{gname}", fn, *args))
                 parts = pa28_installation_parts(include_cowling=True, include_engine=True, engine_parts=eng, variant=PA28_VARIANTS[model])
+        elif model == "pa24-250-o540-a1d5-installation":
+            from bake_pa24_installation_story import installed_parts
+
+            return [(s.label, s) for s in installed_parts()]
         else:
             # a bare engine: labelled as its bake names the parts in the GLB
             from part_sorting import NAMING

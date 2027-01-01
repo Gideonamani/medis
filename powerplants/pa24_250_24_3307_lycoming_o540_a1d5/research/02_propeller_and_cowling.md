@@ -52,7 +52,7 @@ Valid, named, role-tagged solids mounted to `X_PROP_FLANGE_FRONT = +51.0 mm` (`L
 | `HC_A2VK_1_Propeller_Hub` | 1 | `141 mm` flange, `76 mm` bored body, an arm with a bearing shoulder for each blade (`reconstructed`) | Hartzell Manual 168, Fig. 3-1 |
 | `Blade_Clamp_1A/1B`, `2A/2B` | 4 | `110 mm` round, split in two along the blade, lugs `58 mm` out, one half carries the counterweight's arm (`reconstructed`) | The same figure; photos 13 and 14 |
 | `Blade_Clamp_*_Bolt/Nut_1..4`, `Blade_Counterweight_*` | 18 | 3/8 in bolts at the outer end, 5/16 in at the inner (`reconstructed`) | The same |
-| `Pitch_Cylinder`, `Pitch_Piston`, `Pitch_Guide_Collar`, `Pitch_Guide_Rod_*`, `Pitch_Fork_*` | 7 | What turns the blades, at low pitch (`reconstructed`) | The same figure, lower half |
+| `Pitch_Cylinder`, `Pitch_Piston`, `Pitch_Guide_Collar`, `Pitch_Guide_Rod_*`, `Pitch_Fork_*` | 7 | What turns the blades, where the blade angle as built (`18.9°` at the 30 in station) puts it (`reconstructed`) | The same figure, its outside half |
 | `V8433N_7_Propeller_Blade_1/2` | 2 | **`77.0 in` (`1,955.8 mm`)** dia (`documented` range `76` to `77-7/16 in`), round `88.8 mm` shank with a thicker butt in the clamp, then one smooth surface through 9 twisted stations (`reconstructed`) | TCDS 1A15 / SM p. 7A-8, silhouette from `A1_N8266P`, shank from photos 13 and 14 |
 | `B_1322_Propeller_Hub_Shim` | 1 | **`hub_shim_t = 2.0 mm`** (`reconstructed`, range `1.0–3.2 mm`) — kept on its **own separate claim** | SM Fig. 7A-3 item 11; Hartzell's figure measures 1.7 mm; `1,120 mm` trial distance remains referenced to bare crankshaft face |
 | `AN8_Propeller_Mounting_Bolt_1..6` | 6 | `1/2-20` on `4.75 in` BC (`documented`) | Lycoming SI-1098Q & `A1D5_I.PROP_FLANGE_BUSHINGS` |
@@ -90,7 +90,7 @@ The owner marked the hub on a photograph of a red and white PA-24 and asked whet
 | Cut-out: middle, ahead of the rim | `88.0` | `94.3` | | `63.0` | `88.1` |
 | Tab: end, round from the blade | `14.3°` | `13.3°` | | no tab | `14.1°` |
 | Screws, round from the blade | `17.3, 53.8, 92.0°` | `15.7, 51.7, 87.7°` | | none | `16.5, 53, 90°` |
-| Clamp's split, round from straight ahead | `45.4, 44.6°` | `55.3°` | `50°` | none | `50°` |
+| Clamp's split, round from straight ahead | `45.4, 44.6°` | `55.3°` | `50°` | none | `50°` at the low stop, `45.6°` as built |
 
 The owner's photograph shaped nothing but the length of the lugs. A camera solved on nine of its points (screws, lug holes, split, bolt ends) lands on the model within 1 to 26 pixels, up to about 6 mm; the two bolt ends are the worst.
 
@@ -101,7 +101,17 @@ The owner's photograph shaped nothing but the length of the lugs. A camera solve
 
 **The cone behind the spinner bends inwards** by up to about 8 mm where the real one is straight. The nose of our stand-in starter `ERZ-8011` reaches in under the ring gear and would rub on a straight cone. The aircraft's Delco-Remy starter is not drawn yet; with it the bend should go (`adapter_bend_r`).
 
-**What is inferred:** the thickness of the counterweight across the blade, the shape of the forks and the collar behind them, the anchor nuts, and the lugs' small balance-plate holes' depth. **Left out:** the balls of the blade bearing, the tube inside each blade, grease fittings, lock wire, balance plates, the index mark, and the twelve bolts of the adapter, because the engine's `LW-16064` has no holes for them.
+**The blades turn between their stops** (F38). Hartzell's figure shows the piston twice: its outside half, with the clamp, the fork and the weight, has it `15` to `21 mm` farther forward than its sectioned half. Oil pressure pushes this piston forward to fine pitch, so the outside half is the low stop. The model first took the clamps and the piston from that half but left the blades at `18.9°`, so the whole mechanism stood `4.4°` behind its blades, and turning them to the low stop drove the weights into the piston. Now the clamps, weights and pins are turned on from the low stop with the blade, and the piston, rods and forks follow the pins: `15.0 mm` of travel over `14.5°` to `32°`, which agrees with the figure's two halves. `at_pitch` moves the built parts to any blade angle and `test_pa24_propeller.py` holds the whole range free.
+
+| Smallest gap (mm) at a blade angle of | `14.5°` | `18.9°` as built | `23°` | `27.5°` | `32°` |
+|---|---:|---:|---:|---:|---:|
+| Counterweight to piston | `3.5` | `8.4` | `9.8` | `11.7` | `15.1` |
+| Guide rod to propeller bolt | `16.3` | `12.5` | `9.0` | `5.1` | `1.3` |
+| Lug bolt to spinner | `13.6` | `13.6` | `13.7` | `13.7` | `13.7` |
+
+The same sweep found the guide rods running into the heads of the propeller bolts from about `18°` upward, by `12 mm` at the coarse stop. The figure hides the rods' ends inside the guide collar and shows a mounting nut straight behind them, so the real rods stop short of it. Ours now end `13 mm` farther forward (`rod_aft`, illustrative), still inside the collar. The `7.5 mm` of extra flange above takes part of that room, so look at this length again with F37.
+
+**What is inferred:** the thickness of the counterweight across the blade, the length of the guide rods, the shape of the forks and the collar behind them, the anchor nuts, and the lugs' small balance-plate holes' depth. **Left out:** the balls of the blade bearing, the tube inside each blade, grease fittings, lock wire, balance plates, the index mark, and the twelve bolts of the adapter, because the engine's `LW-16064` has no holes for them.
 
 ---
 

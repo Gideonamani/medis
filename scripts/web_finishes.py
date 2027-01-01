@@ -62,6 +62,21 @@ def mesh_springs_lighter(compound, linear_deflection: float) -> list[str]:
     return done
 
 
+def mesh_parts_finer(compound, labels: re.Pattern, linear_deflection: float, angular_deflection: float) -> list[str]:
+    """Mesh the leaves of `compound` whose label matches `labels` at these finer deflections before the export meshes
+    the rest, and return their labels: for a thin skin with something close behind it, which would show through its
+    facets. The export keeps a triangulation that already meets its own deflection, as it does for the springs."""
+    from anytree import PreOrderIter
+
+    done = []
+    for node in PreOrderIter(compound):
+        if node.children or node.wrapped is None or not (node.label and labels.search(node.label)):
+            continue
+        node.mesh(linear_deflection, angular_deflection)
+        done.append(node.label)
+    return done
+
+
 def read_glb(path: Path) -> tuple[dict, bytes]:
     data = Path(path).read_bytes()
     magic, version, _length = struct.unpack_from("<III", data, 0)
@@ -157,11 +172,12 @@ def apply_finishes(doc: dict, finishes: dict[int, str], labels: dict[int, str] |
 
 
 def export_raw_glb(compound, path: Path, linear_deflection: float, angular_deflection: float,
-                   part_roles: bool = False) -> int:
+                   part_roles: bool = False, finer: tuple[re.Pattern, float, float] | None = None) -> int:
     """`bd.export_gltf(..., binary=True)` with each part's finish on its own node. Returns the finished nodes.
 
     With `part_roles`, each node's `extras.part_role` and `extras.part_motion` are what its builder stated
-    (`core.part_roles`, `core.part_motion`), for a bake that reads them and takes them off again."""
+    (`core.part_roles`, `core.part_motion`), for a bake that reads them and takes them off again. `finer` is
+    (label pattern, linear, angular) for the parts `mesh_parts_finer` meshes at their own deflections."""
     import build123d as bd
     from anytree import PreOrderIter
 
@@ -180,6 +196,8 @@ def export_raw_glb(compound, path: Path, linear_deflection: float, angular_defle
             node.material = None
             node.color = color  # assigning a material resets the colour, so keep the part's own
         mesh_springs_lighter(compound, linear_deflection)
+        if finer:
+            mesh_parts_finer(compound, *finer)
         if not bd.export_gltf(compound, str(path), binary=True, linear_deflection=linear_deflection,
                               angular_deflection=angular_deflection):
             raise RuntimeError(f"export_gltf failed for {path}")

@@ -28,7 +28,8 @@ ENGINE_LAYERS = {
 
 D2J, IO320 = "lycoming-o320-d2j", "lycoming-io320-b1a"
 C172P, PA30, PA28 = "c172p-17274010-installation-story", "pa30-io320-b1a-left", "pa28-181-o360-a4m-installation"
-MODELS = (D2J, IO320, C172P, PA30, PA28, *(e.model_id for e in ENGINES.values() if e.model_id not in (D2J, IO320)))
+PA24 = "pa24-250-o540-a1d5-installation"
+MODELS = (D2J, IO320, C172P, PA30, PA28, PA24, *(e.model_id for e in ENGINES.values() if e.model_id not in (D2J, IO320)))
 # Some engines' parts say their group first (`Sump__...`; `part_names` is "grouped"), so their system comes from it.
 GROUP_SYSTEMS = {
     "crankcase": "power_section", "crankshaft": "power_section", "valvetrain": "valve_mechanism", "sump": "lubrication",
@@ -36,7 +37,44 @@ GROUP_SYSTEMS = {
     "ignition": "ignition", "starting": "starting", "charging": "electrical", "baffles": "cooling",
     "accessoryhousing": "power_section", "governor": "propeller",
 }
-GROUPED = {e.model_id for e in ENGINES.values() if e.record["part_names"] == "grouped"}
+GROUPED = {e.model_id for e in ENGINES.values() if e.record["part_names"] == "grouped"} | {PA24}
+# What the Comanche 250's airframe adds round such an engine, by group: main system, other systems it works for and why.
+PA24_GROUPS: dict[str, tuple] = {
+    "propeller": ("propeller",), "ignitionleads": ("ignition",), "exhaust": ("exhaust",), "airbox": ("induction",),
+    "oilcooler": ("lubrication", "cooling"), "pumpshroud": ("fuel_metering", "cooling"),
+    "cowling": (None,), "mount": (None,), "firewall": (None,),
+}
+PA24_NOTES = {
+    "oilcooler": "Oil cooler transfers heat from engine oil to cooling airflow.",
+    "pumpshroud": "Shroud leads cooling air round the engine's fuel pump.",
+}
+# Its hoses, cables and pipes, by words in the part's name: the first line that fits.
+PA24_LINES: tuple[tuple[tuple[str, ...], tuple[str, ...], str | None], ...] = (
+    (("cable_throttle", "cable_mixture", "_throttle", "_mixture", "mixture_lever", "engine_controls"), ("controls_indicating", "fuel_metering"),
+     "Cockpit control moves the carburetor."),
+    (("cable_carburetor_heat", "_carb_heat", "bracket_carburetor_heat"), ("controls_indicating", "induction"), "Cockpit control moves the air box's heat flap."),
+    (("propeller_governor", "_governor"), ("controls_indicating", "propeller"), "Cockpit control sets the governor's speed."),
+    (("tachometer",), ("controls_indicating",), None),
+    (("manifold", "pressure"), ("controls_indicating",), None),
+    (("oil", "breather", "elbow_engine_", "elbow_cooler_"), ("lubrication",), None),
+    (("drain_tube_cyl",), ("lubrication",), None),
+    (("fuel", "primer", "carburetor", "lw-18959", "lw-12598"), ("fuel_metering",), None),
+)
+PA24_AIR: tuple[tuple[tuple[str, ...], tuple[str, ...], str | None], ...] = (
+    (("carburetor_heat", "clamp_carb_"), ("induction",), None),
+    (("fuel_pump", "clamp_blast_"), ("cooling", "fuel_metering"), "Blast tube cools the engine's fuel pump."),
+    (("cabin", "defrost", "fresh", "heat", "baffle_to_shroud"), ("environmental_pneumatic",), None),
+)
+
+
+def _pa24_systems(family: str, name: str) -> tuple[tuple, str | None] | None:
+    """(systems, note) of a part the Comanche's airframe adds; None for the engine's own."""
+    if family in ("lines", "airhoses"):
+        found = next(((systems, note) for words, systems, note in (PA24_LINES if family == "lines" else PA24_AIR) if any(w in name for w in words)), None)
+        if found is None:
+            raise ValueError(f"Unclassified part {name!r}: no word of its name says which system it serves")
+        return found
+    return (PA24_GROUPS[family], PA24_NOTES.get(family)) if family in PA24_GROUPS else None
 
 
 def normalize_solver_layers(tiers: dict[str, int]) -> dict[str, int]:
@@ -100,6 +138,9 @@ def classify_part(part: dict, model: str) -> dict:
 
     if model in GROUPED:
         family = name.split("__", 1)[0]
+        if model == PA24 and (found := _pa24_systems(family, name)):
+            (primary, *secondary), note = found
+            return result(primary, *secondary, note=note, installation=primary is None)
         if family in GROUP_SYSTEMS:
             return result(GROUP_SYSTEMS[family])
         if not re.fullmatch(r"cylinder\d+", family):

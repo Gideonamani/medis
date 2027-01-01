@@ -211,8 +211,10 @@ def pa24_air_hose_components() -> list[bd.Solid]:
         for n, (tip, way, _d) in enumerate((a, b), 1):
             way = bd.Vector(*_unit(way))
             made.append((_clamp(tip - way * _v("clamp_back"), way, od, CLAMP_TURN.get(name, 0.0)), f"Hose_Clamp_{name}_{n}", STEEL))
-    made += [(_tube_21932(side), f"21932-00_Tube_Cabin_Air_Inlet_{tag}", TUBE_ALUMINIUM) for side, tag in ((1, "LH"), (-1, "RH"))]
-    return with_role([styled(s, label, colour) for s, label, colour in made], "service_lines")
+    hoses = with_role([styled(s, label, colour) for s, label, colour in made], "service_lines")
+    # the funnels stand on the belly of the bottom cowl and come off with it
+    funnels = [styled(_tube_21932(side), f"21932-00_Tube_Cabin_Air_Inlet_{tag}", TUBE_ALUMINIUM) for side, tag in ((1, "LH"), (-1, "RH"))]
+    return [*hoses, *with_role(funnels, "cowl_lower")]
 
 
 @model
