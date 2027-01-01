@@ -21,6 +21,7 @@ that only Quick Fire has says what the game takes it for: when that is not what 
 | Lycoming O-360-A4M Engine | 27 of 34 | 52 | 0 |
 | Lycoming O-540-A4E5 Engine | 2 of 34 | 137 | 1 |
 | Lycoming O-540-A1D5 Engine | 2 of 34 | 134 | 2 |
+| Piper Comanche 250 Powerplant | 2 of 46 | 254 | no record |
 
 ## Cessna 172P Powerplant Installation
 
@@ -1228,3 +1229,313 @@ that only Quick Fire has says what the game takes it for: when that is not what 
 
 - Hartzell propeller governor (B-4-2)
 - Delco-Remy generator, 12 V 50 A (1101915)
+
+## Piper Comanche 250 Powerplant
+
+### Questions with no part
+
+- Alternator
+- Starter motor
+- Starter ring gear
+- Magnetos
+- Spark plugs
+- Ignition leads
+- Carburetor
+- Intake pipes
+- Oil sump
+- Cylinders
+- Rocker box covers
+- Push rod shroud tubes
+- Oil return lines
+- Cooling baffles
+- Oil cooler
+- Oil filter
+- Oil dipstick and filler
+- Vacuum pump
+- Accessory housing
+- Crankcase breather
+- Propeller
+- Spinner
+- Muffler
+- Exhaust pipes
+- Engine mount
+- Engine isolators
+- Firewall
+- Fuel strainer
+- Battery
+- Air filter
+- Crankshaft
+- Connecting rods
+- Pistons
+- Piston pins
+- Piston rings
+- Timing idler gears
+- Camshaft
+- Pushrods
+- Rocker arms
+- Rocker shaft
+- Valve springs
+- Oil pump
+- Oil suction screen
+- Crankshaft timing gear
+
+### Parts with no question
+
+- piston (42 pieces)
+- LW-15472 Fuel pump (33 pieces)
+- Slick (32 pieces)
+- conrod (30 pieces)
+- carburetor (25 pieces)
+- Hose (18 pieces)
+- starter (14 pieces)
+- generator (13 pieces)
+- 76734 Zip Strap (12 pieces)
+- ferrule (12 pieces)
+- governor (12 pieces)
+- Lead (12 pieces)
+- spark plug insert (12 pieces)
+- J3049 35 Rubber (8 pieces)
+- Pitch (7 pieces)
+- 12707 04 Side Latch Cup (6 pieces)
+- 12723 00 Side Cowl Latch (6 pieces)
+- 67542 Ball Bearing (6 pieces)
+- 69603 Intake Hose (6 pieces)
+- 70485 Intake Pipe (6 pieces)
+- 71699 Intake Pipe Connection (6 pieces)
+- 73346 Intake Pipe Flange (6 pieces)
+- cast head LW-12416 (6 pieces)
+- exhaust inner spring (6 pieces)
+- exhaust outer spring (6 pieces)
+- exhaust valve 17B23936 (6 pieces)
+- intake inner spring (6 pieces)
+- intake outer spring (6 pieces)
+- intake valve 17A23938 (6 pieces)
+- Lead plug elbow (6 pieces)
+- lower shell (6 pieces)
+- lower terminal (6 pieces)
+- nitrided barrel (6 pieces)
+- STD-684 Nipple (6 pieces)
+- upper shell (6 pieces)
+- upper terminal (6 pieces)
+- Cable (5 pieces)
+- 19987-00 Ball Joint (4 pieces)
+- 53E22144 Bypass Valve (4 pieces)
+- 63D21408 Primer Nozzle (4 pieces)
+- 68H22624 Cushion (4 pieces)
+- 86062-94 Tube Spacer (4 pieces)
+- Bottom Cowl (4 pieces)
+- LW-12598 Sleeve (4 pieces)
+- LW-14060 Two Wire Clip (4 pieces)
+- LW-16266-25-25 One Wire Clip (4 pieces)
+- LW-16266-25-44 Three Wire Clip (4 pieces)
+- STD-1173 Heli Coil (4 pieces)
+- Y6769 1S Spacer (4 pieces)
+- 10525-76 Hose Cabin (3 pieces)
+- 458931 Elbow (3 pieces)
+- Firewall Hose Fitting (3 pieces)
+- Fitting Fuel (3 pieces)
+- LW-12098-0-130 Primer Line (3 pieces)
+- 12A19770 Engine Mount Bracket Lower (2 pieces)
+- 14513-02 Tie Rod (2 pieces)
+- 17766-20 Hose Fuel Pumps To (2 pieces)
+- 189 364 Cowl Piano Hinge (2 pieces)
+- 21657-00 Tube Fuel Pump Cross (2 pieces)
+- 21932-00 Tube Cabin Air Inlet (2 pieces)
+- 21933 00 Cabin Air Inlet (2 pieces)
+- 22039 03 Nose Bowl (2 pieces)
+- 22343 00 Cabin Hot Air Box (2 pieces)
+- 22492 00 Cabin Fresh Air Box (2 pieces)
+- 23107-00 Fuel Pump Shroud (2 pieces)
+- 460632 Air Filter (2 pieces)
+- 481666 Electric Fuel Pump (2 pieces)
+- 67530 Idler Bushing (2 pieces)
+- 70419 Generator Bracket (2 pieces)
+- 756-777 Stack Shroud (2 pieces)
+- 80012 97 Nose Gear Door Bushing (2 pieces)
+- Blade Counterweight (2 pieces)
+- cap (2 pieces)
+- Cowl Door Frame (2 pieces)
+- Door Opening Post (2 pieces)
+- Elbow (2 pieces)
+- LW-12707 Magneto Adapter (2 pieces)
+- LW-13795 Idler Shaft (2 pieces)
+- LW-16266-10-75 Six Wire Clip crossover (2 pieces)
+- LW-19096 Magneto Gear (2 pieces)
+- Nose Joint Strip (2 pieces)
+- Primer Line (2 pieces)
+- Primer Plug (2 pieces)
+- STD-853 Primer Tee (2 pieces)
+- Steering Rod Boot Flange (2 pieces)
+- Top Cowl Hinge Rail (2 pieces)
+- V8433N Propeller Blade (2 pieces)
+- Accessory Housing
+- B Propeller Hub Shim
+- Baffle Center Rear
+- Baffle Left Front
+- Baffle Left Rear
+- Baffle Left Side Center
+- Baffle Left Side Front
+- Baffle Left Side Rear
+- Baffle Right Front
+- Baffle Right Rear
+- Baffle Right Side Center
+- Baffle Right Side Front
+- Baffle Right Side Rear
+- Bracket Cooler Inner
+- Bracket Cooler Mounting
+- Bracket Cooler Outer
+- Bracket Engine Controls
+- Bracket Fuel Pumps
+- Bracket Governor Cable
+- Breather Fitting
+- Cable Mixture
+- Cable Propeller Governor
+- Cable Throttle
+- Camshaft
+- canister base
+- canister base hub
+- Center Mount Doubler
+- Coupling Air Filter
+- Cowl Strap LH
+- Cowl Strap RH
+- Crankshaft Gear
+- Defroster Air Plate
+- Elbow Engine Inlet
+- Engine Mount Truss
+- filter anti drainback
+- filter closed end cap
+- filter dome spring
+- filter inlet end cap
+- Firewall Crossbeam Channel
+- Firewall Lower Panel LH
+- Firewall Lower Panel RH
+- Firewall Perimeter Flange
+- Firewall Step Web
+- Firewall Upper Panel
+- Fuel pump plunger
+- Generator Adjusting Link
+- Generator Belt
+- Governor Drive Gear
+- Governor Idler Gear
+- Governor Idler Shaft
+- Governor Pad Cover
+- HC Propeller Hub
+- Hose Baffle To Shroud LH
+- Hose Baffle To Shroud RH
+- Hose Cabin Heat LH
+- Hose Defroster
+- Hose Fuel Firewall To Pumps
+- Hose Fuel Pressure
+- Hose Oil Breather
+- Hose Oil Cooler To Engine
+- Hose Oil Engine To Cooler
+- Idler Gear Left
+- Idler Gear Right
+- Induction Plug
+- Key Governor Idler
+- Left Cowl Door
+- Lower Mount Fitting LH
+- Lower Mount Fitting RH
+- Muffler
+- Muffler Shroud
+- Nipple Oil Breather
+- Nose Gear Door
+- Nose Wheel Well Cover
+- Oil Breather Shield
+- Oil Cooler
+- Oil Cooler Bypass Plug
+- Oil Filler Plate
+- Oil Filter Base
+- Oil Pump Body
+- Oil Pump Drive Shaft
+- Oil Pump Driven Impeller
+- Oil Pump Driving Impeller
+- Oil Suction Screen
+- Oil Sump
+- perforated center tube envelope
+- Pin
+- Plug
+- Plug Air Box Drain
+- Plug Governor Idler Shaft
+- Primer Line Cockpit To Engine
+- Primer Line Left
+- Primer Union Tee
+- Right Cowl Door
+- spin on canister
+- spin on canister base seam
+- spin on canister tab plate
+- Spinner Adapter
+- Spinner Dome
+- Stack Left
+- Stack Right
+- Starter Ring Gear
+- Starter Ring Support
+- Suction Screen Plug
+- Tachometer Shaft
+- Tachometer Shaft Spacer
+- Tail Pipe
+- Tee Fuel Pump Outlet
+- Top Cowl
+- Tube Fuel Pump Air Blast
+- Tube Manifold Pressure
+- Tube Oil Breather
+- Tube Oil Drain
+- Tube Tail Pipe Support
+- Union Manifold Pressure
+- Upper Corner Gusset LH
+- Upper Corner Gusset RH
+- Upper Mount Fitting LH
+- Upper Mount Fitting RH
+- Vacuum Drive Cover
+- Vacuum Drive Gear
+- Vacuum Pump Adapter
+- Valve Oil Drain
+- Wheel Well Angle LH
+- Wheel Well Angle RH
+- Wheel Well Arch Angle
+- Zip Tie Oil Hoses
+- 21943-05 Carburetor (2 pieces): only in Quick Fire, as Carburetor
+- Bracket Carburetor Heat: only in Quick Fire, as Carburetor
+- Cable Carburetor Heat: only in Quick Fire, as Carburetor
+- Carb Filter Bulkhead: only in Quick Fire, as Carburetor
+- Carburetor Air Scoop: only in Quick Fire, as Carburetor
+- Elbow Carburetor Inlet: only in Quick Fire, as Carburetor
+- Hose Carburetor Heat: only in Quick Fire, as Carburetor
+- Tube Fuel To Carburetor: only in Quick Fire, as Carburetor
+- STD-1821 Drain Hose (6 pieces): only in Quick Fire, as Oil drain plug
+- 68761 Drain Tube (4 pieces): only in Quick Fire, as Oil drain plug
+- Drain Tube (2 pieces): only in Quick Fire, as Oil drain plug
+- Drain Plug Right: only in Quick Fire, as Oil drain plug
+- 71903 Counterweight Bushing (8 pieces): only in Quick Fire, as Crankshaft
+- prop bushing (6 pieces): only in Quick Fire, as Crankshaft
+- 73810 Crankshaft Ear Bushing (4 pieces): only in Quick Fire, as Crankshaft
+- 70416 Counterweight Roller (2 pieces): only in Quick Fire, as Crankshaft
+- 72022 Counterweight Roller (2 pieces): only in Quick Fire, as Crankshaft
+- LW-19225 Counterweight (2 pieces): only in Quick Fire, as Crankshaft
+- crankshaft forging: only in Quick Fire, as Crankshaft
+- hydraulic (24 pieces): only in Quick Fire, as Hydraulic tappet
+- pushrod socket 78524 (12 pieces): only in Quick Fire, as Hydraulic tappet
+- exhaust lower spring seat (6 pieces): only in Quick Fire, as Valve seat
+- exhaust seat (6 pieces): only in Quick Fire, as Valve seat
+- intake lower spring seat (6 pieces): only in Quick Fire, as Valve seat
+- intake seat (6 pieces): only in Quick Fire, as Valve seat
+- LW-15472 Fuel pump (2 pieces): only in Quick Fire, as Valve seat
+- exhaust guide (6 pieces): only in Quick Fire, as Valve guide
+- intake guide (6 pieces): only in Quick Fire, as Valve guide
+- exhaust rotator cap (6 pieces): only in Quick Fire, as Valve spring retainer
+- exhaust upper retainer (6 pieces): only in Quick Fire, as Valve spring retainer
+- intake upper retainer (6 pieces): only in Quick Fire, as Valve spring retainer
+- rocker support bushing 66610 (24 pieces): only in Quick Fire, as Rocker shaft
+- rocker thrust button (12 pieces): only in Quick Fire, as Rocker shaft
+- rocker shaft LW-13790 (6 pieces): only in Quick Fire, as Rocker shaft
+- rocker (12 pieces): only in Quick Fire, as Rocker arm
+- rocker arm bushing (12 pieces): only in Quick Fire, as Rocker arm
+- Fuel pump rocker arm: only in Quick Fire, as Rocker arm
+- pushrod shroud 68987 (12 pieces): only in Quick Fire, as Push rod tube
+- pushrod (12 pieces): only in Quick Fire, as Push rod
+- rocker oil drain elbow MS20823-6D (6 pieces): only in Quick Fire, as Oil return line
+- rocker cover 61247 (6 pieces): only in Quick Fire, as Rocker box cover
+
+### On record, not on the model
+
+- No configuration record to compare with
