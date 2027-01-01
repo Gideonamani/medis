@@ -339,10 +339,15 @@ def build_crankcase_assembly(
         ysign = 1.0 if pad.y > 0 else -1.0
         y_root = ysign * 116.5
         z_root = Z_SUMP_FLANGE + 12.0
-        arm = (
-            bd.Box(44.0, abs(pad.y - y_root) + 14.0, 22.0)
-            .rotate(bd.Axis.X, ysign * -34.0)
-            .move(bd.Location((pad.x, 0.5 * (y_root + pad.y), 0.5 * (z_root + pad.z))))
+        # The 539518 side view shows a recessed web and rounded margins.
+        # Preserve the root and the full annulus of the eye (provisional L2 fit).
+        blank_arm = bd.Box(44.0, abs(pad.y - y_root) + 14.0, 22.0)
+        rounded = blank_arm.fillet(4.0, blank_arm.edges().filter_by(bd.Axis.Y))
+        pocket = bd.Plane.YZ * bd.SlotOverall(48.0, 12.0)
+        tool = bd.extrude(pocket, amount=6.0, both=True)
+        arm = single_solid(rounded.cut(*(bd.Pos(x, -ysign * 4, 0) * tool for x in (-23, 23))), pad.name)
+        arm = arm.rotate(bd.Axis.X, ysign * -34.0).move(
+            bd.Location((pad.x, 0.5 * (y_root + pad.y), 0.5 * (z_root + pad.z)))
         )
         # Machine the eye through both the lug and the overlapping arm of 539518.
         center = bd.Location((pad.x, pad.y, pad.z))

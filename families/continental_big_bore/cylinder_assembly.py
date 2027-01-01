@@ -6,13 +6,12 @@ Models the authentic Continental non-crossflow overhead inclined-valve cylinder 
     the crankcase deck (`|Y| = 89.5..99.06 mm`), octagonal base flange with 8 hold-down nuts (6x 7/16 + 2x 1/2), and
     16 radial cooling fins (`OD = 176 mm`).
   - Cast aluminum non-crossflow cylinder head with deep rounded Continental cooling fins, hemispherical dome,
-    **BOTH intake and exhaust ports opening downward (`-Z`) on the underside of the head**, upper and lower 18 mm
-    spark plug bosses, and open rocker box.
+    **BOTH intake and exhaust ports opening downward (`-Z`) on the underside of the head** and open rocker box.
   - Overhead inclined intake (`60 deg` face, `539988`) and exhaust (`45 deg` face, `635720`) valves (`4.814/4.816 in`
-    documented lengths), valve springs (`631520`), rocker shafts (`539740`), and intake/exhaust rockers (`539742`/`534639`).
+    documented lengths), valve springs (`631520` and `631521`), rocker shafts (`539740`), and intake/exhaust rockers (`539742`/`534639`).
   - Two underside stainless pushrod housings (`537296`) & pushrods (`538304`) running from the lower crankcase tappets
     (`Z = Z_CAMSHAFT_CL`) out to the rocker box.
-  - Signature Continental gold-enamel 6-screw valve rocker cover (`625615`) terminating at `|Y| = 426.2 mm`
+  - Signature Continental gold-enamel valve rocker cover (`625615`) terminating at `|Y| = 426.2 mm`
     (`33.56 in` = `852.4 mm` exact published engine width across opposing rocker covers).
 """
 
@@ -23,6 +22,8 @@ from collections.abc import Mapping
 
 import build123d as bd
 
+from core.castings import cyl_along
+from core.shape_ops import single_solid
 from core.engine_interface import CylinderStation
 from core.materials import paint_faces, style
 from core.part_motion import with_motion
@@ -52,6 +53,107 @@ BARREL_FIN_OD: float = 176.0
 
 def _cyl_along_y(y0: float, y1: float, dia: float, x: float = 0.0, z: float = 0.0) -> bd.Solid:
     return bd.Cylinder(dia / 2.0, abs(y1 - y0)).rotate(bd.Axis.X, 90.0).move(bd.Location((x, 0.5 * (y0 + y1), z)))
+
+
+def _spring(radius: float, wire: float, turns: int) -> bd.Solid:
+    """Reconstructed compressed envelope, not the Table XII load-test lengths."""
+    rise = S.valve_spring_span - wire - 0.1
+    path = bd.Helix(rise / turns, rise, radius)
+    section = bd.Plane(origin=path @ 0, z_dir=path % 0) * bd.Circle(wire / 2)
+    return single_solid(bd.sweep(section, path=path, is_frenet=True), "spring").moved(
+        bd.Pos(Z=wire / 2 + 0.05)
+    )
+
+
+def _valve_train():
+    """Local +Y cylinder, intake aft. Return parts, head cuts and shaft supports."""
+    parts, cuts, bosses = {}, [], []
+    coils = {"inner_631521": _spring(8.2, 2.1, 6), "outer_631520": _spring(11.9, 2.9, 5)}
+    y, z = S.rocker_pivot_y, S.rocker_pivot_z
+    dx = bd.Vector(1, 0, 0)
+    for side, sign, length, stem, head_r, valve_no, rocker_no, retainer_no in (
+        ("intake", -1, S.intake_valve_length, 5.5, 24.0, "539988", "539742", "35971"),
+        ("exhaust", 1, S.exhaust_valve_length, 6.0, 21.5, "635720", "534639", "629117"),
+    ):
+        def add(key, shape, number, finish="polished_steel"):
+            part = single_solid(shape, key)
+            style(part, f"{side}_{key}_{number}", finish)
+            parts[f"{side}_{key}"] = part
+
+        seat = bd.Vector(sign * 28, 276, 10)
+        angle = math.radians(8)
+        axis = bd.Vector(sign * math.sin(angle), math.cos(angle), 0)
+        tip = seat + axis * length
+        disk = cyl_along(seat - axis * 2.5, seat + axis * 2.5, 2 * head_r)
+        add("valve", disk.fuse(cyl_along(seat, tip, 2 * stem)), valve_no)
+        cuts.extend([cyl_along(seat - axis * 4, seat + axis * 4, 2 * head_r + 2.4),
+                     cyl_along(seat, tip + axis, 2 * stem + 0.25)])
+        spring_seat = seat + axis * S.valve_spring_base
+        cap = spring_seat + axis * S.valve_spring_span
+        cuts.append(cyl_along(spring_seat - axis * 2, cap + axis * 4, 29))
+        def retainer(pt):
+            return cyl_along(pt, pt + axis * 2, 27.5).cut(cyl_along(pt - axis, pt + axis * 3, 2 * stem + 0.35))
+        add("spring_seat", retainer(spring_seat - axis * 2), "625393")
+        add("retainer", retainer(cap), retainer_no)
+        for key, coil in coils.items():
+            kind, pn = key.split("_")
+            add(f"spring_{kind}", coil.moved(bd.Plane(origin=spring_seat, z_dir=axis).location), pn, "dark_steel")
+
+        # A shaft runs in two cast cheeks. The hub, socket and pad follow the
+        # silhouette of the comparative 534397/534398 forgings in the photo set.
+        pivot = bd.Vector(sign * S.rocker_pivot_x, y, z)
+        shaft = cyl_along(pivot - dx * 24, pivot + dx * 24, S.rocker_shaft_od)
+        add("rocker_shaft", shaft.cut(cyl_along(pivot - dx * 27, pivot + dx * 27, 11)), "539740")
+        for offset in (-19, 19):
+            x = pivot.X + offset
+            web = bd.Pos(x, 363, z) * bd.Box(10, 46, 27)
+            center = bd.Vector(x, y, z)
+            boss = cyl_along(center - dx * 5, center + dx * 5, 27)
+            bosses.append(single_solid(web.fuse(boss), "rocker shaft support"))
+        cuts.append(cyl_along(pivot - dx * 28, pivot + dx * 28, S.rocker_shaft_od + 0.04))
+        ball = bd.Vector(sign * TAPPET_OFFSET_DX, S.rocker_socket_y, S.rocker_socket_z)
+        pad = tip + axis * 6.05
+        hub = cyl_along(pivot - dx * 11, pivot + dx * 11, 30)
+        # Broad roots at the pivot, a narrower neck and a flared cup.
+        # Rounded rectangular sections approximate the web of the forging.
+        def web_arm(sections):
+            wires = []
+            for x, height, width, depth, station in sections:
+                section = bd.RectangleRounded(width, depth, min(width, depth) * 0.29)
+                wires.append((bd.Pos(sign * x, height, station) * section).wire())
+            return bd.Solid.make_loft(wires)
+
+        toe = web_arm([
+            (S.rocker_pivot_x, y, 18, 20, z),
+            (36, 395, 16, 16, -20),
+            (41, 401, 14, 12, -10),
+            (44, 404, 12, 10, 0),
+            (abs(pad.X), pad.Y, 13, 9, pad.Z),
+        ])
+        heel = web_arm([
+            (S.rocker_pivot_x, y, 18, 20, z),
+            (30, 389, 16, 15, -44),
+            (26, 391, 12, 12, -57),
+            (23, 394, 11, 11, -68),
+            (abs(ball.X), ball.Y, 13, 13, ball.Z),
+        ])
+        arm = hub.fuse(toe, heel, bd.Pos(pad) * bd.Sphere(6), bd.Pos(ball) * bd.Sphere(7))
+        # Ball seat is open on the pushrod side.
+        start = bd.Vector(ball.X, S.tappet_park_y + S.tappet_length + 0.2, Z_CAMSHAFT_CL)
+        way = (ball - start).normalized()
+        socket = (bd.Pos(ball) * bd.Sphere(4.75)).fuse(cyl_along(ball, ball - way * 12, 9.5))
+        arm = arm.cut(socket, cyl_along(pivot - dx * 13, pivot + dx * 13, S.rocker_bush_id))
+        add("rocker", arm, rocker_no, "forged_steel")
+
+        def at(radial):
+            return start + way * ((radial - start.Y) / way.Y)
+        tube = cyl_along(at(101), at(365), 18.4).cut(cyl_along(at(99), at(367), 14.4))
+        cuts.append(cyl_along(at(99), at(388), 20))
+        add("pushrod_housing", tube, "537296", "machined_steel")
+        rod = cyl_along(start - way, ball, 8).fuse(bd.Pos(ball) * bd.Sphere(4.6))
+        rod = rod.cut(cyl_along(start - way * 2, ball + way * 6, 3), bd.Pos(start.X, start.Y - 2, start.Z) * bd.Box(15, 4, 15))
+        add("pushrod", rod, "538304")
+    return parts, cuts, bosses
 
 
 def _build_cylinder_local_parts() -> dict[str, bd.Solid]:
@@ -122,112 +224,26 @@ def _build_cylinder_local_parts() -> dict[str, bd.Solid]:
     head = head.fuse(rbox_outer)
 
     # Non-crossflow underside Intake & Exhaust port bosses (BOTH opening downward -Z, flanking pushrod tubes at X=±50!)
-    in_boss = bd.Cylinder(22.0, 36.0).move(bd.Location((+50.0, 316.0, -86.0)))
-    ex_boss = bd.Cylinder(22.0, 38.0).move(bd.Location((-50.0, 316.0, -87.0)))
-    ex_flange = bd.Box(44.0, 58.0, 10.0).move(bd.Location((-50.0, 316.0, -104.0)))
+    in_boss = bd.Cylinder(22.0, 36.0).move(bd.Location((-50.0, 316.0, -86.0)))
+    ex_boss = bd.Cylinder(22.0, 38.0).move(bd.Location((+50.0, 316.0, -87.0)))
+    ex_flange = bd.Box(44.0, 58.0, 10.0).move(bd.Location((+50.0, 316.0, -104.0)))
     head = head.fuse(in_boss).fuse(ex_boss).fuse(ex_flange).solids()[0]
 
     # -------------------------------------------------------------------------
-    # 3. Inclined Intake & Exhaust Valves (539988 / 635720) + Rockers
-    #    Valves splay outward (-8 deg intake at +28, +8 deg exhaust at -28)
-    # -------------------------------------------------------------------------
-    in_valve = (
-        bd.Cylinder(24.0, 5.0)
-        .fuse(bd.Cylinder(5.5, S.intake_valve_length).move(bd.Location((0.0, 0.0, S.intake_valve_length / 2.0))))
-        .solids()[0]
-        .rotate(bd.Axis.X, -90.0)
-        .rotate(bd.Axis.Z, -8.0)
-        .move(bd.Location((+28.0, 276.0, +10.0)))
-    )
-    in_valve_cut = (
-        bd.Cylinder(25.2, 8.0)
-        .fuse(bd.Cylinder(6.6, S.intake_valve_length + 10.0).move(bd.Location((0.0, 0.0, S.intake_valve_length / 2.0))))
-        .solids()[0]
-        .rotate(bd.Axis.X, -90.0)
-        .rotate(bd.Axis.Z, -8.0)
-        .move(bd.Location((+28.0, 276.0, +10.0)))
-    )
-    ex_valve = (
-        bd.Cylinder(21.5, 5.0)
-        .fuse(bd.Cylinder(6.0, S.exhaust_valve_length).move(bd.Location((0.0, 0.0, S.exhaust_valve_length / 2.0))))
-        .solids()[0]
-        .rotate(bd.Axis.X, -90.0)
-        .rotate(bd.Axis.Z, +8.0)
-        .move(bd.Location((-28.0, 276.0, +10.0)))
-    )
-    ex_valve_cut = (
-        bd.Cylinder(22.7, 8.0)
-        .fuse(bd.Cylinder(7.1, S.exhaust_valve_length + 10.0).move(bd.Location((0.0, 0.0, S.exhaust_valve_length / 2.0))))
-        .solids()[0]
-        .rotate(bd.Axis.X, -90.0)
-        .rotate(bd.Axis.Z, +8.0)
-        .move(bd.Location((-28.0, 276.0, +10.0)))
-    )
-    style(in_valve, "intake_valve_539988", "polished_steel")
-    style(ex_valve, "exhaust_valve_635720", "dark_steel")
-
-    in_rocker = bd.Box(14.0, 16.0, 52.0).move(bd.Location((+34.0, 406.0, -18.0)))
-    ex_rocker = bd.Box(14.0, 16.0, 52.0).move(bd.Location((-34.0, 406.0, -18.0)))
-    style(in_rocker, "intake_rocker_539742", "forged_steel")
-    style(ex_rocker, "exhaust_rocker_534639", "forged_steel")
-
-    # -------------------------------------------------------------------------
-    # 4. Underside Pushrod Housings (537296) & Internal Pushrods (538304)
-    #    Running below barrel fins (Y=100.5, Z=-114.3) to rocker box underside (Y=368, Z=-83)
-    # -------------------------------------------------------------------------
-    pr_y0, pr_z0 = 100.5, Z_CAMSHAFT_CL
-    pr_y1, pr_z1 = 368.0, -83.0
-    pr_len = math.hypot(pr_y1 - pr_y0, pr_z1 - pr_z0)
-    pr_pitch = math.degrees(math.atan2(pr_z1 - pr_z0, pr_y1 - pr_y0))
-    ym, zm = 0.5 * (pr_y0 + pr_y1), 0.5 * (pr_z0 + pr_z1)
-
-    pr_housing_in = (
-        bd.Cylinder(9.2, pr_len).cut(bd.Cylinder(7.2, pr_len + 2.0)).solids()[0]
-        .rotate(bd.Axis.X, -(90.0 - pr_pitch))
-        .move(bd.Location((+TAPPET_OFFSET_DX, ym, zm)))
-    )
-    pr_housing_ex = (
-        bd.Cylinder(9.2, pr_len).cut(bd.Cylinder(7.2, pr_len + 2.0)).solids()[0]
-        .rotate(bd.Axis.X, -(90.0 - pr_pitch))
-        .move(bd.Location((-TAPPET_OFFSET_DX, ym, zm)))
-    )
-    style(pr_housing_in, "pushrod_housing_intake_537296", "machined_steel")
-    style(pr_housing_ex, "pushrod_housing_exhaust_537296", "machined_steel")
-
-    rod_y0, rod_z0 = 77.5, Z_CAMSHAFT_CL
-    rod_y1, rod_z1 = 366.0, -83.0
-    rod_len = math.hypot(rod_y1 - rod_y0, rod_z1 - rod_z0)
-    rod_pitch = math.degrees(math.atan2(rod_z1 - rod_z0, rod_y1 - rod_y0))
-    rym, rzm = 0.5 * (rod_y0 + rod_y1), 0.5 * (rod_z0 + rod_z1)
-
-    pushrod_in = (
-        bd.Cylinder(4.6, rod_len)
-        .rotate(bd.Axis.X, -(90.0 - rod_pitch))
-        .move(bd.Location((+TAPPET_OFFSET_DX, rym, rzm)))
-    )
-    pushrod_ex = (
-        bd.Cylinder(4.6, rod_len)
-        .rotate(bd.Axis.X, -(90.0 - rod_pitch))
-        .move(bd.Location((-TAPPET_OFFSET_DX, rym, rzm)))
-    )
-    style(pushrod_in, "pushrod_intake_538304", "polished_steel")
-    style(pushrod_ex, "pushrod_exhaust_538304", "polished_steel")
-
+    # 3. Valve train and supporting casting
+    train, cuts, bosses = _valve_train()
     # Cut combustion dome, open rocker box pocket, ports, valve guide bores, and pushrod tube sockets out of head
     dome = bd.Sphere(BARREL_BORE_R - 1.5).move(bd.Location((0.0, Y_BARREL_END - 2.0, 0.0)))
     rbox_in_raw = bd.Polygon(
-        (-56.0, -76.0), (+56.0, -76.0), (+60.0, +10.0), (+36.0, +58.0), (-36.0, +58.0), (-60.0, +10.0),
+        (-56.0, -83.0), (+56.0, -83.0), (+60.0, +10.0), (+36.0, +58.0), (-36.0, +58.0), (-60.0, +10.0),
         align=None,
     )
     rbox_in_face = bd.fillet(rbox_in_raw.vertices(), radius=12.0)
-    rbox_cav = bd.extrude(bd.Plane.XZ * rbox_in_face, amount=18.0, both=True).solids()[0].move(bd.Location((0.0, 382.0, 0.0)))
-    in_port = bd.Cylinder(17.0, 68.0).move(bd.Location((+50.0, 316.0, -74.0)))
-    ex_port = bd.Cylinder(16.0, 72.0).move(bd.Location((-50.0, 316.0, -76.0)))
-    pr_cut_in = bd.Cylinder(10.0, pr_len + 16.0).rotate(bd.Axis.X, -(90.0 - pr_pitch)).move(bd.Location((+TAPPET_OFFSET_DX, ym, zm)))
-    pr_cut_ex = bd.Cylinder(10.0, pr_len + 16.0).rotate(bd.Axis.X, -(90.0 - pr_pitch)).move(bd.Location((-TAPPET_OFFSET_DX, ym, zm)))
-    for hcut in (dome, rbox_cav, in_port, ex_port, in_valve_cut, ex_valve_cut, pr_cut_in, pr_cut_ex):
-        head = head.cut(hcut)
-    head = head.solids()[0]
+    rbox_cav = bd.extrude(bd.Plane.XZ * rbox_in_face, amount=27.0, both=True).solids()[0].move(bd.Location((0.0, 371.0, 0.0)))
+    in_port = bd.Cylinder(17.0, 68.0).move(bd.Location((-50.0, 316.0, -74.0)))
+    ex_port = bd.Cylinder(16.0, 72.0).move(bd.Location((+50.0, 316.0, -76.0)))
+    head = single_solid(head.cut(dome, rbox_cav, in_port, ex_port), "cylinder head")
+    head = single_solid(head.fuse(*bosses).cut(*cuts), "head with rocker supports")
     style(head, "cylinder_head", "cast_aluminum")
     mach_head = [f for f in head.faces() if f.geom_type == bd.GeomType.PLANE and (abs(f.center().Y - Y_HEAD_OUTER) < 1.0 or f.center().Z < -107.0)]
     paint_faces(head, mach_head, "machined_aluminum")
@@ -257,14 +273,7 @@ def _build_cylinder_local_parts() -> dict[str, bd.Solid]:
         "barrel": barrel,
         "head": head,
         "cover": cover,
-        "in_valve": in_valve,
-        "ex_valve": ex_valve,
-        "in_rocker": in_rocker,
-        "ex_rocker": ex_rocker,
-        "pr_housing_in": pr_housing_in,
-        "pr_housing_ex": pr_housing_ex,
-        "pushrod_in": pushrod_in,
-        "pushrod_ex": pushrod_ex,
+        **train,
     }
 
 
@@ -282,18 +291,13 @@ def build_all_cylinders(cyls: Mapping[int, CylinderStation] | None = None) -> li
             part.label = f"cyl{n}_{base.label}"
             part.color = base.color
             with_role(part, "cylinder", str(n))
-            if key == "in_valve":
-                with_motion(part, "valve", str(n), "intake")
-            elif key == "ex_valve":
-                with_motion(part, "valve", str(n), "exhaust")
-            elif key == "in_rocker":
-                with_motion(part, "rocker", str(n), "intake")
-            elif key == "ex_rocker":
-                with_motion(part, "rocker", str(n), "exhaust")
-            elif key == "pushrod_in":
-                with_motion(part, "pushrod", str(n), "intake")
-            elif key == "pushrod_ex":
-                with_motion(part, "pushrod", str(n), "exhaust")
+            side, _, kind = key.partition("_")
+            if kind in ("valve", "rocker", "pushrod"):
+                with_motion(part, kind, str(n), side)
+            elif kind == "retainer":
+                with_motion(part, "valve", str(n), side)
+            elif kind in ("spring_inner", "spring_outer"):
+                with_motion(part, "spring", str(n), side)
             solids.append(part)
     return solids
 

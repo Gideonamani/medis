@@ -35,7 +35,7 @@ Per `AGENTS.md` Principle 2 and `X30039` Section 1-7:
     - Left bank (`+Y`, aft to fwd): **#2 (rear), #4 (mid), #6 (front)**
   - **Bank stagger:** Left crankcase cylinder pads (`#6, #4, #2`) are **forward (`+X`)** of the matching right crankcase pads (`#5, #3, #1`) (`X30039` Sec. 2-3b; Fig. 6-2 Chart 2).
 - **Firing order:** **`1-6-3-2-5-4`** (`X30039` Table II, p. 1-2).
-- **Rotation direction:** Standard right-hand engines (`IO-520-A` through `-N`, `-P`) rotate **clockwise viewed from the rear** looking forward (i.e., `-X` viewing direction; counterclockwise viewed from front). Accessory drive pad rotations in TCDS E5CE Note 4 are defined **facing each drive pad**.
+- **Rotation direction:** Standard right-hand engines (`IO-520-A` through `-N`, `-P`) rotate **clockwise viewed from the rear** looking along `+X` (counterclockwise viewed from the front). Accessory drive pad rotations in TCDS E5CE Note 4 are defined **facing each drive pad**.
 - **Camshaft location (opposite to Lycoming):** Single 4-journal, 9-lobe camshaft sits **directly below (`-Z`)** the crankshaft centerline (`X30039` Fig. 6-2 Charts 1 & 2), with barrel-type hydraulic tappets extending horizontally beneath the cylinders and pushrods running along the **underside** of each cylinder barrel to the overhead inclined-valve rockers.
 
 ---

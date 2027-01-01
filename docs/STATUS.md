@@ -38,16 +38,16 @@ Fasteners, washers, gaskets and other small parts, each from the engine's own pa
 
 Every number in an engine's `spec.py` carries an evidence category. Only documented, derived and measured values rest directly on a source; reconstructed and illustrative values do not.
 
-### `continental_io520_f` (63 claims, 97% documented, derived or measured)
+### `continental_io520_f` (76 claims, 83% documented, derived or measured)
 
 | Category | Claims | Share |
 |---|---|---|
-| documented | 46 | 73% |
-| derived | 3 | 5% |
-| measured | 12 | 19% |
-| reconstructed | 1 | 2% |
+| documented | 48 | 63% |
+| derived | 3 | 4% |
+| measured | 12 | 16% |
+| reconstructed | 12 | 16% |
 | illustrative | 0 | 0% |
-| unresolved | 1 | 2% |
+| unresolved | 1 | 1% |
 
 Unresolved: `cam_offset_z`
 

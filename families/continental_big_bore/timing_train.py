@@ -75,8 +75,8 @@ X_CAM_CLUSTER: float = X_CAM_GEAR - 12.2  # aft face of cam gear (0.2 mm separat
 CAM_JOURNAL_DIA: float = 34.0
 CAM_SHAFT_DIA: float = 24.0
 TAPPET_BODY_DIA: float = 22.0
-TAPPET_LENGTH: float = 52.0
-TAPPET_OFFSET_DX: float = 18.0  # intake & exhaust tappets straddle each cylinder center X
+TAPPET_LENGTH: float = S.tappet_length
+TAPPET_OFFSET_DX: float = S.tappet_dx  # intake & exhaust tappets straddle each cylinder center X
 
 
 def _cyl_x(x0: float, x1: float, diameter: float, y: float = 0.0, z: float = 0.0) -> bd.Solid:
@@ -101,6 +101,20 @@ def _cam_lobe(x_mid: float, width: float, phase_deg: float, z_cl: float) -> bd.S
     return bd.extrude(plane * bd.Pos(0.0, z_cl) * face, amount=width / 2.0, both=True).solids()[0]
 
 
+def lobe_stations(cyls: Mapping[int, CylinderStation]):
+    """Nine lobes per X30039 §2-6. Shared intake assignment and phases are reconstructed.
+
+    Each pair shares its inner track. Keep the two individual exhausts outside.
+    Width includes the two staggered follower centres and working land on both sides.
+    """
+    for bay, left in enumerate((6, 4, 2)):
+        a, b = cyls[left].x, cyls[left - 1].x
+        phase = 60.0 * bay
+        yield a + TAPPET_OFFSET_DX, 13.0, 45.0 + phase
+        yield (a + b) / 2.0, a - b - 2 * TAPPET_OFFSET_DX + 16.0, 165.0 + phase
+        yield b - TAPPET_OFFSET_DX, 13.0, (285.0 + phase) % 360.0
+
+
 def build_camshaft_assembly(
     cyls: Mapping[int, CylinderStation] | None = None,
     crank_deg: float = 0.0,
@@ -120,22 +134,7 @@ def build_camshaft_assembly(
     for _, mx, mw in MAIN_JOURNAL_STATIONS:
         parts.append(_cyl_x(mx - mw / 2.0 + 4.0, mx + mw / 2.0 - 4.0, CAM_JOURNAL_DIA, 0.0, z_cam))
 
-    # 9 cam lobes (3 shared intake lobes + 6 dedicated exhaust lobes per X30039 Sec. 2-6)
-    lobe_specs = [
-        # Bay 1 (#6 left, #5 right)
-        (cyls[6].x + TAPPET_OFFSET_DX, 13.0, 45.0),
-        (0.5 * (cyls[6].x + cyls[5].x), 24.0, 165.0),  # shared intake lobe
-        (cyls[5].x - TAPPET_OFFSET_DX, 13.0, 285.0),
-        # Bay 2 (#4 left, #3 right)
-        (cyls[4].x + TAPPET_OFFSET_DX, 13.0, 105.0),
-        (0.5 * (cyls[4].x + cyls[3].x), 24.0, 225.0),  # shared intake lobe
-        (cyls[3].x - TAPPET_OFFSET_DX, 13.0, 345.0),
-        # Bay 3 (#2 left, #1 right)
-        (cyls[2].x + TAPPET_OFFSET_DX, 13.0, 165.0),
-        (0.5 * (cyls[2].x + cyls[1].x), 24.0, 285.0),  # shared intake lobe
-        (cyls[1].x - TAPPET_OFFSET_DX, 13.0, 45.0),
-    ]
-    for lx, lw, lang in lobe_specs:
+    for lx, lw, lang in lobe_stations(cyls):
         parts.append(_cam_lobe(lx, lw, lang, z_cam))
 
     cam_shaft = parts[0]
@@ -254,12 +253,12 @@ def build_hydraulic_tappets(cyls: Mapping[int, CylinderStation] | None = None) -
     solids: list[bd.Solid] = []
     for n in sorted(cyls):
         st = cyls[n]
-        # Match rotated cylinder symmetry: left bank (+1) has intake +DX, right bank (-1) rotated 180 deg has intake -DX
-        for side, dx in (("intake", st.bank_sign * TAPPET_OFFSET_DX), ("exhaust", -st.bank_sign * TAPPET_OFFSET_DX)):
+        # Left bank is forward. Its intake is aft, toward the shared track.
+        for side, dx in (("intake", -st.bank_sign * TAPPET_OFFSET_DX), ("exhaust", st.bank_sign * TAPPET_OFFSET_DX)):
             tx = st.x + dx
             # Inner face at |Y| = 24.0 mm clears full cam lobe nose (R = 23.5 mm) at all cam rotation angles
-            y_in = st.bank_sign * 24.0
-            y_out = st.bank_sign * (24.0 + TAPPET_LENGTH)
+            y_in = st.bank_sign * S.tappet_park_y
+            y_out = st.bank_sign * (S.tappet_park_y + TAPPET_LENGTH)
             y_mid = 0.5 * (y_in + y_out)
             tap = (
                 bd.Cylinder(TAPPET_BODY_DIA / 2.0, TAPPET_LENGTH)

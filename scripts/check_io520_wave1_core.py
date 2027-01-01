@@ -6,7 +6,7 @@ Checks:
   Rung 2 — Dimensional assertions against `engines/continental_io520_f/spec.py`
            (overall width 33.56 in, ARP-502 prop flange OD 4.875 in, bed-mount spacing
            17.10 x 15.24 in at Z = -8.20 in, cylinder bank stagger 2.38 in).
-  Rung 3 — Full static pairwise interference check (`> 0.5 mm^3` tolerance) across all 148 solids
+  Rung 3 — Full static pairwise interference check (`> 0.5 mm^3` tolerance) across all core solids
            at 0 deg PLUS multi-angle kinematic crank sweep (`0, 60, 120, 180, 240, 300 deg`)
            checking every moving solid against all other moving solids and static housings.
   Rung 4 — STEP export + reopen round-trip verified with `OCP.BRepCheck.BRepCheck_Analyzer`.
@@ -29,21 +29,16 @@ if str(REPO) not in sys.path:
 
 from engines.continental_io520_f.assemblies.wave1_core import (
     build_wave1_core,
-    io520_f_wave1_core,
-    io520_f_wave1_cutaway,
 )
 from engines.continental_io520_f.interfaces import BED_MOUNT_PADS, CYLINDERS
 from engines.continental_io520_f.spec import SPEC as IO520_F_SPEC
-from families.continental_big_bore.crankcase import build_crankcase_assembly
 from families.continental_big_bore.cranktrain import (
     build_crankshaft_assembly,
     build_pistons_and_rods,
 )
-from families.continental_big_bore.cylinder_assembly import build_all_cylinders
 from families.continental_big_bore.spec import CONTINENTAL_520_CORE, Values
 from families.continental_big_bore.timing_train import (
     build_camshaft_assembly,
-    build_hydraulic_tappets,
     build_rear_gears,
 )
 
@@ -124,6 +119,82 @@ def _check_cross_pairs(
     return hits
 
 
+def _check_interfaces(parts: dict[str, bd.Solid]) -> dict:
+    """Probe actual installed solids at #1 firing TDC. Tolerances are model checks, not overhaul limits."""
+    errors = []
+    blocked = {}
+    for pad in BED_MOUNT_PADS:
+        bracket = parts[f"engine_mount_bracket_{pad.name}_539518"]
+        gauge = bd.Pos(pad.x, pad.y, pad.z) * bd.Cylinder(SC.mount_bore / 2 - 0.1, 42)
+        hit = bracket.intersect(gauge)
+        blocked[pad.name] = sum(s.volume for s in hit.solids()) if hit else 0.0
+        if blocked[pad.name] > 0.01:
+            errors.append(f"{pad.name}: blocked mounting eye")
+        # A missing or displaced boss would also clear the gauge.
+        for dx in (-15, 15):
+            if not bracket.is_inside((pad.x + dx, pad.y, pad.z)):
+                errors.append(f"{pad.name}: missing eye wall at X offset {dx}")
+
+    # Measure lobe end faces independently of the station generator. At zero
+    # degrees the noncircular profiles exceed the 34 mm journals on at least
+    # one axis and are smaller than the 52 mm rear flange.
+    planes = []
+    for face in parts["camshaft_535661"].faces().filter_by(bd.GeomType.PLANE):
+        box = face.bounding_box()
+        if box.size.X < 0.001 and 34.1 < max(box.size.Y, box.size.Z) < 45:
+            planes.append(box.center().X)
+    planes.sort()
+    tracks = list(zip(planes[::2], planes[1::2]))
+    if len(planes) != 18:
+        errors.append(f"expected 18 lobe sides, got {len(planes)}")
+    followers = [[] for _ in tracks]
+    ears = 0
+    gaps = {}
+    for n, st in CYLINDERS.items():
+        rod = parts[f"conrod_cyl{n}_633403"]
+        pin = parts[f"piston_pin_cyl{n}_630046"].bounding_box().center()
+        cy, cz = st.crankpin_vec_yz
+        big = bd.Vector(st.x, cy, cz)
+        normal = bd.Vector(1, 0, 0).cross(pin - big).normalized()
+        # 41 mm is outside the circular boss (R37.62) and inside either ear.
+        for sign in (-1, 1):
+            if rod.is_inside(big + normal * (sign * 41)):
+                ears += 1
+            else:
+                errors.append(f"cyl {n}: absent cap ear {sign}")
+        for side, rocker_no, valve_no in (("intake", 539742, 539988), ("exhaust", 534639, 635720)):
+            key = f"cyl{n}_{side}"
+            lifter = parts[f"hydraulic_tappet_{key}_628488"]
+            x = lifter.bounding_box().center().X
+            for i, (lo, hi) in enumerate(tracks):
+                if lo + 4 <= x <= hi - 4:
+                    followers[i].append((side, n))
+            pushrod = parts[f"{key}_pushrod_538304"]
+            rocker = parts[f"{key}_rocker_{rocker_no}"]
+            valve = parts[f"{key}_valve_{valve_no}"]
+            shaft = parts[f"{key}_rocker_shaft_539740"]
+            gaps[key] = {}
+            for joint, a, b, limit in (
+                ("lifter_rod", lifter, pushrod, 0.35), ("rod_socket", pushrod, rocker, 0.25),
+                ("shaft_hub", shaft, rocker, 0.05), ("pad_stem", rocker, valve, 0.15),
+                ("shaft_head", shaft, parts[f"cyl{n}_cylinder_head"], 0.05),
+            ):
+                gap = a.distance_to(b)
+                gaps[key][joint] = round(gap, 4)
+                if gap > limit:
+                    errors.append(f"{key} {joint}: {gap:.3f} mm")
+            for spring in ("inner_631521", "outer_631520"):
+                if f"{key}_spring_{spring}" not in parts:
+                    errors.append(f"{key}: missing {spring}")
+
+    expected = [[("intake", n), ("intake", n + 1)] for n in (1, 3, 5)]
+    expected.extend([("exhaust", n)] for n in CYLINDERS)
+    if sorted(followers) != sorted(expected):
+        errors.append(f"wrong lobe assignments: {followers}")
+    return {"pass": not errors, "errors": errors, "mount_obstruction_mm3": blocked, "rod_ears": ears,
+            "lobe_followers": followers, "joint_gaps_mm": gaps}
+
+
 def run_validation(
     *,
     step_out: Path | None = None,
@@ -157,6 +228,8 @@ def run_validation(
     # Rung 2: Dimensional assertions against spec.py
     # ------------------------------------------------------------------
     by_label = {s.label: s for s in leaves}
+    interfaces = _check_interfaces(by_label)
+    print(f"[Interfaces] {interfaces['rod_ears']} ears, pass={interfaces['pass']}, errors={interfaces['errors']}", flush=True)
     total_bb = core.bounding_box()
     crank_bb = by_label["crankshaft_forging_631716A2"].bounding_box()
 
@@ -230,13 +303,8 @@ def run_validation(
 
     sweep_results: list[dict] = []
     if not skip_sweep:
-        # Build stationary structure once; sweep moving cranktrain + timing train across 6 angles
-        static_case = build_crankcase_assembly(CYLINDERS, BED_MOUNT_PADS)
-        static_tappets = build_hydraulic_tappets(CYLINDERS)
-        static_cyls = build_all_cylinders(CYLINDERS)
-        # Filter static parts to housings/barrels/bearings/seal/tappets/covers that can interact with moving parts
-        static_all = [*static_case, *static_tappets, *static_cyls]
-
+        # Use the exact installed solids, including the new shafts and valve
+        # springs. Wave 1 parks the followers and top ends during the crank sweep.
         for ang in SWEEP_ANGLES_DEG:
             ts = time.time()
             moving = [
@@ -245,11 +313,14 @@ def run_validation(
                 *build_camshaft_assembly(CYLINDERS, crank_deg=ang),
                 *build_rear_gears(crank_deg=ang),
             ]
-            # Remove stationary items (transfer collar, idler support pin) from moving list so we don't duplicate
-            mov_only = [m for m in moving if m.label not in ("governor_oil_transfer_collar_626739", "idler_support_pin_534728")]
-            stat_extra = [m for m in moving if m.label in ("governor_oil_transfer_collar_626739", "idler_support_pin_534728")]
+            parked = {"governor_oil_transfer_collar_626739", "idler_support_pin_534728"}
+            mov_only = [s for s in moving if s.label not in parked]
+            names = {s.label for s in mov_only}
+            if len(names) != len(mov_only) or not names.issubset(by_label):
+                raise ValueError(f"moving group differs from the installed core at {ang} degrees")
+            static = [s for s in leaves if s.label not in names]
             mov_mov = _check_pairwise(mov_only)
-            mov_stat = _check_cross_pairs(mov_only, [*static_all, *stat_extra])
+            mov_stat = _check_cross_pairs(mov_only, static)
             hits = mov_mov + mov_stat
             sweep_results.append({
                 "crank_deg": ang,
@@ -304,6 +375,7 @@ def run_validation(
         and len(dups) == 0
         and unique_ids == len(leaves)
         and len(cut_invalid) == 0
+        and interfaces["pass"]
         and dim_ok
         and len(static_overlaps) == 0
         and sweep_ok
@@ -326,6 +398,7 @@ def run_validation(
             "bbox_size_mm": [round(total_bb.size.X, 2), round(total_bb.size.Y, 2), round(total_bb.size.Z, 2)],
         },
         "rung2_dimensions": dim_checks,
+        "interfaces": interfaces,
         "rung3_interference": {
             "tolerance_mm3": OVERLAP_TOL_MM3,
             "intended_contact_allowlist": [],
