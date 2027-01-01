@@ -431,6 +431,25 @@ def _drain_valve() -> list[Part]:
     return [(valve, "14184-00_Valve_Oil_Drain", BRASS), (single_solid(tube, "tube"), "13586-54_Tube_Oil_Drain", RUBBER)]
 
 
+# What is screwed or clamped to another part and comes off with it, not with the lines. Other parts leave as lines.
+STAYS_ON: dict[str, tuple[str, ...]] = {
+    "drain_tubes:2": ("71737_Drain_Tube_cyl_2",),
+    "fuel_metering": ("carburetor_mixture_lever", "70371-03_Stud_Mixture_Cable", "22114-00_Elbow_Carburetor_Inlet",
+                      "23317-00_Tube_Fuel_To_Carburetor", "80032-10_Clamp_Carburetor_Tube"),
+    "fuel_metering:primer": ("LW-12098", "STD-853", "Primer_Nut_"),
+    "intake_pipes:5": ("LW-18959", "LW-12598"),
+    "accessory_housing": ("458931_Elbow_Engine_Outlet", "458932_Elbow_Engine_Inlet", "Elbow_Oil_Pressure_Tap"),
+    "governor": ("22475-00_Bracket_Governor_Cable", "19987-00_Ball_Joint_governor"),
+    "airbox": ("21177-00_Bracket_Carburetor_Heat", "19987-00_Ball_Joint_carb_heat"),
+    "baffles:cooler": ("458931_Elbow_Cooler_",),
+    "baffles:left": ("Tube_Manifold_Pressure", "Nut_Manifold_Tube", "Union_Manifold_Pressure", "Clamp_Manifold_Tube_"),
+    "engine_mount": ("Bracket_Fuel_Pumps", "Bolt_Fuel_Pump_Bracket_", "481666_Electric_Fuel_Pump_", "Fitting_Fuel_Pump_", "21657-00_Tube_Fuel_Pump_Cross_"),
+    "fuel_pump": ("488314_Tee_Fuel_Pump_Outlet", "Elbow_Fuel_Pump_Inlet"),
+    "sump": ("14184-00_Valve_Oil_Drain", "13586-54_Tube_Oil_Drain"),
+    "breather": ("Nipple_Oil_Breather",),
+}
+
+
 @memo
 def fixed_shapes() -> list[bd.Solid]:
     """What the lines are fitted round besides the finished parts: the pumps with their pipes, and the drain valve."""
@@ -574,6 +593,10 @@ def pa24_line_components() -> list[bd.Solid]:
     shapes = [styled(s, label, colour) for s, label, colour in made]
     lever = _mixture_lever()
     shapes.append(styled(single_solid(lever, "mixture lever"), "carburetor_mixture_lever", STEEL))
+    for shape in shapes:
+        for role, names in STAYS_ON.items():
+            if shape.label.startswith(names):
+                with_role(shape, *role.split(":"))
     return with_role(shapes, "service_lines")
 
 

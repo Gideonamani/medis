@@ -15,7 +15,7 @@ Scope up to step 3 (issue #682): static firewall-forward installation of:
   - Control cables, fuel hoses, electric fuel pumps, breather and oil drain (step 4C); the primer lines rerouted past the mount
   - Fuel pump shroud 23107-00 and its blast tube 22502-21 from the left rear baffle (step 4C)
 
-Animation clips follow in step 5.
+The clips are baked by `scripts/bake_pa24_installation_story.py`; the way each part comes out is in `explode.json`.
 """
 
 from __future__ import annotations

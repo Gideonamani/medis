@@ -13,6 +13,9 @@ FAA TCDS 1A15 item 3(a), and calibrated photographs A1/A6 (N8266P) and loose Pho
 The hub's own parts follow Hartzell's sectioned figure of this type (Manual 168, Fig. 3-1). Everything that shows on the
 aircraft is checked on N8052P (photos 13 and 14): blade axis, clamp, lugs, cut-outs, tabs and screws.
 
+The figure draws the clamp, its weight and the piston at the low pitch stop. Ours stand where the blade stands, so they are
+turned on from there with it (F38); `at_pitch` moves them to any other blade angle.
+
 All rotating parts are built in engine world coordinates on the crankshaft +X axis, tagged with
 `with_motion(..., "crank")` and canonical `core.part_roles` roles so Step 5 can spin and explode them.
 """
@@ -30,7 +33,7 @@ from scipy.interpolate import PchipInterpolator
 from core import castings as C
 from core.materials import Palette
 from core.part_motion import with_motion
-from core.part_roles import with_role
+from core.part_roles import carry_role, with_role
 from engines.lycoming_o540_a1d5 import interfaces as A1D5_I
 from families.lycoming_parallel_valve.wide_deck.six_starter_ring import LW_16064
 from powerplants.geometry import single_solid, styled
@@ -67,7 +70,11 @@ SKIN_T = P["spinner_skin_t"].value
 BUSHING_RADIAL_GAP = 0.35
 BUSHING_END_GAP = 0.60
 AHEAD, ACROSS = bd.Axis.X.direction, bd.Axis.Y.direction  # in one blade's own frame, whose Z runs out along the blade
-LINK_X = 6.0  # the pin under each clamp, ahead of the blade axis (Hartzell Manual 168 Fig. 3-1)
+LINK_X = 6.0  # the pin under each clamp, ahead of the blade axis at the low pitch stop (Hartzell Manual 168 Fig. 3-1)
+ANGLE_STATION = 30.0 * 25.4  # blade angles are quoted at the 30 in station
+BUILT_ANGLE = float(np.interp(ANGLE_STATION / PROP_RADIUS, [s[0] for s in PA24_BLADE_STATIONS], [s[3] for s in PA24_BLADE_STATIONS])) + P["blade_pitch_offset_deg"].value
+TURNS_WITH_BLADE = ("V8433N_7_Propeller_Blade_{0}", "Blade_Clamp_{0}", "Blade_Counterweight_{0}")
+SLIDES = ("Pitch_Piston", "Pitch_Guide_Rod_", "Pitch_Fork_")
 
 
 def _clocks() -> tuple[float, float]:
@@ -118,6 +125,35 @@ def _at_blade(clock_deg: float) -> bd.Location:
     """Frame of one blade on the crankshaft axis: X ahead, Z out along the blade."""
     a = math.radians(clock_deg)
     return bd.Plane((X_HUB_BLADE_AXIS, 0, 0), x_dir=AHEAD, z_dir=(0, math.cos(a), math.sin(a))).location
+
+
+def _past_stop(blade_angle_deg: float) -> float:
+    """How far a blade is turned from its low pitch stop, where Hartzell's figure draws the clamp, the weight and the piston."""
+    return blade_angle_deg - P["blade_angle_low_deg"].value
+
+
+def _slide(blade_angle_deg: float) -> float:
+    """Where the piston, rods and forks stand, ahead of their place at the low pitch stop: they follow the pin under each clamp."""
+    a = math.radians(_past_stop(blade_angle_deg))
+    return LINK_X * math.cos(a) - P["rod_side"].value * math.sin(a) - LINK_X
+
+
+def _turned(clock: float, deg: float) -> bd.Location:
+    """Frame of one blade, turned about the blade toward coarse pitch: the leading edge goes forward."""
+    return _at_blade(clock) * bd.Location((0, 0, 0), (0, 0, deg))
+
+
+def at_pitch(part: bd.Solid, blade_angle_deg: float) -> bd.Solid:
+    """A built propeller part, moved to where it stands at another blade angle (degrees at the 30 in station)."""
+    for i, clock in enumerate(_clocks(), 1):
+        if part.label.startswith(tuple(name.format(i) for name in TURNS_WITH_BLADE)):
+            move = _turned(clock, blade_angle_deg - BUILT_ANGLE) * _at_blade(clock).inverse()
+            break
+    else:
+        if not part.label.startswith(SLIDES):
+            return part
+        move = bd.Location((_slide(blade_angle_deg) - _slide(BUILT_ANGLE), 0, 0))
+    return carry_role(part, styled(part.moved(move), part.label, part.color))
 
 
 def _across(x: float, z: float, half: float, dia: float) -> bd.Solid:
@@ -183,7 +219,7 @@ def _build_pitch_change() -> list[bd.Solid]:
     for i, clock in enumerate(_clocks(), 1):
         y, z = _rod_yz(clock)
         piston = piston.cut(C.cyl_x(aft - 1.0, rod_front + 0.5, d + 0.2, y, z))
-        parts.append((C.cyl_x(x0 - 57.0, rod_front, d, y, z), f"Pitch_Guide_Rod_{i}", Palette.POLISHED_STEEL))
+        parts.append((C.cyl_x(x0 + P["rod_aft"].value, rod_front, d, y, z), f"Pitch_Guide_Rod_{i}", Palette.POLISHED_STEEL))
         side, out = P["rod_side"].value, P["rod_out"].value
         fork = _box((-6.8, 23.6), (side - 8.4, side + 8.0), (15.0, 45.5)).fuse(C.cyl_along((-14.7, side, out), (26.7, side, out), 15.7))
         fork = fork.cut(C.cyl_along((-20, side, out), (30, side, out), d + 0.2))
@@ -197,7 +233,8 @@ def _build_pitch_change() -> list[bd.Solid]:
         collar = collar.cut(C.cyl_along((0, 0, 0), (0, 0, P["hub_race_r0"].value), P["hub_arm_od"].value + 1.0).moved(_at_blade(clock)))
     parts.append((collar, "Pitch_Guide_Collar", HUB_STEEL))
     parts.append((piston, "Pitch_Piston", Palette.MACHINED_ALUMINUM))
-    return [with_role(styled(single_solid(p, n), n, colour), "propeller") for p, n, colour in parts]
+    slid = bd.Location((_slide(BUILT_ANGLE), 0, 0))
+    return [with_role(styled(single_solid(p.moved(slid) if n.startswith(SLIDES) else p, n), n, colour), "propeller") for p, n, colour in parts]
 
 
 def _build_clamp(index: int, clock: float) -> list[bd.Solid]:
@@ -258,7 +295,7 @@ def _build_clamp(index: int, clock: float) -> list[bd.Solid]:
     for x in (P["weight_slug_aft"].value + 7.0, P["weight_front"].value - 9.0):  # two socket screws hold the weight on
         slug = slug.cut(C.cyl_along((x, w1 - 5.0, r0 + 9.0), (x, w1 + 1.0, r0 + 9.0), 8.0))
     out.append((slug.moved(turn.inverse()), f"Blade_Counterweight_{index}", CLAMP_GRAY))
-    where = _at_blade(clock) * turn
+    where = _turned(clock, _past_stop(BUILT_ANGLE)) * turn
     return [with_role(styled(single_solid(p.moved(where), n), n, colour), "propeller") for p, n, colour in out]
 
 

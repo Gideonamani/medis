@@ -1,0 +1,263 @@
+{
+  "schema": "medis.explode-exceptions/v1",
+  "extends": "../../engines/lycoming_o540_a1d5/explode.json",
+  "keep_together": [
+    {
+      "as": "propeller",
+      "roles": [
+        "propeller",
+        "propeller_spacer",
+        "propeller_bolts",
+        "spinner",
+        "spinner_bulkhead_aft",
+        "spinner_bulkhead_fwd"
+      ],
+      "reason": "The blades pass through the spinner's round cut-outs, and the hub's clamps are wider than those, so the propeller, its bolts and the spinner leave as one."
+    },
+    {
+      "as": "airbox:box",
+      "roles": [
+        "airbox"
+      ],
+      "reason": "The air box leaves the carburetor as one piece, before the starter."
+    }
+  ],
+  "roles": [
+    {
+      "parts": "Firewall__AN365_",
+      "role": "engine_mount",
+      "reason": "The nuts on the mount's firewall bolts stand on its feet, ahead of the firewall."
+    },
+    {
+      "parts": "Mount__(J3049_35_Rubber_Fwd|Y6769_1S|AN310_7|AN960_716|AN380_3_3)_.*upper_left$",
+      "role": "crankcase_half:left",
+      "reason": "The forward half of a shock mount, its spacer, washers and nut stay on the engine's bracket, as far as the mount is concerned: the bolt is drawn out aft and the mount leaves."
+    },
+    {
+      "parts": "Mount__(J3049_35_Rubber_Fwd|Y6769_1S|AN310_7|AN960_716|AN380_3_3)_.*upper_right$",
+      "role": "crankcase_half:right",
+      "reason": "The forward half of a shock mount, its spacer, washers and nut stay on the engine's bracket, as far as the mount is concerned: the bolt is drawn out aft and the mount leaves."
+    },
+    {
+      "parts": "Mount__(J3049_35_Rubber_Fwd|Y6769_1S|AN310_7|AN960_716|AN380_3_3)_.*lower_(left|right)$",
+      "role": "sump",
+      "reason": "The lower two engine brackets are bolted to the sump, so these stay on it, as above."
+    },
+    {
+      "parts": "Lines__(22475-00_Bracket_Governor_Cable|19987-00_Ball_Joint_governor)$",
+      "role": "cylinder:governor",
+      "reason": "The cable's bracket is bolted to the governor and its ball joint stays on the governor's lever, so both leave with it."
+    },
+    {
+      "parts": "OilCooler__|Lines__458931_Elbow_Cooler_|Baffles__(21139-12_Baffle|Seal_Strip)_Left_Front$",
+      "role": "baffles:cooler",
+      "reason": "The cooler hangs on the left front baffle, right under the governor and beside the starter: the two come out forward as one piece."
+    },
+    {
+      "parts": "Baffles__(21138-00_Baffle|Seal_Strip)_Right_Front$",
+      "role": "baffles:right_front",
+      "reason": "This baffle stands around the generator and its pulley, so it comes out forward."
+    },
+    {
+      "parts": "Baffles__14513-02_Tie_Rod_Left$",
+      "role": "baffles:tie_rod_left",
+      "reason": "The tie rod runs the length of the cylinder bank under the heads and is drawn out forward."
+    },
+    {
+      "parts": "Baffles__14513-02_Tie_Rod_Right$",
+      "role": "baffles:tie_rod_right",
+      "reason": "The tie rod runs the length of the cylinder bank under the heads and is drawn out forward."
+    },
+    {
+      "parts": "Baffles__(21535-00|21513-00|21533-00|22291-00|Seal_Strip_Left_(Side|Rear)$)",
+      "role": "baffles:left",
+      "reason": "The left side and rear baffles wrap around the left cylinders, so they step out to the left before they go up."
+    },
+    {
+      "parts": "Baffles__(21530-00|21512-00|21532-00|21579-00|Seal_Strip_Right_(Side|Rear)$)",
+      "role": "baffles:right",
+      "reason": "The right side and rear baffles wrap around the right cylinders, so they step out to the right before they go up."
+    },
+    {
+      "parts": "Exhaust__(21664-02_|21685-|21194-02_)",
+      "role": "exhaust:left",
+      "reason": "The left stack, with the braces and the tail pipe's support that are clamped to it, comes out past the mount's left lower tube."
+    },
+    {
+      "parts": "Exhaust__(24543-00_|756-777_|24474-00_)",
+      "role": "exhaust:right",
+      "reason": "The right stack, with the heater shroud around it, comes out past the mount's right lower tube, which stands further out than the left one."
+    },
+    {
+      "parts": "Exhaust__",
+      "role": "service_lines:muffler",
+      "reason": "The muffler lies across the inside of the mount, above its four lower tubes: nothing lets it drop. Once the firewall is away it comes out through the open back of the mount, with the tail pipe."
+    }
+  ],
+  "leaves_before": [
+    {
+      "unit": "airbox:box",
+      "before": "starter_ring",
+      "reason": "The air box and its filter stand under the starter, which has to drop past them."
+    },
+    {
+      "unit": "fuel_metering:starter",
+      "before": "starter_ring",
+      "reason": "The starter's nose reaches over the ring gear's teeth, so it comes off before the ring gear goes forward."
+    },
+    {
+      "unit": "baffles:cooler",
+      "before": "starter_ring",
+      "reason": "It reaches under the starter's nose and closes the way of the tie rod, so it goes ahead of both."
+    },
+    {
+      "unit": "baffles:right_front",
+      "before": "starter_ring",
+      "reason": "It goes with its twin on the left, ahead of the tie rod behind it."
+    },
+    {
+      "unit": "baffles:tie_rod_left",
+      "before": "starter_ring",
+      "reason": "It is drawn out right behind the front baffle it ends at, and is back in line behind it at the end."
+    },
+    {
+      "unit": "baffles:tie_rod_right",
+      "before": "starter_ring",
+      "reason": "It is drawn out right behind the front baffle it ends at, and is back in line behind it at the end."
+    }
+  ],
+  "lead_mm": [
+    {
+      "role": "cowl_upper",
+      "move": {
+        "outboard": 60
+      },
+      "reason": "The doors' frames stand behind the nose bowl's side posts: they step out past them, then lift."
+    },
+    {
+      "role": "cowl_lower",
+      "move": [
+        {
+          "forward": 120
+        },
+        {
+          "down": 450
+        }
+      ],
+      "reason": "The nose bowl reaches back under the oil cooler: it comes forward first, then drops."
+    },
+    {
+      "role": "baffles:cooler",
+      "move": [
+        {
+          "down": 60
+        },
+        {
+          "forward": 490
+        }
+      ],
+      "reason": "Down from under the governor, then forward past the starter and the crankshaft's flange."
+    },
+    {
+      "role": "baffles:right_front",
+      "move": [
+        {
+          "down": 60
+        },
+        {
+          "down": 140,
+          "forward": 140
+        },
+        {
+          "forward": 400
+        }
+      ],
+      "reason": "Down and forward past the generator and the crankshaft's flange, low enough for the longer right tie rod to come out over it."
+    },
+    {
+      "role": "baffles:tie_rod_left",
+      "move": {
+        "forward": 575
+      },
+      "reason": "It is drawn out forward, along its own length."
+    },
+    {
+      "role": "baffles:tie_rod_right",
+      "move": {
+        "forward": 630
+      },
+      "reason": "It is drawn out forward, along its own length."
+    },
+    {
+      "role": "exhaust:left",
+      "move": [
+        {
+          "left": 150
+        },
+        {
+          "down": 420
+        }
+      ],
+      "reason": "Out past the mount's left lower tube, then down."
+    },
+    {
+      "role": "exhaust:right",
+      "move": [
+        {
+          "right": 60,
+          "forward": 40
+        },
+        {
+          "right": 180
+        },
+        {
+          "down": 420
+        }
+      ],
+      "reason": "Forward past the cabin heat box on the firewall, out past the mount's right lower tube, which stands further out than the left one, then down."
+    },
+    {
+      "role": "fuel_metering:starter",
+      "move": {
+        "down": 1
+      },
+      "reason": "Loosens the starter a millimetre while the left front baffle, which reaches under its nose, comes out."
+    },
+    {
+      "role": "mount_bolts:upper_left",
+      "move": {
+        "aft": 257,
+        "outboard": 99,
+        "up": 118
+      },
+      "reason": "The bolt is drawn out along its own axis, 31 degrees off the engine's."
+    },
+    {
+      "role": "mount_bolts:upper_right",
+      "move": {
+        "aft": 257,
+        "outboard": 99,
+        "up": 118
+      },
+      "reason": "The bolt is drawn out along its own axis, 31 degrees off the engine's."
+    },
+    {
+      "role": "mount_bolts:lower_left",
+      "move": {
+        "aft": 257,
+        "outboard": 99,
+        "down": 118
+      },
+      "reason": "The bolt is drawn out along its own axis, 31 degrees off the engine's."
+    },
+    {
+      "role": "mount_bolts:lower_right",
+      "move": {
+        "aft": 257,
+        "outboard": 99,
+        "down": 118
+      },
+      "reason": "The bolt is drawn out along its own axis, 31 degrees off the engine's."
+    }
+  ]
+}

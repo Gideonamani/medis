@@ -28,6 +28,7 @@ INSTALLATIONS = {
     "c172p-o320-d2j-installation": "c172p_17274010_lycoming_o320_d2j",
     "pa28-181-o360-a4m-installation": "pa28_181_28_8190001_lycoming_o360_a4m",
     "pa28-181-archer3-o360-a4m-installation": "pa28_181_28_8190001_lycoming_o360_a4m",  # same folder, variant="archer3"
+    "pa24-250-o540-a1d5-installation": "pa24_250_24_3307_lycoming_o540_a1d5",
 }
 
 

@@ -1148,6 +1148,13 @@ PA24_PROPELLER: dict[str, Claim] = {
     "piston_step": mm_claim("piston_step", 127.7, REC, f"{_H168}, lower half: as piston_aft"),
     "piston_front": mm_claim("piston_front", 167.8, REC, f"{_H168}, lower half: as piston_aft"),
     "rod_dia": mm_claim("rod_dia", 12.8, REC, f"{_H168}: guide rod from the piston to each blade's fork"),
+    "rod_aft": mm_claim(
+        "rod_aft",
+        -44.0,
+        ILL,
+        f"aft end of that rod, ahead of the blade axis at low pitch. {_H168} hides it inside the guide collar, with a mounting nut straight behind it; "
+        "drawn to stay just clear of the propeller bolts at the coarse stop (F38)",
+    ),
     "rod_out": mm_claim("rod_out", 23.8, REC, f"{_H168}: that rod's place along the blade"),
     "rod_side": mm_claim("rod_side", 49.0, REC, f"{_H168}: that rod's place across the blade, where it passes the cylinder (range 46 to 50 mm)"),
     "clamp_od": mm_claim("clamp_od", 110.0, REC, f"{_H168}: 108 to 111 mm; photos 13 and 14 read 105 and 110, the owner's marked photo about 120 (another aircraft)"),

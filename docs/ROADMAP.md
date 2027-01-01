@@ -51,7 +51,7 @@ Nine at first; the owner added the turbocharged Continentals and the Baron B55 o
 | 3 | Piper Archer II | O-360-A4M | Displacement: a 172P with a bigger engine | Immediate | Under way ([#589](https://github.com/Gideonamani/medis/issues/589), pull request #594) |
 | 4 | EM-11C Orka | IO-320-B1A | A pusher, and how it is cooled | Immediate | Under way ([#608](https://github.com/Gideonamani/medis/issues/608), pull request #614) |
 | 5 | Robinson R22 Beta | O-320-B2C | A helicopter drive, and forced-air cooling | Immediate | Started: branch `antigravity/r22-powerplant-o320-b2c` |
-| 6 | Piper PA-24-250 Comanche | O-540-A1D5 | Six cylinders and dynamic counterweights | High | 30 December: engine in the Preview Lab ([#618](https://github.com/Gideonamani/medis/issues/618)); evidence for the installation collected, 9 of 13 rows ready; 3D work starts ([#682](https://github.com/Gideonamani/medis/issues/682)) |
+| 6 | Piper PA-24-250 Comanche | O-540-A1D5 | Six cylinders and dynamic counterweights | High | 1 January 2027: engine in the Preview Lab ([#618](https://github.com/Gideonamani/medis/issues/618)); installation modelled, with its clips and a first card; open points in [#682](https://github.com/Gideonamani/medis/issues/682) |
 | 7 | Super Decathlon | AEIO-360-H1B | Oil supply when inverted | High | Not started |
 | 8 | Cessna U206G Stationair | IO-520-F | Continental's way of building an engine | Strategic | Not started |
 | 9 | Cessna Turbo Stationair (TU206G) | TSIO-520-M | Turbocharging, on the airframe of row 8 | Strategic | Not started; engine manuals in Drive |

@@ -64,6 +64,27 @@ class PA24PropellerSolidTests(unittest.TestCase):
             self.assertLess(fork.distance_to(self.parts[f"Pitch_Guide_Rod_{blade}"]), 0.2)
             self.assertLess(self.parts[f"Pitch_Guide_Rod_{blade}"].distance_to(self.parts["Pitch_Piston"]), 0.2)
 
+    def test_blades_turn_freely_between_their_stops(self) -> None:
+        """Blade, clamp and weight turn as one piece; piston, rods and forks follow the clamps' pins (F38)."""
+        from core.explode_paths import static_overlaps
+
+        low, high = P["blade_angle_low_deg"].value, P["blade_angle_high_deg"].value
+        self.assertTrue(low < self.M.BUILT_ANGLE < high)
+        for angle in (low, self.M.BUILT_ANGLE, 0.5 * (low + high), high):
+            with self.subTest(blade_angle=round(angle, 1)):
+                at = {label: self.M.at_pitch(part, angle) for label, part in self.parts.items()}
+                self.assertEqual(static_overlaps(list(at.items()), 0.05), [])
+                rod = at["Pitch_Guide_Rod_1"]
+                self.assertGreater(at["Blade_Counterweight_1"].distance_to(at["Pitch_Piston"]), 3.0)
+                self.assertGreater(min(rod.distance_to(at[f"AN8_Propeller_Mounting_Bolt_{n}"]) for n in range(1, 7)), 1.0)
+                self.assertLess(rod.distance_to(at["Pitch_Guide_Collar"]), 0.2)  # still in its guide
+                self.assertLess(at["Pitch_Fork_1"].distance_to(at["Blade_Clamp_1A"]), 1.0)  # still on the clamp's pin
+
+    def test_finer_pitch_sends_the_piston_forward(self) -> None:
+        """Oil pressure pushes the piston forward and takes this propeller to fine pitch (Hartzell Manual 168, section 2.1.C)."""
+        fine, coarse = (self.M.at_pitch(self.parts["Pitch_Piston"], P[f"blade_angle_{k}_deg"].value).bounding_box().max.X for k in ("low", "high"))
+        self.assertAlmostEqual(fine - coarse, 15.0, delta=0.1)
+
     def test_ten_screws_hold_the_spinner_on_the_adapters_strip(self) -> None:
         dome, strip = self.parts["16443_00_Spinner_Dome"], self.parts["16444_00_Spinner_Adapter"]
         self.assertEqual(sum(1 for k in self.parts if k.startswith("Spinner_Screw_")), 10)
