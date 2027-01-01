@@ -20,7 +20,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from core.engine_interface import CylinderStation, flat_engine_cylinders
-from families.continental_big_bore.spec import CONTINENTAL_520_CORE, Values
+from families.continental_big_bore.spec import CONTINENTAL_520_CORE, SANDCAST_CASE, Values
 
 _CORE = Values(CONTINENTAL_520_CORE, "continental_520_core")
 
@@ -136,3 +136,48 @@ def sandcast_web_centres() -> tuple[float, ...]:
     x = cylinder_x_stations()
     first = (x[6] + x[5] + _CORE.cyl_bay_pitch) / 2
     return tuple(first - i * _CORE.cyl_bay_pitch for i in range(4))
+
+
+_CASE = Values(SANDCAST_CASE, "sandcast")
+
+
+def cooler_pattern() -> tuple[tuple[tuple[float, float], ...], tuple[tuple[float, float], ...]]:
+    """Studs and oil ports in world X,Z on the right case. View from -Y.
+
+    X30040A F Spec 2 F1 item 5 is the small case gasket. The twelve
+    perimeter screws on the cooler side of 626332 never enter the casting.
+    """
+    s = _CASE
+    x, z = s.cooler_x, s.cooler_lower_z
+    lower = tuple((x + i * s.cooler_stud_span / 2, z) for i in (-1, 0, 1))
+    upper = tuple((x + i * s.cooler_upper_pitch / 2, z + s.cooler_rise) for i in (-1, 1))
+    ports = tuple((x + i * s.cooler_stud_span / 4, z) for i in (-1, 1))
+    return lower + upper, ports
+
+
+def main_lands() -> tuple[tuple[float, float], ...]:
+    """Provisional (aft, forward) axial contact bands, front pair first.
+
+    M78-9 p. 7 distributes 10 half-shells over four supports. Keep the
+    front pair on the same pier, independent of the through-bolt station.
+    """
+    front, *others = sandcast_web_centres()
+    half = _CASE.main_half_span
+    aft = front - half
+    middle = aft + _CASE.front_span / 2
+    gap = _CASE.front_relief / 2
+    return ((middle + gap, aft + _CASE.front_span), (aft, middle - gap),
+            *((w - half, w + half) for w in others))
+
+
+def starter_feed() -> tuple[tuple[float, float, float], tuple[float, float, float]]:
+    """Proposed line from the right rear main into the needle seat, world XYZ.
+
+    X30039 §5-36 identifies the endpoints and clock sector only. Terminate
+    both ends in void so the feed opens cleanly after the two bores are cut.
+    """
+    s = _CASE
+    x = main_lands()[-1][0] + s.starter_depth / 2
+    y = s.main_id / 4
+    z = s.starter_z + (s.starter_y - y) * s.starter_feed_slope
+    return (x, -y, z), (x, -s.starter_y, s.starter_z)

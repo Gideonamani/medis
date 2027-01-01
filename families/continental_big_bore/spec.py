@@ -172,6 +172,9 @@ def _case_estimate(name: str, mm: float):
 
 # Keep the Sandcast-only housing dimensions separate from the family-wide core.
 _LIMITS = "X30039 Table VIII p. 6-3, Crankcase. Midpoint of new limits"
+_COOLER = "X30040A F Spec 2 sheet F1 items 3,5 and X30039 Fig. 4-11, plate 626332. Unscaled"
+_CHEST = "X30039 §2-3a, Fig. 2-2 and M90-17 Fig. 5. Rear chamber layout only"
+_SADDLES = "M78-9 p. 7, IO-520 Phase 2 and X30039 Fig. 8-1. Shell count only, widths estimated"
 SANDCAST_CASE = {
     "main_id": in_claim("main_id", 2.563, DRV, _LIMITS, "2.5625–2.5635 in STD"),
     "cam_id": in_claim("cam_id", 1.2505, DRV, _LIMITS, "1.2500–1.2510 in Sandcast"),
@@ -200,4 +203,31 @@ SANDCAST_CASE = {
     "oil_rail_y": _case_estimate("oil_rail_y", 65),
     "oil_rail_z": _case_estimate("oil_rail_z", -93),
     "seal_id": _case_estimate("seal_id", 85),
+    # The photos constrain order and shape, not pitch. The dimensions below
+    # are a provisional fit to the available casting envelope in millimetres.
+    "cooler_x": mm_claim("cooler_x", -70, REC, _COOLER),
+    "cooler_lower_z": mm_claim("cooler_lower_z", -78, REC, _COOLER),
+    "cooler_stud_span": mm_claim("cooler_stud_span", 88, REC, _COOLER),
+    "cooler_upper_pitch": mm_claim("cooler_upper_pitch", 42, REC, _COOLER),
+    "cooler_rise": mm_claim("cooler_rise", 96, REC, _COOLER),
+    "cooler_port_id": mm_claim("cooler_port_id", 18, REC, _COOLER),
+    "cooler_face": mm_claim("cooler_face", 101, REC, _COOLER),
+    "cooler_stud": in_claim("cooler_stud", 1/4, D, "X30039 Table X, Oil Cooler Mount Pads"),
+    "starter_seat_id": in_claim("starter_seat_id", .9995, DRV, _LIMITS, ".9990–1.0000 in"),
+    "adapter_pitch": mm_claim("adapter_pitch", 68, REC, _CHEST),
+    "adapter_drill": mm_claim("adapter_drill", 6.4, REC, _CHEST),
+    "starter_depth": mm_claim("starter_depth", 10, REC, _CHEST),
+    "starter_feed_id": in_claim("starter_feed_id", .0943, DRV,
+                                "X30039 §5-36 p. 5-10, midpoint", ".0918–.0968 in"),
+    "starter_feed_slope": scalar_claim("starter_feed_slope", .67, "ratio", REC,
+                                      "X30039 §5-36, 10–11 o'clock entry viewed from aft. Assumed straight"),
+    "starter_y": mm_claim("starter_y", 63, REC, _CHEST),
+    "starter_z": mm_claim("starter_z", -19, REC, _CHEST),
+    "rear_aperture": mm_claim("rear_aperture", 46, REC, _CHEST),
+    "deck_root": _case_estimate("deck_root", 82),
+    "deck_lug": _case_estimate("deck_lug", 12),
+    "main_half_span": mm_claim("main_half_span", 20, REC, _SADDLES),
+    "front_span": mm_claim("front_span", 52, REC, _SADDLES),
+    "front_relief": mm_claim("front_relief", 4, REC, _SADDLES),
+    "thrust_radius": mm_claim("thrust_radius", 41, REC, _SADDLES),
 }

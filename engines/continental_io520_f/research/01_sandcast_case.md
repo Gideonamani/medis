@@ -85,3 +85,82 @@ sections are reconstructed from Fig. 1 and Figs. 8-1/8-4.
   drives and oil transfer paths remain incomplete.
 - The check covers the static pair. It does not validate full bearing
   contact, the oil circuit, moving clearances or a fitted engine.
+
+## Second inspection
+
+Part of #707. Compare with PR #713 at `8c36ea0`. This is a static study of
+the two bare halves, closed on Y = 0 or viewed separately. No cylinders,
+insert shells, pump, adapter, bracket hardware or moving parts are fitted.
+No installation offsets or experimental engine overrides were used.
+
+### Select the machining generation before drawing the saddles
+
+Use the original [X30040A Fig. 1](https://airservicealaska.org/wp-content/uploads/2020/02/Continental_IO-520_IPC.pdf#page=6)
+and the **Phase 2** row on [M78-9, 23 Aug 1978, pp. 1 and 7](https://www.jjairparts.com/images/uploads/files/Crankcase%20Crankshaft%20and%20Bearing%20Applications.pdf#page=7).
+For F2, F3, F4, F5, F7 and F9 this row lists 641200 or 631596. F6 has
+a separate entry. Retain the early 631596 baseline. The
+[later X30040A, Fig. 1, printed 2-3](https://mxdocs.thrustinstitute.com/wp-content/uploads/2025/06/IO-520-SERIES-IPC.pdf#page=15)
+lists 642187A1 in the F column and points earlier cases to M78-9. Phase 3
+changes main widths and tang positions. Never transfer those positions from
+a later photograph. Inspect the actual machining history before assigning a
+particular serial number. No 470 rear-main relocation was applied.
+
+For the chosen row the bulletin lists 631716, ten 630464 shells and four
+637579 washer halves. Early Fig. 7 lists service assembly 631716A2 and
+628136 washers. [Parts history, p. 26](https://www.aeroelectric.com/Reference_Docs/Cessna/cessna-maintenance-manuals/Continental_part_number_history.pdf#page=26)
+cross-references 628136 to 637579. The two front shell pairs share one
+pier. Two intermediates and one rear pair complete the five axial bands.
+The 52 mm front span, 4 mm central relief, thrust radius and 40 mm
+intermediate widths are **reconstructed**. Shell seating, end float,
+retention pockets and washer tabs still need sections and measurements.
+
+### What changed and how to repeat the comparison
+
+| Question | Evidence and confidence | Implementation and repeat check |
+| --- | --- | --- |
+| How does a deck run into the casting? | [M90-17 Fig. 5](https://www.csobeech.com/files/TCMSB-M90-17CaseCracks.pdf#page=5) is shared 470/520 Sandcast. X30039 Fig. 8-4 gives the actual assembled left view. Contours reconstructed. | Carry the register lip into eight tapered lugs, join decks with shallow ledges and set the apron back from the flared guide mouths. Compare the profile, an oblique bank and the split face. Inspection shading does not define material boundaries. |
+| Which side of the cooler plate touches the case? | [F Spec 2, F1](https://airservicealaska.org/wp-content/uploads/2020/02/Continental_IO-520_IPC.pdf#page=96), X30039 Fig. 4-11 and [626332 case face](https://safeskiesparts.com/products/continental-oil-cooler-plate-p-n-626332-0625-713) plus [reverse](https://www.ebay.com/itm/165751032669). Count and order supported, pitch reconstructed. | Follow 632341 to the small face. Two upper studs and a lower row of stud, passage, stud, passage, stud. The 626342 gasket and twelve screws belong to the other joint. Check the five floors, two port rims and clearance to every tie. Keep the ports blind until the routing is established. |
+| What belongs behind the rear wall? | X30039 §§2-2, 2-3a, 2-13e, 5-36, Fig. 2-2 and Table VIII p. 6-3. M90-17 Fig. 5 constrains landmarks. | Leave an internal gear cavity and distinct aft lands. Place the starter needle seat in the right rear web. The 0.9995 in housing and 0.0943 in feed are **derived** midpoints. The 10 mm pocket depth, centre, accessory drillings and straight feed are **reconstructed**. Probe the feed into the 10–11 o'clock sector from aft, the blind floor around its circumference and the web behind the cavity. |
+| Which details remain variant dependent? | [M77-9, 16 Mar 1977](https://continental.aero/wp-content/uploads/2025/07/M77-9.pdf), X30040A Figs. 1–3. | Do not add blanket O-ring chamfers without identifying the applicable bolts. Check the actual adapter and governor patterns. A 649981 gasket, 534861A1 adapter and 629071/629072 cases are comparative only. |
+
+**View check.** In a 960 px wide rendering of the Fig. 8-4 study crop,
+the approximate centres of No. 6 and No. 2 are (247, 300) and (661, 294).
+Linear interpolation predicts (454, 297) for No. 4, within about a pixel of
+the hand pick. The apparent guide separation near No. 4 is about 57/207
+of the adjacent cylinder pitch versus 49/192.786 in CAD. The small
+difference warrants a square-on survey. This is a proportion check on a
+reused reference, with no absolute scale, camera calibration or mask fit.
+The camera pair for each model view uses the same orthographic scale,
+lighting, material and visibility. Do not compare oblique photo pixels as
+machining dimensions.
+
+### Design reflection and verification
+
+- A provisional cooler row at Z = −61 crossed the projected front tie.
+  Moving it down to −78 clears the existing pattern. This demonstrates
+  internal consistency only. Both centres and the sealing perimeter need
+  a survey of 632341 and 626332.
+- An initial 20 mm needle seat broke into the No. 1 register. The revised
+  floor clears the register in this reconstruction. Actual bearing depth
+  and available starter envelope are unresolved. A local feed connection
+  does not validate oil pressure or the remaining gallery network.
+- Follow [the casting procedure](../../../skills/measured-casting/SKILL.md)
+  and run `python scripts/check_io520_sandcast_case.py`. Clearance pins
+  are 0.05 mm undersize per side. At each land probe three axial sections
+  at nine angles, 0.5 mm either side of the nominal radius. These are
+  sampled geometry checks. They cannot certify full-area bearing contact.
+- Both native halves and the reopened STEP pass 25 left and 34 right
+  clearance gauges. The split plane bounds both halves in opposite
+  half-spaces. No installed pair, motion, seal or thermal check is claimed.
+  The direct static review GLB grew from 4,887,488 to 5,652,352 bytes.
+  This is a private inspection export with two selectable parts.
+- The private study archive `IO520F_631596_sources.zip` contains the
+  per-view source and applicability index. SHA-256
+  `7e67f5c1560f8ae9298a6a935e7ba82390e1a97d89d76eb0212ccdeb43336499`.
+  Keep the source images and access details private.
+- **Hold the forging review.** Check a matched bare pair, web widths,
+  register and guide layout, rear depth, spacer and pad patterns before
+  freezing interfaces. Confirm crank-to-cam distance independently. The
+  apparent 60 teeth on [631845](https://flyingcolorsairparts.com/3832)
+  suggest a ratio-compatible 30-tooth crank gear but cannot establish
+  pitch. CORE-DATUM-01 remains open.

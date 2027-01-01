@@ -62,6 +62,15 @@ Render at the figure's own angle and put the two next to each other. Go round th
 - Every bolt runs as deep as its neighbours. If one does not, the list's lengths are on the wrong holes.
 - Compare with something that was never used to place anything. The idler gears' centres fell on the housing's core plugs; that is what showed the scale was right.
 
+### Check the face that actually mates
+
+- Draw the stack in order. On a two-sided adapter, mark which gasket, screws and ports belong to each joint. Test the count and order of holes independently of their estimated pitch.
+- Pair each clearance gauge with probes in the surrounding stock. Sample the rim and floor of a blind hole, then test the nearest intersecting bore. A pin can pass through a missing wall.
+- For a split bearing support, check the bearing catalogue against the axial contact bands. One long pin verifies diameter but cannot detect a missing shoulder or a misplaced relief. Probe the ends and middle of each band at several angles.
+- Repeat the same checks on reopened solids. Keep camera, lighting, scale and visibility fixed for the before and after renders. Label a related casting as comparative and say which features cannot transfer.
+
+See the [Sandcast case review](../../engines/continental_io520_f/research/01_sandcast_case.md#second-inspection) and its [geometry checks](../../scripts/check_io520_sandcast_case.py).
+
 ## What stays open
 
 Record what no source shows, and what would settle it: usually one square-on photograph with a ruler and one from the side.
