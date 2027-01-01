@@ -15,7 +15,10 @@
 | Fuel supply `17766-19` | Elbow in the firewall (fuel strainer behind it) | Inboard fitting of the electric pumps | Fig. 30B |
 | Fuel hoses `17766-20` ×2 | Electric pumps | Engine pump's inlet, and the tee in its outlet | Fig. 30B |
 | Fuel tube `23317-00` | Tee in the engine pump's outlet | Carburetor | Fig. 30B |
-| Fuel pressure `17766-43` | Carburetor elbow `22114-00` | Upper right hose fitting | Fig. 30B |
+| Fuel pressure `17766-43` | Carburetor elbow `22114-00` | Crown fitting 2, low and outboard | Fig. 30B; photo A2 |
+| Oil pressure hose | Plug hole on the right flank of the accessory housing | Crown fitting 3, low and inboard | Photo A2 for the hose; the tap is a choice, see below |
+| Manifold pressure hose and grey tube | Union on the left side baffle; the tube runs on along the baffle and down between cylinders 4 and 6 | Crown fitting 1, the upper one | Photos A2 and A3 |
+| Primer line `21150-03` | Capped union of the engine's primer lines | Hole of its own in the crown | Photo A2, and G-ODAL |
 | **Oil cooler hoses** `21593-00`, `21592-00` | Engine's two cooler ports | Oil cooler's two ports | Fig. 28 for numbers and size 8 fittings; photo A3 for what they are and where they run |
 | Two electric pumps `481 666`, cross tubes `21657-00` ×2 | Bolted to the two-hole strap of the mount | | Fig. 30B; photos 12 and 14 (N6494P) |
 | Oil drain valve `14184-00`, tube `13586-54` | Left drain hole of the sump, in place of its plug | | Fig. 24A |
@@ -29,10 +32,19 @@ Step 3 drew these as bare metal tubes, 12.7 mm thick, because Fig. 28 calls them
 
 - **Thickness 26 mm**, measured through the photograph's solved camera. That fits a size 8 hose in a sleeve.
 - **Least bend 117.3 mm** (4.620 in), Danfoss's figure for Aeroquip `303-8`. The bend in the photograph measures about 145 mm.
-- **The return hose** follows the photograph: from high behind the rear baffle, over the baffle hose, down outside it, then forward inside the exhaust. Five of six places read from the photograph lie within 17 mm. The first is 64 mm off, because the hose cannot bend tightly enough to stay lower there.
-- **The supply hose does not follow it.** In the photograph the second hose also comes down on the left. Our lower port is shut in by the oil filter, the left magneto and the fuel pump, so this hose goes down, under the pump and across to join the other. Either N8266P's oil leaves the engine somewhere else, or something round that port differs from our model. Tracked as F26.
+- **Both hoses go over the top.** From elbows turned 45 degrees at the engine they climb behind the left rear baffle, pass behind the mount's upper left tube, come down inside the exhaust and run forward to the cooler, tied to each other and to the mount. Gideon found that this is the photograph's route for both; the first version took the second hose under the fuel pump. The spin-on filter stays where it is.
+- **Beside the photograph:** six places on each hose, measured across the sight line, lie within 17 mm.
+- **What had to move.** The defroster hose stood in the way. It now loops to the left as in the photograph, where it lies within 14 mm of it.
 
 The same look at hose data changed the fuel hoses: their least bends were guesses (62 and 50 mm) and are now those of a size 6 and a size 4 hose, 63.5 and 50.8 mm.
+
+## Four lines at the firewall's upper right
+
+Gideon counted four lines there where the first version had one (F28). Photos A2 (N8266P) and G-ODAL show three dark or orange hoses on fittings and a thinner line in a hole of its own. Their places are read from A2 through its camera, to about 15 mm with the best-fitting camera and up to 45 mm over all the focal lengths tried (`scripts/solve_pa24_firewall_openings.py`). Their place relative to one another is better than that.
+
+**What each one carries is inferred, not seen.** The instruments need three: fuel, oil and manifold pressure. Piper's service manual names a primer line with a flexible end, which fits the thin one. Fuel pressure goes to the fitting that its hose reaches in the photograph. The other two are given out by the way each hose leaves: one towards the accessory housing, one across to the left baffle and the grey tube there.
+
+**The grey tube's foot is open.** In photo A3 it goes down between cylinders 4 and 6 to the head of cylinder 6, where our engine carries a primer nozzle. The tube is drawn as far as the photograph shows it and ends in a nut.
 
 ## Where the pumps stand
 
@@ -58,25 +70,23 @@ Shroud `23107-00` (Fig. 30B item 69, 24-3081 and up) and blast tube `22502-21` (
 | Which cable uses which hole (F22) | Fig. 29 shows four plates, not their places. Each cable takes the hole nearest its lever | A close photograph of a firewall from 24-2202 up |
 | Place of the fourth plate, 27 mm left and 164 mm up | From the 1959 firewall, straight behind the drive | The same |
 | Place of the fuel supply elbow | In no photo | A photograph of the lower right firewall |
-| Every route between two ends | Fitted, not seen. N8266P's photographs show the hoses only in part | Photographs from below and behind the engine |
+| Every route between two ends, apart from the two oil hoses | Fitted, not seen. N8266P's photographs show the hoses only in part | Photographs from below and behind the engine |
 | Angle and size of the pumps | See above | A photograph of the pumps on an aircraft from 24-2299 up |
+| Which crown fitting carries oil and which manifold pressure; the oil tap on the housing's right flank | Inferred from where the hoses head | A photograph of the back of the engine from the right, or of the firewall from the cabin |
 | Diameters of cables and hoses, fire sleeve | Judged by eye | Hardware |
 
 ## Left out, and why
 
-- **The second hose's upper run** in photo A3; see above (F26).
-- **The zip tie** that holds the two hoses together halfway down: ours are not side by side there.
-- **The primer's line from the cockpit** to the union on the engine. Fig. 30B does not show it; the union keeps its cap.
-- **A grey rigid tube on N8266P's left baffle**, probably a manifold pressure line. Not on N6494P and not identified.
+- **The joint at the foot of the manifold pressure tube**; see above (F28).
 
 ## Checks
 
 - **Overlaps at rest** (crank at 0°, doors closed, 1 mm³): 22 intended contacts (14 rules), 0 known defects and 0 uncovered. The last 8 known defects, primer lines and a drain tube, are gone, and so are their entries in the allow list.
-- **Room round the lines:** at least 4.8 mm from any other part away from their own ends, except the rigid fuel tube, which has 3.0 mm. Plug leads and air hoses: 4.8 mm at the closest, at the defroster hose. The left magneto's three lower leads, moved for the shroud, keep 3.9 mm from its upper leads and 4 mm or more from everything else except each other.
-- **Closed cowling:** the nearest line is the end of the fuel pressure hose, 5.1 mm from the right door's frame. The propeller clears the cowling by 20.6 mm, as before.
-- **Firewall:** all 16 openings are clear, or joined to their hose or cable (`scripts/check_pa24_firewall_paths.py`).
-- **Tests:** nine new ones in `scripts/test_pa24_lines.py`: numbers and counts, bends, room between lines, control-wheel shafts, levers, seals, fuel and oil connections, and the feet of every clamp. Two more in `scripts/test_pa24_under_cowl.py` cover the shroud and its tube.
-- **Photo comparison** through the solved cameras of A2 and A3. The return oil hose and the fuel pressure hose **match** in route; the second oil hose **differs** (F26). The shroud was compared with six of its photographs from the same angles: the shape **matches**; its round opening is larger (F27), and the notch beside the air inlet and the rounded horns of the end plate are not drawn. Drive `1C7Nh0cNt53ZVQ-h7Wtn1VEvKRED1eeCn`, SHA-256 `6459f2da690ce07c64f6619471ac17f6b9492b09a3825c57de365b47936e6af5`. Both pictures are private, because they hold other people's photographs: `2026-12-31_step4c_photo_vs_model_A2_A3.jpg`, Drive `1sCR0R3qWEz5Ww_PFI4opHIi-bJCvYaRs`, SHA-256 `52bf4e54191bd54a6e348ecfd5ea22c7828fc16f62fcbd75fc1ec729c750bd35`.
+- **Room round the lines:** at least 4.2 mm from any part that is not a line, away from their own ends, except the rigid fuel tube, which has 3.0 mm. The oil hoses keep 4.4 mm from the mount and 4.5 mm from an intake hose clamp of cylinder 2. Lines pass each other at 3.3 mm or more. The two oil hoses run 1.4 mm apart where they are strapped together, and the defroster hose passes 3.7 mm from one of them. Both keep 22 mm from the left exhaust collector. The left magneto's three lower leads, moved for the shroud, keep 3.9 mm from its upper leads and 4 mm or more from everything else except each other.
+- **Closed cowling:** the three hose fittings at the upper right keep about 10 mm from the closed right door. The propeller clears the cowling by 20.6 mm, as before.
+- **Firewall:** all 19 openings are clear, or joined to their hose or cable (`scripts/check_pa24_firewall_paths.py`).
+- **Tests:** eleven in `scripts/test_pa24_lines.py`: numbers and counts, bends, room between lines, control-wheel shafts, levers, seals, fuel and oil connections, the feet of every clamp, both oil hoses' way over the top, and the four lines at the upper right. Two more in `scripts/test_pa24_under_cowl.py` cover the shroud and its tube.
+- **Photo comparison** through the solved cameras of A2 and A3. The return oil hose and the fuel pressure hose **match** in route; the second oil hose **differed** (F26) and now **matches**, as do the hose fittings at the upper right, the grey tube on the left baffle and the defroster hose. The shroud was compared with six of its photographs from the same angles: the shape **matches**; its round opening is larger (F27), and the notch beside the air inlet and the rounded horns of the end plate are not drawn. Drive `1C7Nh0cNt53ZVQ-h7Wtn1VEvKRED1eeCn`, SHA-256 `6459f2da690ce07c64f6619471ac17f6b9492b09a3825c57de365b47936e6af5`. Both pictures are private, because they hold other people's photographs: `2026-12-31_step4c_photo_vs_model_A2_A3.jpg`, Drive `1sCR0R3qWEz5Ww_PFI4opHIi-bJCvYaRs`, SHA-256 `52bf4e54191bd54a6e348ecfd5ea22c7828fc16f62fcbd75fc1ec729c750bd35`.
 - **Not run:** the sensitivity study over other mount distances (`scripts/check_pa24_sensitivity.py`).
 
 ## Worth reusing

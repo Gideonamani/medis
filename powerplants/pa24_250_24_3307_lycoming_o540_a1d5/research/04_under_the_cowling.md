@@ -23,7 +23,7 @@ The engine's two cooler port plugs come off, because the cooler lines take their
 
 | Feature | Value | From |
 |---|---|---|
-| Collector pipe, risers | 54 mm, 38 mm; collector 193 mm below the crank line | A3 through its camera; right side checked in A2 |
+| Collector pipe, risers | 38 mm risers; the collector grows to 44 mm ahead of the second riser and 54 mm ahead of the third; 181 mm below the crank line | A3 through its camera; right side checked in A2 |
 | Turn into the muffler | 900 to 1,010 mm behind the crank face; set at 961 | A3; near the middle of that range, 31 mm clear of the firewall |
 | Tail pipe | 63.5 mm, 205 mm left, ends about 100 mm below the cowl | A1; loose-part photo 11 |
 | Side sheets | Close behind the rocker cover flanges, foot at Z −46 | A2, A3 |
@@ -40,7 +40,7 @@ Each value has its status and source in `spec.py`.
 |---|---|
 | Rocker covers, risers, collector, right stack's shroud; A2, A3 | **Match** |
 | Stack flanges on the engine's ports, all six | **Corrected after step 4, found by the owner (F32).** They stood 14.4 mm too far inboard: the stacks used the barrels' mounting pose, which leaves out this engine's taller cylinders (`head_lift`). Now on the engine's own gaskets and studs, to 0.1 mm |
-| Slope of the risers below the ports; A3 | **Differs, open.** The real ones drop straighter before they turn aft. Ours pass 16 to 27 mm forward of them at the ports, and up to 48 mm lower down on the front one, of which about 15 mm is the camera's own error. Picked by eye, good to about 5 mm. It was 25 to 34 mm and up to 53 mm before F32 |
+| Slope of the risers below the ports; A2, A3 | **Corrected with the hoses (F33).** The real pipes drop, then sweep aft in one curve; ours leaned aft at once and the collector hung 12 mm too low. Measured across the sight lines, from about 40 mm below the ports: both collectors lie within 14 mm of the photographs and risers 1, 2, 3, 4 and 6 within 24 mm, most within 10. **Riser 5 stays 21 to 35 mm off:** in A2 it sweeps aft earlier, and on our engine the end of plug lead B5 stands in that place. The lower plugs' lead ends hang about 30 mm lower on our engine than in the photographs; that is the engine's, not this step's. At the ports ours stand 14 to 36 mm forward of the real ones, and the engine's own intake pipes are off as much, so that part is the camera or the shape of the heads |
 | Top cowl's edge over the red seal; A2, A3 | **Fixed here**: it was about 45 mm off. See [02, section 4.4](02_propeller_and_cowling.md) |
 | Seal round the rear corners; A2, A3 | **Fixed here, found by the owner**: the strip turns the corner and runs inboard along each rear sheet. Ours had stopped at the corner and left 24 mm open on the left, up to 60 mm on the right |
 | Left seal, A3 | **Differs, explained**: the real strip springs 5 to 10 mm higher with the door open; ours is drawn as the closed door presses it |

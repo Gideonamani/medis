@@ -721,18 +721,15 @@ PA24_FIREWALL: dict[str, Claim] = {
         ILL,
         f"{_OPENINGS}: tube of the defroster plate; the hose in {_N8266P} A3 is about 1-1/2 in across",
     ),
-    "crown_fitting_1_y": mm_claim(
-        "crown_fitting_1_y",
-        -437.0,
-        REC,
-        f"{_OPENINGS}: hose fitting through the right crown, read in photo 7 (1959). Provisional: {_N8266P} A2 shows a group of fittings in this corner",
-    ),
-    "crown_fitting_1_z": mm_claim(
-        "crown_fitting_1_z",
-        123.5,
-        REC,
-        f"{_OPENINGS}: hose fitting through the right crown, height",
-    ),
+    "crown_fitting_1_y": mm_claim("crown_fitting_1_y", -422.0, REC, f"{_OPENINGS}: {_N8266P} photo A2 through its solved camera, good to about 15 mm, taken on the inboard side, which leaves the closed door 10 mm; G-ODAL (24-3364) shows the same: the upper one of three hose fittings at the upper right"),
+    "crown_fitting_1_z": mm_claim("crown_fitting_1_z", 130.0, REC, f"{_OPENINGS}: {_N8266P} photo A2 through its solved camera, good to about 15 mm, taken on the inboard side, which leaves the closed door 10 mm; G-ODAL (24-3364) shows the same: the upper one of three hose fittings at the upper right"),
+    "crown_fitting_2_y": mm_claim("crown_fitting_2_y", -448.0, REC, f"{_OPENINGS}: {_N8266P} photo A2 through its solved camera, good to about 15 mm, taken on the inboard side, which leaves the closed door 10 mm; G-ODAL (24-3364) shows the same: the lower outboard one"),
+    "crown_fitting_2_z": mm_claim("crown_fitting_2_z", 103.5, REC, f"{_OPENINGS}: {_N8266P} photo A2 through its solved camera, good to about 15 mm, taken on the inboard side, which leaves the closed door 10 mm; G-ODAL (24-3364) shows the same: the lower outboard one"),
+    "crown_fitting_3_y": mm_claim("crown_fitting_3_y", -418.0, REC, f"{_OPENINGS}: {_N8266P} photo A2 through its solved camera, good to about 15 mm, taken on the inboard side, which leaves the closed door 10 mm; G-ODAL (24-3364) shows the same: the lower inboard one"),
+    "crown_fitting_3_z": mm_claim("crown_fitting_3_z", 104.0, REC, f"{_OPENINGS}: {_N8266P} photo A2 through its solved camera, good to about 15 mm, taken on the inboard side, which leaves the closed door 10 mm; G-ODAL (24-3364) shows the same: the lower inboard one"),
+    "crown_line_y": mm_claim("crown_line_y", -388.0, REC, f"{_OPENINGS}: {_N8266P} photo A2 through its solved camera, good to about 15 mm, taken on the inboard side, which leaves the closed door 10 mm; G-ODAL (24-3364) shows the same line coming out of a round hole with no hose fitting, between the upper hose and the inner lower one"),
+    "crown_line_z": mm_claim("crown_line_z", 108.0, REC, f"{_OPENINGS}: {_N8266P} photo A2 through its solved camera, good to about 15 mm, taken on the inboard side, which leaves the closed door 10 mm; G-ODAL (24-3364) shows the same line, height"),
+    "crown_line_hole": mm_claim("crown_line_hole", 14.0, ILL, f"{_OPENINGS}: G-ODAL: round black hole or grommet, rather smaller than the hose nuts beside it"),
     "air_box_spigot_od": in_claim(
         "air_box_spigot_od",
         2.0,
@@ -1312,16 +1309,22 @@ _SPIG = f"{_F27A} item 14, with Fig. 13B: the muffler shroud has two fresh-air i
 PA24_EXHAUST: dict[str, Claim] = {
     "pipe_od": mm_claim("pipe_od", 54.0, REC, f"{_F27A}; photo A3 through its solved camera, at the clamp ahead of the turn: 53 mm, drawn as 2-1/8 in tube"),
     "riser_od": mm_claim("riser_od", 38.1, REC, f"{_F27A}; photo A3: risers 55 to 60 pixels wide where the collector is 82, so 36 to 40 mm; drawn as 1-1/2 in tube"),
-    "widen_dx": mm_claim("widen_dx", 150.0, REC, f"{_F27A}; photo A3: the front riser reaches the full width of the collector ahead of the second riser"),
+    "mid_od": in_claim("mid_od", 1.75, REC, f"{_F27A}; photo A3: between the second and third risers the pipe is 33 pixels wide where the risers are 29 and its rear end is 41, so 43 to 45 mm"),
+    "widen_ahead": mm_claim("widen_ahead", 8.0, REC, f"{_F27A}; photo A3: the pipe is still narrow at 53 mm ahead of the third riser's port and full width at 8 mm ahead of it; drawn alike ahead of the second riser, and on the right side, where the shroud hides it"),
+    "widen_len": mm_claim("widen_len", 45.0, REC, f"{_F27A}; the same reading"),
     "pipe_wall": mm_claim("pipe_wall", 1.2, ILL, f"{_F27A}; thin stainless tube"),
     "flange_t": mm_claim("flange_t", 6.0, ILL, f"{_F27A}; two-hole flange, Fig. 27A items 1 and 2"),
-    "collector_z": mm_claim("collector_z", -193.0, REC, f"{_F27A}; photo A3: collector centre line -194 to -196 between the second and third risers; photo A2: -191 to -192 on the right"),
-    "collector_y_fwd": mm_claim("collector_y_fwd", 378.0, REC, f"{_F27A}; photo A3: with the ports where the engine has them, the sight lines put the risers 335 to 378 mm out; the intake pipes and primer lines need the outer end"),
+    "collector_z": mm_claim("collector_z", -181.0, REC, f"{_F27A}; photo A3: collector centre line at -176 to -181 from the first riser to the clamp; photo A2: -175 to -179 ahead of the right shroud"),
+    "collector_y_fwd": mm_claim("collector_y_fwd", 378.0, REC, f"{_F27A}; photos A2 and A3: the risers hang straight below their own ports when their middle lines stand about 378 mm out; the intake pipes and primer lines need the outer end"),
     "collector_y_aft_left": mm_claim("collector_y_aft_left", 388.0, ILL, f"{_F27A}; drift outboard, to give the turn into the muffler its room (N8217P photo 04 shows the turn standing outboard)"),
     "collector_y_aft_right": mm_claim("collector_y_aft_right", 402.0, ILL, f"{_F27A}; further out than the left: photo A2 shows the shrouded stack passing outside the mount tube"),
     "collector_rise_dx": mm_claim("collector_rise_dx", 130.0, REC, f"{_F27A}; photo A3: the pipe starts to climb about 130 to 190 mm ahead of its turn"),
-    "riser_sweep_dx": mm_claim("riser_sweep_dx", 95.0, REC, f"{_F27A}; photos A2 and A3: the second and third risers curve aft into the collector"),
-    "bend_r": mm_claim("bend_r", 92.0, REC, f"{_F27A}; photo A3: the front riser turns aft on a radius of about 90 to 110 mm"),
+    "riser_stub": mm_claim("riser_stub", 36.0, REC, f"{_F27A}; photos A2 and A3: the risers drop straight for about 50 mm; the bend out to the collector starts inside this length"),
+    "front_sweep_dx": mm_claim("front_sweep_dx", 80.0, REC, f"{_F27A}; photo A3 asks for 110 (left front riser); less, to stay 6 mm clear of cylinder 4's primer line"),
+    "riser_sweep_dx": mm_claim("riser_sweep_dx", 60.0, REC, f"{_F27A}; photo A3: risers 4 and 6 turn aft more tightly than the front one"),
+    "riser_join_dx": mm_claim("riser_join_dx", 60.0, REC, f"{_F27A}; photo A3: the second riser's weld ends about 80 to 110 mm behind its port"),
+    "right_sweep_dx": mm_claim("right_sweep_dx", 67.0, REC, f"{_F27A}; photo A2 asks for about 65 on riser 3 and 100 on risers 1 and 5; less on those two, because our lower plug leads end where such pipes would pass"),
+    "bend_r": mm_claim("bend_r", 92.0, REC, f"{_F27A}; photo A3: the front riser turns aft on a radius of about 90 to 110 mm; each bend takes what its legs leave room for"),
     "muffler_x": mm_claim("muffler_x", -961.0, REC, f"{_F27A}; photo A3: the turn stands 900 to 1,010 mm behind the crank face datum; set near the middle of that range"),
     "muffler_z": mm_claim("muffler_z", -142.0, REC, f"{_F27A}; photo A3: the pipe has climbed to about -138 at its turn"),
     "muffler_half_len": mm_claim("muffler_half_len", 282.0, ILL, f"{_F27A}; fills the space between the two turns; Fig. 27A gives proportions only"),
@@ -1361,9 +1364,25 @@ PA24_EXHAUST: dict[str, Claim] = {
     "shroud_clamp_x_fwd": mm_claim("shroud_clamp_x_fwd", -690.0, ILL, f"{_F27A}; item 4, inside the stack shroud"),
     "shroud_clamp_x_aft": mm_claim("shroud_clamp_x_aft", -800.0, ILL, f"{_F27A}; item 4, inside the stack shroud"),
     "heat_shroud_od": mm_claim("heat_shroud_od", 98.0, REC, f"{_F27A}; photo A2: 96 mm across"),
+    "heat_shroud_drop": mm_claim("heat_shroud_drop", 12.0, REC, f"{_F27A}; photo A2: the shroud's middle line stands at -182 to -195 where the pipe ahead of it stands at -175 to -179"),
     "heat_shroud_x_fwd": mm_claim("heat_shroud_x_fwd", -440.0, REC, f"{_F27A}; photo A2: front end at -409 on the plane of the rocker covers, where the covers themselves read true within 7 mm; about 30 mm less at the shroud's own distance"),
     "heat_shroud_y_end": mm_claim("heat_shroud_y_end", 312.0, ILL, f"{_F27A}; loose-part photo 13: the shroud turns a quarter circle and stops short of the muffler clamp"),
     "heat_spigot_od": mm_claim("heat_spigot_od", 50.8, ILL, f"{_F27A}; carburetor heat hose 10525-60, Fig. 24A item 44"),
+}
+
+# Middle lines of N8266P's exhaust pipes in photos A2 (right) and A3 (left): for each side the solved camera's place, and by cylinder the
+# points where the sight lines cross the plane of the risers. How deep the pipe lies along its sight line is not seen.
+STACKS_SEEN: dict[int, tuple[tuple[float, float, float], dict[int, tuple[tuple[float, float, float], ...]]]] = {
+    1: ((691, 1992, 216), {  # xyz-ok: read from photo A3
+        2: ((-335, 378, -133), (-361, 378, -153), (-396, 378, -168), (-429, 378, -176), (-498, 378, -181), (-594, 384, -178), (-639, 384, -177), (-717, 384, -179), (-799, 384, -181), (-866, 384, -169), (-918, 384, -151)),  # xyz-ok: read from photo A3
+        4: ((-465, 378, -121), (-478, 378, -142), (-498, 378, -158)),  # xyz-ok: read from photo A3
+        6: ((-630, 378, -102), (-643, 378, -130), (-662, 378, -146)),  # xyz-ok: read from photo A3
+    }),
+    -1: ((728, -1678, 339), {  # xyz-ok: read from photo A2
+        1: ((-244, -378, -164), (-381, -384, -175), (-414, -384, -179)),  # xyz-ok: read from photo A2; further aft the shroud hides the pipe
+        3: ((-310, -378, -118), (-324, -378, -137), (-348, -378, -155)),  # xyz-ok: read from photo A2
+        5: ((-492, -378, -104), (-536, -378, -125), (-563, -378, -135)),  # xyz-ok: read from photo A2
+    }),
 }
 
 _F26A = "Piper PA-24 IPC 752-464 (Mar 2009), Fig. 26A (Powerplant extract pp. 10-11)"
@@ -1435,9 +1454,11 @@ PA24_OIL_COOLER: dict[str, Claim] = {
     "outer_foot_x": mm_claim("outer_foot_x", -157.0, ILL, f"{_F28}; on the left front side baffle"),
     "outer_foot_y": mm_claim("outer_foot_y", 383.0, ILL, f"{_F28}; on the left front side baffle"),
     "outer_foot_z": mm_claim("outer_foot_z", -49.0, ILL, f"{_F28}; on the left front side baffle"),
-    "elbow_out_deg": scalar_claim("elbow_out_deg", -98.0, "deg", ILL, f"{_F28}; down: the oil filter, left magneto and fuel pump of this model stand round the port"),
-    "elbow_out_reach": mm_claim("elbow_out_reach", 30.0, ILL, f"{_F28}; past the ignition leads' six-wire clip"),
-    "elbow_in_deg": scalar_claim("elbow_in_deg", 25.0, "deg", REC, f"{_F28}; photo A3 (N8266P): the hose comes from inboard, high behind the rear baffle"),
+    "elbow_out_deg": scalar_claim("elbow_out_deg", 0.0, "deg", ILL, f"{_F28}; to port, under the oil filter and behind the left magneto, so that the hose can follow photo A3 (N8266P) up behind the left rear baffle"),
+    "elbow_out_turn": scalar_claim("elbow_out_turn", 45.0, "deg", ILL, f"{_F28}; a 45 degree elbow: how far its arm turns off the port's own axis. No photograph shows this end; 90 degrees leaves the hose no way past the magneto's leads"),
+    "elbow_out_reach": mm_claim("elbow_out_reach", 40.0, ILL, f"{_F28}; past the oil filter's base and the ignition leads' six-wire clip"),
+    "elbow_in_deg": scalar_claim("elbow_in_deg", 0.0, "deg", REC, f"{_F28}; photo A3 (N8266P): the hose comes from inboard, high behind the rear baffle, and passes behind the mount's upper tube"),
+    "elbow_in_turn": scalar_claim("elbow_in_turn", 45.0, "deg", ILL, f"{_F28}; a 45 degree elbow, as elbow_out_turn; a square one brings the hose out in front of the mount's upper tube"),
 }
 
 PA24_AIRBOX: dict[str, Claim] = {
@@ -1833,7 +1854,7 @@ HOSE_POINTS: dict[str, tuple[tuple[float, float, float], ...]] = {
     "blast": ((-778.7, 232.0, -20.6), (-806.9, 217.5, -70.9), (-821.0, 198.8, -92.1)),  # xyz-ok: fitted path, scripts/fit_pa24_air_hoses.py
     "fresh_air_right": ((-702.3, -316.0, -433.8), (-819.9, -440.0, -390.0)),  # xyz-ok: fitted path, scripts/fit_pa24_air_hoses.py
     "fresh_air_left": ((-756.4, 277.1, -401.2), (-833.2, 391.0, -359.4)),  # xyz-ok: fitted path, scripts/fit_pa24_air_hoses.py
-    "defrost": ((-888.4, 117.6, 67.6), (-868.9, 160.9, 143.8), (-915.0, 141.3, 193.1)),  # xyz-ok: fitted path, scripts/fit_pa24_air_hoses.py
+    "defrost": ((-1004.9, 111.5, 46.3), (-990.9, 195.1, 100.7), (-885.3, 188.1, 175.4), (-932.2, 75.5, 203.1)),  # xyz-ok: fitted path, scripts/fit_pa24_air_hoses.py
 }
 
 
@@ -1914,8 +1935,11 @@ PA24_LINES: dict[str, Claim] = {
     "oil_bend": mm_claim("oil_bend", 117.3, D, "Danfoss Aeroquip 303-8 product page: least bend 4.620 in; the bend in photo A3 measures about 145 mm"),
     "hose_od": mm_claim("hose_od", 17.0, ILL, f"{_IPC30}: hoses 17766 are size 6; photos A2, A3 and 14 show them in orange fire sleeve, whose size is judged by eye"),
     "hose_bend": mm_claim("hose_bend", 63.5, DRV, "least bend of a size 6 aircraft-type fuel hose, 2.5 in (Danfoss Aeroquip FCA0603); a stiffer size 6 hose needs more"),
-    "pressure_od": mm_claim("pressure_od", 13.0, ILL, f"{_IPC30} item 14: fuel pressure hose 17766-43, smaller than the fuel hoses in the figure"),
+    "pressure_od": mm_claim("pressure_od", 17.0, REC, f"{_IPC30} item 14: fuel pressure hose 17766-43; photo A2 (N8266P): both orange hoses at the firewall's upper right measure 17 to 18 in their fire sleeve"),
     "pressure_bend": mm_claim("pressure_bend", 50.8, DRV, "least bend of a size 4 hose of the same series, 2 in (Danfoss Aeroquip FCA0403)"),
+    "manifold_od": mm_claim("manifold_od", 10.5, REC, "photo A2 (N8266P): thin dark hose with a blue end at the upper of the three firewall fittings, 10 to 11 across"),
+    "manifold_tube_od": mm_claim("manifold_tube_od", 6.35, REC, "photo A3 (N8266P): grey tube over the left rear rocker cover, 5 to 7 across, taken as 1/4 in tube"),
+    "manifold_tube_bend": mm_claim("manifold_tube_bend", 14.3, REC, "photo A3: one tight bend at the tube's upper front corner; 9/16 in is the usual bender's radius for 1/4 in tube"),
     "fuel_tube_od": mm_claim("fuel_tube_od", 9.525, DRV, f"{_IPC30} item 24: rigid line 23317-00 between size 6 (3/8 in) fittings"),
     "fuel_tube_bend": mm_claim("fuel_tube_bend", 24.0, ILL, "usual bend of a 3/8 in aluminium tube, 15/16 in"),
     "breather_od": mm_claim("breather_od", 19.05, ILL, "Fig. 24A items 19 to 21: tubes 22495-00 and 22494-00 in moulded elbows 21459-00, which also go over the 71651 fitting"),
@@ -1945,9 +1969,11 @@ PA24_LINES: dict[str, Claim] = {
     "ferrule_len": mm_claim("ferrule_len", 44.0, ILL, "as ferrule_od"),
 }
 
-# Places on N8266P's oil return hose, from photo A3 through its solved camera. The photograph gives the ray; how far out along it is taken from the baffle hose it lies on.
+# Places on N8266P's two oil hoses, from photo A3 through its solved camera. The photograph gives the ray; how far out along it is taken from
+# the baffle hose that the return hose lies on, and for the other hose from the plane 320 mm left of the middle.
 LINES_SEEN: dict[str, tuple[tuple[float, float, float], ...]] = {
     "oil_in": ((-878, 262, 109), (-862, 330, 71), (-863, 355, 11), (-862, 345, -48), (-819, 320, -113), (-759, 300, -160)),  # xyz-ok: read from photo A3
+    "oil_out": ((-885, 320, 28), (-899, 320, -37), (-897, 320, -70), (-882, 320, -101), (-867, 320, -126), (-830, 320, -155)),  # xyz-ok: read from photo A3
 }
 
 # Corners of each line between its two ends. Reconstructed: written by scripts/fit_pa24_lines.py.
@@ -1958,15 +1984,19 @@ LINE_POINTS: dict[str, tuple[tuple[float, float, float], ...]] = {
     "carb_heat": ((-486.5, 87.0, -500.0), (-836.0, 109.9, -203.0), (-879.4, 99.5, -151.9), (-891.2, 42.9, -78.4), (-992.4, -5.7, -53.7), (-1066.3, -6.2, -50.5)),  # xyz-ok: fitted path, scripts/fit_pa24_lines.py
     "tach": ((-815.7, 0.0, 114.3), (-1059.3, -20.4, 164.0)),  # xyz-ok: fitted path, scripts/fit_pa24_lines.py
     "breather": ((-898.6, 35.0, 140.0), (-1053.8, 26.0, -30.3), (-1025.0, -113.4, -383.3), (-1000.0, -190.0, -589.2)),  # xyz-ok: fitted path, scripts/fit_pa24_lines.py
-    "oil_out": ((-820.5, -37.4, -120.1), (-823.7, -27.8, -189.5), (-800.1, 86.2, -269.6), (-751.5, 318.0, -298.7), (-431.4, 234.1, -268.5), (-316.5, 204.1, -257.6), (-146.2, 184.0, -228.4)),  # xyz-ok: fitted path, scripts/fit_pa24_lines.py
-    "oil_in": ((-778.0, 135.0, 128.7), (-793.9, 195.4, 151.2), (-862.1, 353.5, 204.9), (-869.6, 347.1, -36.3), (-707.8, 290.4, -231.1), (-157.6, 368.0, -228.4)),  # xyz-ok: fitted path, scripts/fit_pa24_lines.py
+    "oil_out": ((-895.1, 43.1, -7.0), (-955.1, 121.3, 57.6), (-930.1, 246.3, 120.0), (-894.3, 324.6, 15.0), (-834.6, 325.5, -209.3), (-560.0, 251.0, -308.0), (-148.2, 184.0, -228.4)),  # xyz-ok: fitted path, scripts/fit_pa24_lines.py
+    "oil_in": ((-819.1, 115.1, 100.3), (-866.6, 170.1, 96.9), (-905.0, 338.8, 99.9), (-850.4, 346.4, -40.6), (-727.9, 296.6, -229.0), (-157.6, 368.0, -228.4)),  # xyz-ok: fitted path, scripts/fit_pa24_lines.py
     "fuel_supply": ((-851.9, -212.7, -184.5), (-972.6, -280.0, -395.0)),  # xyz-ok: fitted path, scripts/fit_pa24_lines.py
     "fuel_inlet": ((-740.7, -157.4, -449.0), (-870.6, 4.6, -224.8)),  # xyz-ok: fitted path, scripts/fit_pa24_lines.py
-    "fuel_outlet": ((-818.9, -278.9, -397.3), (-821.6, -240.1, -334.0), (-835.8, -76.3, -75.1), (-897.7, 104.8, 7.6), (-830.3, 116.7, -81.8)),  # xyz-ok: fitted path, scripts/fit_pa24_lines.py
+    "fuel_outlet": ((-818.9, -278.9, -397.3), (-821.5, -240.0, -334.0), (-811.4, -75.3, -74.6), (-895.4, 105.9, 8.4), (-830.3, 116.7, -81.8)),  # xyz-ok: fitted path, scripts/fit_pa24_lines.py
     "fuel_tube": ((-780.7, 125.7, -167.2), (-676.6, 102.3, -285.5), (-590.3, 96.3, -307.2), (-481.0, 89.1, -307.7)),  # xyz-ok: fitted path, scripts/fit_pa24_lines.py
-    "fuel_pressure": ((-577.6, 89.1, -357.8), (-606.3, -198.5, -293.1), (-657.1, -286.1, -209.7), (-858.0, -466.9, 52.5), (-977.4, -480.6, 123.5)),  # xyz-ok: fitted path, scripts/fit_pa24_lines.py
+    "fuel_pressure": ((-577.2, 89.1, -357.8), (-605.0, -168.4, -301.0), (-635.3, -298.3, -217.4), (-900.2, -482.5, 65.5), (-980.4, -491.7, 100.0)),  # xyz-ok: fitted path, scripts/fit_pa24_lines.py
     "primer_right": ((-697.2, -193.4, -194.3), (-702.7, -175.4, -203.8), (-757.5, -31.2, -271.7), (-762.0, -21.2, -275.0)),  # xyz-ok: fitted path, scripts/fit_pa24_lines.py
     "primer_left": ((-703.4, 186.4, -183.0), (-713.6, 131.4, -195.5), (-762.0, 39.8, -275.0)),  # xyz-ok: fitted path, scripts/fit_pa24_lines.py
+    "oil_pressure": ((-814.9, -105.0, 145.4), (-960.3, -460.6, 102.0)),  # xyz-ok: fitted path, scripts/fit_pa24_lines.py
+    "manifold": ((-794.5, 361.1, 89.0), (-839.8, 244.6, 173.2), (-937.3, -428.7, 133.4), (-972.2, -465.2, 130.0)),  # xyz-ok: fitted path, scripts/fit_pa24_lines.py
+    "manifold_tube": ((-522.0, 397.6, 99.0),),  # xyz-ok: read from photo A3, in the plane just outside the side baffle, moved 15 forward for the camera's own error there
+    "primer_feed": ((-762.0, 0.0, -330.8), (-850.7, -170.9, -139.6), (-907.8, -332.7, 47.0), (-1033.8, -434.6, 108.0)),  # xyz-ok: fitted path, scripts/fit_pa24_lines.py
     "drain_2": ((-153.4, 373.9, -79.6), (-194.3, 372.1, -106.2), (-241.9, 338.4, -146.8), (-310.6, 273.1, -142.0), (-339.7, 253.9, -111.0)),  # xyz-ok: fitted path, scripts/fit_pa24_lines.py
 }
 

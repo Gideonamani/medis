@@ -5,8 +5,8 @@
   1. Photo 27 (N8351P, bare firewall and mount, from the front): solved from the four mount boss plates and the four firewall
      feet. Their depth fixes the camera, so this photograph gives the positions the other two are anchored on.
   2. Loose-part photo 7 (bare 1959 firewall, right half) and photo 9 (left half): solved from features found in photo 27.
-  3. A2 and A3 (N8266P, the same engine as ours): how deep the air boxes are, through the cameras of
-     `scripts/solve_pa24_mount_cameras.py`.
+  3. A2 and A3 (N8266P, the same engine as ours): how deep the air boxes are, and where the hose fittings stand in the right crown,
+     through the cameras of `scripts/solve_pa24_mount_cameras.py`.
 
 The 1959 firewall has the air boxes Piper replaced at 24-2299. They are measured as `early_...` and not used.
 
@@ -53,6 +53,10 @@ N8266P_BOX_SIDE = {
 }
 # Where the cables leave the left side of N8266P's firewall in A3: the only later, unmodified firewall that shows these holes.
 N8266P_CABLES = {"cable_lh_1": (753.8, 261.5), "cable_lh_2": (766.0, 292.0)}
+# Where the four lines at the upper right of N8266P's firewall leave their fittings, or their hole, in A2.
+N8266P_CROWN = {"crown_fitting_1": (192.0, 211.0), "crown_fitting_2": (186.0, 236.0), "crown_fitting_3": (204.0, 232.0), "crown_line": (212.0, 225.0)}
+CROWN_REACH = (15.0, 45.0)  # those places stand this far ahead of the crown: the fittings' own length is not seen
+CROWN_READING = 8.0  # mm, how well a hose's end can be picked there: 6 pixels
 SIDE_PHOTOS = {"a2": ("A2_N8266P_Right_side_open", "starboard", -1.0), "a3": ("A3_N8266P_Left_side_open", "port", 1.0)}
 
 
@@ -153,6 +157,13 @@ def box_depths() -> dict[str, dict[str, list[float]]]:
     return dict(out)
 
 
+def crown_lines() -> dict[str, list[tuple[float, float]]]:
+    """(y, z) of the four lines at the right crown in A2, at every focal length and both ends of `CROWN_REACH`."""
+    stem, side, _ = SIDE_PHOTOS["a2"]
+    fits = mount.solve_side_photo(stem, side).fits
+    return {name: [_locate(f.camera, pixel, x) for f in fits for x in CROWN_REACH] for name, pixel in N8266P_CROWN.items()}
+
+
 def ranges() -> dict[str, tuple[float, float]]:
     """(min, max) over every photograph and focal length, for each value `spec.py` takes from these photographs."""
     at = located()
@@ -188,9 +199,13 @@ def ranges() -> dict[str, tuple[float, float]]:
         "wheel_well_bottom_half_w": over(0, "panel_corner_rh", "panel_corner_lh", size=True),
     }
     # The 1959 firewall's own control seal, grommet, wiring hole and crown fittings are measured too, and not used: later
-    # firewalls differ there. Only fitting 1 agrees with N8266P (A2).
-    for ours, picked in {**{f"control_hole_{i}": f"control_hole_{i}" for i in (1, 2, 3)}, "cable_hole_1": "cable_lh_1", "cable_hole_2": "cable_lh_2", "crown_fitting_1": "crown_fitting_1"}.items():
+    # firewalls differ there. The crown's fittings come from N8266P itself.
+    for ours, picked in {**{f"control_hole_{i}": f"control_hole_{i}" for i in (1, 2, 3)}, "cable_hole_1": "cable_lh_1", "cable_hole_2": "cable_lh_2"}.items():
         out[f"{ours}_y"], out[f"{ours}_z"] = over(0, picked), over(1, picked)
+    for name, rows in crown_lines().items():
+        for axis, letter in enumerate("yz"):
+            lo, hi = pc.span(p[axis] for p in rows)
+            out[f"{name}_{letter}"] = lo - CROWN_READING, hi + CROWN_READING
     return out
 
 

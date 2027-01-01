@@ -30,6 +30,7 @@ if HAS_CAD:
         pa24_pump_shroud as PS,
     )
     from powerplants.pa24_250_24_3307_lycoming_o540_a1d5.pa24_installation import UNDER_COWL
+    from powerplants.pa24_250_24_3307_lycoming_o540_a1d5.spec import STACKS_SEEN
 
 # Fig. 26A, 27A, 28 and 24A for serial 24-3307 (research/00_groundwork.md): part number and how many separate solids carry it.
 NUMBERS = {
@@ -100,6 +101,22 @@ class UnderCowlTests(unittest.TestCase):
                 line = EX.collector_wire(side) if n == EX.BANKS[side][0] else EX.riser_wire(n)
                 for k in range(1, 20):
                     self.assertFalse(stack.is_inside(line @ (k / 20)), f"port {n}: metal on the pipe's centre line")
+
+    def test_the_risers_drop_and_sweep_as_photos_a2_and_a3_show_them(self) -> None:
+        """N8266P (#682, F33). Measured across each sight line, from about 40 mm below the ports down. The ports themselves read 15 to 35 mm
+        off in these photographs, as do the engine's own intake pipes, so nothing nearer to them is asked for. Riser 5 gets more room: on our engine the end of plug lead B5 stands where the
+        photograph has the pipe."""
+        for side, (eye, seen) in STACKS_SEEN.items():
+            for n, points in seen.items():
+                line = EX.collector_wire(side) if n == EX.BANKS[side][0] else EX.riser_wire(n)
+                run = np.array([[*(line @ (k / 300))] for k in range(301)]) - np.array(eye)
+                for at in points:
+                    ray = np.array(at, float) - np.array(eye)
+                    ray /= np.linalg.norm(ray)
+                    miss = float(np.linalg.norm(run - np.outer(run @ ray, ray), axis=1).min())
+                    self.assertLess(miss, 36.0 if n == 5 else 25.0, f"cylinder {n}: the pipe is not where the photograph has it at {at}")
+                corners = [e.radius for e in line.edges() if e.geom_type == bd.GeomType.CIRCLE]
+                self.assertGreater(min(corners), 1.2 * EX._v("riser_od"), f"cylinder {n}: bend too tight for a tube")
 
     def test_each_stack_flange_sits_on_the_engines_own_gasket_and_studs(self) -> None:
         """Measured on the engine's solids, not on `EX.port`, so the stack can't agree with its own mistake (#682, F32)."""
