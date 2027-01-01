@@ -231,3 +231,28 @@ SANDCAST_CASE = {
     "front_relief": mm_claim("front_relief", 4, REC, _SADDLES),
     "thrust_radius": mm_claim("thrust_radius", 41, REC, _SADDLES),
 }
+
+# Bare Sandcast crankshaft review. These values are reconstruction parameters,
+# not manufacturing dimensions or a frozen bearing/damper interface.
+_CRANK_VIEW = "X30039 Fig. 4-24, Fig. 6-2 Chart 2; X30040A Fig. 7. Unscaled topology / provisional reconstruction"
+SANDCAST_CRANK = {
+    "pin_width": mm_claim("pin_width", 34., REC, _CRANK_VIEW),
+    "main_cheek_radius": mm_claim("main_cheek_radius", 35., REC, _CRANK_VIEW),
+    "pin_cheek_radius": mm_claim("pin_cheek_radius", 32., REC, _CRANK_VIEW),
+    "cheek_edge_depth": mm_claim("cheek_edge_depth", 4., REC, _CRANK_VIEW),
+    "cheek_edge_inset": mm_claim("cheek_edge_inset", 2., REC, _CRANK_VIEW),
+    "nose_od": mm_claim("nose_od", 64., REC, _CRANK_VIEW),
+    "nose_bore": mm_claim("nose_bore", 34., REC, _CRANK_VIEW),
+    "nose_bore_aft": mm_claim("nose_bore_aft", -92., REC, _CRANK_VIEW),
+    "pilot_od": mm_claim("pilot_od", 57., REC, _CRANK_VIEW),
+    "pilot_projection": mm_claim("pilot_projection", 8., REC, _CRANK_VIEW),
+    "rear_stub_od": mm_claim("rear_stub_od", 44., REC, _CRANK_VIEW),
+    "rear_stub_end": mm_claim("rear_stub_end", -723., REC, _CRANK_VIEW),
+    "rear_shoulder_length": mm_claim("rear_shoulder_length", 7., REC, _CRANK_VIEW),
+    "hanger_radial_station": mm_claim("hanger_radial_station", 53., REC, _CRANK_VIEW),
+    "hanger_hole_half_pitch": mm_claim("hanger_hole_half_pitch", 18., REC, _CRANK_VIEW),
+    "hanger_lobe_radius": mm_claim("hanger_lobe_radius", 14., REC, _CRANK_VIEW),
+    "hanger_blade_thickness": mm_claim("hanger_blade_thickness", 12., REC, _CRANK_VIEW),
+    "hanger_opening_dia": mm_claim("hanger_opening_dia", 18., REC,
+        "Fig. 7 and Fig. 4-24 show openings. Unscaled reconstructed opening, NOT Ref. 53 installed bushing bore or press-fit diameter."),
+}

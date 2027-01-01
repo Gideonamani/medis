@@ -181,3 +181,28 @@ def starter_feed() -> tuple[tuple[float, float, float], tuple[float, float, floa
     y = s.main_id / 4
     z = s.starter_z + (s.starter_y - y) * s.starter_feed_slope
     return (x, -y, z), (x, -s.starter_y, s.starter_z)
+
+
+@dataclass(frozen=True)
+class CrankBay:
+    """Axial landmarks of two opposed crankpins, nose-to-aft, in mm."""
+    front_cylinder: int
+    rear_cylinder: int
+    front_main_aft: float
+    rear_main_front: float
+    cheek_numbers: tuple[int, int, int]
+
+
+def sandcast_crank_bays() -> tuple[CrankBay, ...]:
+    """Four Phase 2 supports; nine cheeks numbered rear-to-front.
+
+    X30039 §7-13 and Fig. 4-24 place the sixth-order pair on cheek 2
+    and the fourth/fifth pair on cheek 5; the front bay has no damper
+    blades. The exact axial widths are still reconstructed.
+    """
+    lands = main_lands()
+    return (
+        CrankBay(6, 5, lands[1][0], lands[2][1], (9, 8, 7)),
+        CrankBay(4, 3, lands[2][0], lands[3][1], (6, 5, 4)),
+        CrankBay(2, 1, lands[3][0], lands[4][1], (3, 2, 1)),
+    )
