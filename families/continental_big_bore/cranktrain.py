@@ -21,6 +21,7 @@ from core.kinematics import solve_opposed
 from core.materials import paint_faces, style
 from core.part_motion import with_motion
 from core.part_roles import with_role
+from core.shape_ops import single_solid
 from families.continental_big_bore.interfaces import (
     CRANK_ROTATION_SIGN,
     X_CRANKCASE_NOSE,
@@ -277,10 +278,9 @@ def _build_conrod_local() -> bd.Solid:
 
     # Big-end boss + cap bolt ears
     big = bd.extrude(bd.Circle(big_od / 2.0) - bd.Circle(big_id / 2.0), amount=w_big / 2.0, both=True).solids()[0]
-    ears = bd.extrude(
-        (bd.Pos(0.0, 0.0) * bd.Rectangle(22.0, big_od + 12.0)) - bd.Circle(big_id / 2.0),
-        amount=w_big / 2.0 - 2.0, both=True,
-    ).solids()[0]
+    # Bridge both cap ears until the final bore cut. Splitting the extrusion at
+    # the crankpin first and indexing solids()[0] discarded the second ear.
+    ears = bd.extrude(bd.Rectangle(22.0, big_od + 12.0), amount=w_big / 2.0 - 2.0, both=True)
     # Small-end boss
     small = bd.extrude(
         bd.Pos(L, 0.0) * (bd.Circle(small_od / 2.0) - bd.Circle(small_id / 2.0)),
@@ -305,11 +305,11 @@ def _build_conrod_local() -> bd.Solid:
     pkt_top = bd.extrude(bd.Plane.XY.offset(4.0) * pkt_f, amount=w_beam / 2.0).solids()[0]
     pkt_bot = bd.extrude(bd.Plane.XY.offset(-4.0) * pkt_f, amount=-w_beam / 2.0).solids()[0]
 
-    rod = big.fuse(ears).fuse(small).fuse(shank).cut(pkt_top).cut(pkt_bot).solids()[0]
+    rod = single_solid(big.fuse(ears, small, shank).cut(pkt_top, pkt_bot), "rod blank")
     # Clean bore re-cut in case shank overlapped inner bores
     rod = rod.cut(bd.extrude(bd.Circle(big_id / 2.0), amount=w_big, both=True).solids()[0])
     rod = rod.cut(bd.extrude(bd.Pos(L, 0.0) * bd.Circle(small_id / 2.0), amount=w_small, both=True).solids()[0])
-    return rod.solids()[0]
+    return single_solid(rod, "633403 connecting rod")
 
 
 def _build_piston_local() -> tuple[bd.Solid, bd.Solid]:

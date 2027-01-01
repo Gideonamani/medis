@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
-from core.evidence import Claim, EvidenceStatus, in_claim, scalar_claim
+from core.evidence import Claim, EvidenceStatus, in_claim, mm_claim, scalar_claim
 
 D = EvidenceStatus.DOCUMENTED
 DRV = EvidenceStatus.DERIVED
@@ -85,6 +85,9 @@ CONTINENTAL_520_CORE: dict[str, Claim] = {
         "Calibrated from X30039 Fig. 6-2 Chart 2 (p. 6-27, scale 30.564 px/in); provisional +/-1.5 mm",
         "0.46 in",
     ),
+    "mount_bore": mm_claim("mount_bore", 22.0, REC, "539518 eye, provisional Wave 1 diameter, review photo 539518"),
+    "rocker_shaft_od": in_claim("rocker_shaft_od", 0.74925, D, "X30039 Table VIII, Rocker Shaft OD 0.7490–0.7495 in"),
+    "rocker_bush_id": in_claim("rocker_bush_id", 0.751, D, "X30039 Table VIII, Valve Rocker Bushings ID 0.7505–0.7515 in"),
     # Valves (X30039 Table XII)
     "intake_valve_length": in_claim("intake_valve_length", 4.814, D, "X30039 Table XII Ref. 21 (4.804-4.824 in)"),
     "exhaust_valve_length": in_claim("exhaust_valve_length", 4.816, D, "X30039 Table XII Ref. 22 (4.806-4.826 in)"),

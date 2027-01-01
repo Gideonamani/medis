@@ -11,8 +11,8 @@ Continental differences from Lycoming encoded here:
   - Cylinder numbering runs REAR-TO-FRONT (right: #1 rear, #3 mid, #5 front; left: #2 rear, #4 mid, #6 front).
   - Left bank (#6, #4, #2) sits forward (+X) of right bank (#5, #3, #1) (`X30039` Sec. 2-3b).
   - Single camshaft sits DIRECTLY BELOW (`-Z`) the crankshaft centerline (`X30039` Fig. 6-2 Charts 1 & 2).
-  - Standard right-hand rotation is clockwise viewed from the rear looking forward (`-X` viewing direction, i.e.
-    right-hand rule negative about `+X`, matching `CRANK_ROTATION_SIGN = -1`).
+  - Standard right-hand rotation is clockwise viewed from the rear looking forward along +X. This is a positive
+    right-hand rotation about the engine X axis.
 """
 
 from __future__ import annotations

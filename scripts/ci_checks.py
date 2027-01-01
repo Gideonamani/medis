@@ -131,6 +131,8 @@ CHECKS: tuple[Check, ...] = (
     Check("layers", (PY, "scripts/check_layers.py"), "fast"),
     Check("compile", (PY, "-m", "compileall", "-q", "core", "families", "components", "engines", "powerplants", "accessories", "scripts"), "fast"),
     Check("status-fresh", (PY, "scripts/generate_status.py", "--check"), "fast"),
+    Check("io520-wave1", (PY, "scripts/check_io520_wave1_core.py", "--report-out", "{out}/io520-wave1.json"),
+          "cad", timeout=1800, shard="io520-wave1", engines=()),
     Check("build-oil-sump", (PY, "scripts/smoke_build.py", "engines.lycoming_io320_b1a.subassemblies.oil_sump_accessory", "build_oil_sump"), "cad"),
     # A study no assembly uses: nothing else would build it.
     Check("build-oil-pump-study", (PY, "scripts/smoke_build.py", "engines.lycoming_io320_b1a.subassemblies.accessory_housing_oil_pump", "build_accessory"), "cad"),

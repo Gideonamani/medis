@@ -25,6 +25,7 @@ import build123d as bd
 from core.engine_interface import CylinderStation
 from core.materials import paint_faces, style
 from core.part_roles import with_role
+from core.shape_ops import single_solid
 from families.continental_big_bore.cranktrain import (
     MAIN_JOURNAL_STATIONS,
     X_CRANK_GEAR,
@@ -343,12 +344,11 @@ def build_crankcase_assembly(
             .rotate(bd.Axis.X, ysign * -34.0)
             .move(bd.Location((pad.x, 0.5 * (y_root + pad.y), 0.5 * (z_root + pad.z))))
         )
-        boss = (
-            bd.Cylinder(24.0, 32.0)
-            .cut(bd.Cylinder(11.0, 36.0))
-            .move(bd.Location((pad.x, pad.y, pad.z)))
-        ).solids()[0]
-        bkt = arm.fuse(boss).cut(blank).solids()[0]
+        # Machine the eye through both the lug and the overlapping arm of 539518.
+        center = bd.Location((pad.x, pad.y, pad.z))
+        boss = bd.Cylinder(24.0, 32.0).move(center)
+        bore = bd.Cylinder(S.mount_bore / 2, 90.0).move(center)
+        bkt = single_solid(arm.fuse(boss).cut(blank).cut(bore), pad.name)
         style(bkt, f"engine_mount_bracket_{pad.name}_539518", "continental_gold_enamel")
         with_role(bkt, "crankcase_half", "left" if ysign > 0 else "right")
         solids.append(bkt)

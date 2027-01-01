@@ -49,10 +49,11 @@ class ContinentalIO520FSpecTest(unittest.TestCase):
             self.assertAlmostEqual(
                 abs(I.CYLINDERS[left].fire_offset_deg - I.CYLINDERS[right].fire_offset_deg), 360.0, places=3,
             )
-        # Rotating crank by CRANK_ROTATION_SIGN * fire_offset_deg about +X puts each cylinder at TDC (bank_sign * R, 0)
+        # Test in the observer's frame independently of the sign used to construct the throws.
+        self.assertEqual(I.CRANK_ROTATION_SIGN, 1)
         for cyl, st in I.CYLINDERS.items():
             py, pz = st.crankpin_vec_yz
-            ang = math.radians(I.CRANK_ROTATION_SIGN * st.fire_offset_deg)
+            ang = math.radians(st.fire_offset_deg)
             y_fire = py * math.cos(ang) - pz * math.sin(ang)
             z_fire = py * math.sin(ang) + pz * math.cos(ang)
             self.assertAlmostEqual(y_fire, st.bank_sign * st.crank_radius, places=3, msg=f"cyl {cyl} Y at firing TDC")
