@@ -66,7 +66,7 @@ All on the final build of 1,980 solids.
 | Bottom cowl and tail pipe | - | 5.6 mm | The pipe moves with the engine |
 | Air scoop and the air box's flap | - | 15.8 mm | |
 | Seals and cowling | - | 0.1 to 3 mm | Meant to touch in service |
-| Blades and cowling, as built; at the coarse stop | 20.6; 3.2 mm | 20.6; 3.2 mm | Nose lip (F16) |
+| Blades and cowling, as built; at the coarse stop | 20.6; 3.2 mm | **45.7; 28.3 mm** | The blades moved 25 mm ahead to where the photographs show them ([step 2, 3.3](02_propeller_and_cowling.md#33-the-hub-and-spinner-against-real-photographs-f24)) |
 
 An engine on rubber mounts moves several millimetres, so the gaps under 10 mm beside engine parts stay a question of the engine's height, which no photograph settles. F15 is eased, not closed.
 

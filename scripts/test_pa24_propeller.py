@@ -1,0 +1,90 @@
+"""The PA-24-250's propeller hub and spinner: what the photographs show, and what must hold together (F24)."""
+
+from __future__ import annotations
+
+import importlib.util
+import math
+import unittest
+
+from powerplants.pa24_250_24_3307_lycoming_o540_a1d5.spec import PA24_PROPELLER as P
+
+HAS_BUILD123D = importlib.util.find_spec("build123d") is not None
+HAS_SCIPY = importlib.util.find_spec("scipy") is not None
+
+
+class PA24PropellerPhotoTests(unittest.TestCase):
+    @unittest.skipUnless(HAS_SCIPY, "requires scipy for the camera solve")
+    def test_hub_and_spinner_agree_with_photos_13_and_14(self) -> None:
+        """Read again from N8052P: blade axis, round shank, cut-out, tabs, screws and the direction of the clamp's split."""
+        from scripts.solve_pa24_propeller import measure_all
+
+        rim_to_blade = P["hub_blade_axis_offset"].value + P["hub_shim_t"].value + 0.25 - 1.2
+        for key, seen in measure_all().items():
+            with self.subTest(photo=key):
+                self.assertAlmostEqual(seen["blade_ahead_of_rim"], rim_to_blade, delta=5.0)
+                self.assertAlmostEqual(seen["cutout_ahead_of_rim"], rim_to_blade, delta=8.0)
+                self.assertAlmostEqual(seen["shank_dia"], P["blade_shank_dia"].value, delta=2.0)
+                self.assertAlmostEqual(seen["cutout_r"], P["spinner_cutout_r"].value, delta=2.0)
+                self.assertLess(seen["cutout_worst_miss"], 4.0, "the cut-out is round")
+                for i, (back, deg) in enumerate(zip(seen["screw_back"], seen["screw_deg"]), 1):
+                    self.assertAlmostEqual(back, P["spinner_screw_back"].value, delta=9.0)
+                    self.assertAlmostEqual(deg, P[f"spinner_screw_deg_{i}"].value, delta=3.0)
+                self.assertAlmostEqual(seen["tab_deg"], math.degrees(math.asin(P["spinner_neck_half"].value / (0.5 * P["spinner_base_dia"].value))), delta=2.0)
+                for deg in seen["split_deg"]:
+                    self.assertAlmostEqual(deg, P["clamp_split_deg"].value, delta=7.0)
+
+
+@unittest.skipUnless(HAS_BUILD123D, "requires build123d")
+class PA24PropellerSolidTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        from powerplants.pa24_250_24_3307_lycoming_o540_a1d5 import pa24_propeller as M
+
+        cls.M = M
+        cls.parts = {s.label: s for s in M.pa24_propeller_components()}
+
+    def test_each_blade_clamp_is_split_and_bolted(self) -> None:
+        for blade in (1, 2):
+            a, b = self.parts[f"Blade_Clamp_{blade}A"], self.parts[f"Blade_Clamp_{blade}B"]
+            self.assertAlmostEqual(a.distance_to(b), P["clamp_gap"].value, delta=0.01)
+            for n in (1, 2, 3, 4):
+                bolt, nut = self.parts[f"Blade_Clamp_{blade}_Bolt_{n}"], self.parts[f"Blade_Clamp_{blade}_Nut_{n}"]
+                for part in (a, b):
+                    self.assertLess(bolt.distance_to(part), 0.3, bolt.label)  # through both halves
+                self.assertLess(nut.distance_to(a), 0.3, nut.label)
+                self.assertLess(bolt.distance_to(nut), 0.1, nut.label)
+
+    def test_clamp_holds_the_blade_and_the_fork_reaches_its_pin(self) -> None:
+        for blade in (1, 2):
+            wing, half = self.parts[f"V8433N_7_Propeller_Blade_{blade}"], self.parts[f"Blade_Clamp_{blade}A"]
+            self.assertLess(wing.distance_to(half), 1.0)
+            self.assertLess(self.parts["HC_A2VK_1_Propeller_Hub"].distance_to(half), 1.5)
+            fork = self.parts[f"Pitch_Fork_{blade}"]
+            self.assertLess(fork.distance_to(half), 1.0)
+            self.assertLess(fork.distance_to(self.parts[f"Pitch_Guide_Rod_{blade}"]), 0.2)
+            self.assertLess(self.parts[f"Pitch_Guide_Rod_{blade}"].distance_to(self.parts["Pitch_Piston"]), 0.2)
+
+    def test_ten_screws_hold_the_spinner_on_the_adapters_strip(self) -> None:
+        dome, strip = self.parts["16443_00_Spinner_Dome"], self.parts["16444_00_Spinner_Adapter"]
+        self.assertEqual(sum(1 for k in self.parts if k.startswith("Spinner_Screw_")), 10)
+        for i in range(1, 11):
+            for part in (dome, strip):
+                self.assertLess(self.parts[f"Spinner_Screw_{i}"].distance_to(part), 0.3)
+        self.assertLess(dome.distance_to(strip), 0.5)
+
+    def test_strip_crosses_the_open_back_of_each_cutout(self) -> None:
+        """Beside the blade the spinner's edge is cut away and the adapter's bare strip shows, as in the owner's marked photo."""
+        import build123d as bd
+
+        x = self.M.X_DOME_BASE + 0.5 * P["spinner_tab"].value
+        for clock in self.M._clocks():
+            at = self.M._at_blade(clock)
+            for y, dome_there in ((0.0, False), (0.7 * P["spinner_neck_half"].value, False), (1.2 * P["spinner_neck_half"].value, True)):
+                a, b = (at * bd.Location((x - self.M.X_HUB_BLADE_AXIS, y, z)) for z in (150.0, 190.0))
+                line = bd.Edge.make_line(a.position, b.position)
+                for label, there in (("16443_00_Spinner_Dome", dome_there), ("16444_00_Spinner_Adapter", True)):
+                    self.assertEqual(line.distance_to(self.parts[label]) < 1e-6, there, f"{label} at {y:.0f} mm from the blade")
+
+
+if __name__ == "__main__":
+    unittest.main()
