@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
-from core.evidence import Claim, EvidenceStatus, in_claim, scalar_claim
+from core.evidence import Claim, EvidenceStatus, in_claim, mm_claim, scalar_claim
 
 D = EvidenceStatus.DOCUMENTED
 DRV = EvidenceStatus.DERIVED
@@ -163,4 +163,41 @@ CONTINENTAL_520_CORE: dict[str, Claim] = {
         "CONT-CORE:CORE-BED-01: calibrated from X30039 Fig. 1-11 (12.018 px/in); +/-5 mm provisional for standalone L2, controlled drawing required for Step 4 airframe mount",
         "11.94 in (measured +/-5 mm)",
     ),
+}
+
+
+def _case_estimate(name: str, mm: float):
+    return mm_claim(name, mm, REC, "X30040A Fig. 1, X30039 Figs. 8-1, 8-4, 8-7. Provisional Sandcast layout")
+
+
+# Keep the Sandcast-only housing dimensions separate from the family-wide core.
+_LIMITS = "X30039 Table VIII p. 6-3, Crankcase. Midpoint of new limits"
+SANDCAST_CASE = {
+    "main_id": in_claim("main_id", 2.563, DRV, _LIMITS, "2.5625–2.5635 in STD"),
+    "cam_id": in_claim("cam_id", 1.2505, DRV, _LIMITS, "1.2500–1.2510 in Sandcast"),
+    "guide_id": in_claim("guide_id", 1.001, DRV, _LIMITS, "1.0005–1.0015 in"),
+    "governor_id": in_claim("governor_id", .8755, DRV, _LIMITS, ".8750–.8760 in"),
+    "stud_od": in_claim("stud_od", 7/16, D, "X30039 Table X, cylinder mount pads"),
+    "register_id": _case_estimate("register_id", 146.2),
+    "bolt_z": _case_estimate("bolt_z", 51),
+    "stud_pitch_x": _case_estimate("stud_pitch_x", 57),
+    "stud_z": _case_estimate("stud_z", 78),
+    "deck_bolt_id": _case_estimate("deck_bolt_id", 12.7),
+    "tie_id": _case_estimate("tie_id", 9.6),
+    "tie_drop": _case_estimate("tie_drop", 30),
+    "guide_pitch": _case_estimate("guide_pitch", 49),
+    "nose_tie_x": _case_estimate("nose_tie_x", -30),
+    "nose_tie_z": _case_estimate("nose_tie_z", 48),
+    "governor_x": _case_estimate("governor_x", -48),
+    "mag_y": _case_estimate("mag_y", 52),
+    "mag_z": _case_estimate("mag_z", 132),
+    "mag_id": _case_estimate("mag_id", 77),
+    "mount_front_left": _case_estimate("mount_front_left", -258),
+    "mount_front_right": _case_estimate("mount_front_right", -325),
+    "mount_rear": _case_estimate("mount_rear", -677),
+    "mount_pitch": _case_estimate("mount_pitch", 42),
+    "mount_stud": in_claim("mount_stud", 3/8, D, "X30039 Table X, engine mount pads"),
+    "oil_rail_y": _case_estimate("oil_rail_y", 65),
+    "oil_rail_z": _case_estimate("oil_rail_z", -93),
+    "seal_id": _case_estimate("seal_id", 85),
 }

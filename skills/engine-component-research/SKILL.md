@@ -44,3 +44,16 @@ Keep the scope, evidence table, mating interfaces, and next measurements in the 
 - `unresolved` for unknown or conflicting values that need review.
 
 Enter supported numerical parameters in the engine's `spec.py` using [`Claim`](../../core/evidence.py) and record shared mating datums in `interfaces.py`. Carry the evidence status of any provisional parameter into the CAD. Before freezing a mating interface or reporting verification, confirm that the supporting claims cover the applicable configuration and that the checks ran on the stated geometry.
+
+## 5. Compare the nearest mature model before starting a new family
+
+Name the mature component and its source files in the dossier. Inspect the
+isolated part from outside and inside. Record which construction methods and
+verification checks carry over, what differs on the target hardware and what
+evidence establishes those differences. Keep the new family's geometry and
+datums independent. Where no close analogue exists, say so.
+
+Show the isolated part beside applicable hardware in matching views on the
+reopened export. Include the hidden or mating face and identify unsupported
+features. Record specific failure modes that numerical checks alone would
+miss. Keep the work in review until the visual discrepancies are addressed.
