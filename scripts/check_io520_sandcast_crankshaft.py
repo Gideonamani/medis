@@ -23,10 +23,10 @@ def check(out=None):
     check_forging(shaft)
     if out is not None:
         out.mkdir(parents=True,exist_ok=True)
-        step=out/"IO520F_crankshaft_R3.step"
+        step=out/"IO520F_crankshaft_R4.step"
         assert bd.export_step(shaft,step)
         check_forging(bd.import_step(step))
-        glb=out/"IO520F_crankshaft_R3.glb"
+        glb=out/"IO520F_crankshaft_R4.glb"
         assert bd.export_gltf(shaft,glb,binary=True,linear_deflection=.1,angular_deflection=.12)
         print("STEP roundtrip verified; GLB bytes:",glb.stat().st_size,flush=True)
     for side in (1,-1):

@@ -1,7 +1,7 @@
 # 02 — Early Sandcast bare crankshaft
 
-Part of #707, stacked directly on #713 at `a70c04d973e3271acddbfcffa6f6497796f2b2ba`.
-This is a static first-pass educational reconstruction of the crankshaft and tubes
+Part of #707. R4 refines #714 at `92c0197`. The case baseline is #713 at `a70c04d973e3271acddbfcffa6f6497796f2b2ba`.
+This is a static educational reconstruction of the crankshaft and tubes
 (IPC Fig. 7 item 1), not a complete 631716A2 service assembly, production model,
 replacement-part recommendation, or maintenance drawing. Keep the early 631596
 Phase 2 crankcase configuration already selected in dossier 01. F6 and later
@@ -18,7 +18,6 @@ SC-R01 and SC-R02 remain open on [#707](https://github.com/Gideonamani/medis/iss
 | Continental M78-9, 23 Aug 1978, Phase 2 row, [p. 7](https://www.jjairparts.com/images/uploads/files/Crankcase%20Crankshaft%20and%20Bearing%20Applications.pdf#page=7), as pinned in dossier 01. | 631716, ten 630464 shell halves over four supports. | Two front bands share front pier; widths and thrust washer/tang positions still provisional. |
 | FAA TCDS E5CE Rev. 26 p. 2, existing registered source; X30039 Table XII refs. 47–48. | ARP-502 Type I flange Ø4.875 in, six 0.5 in holes on 4 in BCD, 4 in stroke, standard main journal 2.374–2.375 in, crankpin 2.249–2.250 in. | Not flange pilot, fillet, clocking, hole thread, rod journal width or oil route evidence; CAD uses nominal midpoints. |
 | [Safe Skies TSIO-520 bare shaft photos](https://safeskiesparts.com/products/continental-tsio-520-crankshaft-experimental-aircraft-air-boat-0119-313), seller describes reground non-VAR/experimental specimen; [side](https://i.ebayimg.com/00/s/MTIwMFgxNjAw/z/b20AAOSw8NNcR0pT/%24_57.JPG?set_id=8800005007), [rear face](https://i.ebayimg.com/00/s/MTIwMFgxNjAw/z/qdAAAOSwFAtcR0qG/%24_57.JPG?set_id=8800005007). | Comparative hardware only: slender hanger blades with two openings, tapered cheeks, exposed journals and rear attachment face. | No verified matching part marking; no photogrammetric dimensions, exact contour or current applicability claimed. |
-
 | [Aravia 649134](https://aravia.com.ar/ciguenal-var-2) (side photograph and face closeups; forward face marking **649134D** explicitly visible). | Later related VAR damper assembly, two paired damper stations, machined journals, flange, rear bore/fasteners, cheek cavities and pin feed holes. | Different service part/generation, dampers fitted, perspective unknown. Do not infer exact early 631716 dimensions, bore or clocking. |
 
 ## Configuration and work scope
@@ -39,11 +38,65 @@ hollow nose alone.
 | 50.8 mm throw from 4.000 in stroke, six separate crankpins and firing order 1-6-3-2-5-4 | Documented / derived | Existing Continental interface stations and `CylinderStation.crankpin_vec_yz`, G01 +X rotation sign. Test geometry independently at each axial midpoint. |
 | Main OD 60.3123 mm and pin OD 57.1373 mm nominal | Documented limits, midpoint | Existing `CONTINENTAL_520_CORE` spec. Probe metal/void either side of each intended journal cylinder; no wear or fits validated. |
 | 5 axial shell bands, 4 main support piers, 9 cheeks | Source topology, reconstructed station widths | `main_lands()` from #713, `sandcast_crank_bays()` supplies paired pin/main planes. Front collar groove and thrust faces not frozen. |
-| Six 12.7 mm holes, 101.6 mm BCD, 123.825 mm flange OD | Documented nominal | Probe six open bolt positions and intervening metal. Hole clocking and 34 mm hollow-nose bore/pilot are reconstructed. |
+| Six 12.7 mm holes, 101.6 mm BCD, 123.825 mm flange OD | Documented nominal | Probe six open bolt positions and intervening metal. Hole clocking and 38 mm hollow-nose bore and pilot are reconstructed. |
 | Two flying cheeks (2 and 5) with four opposing hangers and eight bushing openings | Documented topology / reconstructed blade geometry | Explicit pair at each specified cheek, not four separate outer cheeks. 18 mm provisional opening is NOT 0.624 in bushing ID, cannot imply interference fit. Hanger pitch, profile, clocking, widths and masses unresolved. |
-| Cheek taper, nose and rear shaft shoulder, axial pin length | Reconstructed | All in `SANDCAST_CRANK`; static model only. No machining tolerances. |
+| Relief ramps, nose and rear shaft shoulder, axial pin length | Reconstructed | All in `SANDCAST_CRANK`; static model only. No machining tolerances. |
 
-## Comparison and reflection
+## R4 • Reviewing the bare forging
+
+The two references answer different questions. X-30040A Fig. 7 identifies
+the early assembly and shows openings on the cheeks. X30039 Fig. 6-2 Chart 2
+shows the alternating inclines and the thrust shoulder in longitudinal view.
+Use the Safe Skies side view to compare the fullness at a journal against the
+narrow edge opposite it. Use its end view to separate the rear bore, screw
+circle, dowel and off-axis pin opening. A TSIO specimen cannot establish
+631716 dimensions. Keep the Permold accessory drive off this Sandcast nose.
+
+- **Cheeks and journals.** Strike common tangents between round pads, preserve
+  stock under each journal and relieve the opposite face. Reverse the falls
+  on the central web to meet two opposing throws. Round the exposed edges,
+  then blend the concave roots after union. Keep the six centres and 50.8 mm
+  throw. The proposed 38.5 mm pin width, 23 mm axial bores, 1.35 mm root
+  fillets, 10 mm blade thickness and all relief dimensions are estimates.
+  The six through-bores are an interpretation of the open ends, with no
+  verified tube wall, plug, liner or internal termination.
+- **Gear end.** X30039 §7-13(e) and X-30040A Fig. 7 items 20–23 establish
+  a dowel and six attaching screws. Model the empty seats, without threads
+  or fasteners. The bore, screw envelopes, PCD, dowel position, depths,
+  clocking and shrink-fit land are provisional. No gear mesh is implied.
+- **Lubrication.** X30039 §2-4 describes oil transfer between front shell
+  halves. Table XI p. 6-18 identifies oil holes as inspection features.
+  One reconstructed radial hole opens into the hollow nose. The small
+  paired openings on pins and three aft main journals represent only the
+  mouths seen on related hardware. They stop at a display depth of 4 mm.
+  Their number, clocking, depth and diameter are unverified. Do not teach
+  them as blind holes or use them for a lubrication animation.
+- **Test the negative space.** In both native CAD and reopened STEP, check
+  air down each pin axis, metal at the tube wall and journal roots, the loss
+  of stock toward the outer crown, individual seats and metal between them.
+  Sample journal OD off the mouth centre plane, and probe each mouth
+  separately. Reopen GLBs at matching angles and compare silhouette,
+  rear detail, blade pair and the open case before any motion work.
+
+R4 passed the native and STEP probes as a single solid. Exact intersection
+with each bare #713 half at the reference pose returned 0 mm³. This excludes
+the separate bushings, dampers, bearings, rods, gears, swept motion and
+manufacturing tolerances. SC-R01 and SC-R02 remain on #707. A matching
+scaled 631716 side view, both end faces and a tube section remain necessary.
+
+The raw diagnostic R4 GLB has 457 primitives and 348,252 triangles. The private
+review version assigns three finishes to the exported faces for comparison
+with R3 using identical lighting and cameras. The triangle data are unchanged.
+Use the lighter production tessellation workflow before any viewer release.
+The private archive contains the comparison sheets, photos, render scripts
+and verification logs. The files below identify this run, as STEP headers
+can vary between exports.
+
+- Raw GLB SHA-256 `d4ffc22268030ffecc4441750547df116d5e4975618f4f48a9f30d183fd49955`
+- Review GLB SHA-256 `0c0b008c4028294dda2b20a13eb93c16dced008e18ccc4424545341b8ec2db0d`
+- STEP SHA-256 `9f63e79a288b1244aacc2c34932211f5a5b8a2a63cda381cf312fb0df39fd1d8`
+
+## Comparison and reflection through R3
 
 The mature [Lycoming crankshaft](../../../families/lycoming_parallel_valve/cranktrain/crankshaft.py)
 uses a connected forging, tangent-blended pad profiles, evidence-tagged journals,
@@ -54,7 +107,7 @@ replace the detailed Sandcast §7-13 and #713's five bands. The early shaft uses
 three opposed pairs of individual crankpins, with nine cheeks; two flying cheeks
 carry blades in this visual reconstruction. Related TSIO hardware is a proportion
 and topology check only. Its rear face shows the dowel and fastener pattern that
-we have deliberately not drilled into an unverified rear stub. The marked 649134D reference also shows journal oil-feed holes, additional bored cavities and a wider front pilot opening. These are genuine visual gaps of this draft and require applicable shaft/section evidence; a cosmetic hole must not be mistaken for a verified oil passage.
+R3 omitted from the rear stub. The marked 649134D reference also shows journal oil-feed holes, additional bored cavities and a wider front pilot opening. These were visual gaps in R3 and require applicable shaft/section evidence; a cosmetic hole must not be mistaken for a verified oil passage.
 
 R1 native direct intersections found 3,428.23 mm³ (left) and 3,831.97 mm³ (right)
 between our draft and the bare #713 case at the static reference angle: the 0.5 mm
@@ -74,7 +127,7 @@ crankpin bores, fillets and cross-drillings; (5) correct counterweight profile a
 physical clearances. The drawing and side photo do not establish those dimensions.
 Do not freeze shaft/case/gear interface until they are resolved. The observed 649134D photographs do not establish early shaft dimensions.
 
-## Reproduction
+## Reproduction of the current revision
 
 From the repository root with the pinned CAD toolchain:
 
@@ -93,6 +146,8 @@ verification. The private diagnostic GLB is not a production MEDIS asset; it is
 exported in metres by `build123d.export_gltf` (0.1 mm linear, 0.12 rad angular
 deflection) and reopened separately; it is not a published single-selection IPC
 view. Source and comparison images remain in private review archive, not Git.
+
+## R3 baseline archive
 
 R3 native and reopened STEP passed all geometry probes; at the static reference
 angle the left and right bare-case exact intersections were both 0 mm³. Reopened
