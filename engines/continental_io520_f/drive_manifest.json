@@ -181,5 +181,144 @@
       "tessellation": "tolerance=0.05 mm, angle=5.0 deg",
       "description": "Wave 1 Section Cutaway static GLB (143 parts, cutaway_red #c62828 section faces across right crankcase & right bank)"
     }
+  },
+  "review_712": {
+    "source_commit": "652e517c3421838119a388226f983467f78941aa",
+    "configuration": "IO-520-F Sandcast Wave 1, cylinder 1 firing TDC, static top end",
+    "source_dossier": {
+      "name": "MEDIS_Continental_IO-520_Internal_External_Parts_Research_Dossier.pdf",
+      "drive_id": "1fs9Vp0SUMgRvyGzBq_BTZr2_DgymykDA",
+      "bytes": 1313142,
+      "sha256": "704138efc045582c4906876b9ceab010a07104a859ec312ae3e47bf812c46980"
+    },
+    "photo_folder_id": "1fDWEIt5YOVzYJLX2WofIu8WpMxah8OeC",
+    "photo_index": {
+      "name": "IO520_photo_sources.csv",
+      "drive_id": "1lUPOk_CBcS3EW292xKtTfNpg10tUUPON",
+      "bytes": 1988,
+      "sha256": "24edb92e8b7115250a0af650e262a6ffa8a2b68f5321489cf98425b2183b1db8"
+    },
+    "research_photos": [
+      {
+        "name": "632041_Connecting_rod_comparison.jpg",
+        "drive_id": "1gJYx0aO3_lHqVWvSNuvDBovNHxOvURKW",
+        "source": "https://baspartsales.com/632041-continental-io-520-connecting-rod-assy-w-8130-grams-1016/",
+        "photo_url": "https://cdn11.bigcommerce.com/s-lh7wonygtd/images/stencil/1280x1280/products/21890/676125/IMG_2453__52731.1688747989.JPG?c=1",
+        "usage": "Comparative IO-520 I-beam and two cap ears. The model retains 633403.",
+        "sha256": "46a40d9388e6a2601319ba9a74800b60fcb68c3b22cb64c7a680e37ed6044dcf",
+        "bytes": 139900
+      },
+      {
+        "name": "534397_Rocker_comparison.jpg",
+        "drive_id": "1rSEn71dq7dNg9KGVfg26TN4jkL2f6cdI",
+        "source": "https://baspartsales.com/534397-continental-motor-rocker-arm/",
+        "photo_url": "https://cdn11.bigcommerce.com/s-lh7wonygtd/images/stencil/original/products/60646/726766/IMG_8959__71747.1694988132.JPG",
+        "usage": "Comparative socket, neck and flared hub. IPC intake assembly 539742.",
+        "sha256": "295d23b49a235c24b0c9a1461ec263d343187e4ffd630d228a4252f910fd2310",
+        "bytes": 405356
+      },
+      {
+        "name": "534398_Rocker_comparison.jpg",
+        "drive_id": "151WGRfNO17KvbGrrVl9BDGUxEdg0n8v9",
+        "source": "https://baspartsales.com/534398-engine-rocker-arm-sa/",
+        "photo_url": "https://cdn11.bigcommerce.com/s-lh7wonygtd/images/stencil/original/products/11346/77352/332532076143-0__67911.1667423351.jpg",
+        "usage": "Comparative curved toe and hub. IPC exhaust assembly 534639.",
+        "sha256": "0a03d64cc9e38c51df5a651f214074c0b5f646846e88dba858130f3a081b7d5a",
+        "bytes": 206425
+      },
+      {
+        "name": "539518_Mount_bracket.jpg",
+        "drive_id": "16r0ggoBWKdYk4kq9GPXUQkv4KOWTALCH",
+        "source": "https://safeskiesparts.com/products/continental-engine-mount-bracket-p-n-539518-1223-381",
+        "photo_url": "https://safeskiesparts.com/cdn/shop/products/57_bdd794c1-444e-4b7e-8bbd-4303d8b7b7c0_1200x1200.jpg?v=1708786276",
+        "usage": "539518 part-number match. Rounded arm, side recess and clear eye. Bore size unverified.",
+        "sha256": "3bf01ca4e10ef462aceab8c7f6ad72aa3f1e2e6c549b2bb36d8d0054a9c2c5de",
+        "bytes": 108465
+      },
+      {
+        "name": "658552_Cylinder_comparison.jpg",
+        "drive_id": "157fqrpLekrkx2h-4gM6r0NBg4sRRCAGS",
+        "source": "https://www.ebay.com/itm/256543744862",
+        "photo_url": "https://i.ebayimg.com/images/g/rWUAAOSwF79mYhGF/s-l1200.jpg",
+        "usage": "Comparative paired spring and shaft packaging only. IPC cylinder assembly 635448A1.",
+        "sha256": "a901322366b2ed67fc7ab6167d50a25d85e060c5771625b5cdfe89b3e91da3d8",
+        "bytes": 101342
+      }
+    ],
+    "qa_folder_id": "16U9iPK9RuF-sxKUu2UVboXUBz06uuRlN",
+    "artifacts": {
+      "IO-520-F_PR712_core.glb": {
+        "parent_folder_id": "1WrYhFPIV58u_bmY96_fJnFz9SHgXrja6",
+        "drive_id": "1ZLaNXLukcjOIfDattMzvK9ILmRd2xbwI",
+        "bytes": 8721852,
+        "sha256": "20d8ed7169f53996363348b52cfa497cb9647674499883b3f934f88e0499f7a8"
+      },
+      "IO-520-F_PR712_cylinder6_open.glb": {
+        "parent_folder_id": "1WrYhFPIV58u_bmY96_fJnFz9SHgXrja6",
+        "drive_id": "1ArT9Oo4OiYGU1EOAYHJbNGEZC4SNPNZs",
+        "bytes": 2904580,
+        "sha256": "9080a288dec5ae91981b4477cb34e2f34d581d08cb01f9a0f90d021ec605de51"
+      },
+      "IO520-F-PR712.png": {
+        "parent_folder_id": "16U9iPK9RuF-sxKUu2UVboXUBz06uuRlN",
+        "drive_id": "1DhqydFnGhlUDWI0fqqhw--5g5ERXZcVf",
+        "bytes": 1529372,
+        "sha256": "597ccbfa31500365b5e72b1f9f00a1956285a3b7a10a0a996bba0ecff864c0c0"
+      },
+      "core-0.png": {
+        "parent_folder_id": "16U9iPK9RuF-sxKUu2UVboXUBz06uuRlN",
+        "drive_id": "1QPpSHF2Rf5t6SxbezLMpTQILM51tslW0",
+        "bytes": 1861784,
+        "sha256": "b06a794675d40df62ed060856bfa5cff8da0fef3d5ef28a1242f9c886c5bdad7"
+      },
+      "core-1.png": {
+        "parent_folder_id": "16U9iPK9RuF-sxKUu2UVboXUBz06uuRlN",
+        "drive_id": "1zV73UTINTwGgqmXDhAkhOVlF6460vDFL",
+        "bytes": 1827683,
+        "sha256": "38f298f26247eac17ff19976e77c9d0ec081ca257b884558a5c4a8bbe576e421"
+      },
+      "io520-wave1.json": {
+        "parent_folder_id": "16U9iPK9RuF-sxKUu2UVboXUBz06uuRlN",
+        "drive_id": "14BeyZalTQ2cRiF3LgZNkma6Yx_UwSsPr",
+        "bytes": 5569,
+        "sha256": "bd38fd6a2f8021cc5e406c4b4bb450642341ff052c5d9fef54b0c57d92dcc271"
+      },
+      "mount-0.png": {
+        "parent_folder_id": "16U9iPK9RuF-sxKUu2UVboXUBz06uuRlN",
+        "drive_id": "1eI27amwSNRAEJHozu8_Z7x47b5YiQaB2",
+        "bytes": 1404550,
+        "sha256": "8d20ca3ce415bfb13d0bf010fa4b7767d08232997cf2d2b0e03a4f5b9f783c72"
+      },
+      "rocker-0.png": {
+        "parent_folder_id": "16U9iPK9RuF-sxKUu2UVboXUBz06uuRlN",
+        "drive_id": "1AHbaT3ghAzt_6p39iomzQUk9ekCWYOM8",
+        "bytes": 1280141,
+        "sha256": "b54734902bd21d68b018be50313c9211ea85d8bf3c0cce2902ab0a41a950ed77"
+      },
+      "rod-0.png": {
+        "parent_folder_id": "16U9iPK9RuF-sxKUu2UVboXUBz06uuRlN",
+        "drive_id": "1D4GwYpYgyYJR06DPXnNSwyihx5Im7wwZ",
+        "bytes": 1271082,
+        "sha256": "e1d6bc048cc84d5cb0638d4b4ea3f7fdcd8393404bcaf051f225ea42111504f3"
+      },
+      "timing-0.png": {
+        "parent_folder_id": "16U9iPK9RuF-sxKUu2UVboXUBz06uuRlN",
+        "drive_id": "1oYZJD3tt5Kt2fHu54zSIbGWZ80WPk292",
+        "bytes": 1129435,
+        "sha256": "dc0ad077b88e6a039740282f1b4541c0828f26a9d57d6d48c7b6622aa77c2612"
+      },
+      "valves-0.png": {
+        "parent_folder_id": "16U9iPK9RuF-sxKUu2UVboXUBz06uuRlN",
+        "drive_id": "17TMd14nu7TgCMz9De8qvCJVbLxFWd0lO",
+        "bytes": 1826424,
+        "sha256": "81c87c23b0eead66529ab618abce2917c4454d8aafe22a84eb48506cad4812f5"
+      },
+      "valves-1.png": {
+        "parent_folder_id": "16U9iPK9RuF-sxKUu2UVboXUBz06uuRlN",
+        "drive_id": "1oUaLewaT6gQeeR06eEucr8_cM7czA3_b",
+        "bytes": 2045419,
+        "sha256": "3000e1f8041413122f6c2bcc8d834531c1c76abc8234f681de4566d311d0e615"
+      }
+    }
   }
 }

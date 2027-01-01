@@ -26,6 +26,7 @@ Check out the head branch and read the whole diff. With Claude Code, run the `co
 7. **Swept tubes and keyword maps** (found in the #67 review). OCCT reports a sweep as valid even when its centreline bend is tighter than the tube radius, and the result can be several times too heavy. For every hose, duct or riser, compare the smallest arc radius with OD/2, and the volume with π(R² − r²)·L. Run any label-keyword mapping, such as `layer_of` or `_finish`, over the real labels, not over the part numbers as printed: `S1053K24T27.00` is labelled `S1053K24T27_00`.
 8. **Fuse logs and unchecked context.** Grep the build log for `dropped operand` / `unsound`: `fuse_all` can lose a feature that is tangent or coplanar to its host, and `audit_dropped_solids.py` does not see that. Also check that the PR's check script includes every neighbour the new parts can touch. The C172P Part 2 check left out the ignition harness, which hid 25 overlaps (#70).
 9. **Completeness.** Look for `EXPLODE_VECTOR` or exit paths, and for separately labelled moving parts, as AGENTS.md requires.
+10. **Functional contact.** Probe each repeated joint on the installed solids. Check both sides of a through-bore, both ears on every rod and the gap at each end of a linkage. A collision-free model can still have a disconnected mechanism. Verify cam track assignments against actual lobe faces.
 
 When a path is wrong, change the template and re-sweep only the parts concerned with `scripts/check_explode_paths.py <model id> --parts-cache … --focus PREFIX`. Rules that held in the #63 review:
 

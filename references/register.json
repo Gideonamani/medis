@@ -6289,6 +6289,76 @@
         "families/continental_big_bore/research/00_continental_core_datums.md",
         "engines/continental_io520_f/research/00_io520_f_groundwork_dossier.md"
       ]
+    },
+    {
+      "id": "medis-io520-parts-dossier",
+      "doc_no": "MEDIS-IO520-PARTS-20261231",
+      "title": "Continental IO-520 Series Internal, External & Parts Research Dossier",
+      "publisher": "MEDIS Project",
+      "kind": "research-dossier",
+      "edition": "2026-12-31",
+      "applicability": "IO-520 Sandcast and Permold series with IO-520-F as the design target",
+      "purpose": "Identify Sandcast hardware and locate applicable parts figures for the engine core. Verify part numbers against X30040A.",
+      "supports": [
+        "continental_io520_f"
+      ],
+      "source": {
+        "landing_url": "https://drive.google.com/file/d/1fs9Vp0SUMgRvyGzBq_BTZr2_DgymykDA/view",
+        "download_url": null,
+        "retrieved": "2027-01-01",
+        "provenance": "Existing MEDIS research dossier consulted in the Continental reference folder."
+      },
+      "file": {
+        "name": "MEDIS_Continental_IO-520_Internal_External_Parts_Research_Dossier.pdf",
+        "bytes": 1313142,
+        "sha256": "704138efc045582c4906876b9ceab010a07104a859ec312ae3e47bf812c46980",
+        "pages": 11
+      },
+      "drive": {
+        "id": "1fs9Vp0SUMgRvyGzBq_BTZr2_DgymykDA",
+        "path": "MEDIS/Reference/Continental/MEDIS_Continental_IO-520_Internal_External_Parts_Research_Dossier.pdf"
+      },
+      "cited_by": [
+        "engines/continental_io520_f/research/00_io520_f_groundwork_dossier.md"
+      ]
+    },
+    {
+      "id": "medis-io520-wave1-photos",
+      "doc_no": "MEDIS-IO520-W1-20270101",
+      "title": "IO-520-F Wave 1 rod, mount, rocker and cylinder reference photographs",
+      "publisher": "BAS Part Sales, Safe Skies Aviation and eBay listing 256543744862",
+      "kind": "photo-set",
+      "edition": "2027-01-01",
+      "applicability": "539518 bracket match and four comparative IO-520 views",
+      "purpose": "Study paired rod ears, mounting eye and web, rocker profile, shaft and spring packaging. No dimensional scaling.",
+      "supports": [
+        "continental_io520_f"
+      ],
+      "source": {
+        "landing_url": "https://drive.google.com/file/d/1yQen5eQDIPTY1SRXElo8yW60pqOcD9zo/view",
+        "download_url": null,
+        "retrieved": "2027-01-01",
+        "provenance": "Private research set indexed by MEDIS. The CSV records original listing URLs, image URLs, usage and individual hashes. The registered hash is for the index."
+      },
+      "file": {
+        "name": "IO520_photo_sources.csv",
+        "bytes": 1988,
+        "sha256": "24edb92e8b7115250a0af650e262a6ffa8a2b68f5321489cf98425b2183b1db8"
+      },
+      "drive": {
+        "id": "1yQen5eQDIPTY1SRXElo8yW60pqOcD9zo",
+        "path": "MEDIS/Reference/Continental/IO520_photo_sources.csv"
+      },
+      "also_at": [
+        {
+          "drive_id": "1lUPOk_CBcS3EW292xKtTfNpg10tUUPON",
+          "path": "MEDIS/Engines/Continental IO-520-F/Research_Photos/2027-01-01 IO-520 core parts — #709 review/IO520_photo_sources.csv"
+        }
+      ],
+      "photo_folder_id": "1fDWEIt5YOVzYJLX2WofIu8WpMxah8OeC",
+      "cited_by": [
+        "engines/continental_io520_f/research/00_io520_f_groundwork_dossier.md"
+      ]
     }
   ]
 }

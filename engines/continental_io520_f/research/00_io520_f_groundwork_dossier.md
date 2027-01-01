@@ -193,3 +193,58 @@ Full machine-readable claims live in [`engines/continental_io520_f/spec.py`](../
   2. **Never call mutating `.move()` on cached `build123d` templates:** `.move()` mutates in place (aliasing cylinders/pistons across loop iterations), whereas `.moved()` returns a clean independent copy.
   3. **In `build123d 0.13.0`, primitive `Box`/`Cylinder` leaves are childless `Compound`s, not `Solid` instances:** Leaf-flattening audit helpers must check `not getattr(shape, "children", None)` rather than `isinstance(shape, bd.Solid)` so primitive labels are preserved.
 
+
+## 10. PR #709 review fixes • [#712](https://github.com/Gideonamani/medis/pull/712)
+
+This review covers the stand-alone Sandcast IO-520-F Wave 1 core at cylinder 1 firing TDC.
+Section 9 and the original Wave 1 files record the earlier build at `e7307dd`.
+Use the [review QA folder](https://drive.google.com/drive/folders/16U9iPK9RuF-sxKUu2UVboXUBz06uuRlN)
+and the `review_712` manifest entry for this revision.
+
+### Sources and modelling decisions
+
+The [internal and external parts dossier](https://drive.google.com/file/d/1fs9Vp0SUMgRvyGzBq_BTZr2_DgymykDA/view)
+identifies the Sandcast hardware. X30040A Fig. 13, printed pp. 15–16, controls the cylinder parts.
+X30039 §§2-6 and 2-9, Fig. 6-2 chart 1, Table VIII and Table XII refs. 147–148 inform
+the camshaft, rocker shaft fit and nested springs. The model uses the midpoints of the
+shaft OD and bushing ID ranges. Spring test lengths describe load checks. The installed
+coil geometry remains reconstructed.
+
+[Five private reference views](https://drive.google.com/drive/folders/1fDWEIt5YOVzYJLX2WofIu8WpMxah8OeC)
+and their [source index](https://drive.google.com/file/d/1lUPOk_CBcS3EW292xKtTfNpg10tUUPON/view)
+record the comparison parts. Keep third-party photographs out of Git and public model exports.
+
+| Finding | Evidence and change | How to check it |
+| --- | --- | --- |
+| G01, G02 | Carry forward #709's positive crank rotation looking along +X and E5CE Note 4 starter speed ratio of 32 to 1 during cranking. | Turn each throw through its firing angle in the fixed observer frame and check firing TDC. |
+| C01 | The 632041 comparison shows paired ears. Preserve both on the 633403 rod by machining the bore after joining its blank. | Probe both sides of each installed big end outside the circular boss. |
+| C02 | The 539518 photograph shows the eye and recessed arm. Machine through the combined arm and eye. | Pass a slightly undersize gauge through each of four eyes and check for metal on both sides. The nominal 22 mm bore remains provisional. |
+| C03 | The 534397 and 534398 photographs inform the rocker hub, flared socket and tapered toe. The 658552 head shows spring and shaft packaging. Keep the IPC's 539742 and 534639 assembly numbers. | Check the tappet, pushrod, socket, shaft and valve gaps on both sides of all six heads. |
+| C04 | The left cylinder is forward of its partner. Its intake faces aft and the right intake faces forward in the reconstructed shared-intake layout. The complete port, valve and pushrod layout follows this choice. | Extract the nine tracks from the finished cam faces. Each inner track must carry the two opposing intake follower axes. Each outer track must carry exactly one exhaust follower. |
+| C05 | Register the Wave 1 validator in a dedicated CI shard. Restore CAD coverage checks for draft modules. | Change the timing module, assembly or validator in the CI selector test. Each must select `io520-wave1`. |
+
+### Verification at [652e517](https://github.com/Gideonamani/medis/commit/652e517c3421838119a388226f983467f78941aa)
+
+The [report](https://drive.google.com/file/d/14BeyZalTQ2cRiF3LgZNkma6Yx_UwSsPr/view)
+records 208 valid core solids, 203 valid cutaway solids and all 208 solids valid after STEP reimport.
+All 12 rod ears passed the material probe and each mounting eye passed a 21.8 mm gauge.
+Each of the 12 valve paths has a 0.15 mm pushrod-to-socket gap and a 0.05 mm pad-to-stem gap.
+These are model clearances. The static check and six crank positions from 0° to 300° in 60° steps
+found no overlaps above 0.5 mm³ with an empty allowlist.
+The [comparison sheet](https://drive.google.com/file/d/1DhqydFnGhlUDWI0fqqhw--5g5ERXZcVf/view)
+pairs reopened GLB views with the original photographs.
+See reference records `medis-io520-parts-dossier` and `medis-io520-wave1-photos`.
+
+### Limits and next checks
+
+The controls above check the static teaching model. They establish no maintenance limits.
+The six sweep poses rotate the cranktrain and timing gears with the top end parked.
+The nine-lobe count is documented. The shared-intake assignment, profiles, phase angles,
+pushrod stations and rocker pivots are reconstructed. Confirm these against a dimensioned
+cam or measured assembly before setting valve events. Wave 3 still needs the full 720°
+follower, rocker and spring motion, valve clearances and reversible teardown paths.
+`CONT-CORE:CORE-DATUM-01` and `CONT-CORE:CORE-BED-01` remain open.
+
+| What changed | Evidence and confidence | Rule to carry forward | Repeatable check |
+| --- | --- | --- | --- |
+| Added joint checks to the static review | The earlier collision test passed with a missing rod ear and disconnected pushrods. | Verify that material exists at load paths and is absent in bores. | Run `scripts/check_io520_wave1_core.py` and inspect the per-joint results alongside the overlap report. |
