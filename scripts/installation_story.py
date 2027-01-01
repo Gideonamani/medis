@@ -62,7 +62,8 @@ def bake_clips(source_glb: Path, out_unopt_glb: Path, *, model_id: str, engine_i
     operating = operating_tracks(mechanism, [(m[0], m[1]) for m in node_meta], OPERATING_SECONDS, frame, run.rest_crank_deg)
     doc["nodes"] = new_nodes
     doc["scenes"][doc.get("scene", 0)]["nodes"] = list(range(len(new_nodes)))
-    exploded = exploded_channels(plan, [(new, raw, t) for _, new, raw, _, t in node_meta], frame.translation)
+    exploded = exploded_channels(plan, [(new, raw, t) for _, new, raw, _, t in node_meta], frame.translation,
+                                 {new: node_pose(nodes[old])[1] for old, new, *_ in node_meta}, frame.rotation)
     plan.layer = {cid: plan.layer[raw] for _, _, raw, cid, _ in node_meta}
     anim = GlbAnimator(doc, binary)
     anim.add_clip("operating-cycle", operating)

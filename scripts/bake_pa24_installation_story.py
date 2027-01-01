@@ -15,6 +15,7 @@ The blades stay at the angle they are built at; `pa24_propeller.at_pitch` moves 
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 from pathlib import Path
 
@@ -44,6 +45,11 @@ AIRFRAME: dict[str, tuple[tuple[str, ...], str]] = {
     "hoses-lines": (("AirHoses__", "Lines__", "PumpShroud__"), "Air hoses, control cables, fuel and oil hoses, pressure lines and electric fuel pumps"),
     "mount-firewall": (("Mount__", "Firewall__"), "21497-38 engine mount, rubber shock mounts and 23066-00 stepped firewall"),
 }
+
+# The cowling's sheets, 1 mm thick with frames and rails right behind them: at the bake's own 0.45 mm those strips stood
+# up to 2 mm out through the left door and the bottom cowl.
+THIN_SKINS = re.compile(r"^Cowling__(SK928_1[123]_|22857_02_|22039_03_)")
+SKIN_DEFLECTION = (0.08, 0.2)  # mm, rad
 
 
 def part_id(raw_name: str) -> str:
@@ -83,7 +89,8 @@ def export_source_glb(raw: Path) -> Path:
 
     parts = installed_parts()
     raw.parent.mkdir(parents=True, exist_ok=True)
-    export_raw_glb(bd.Compound(label="PA24_250_24_3307_O540_A1D5", children=parts), raw, 0.45, 0.35, part_roles=True)
+    export_raw_glb(bd.Compound(label="PA24_250_24_3307_O540_A1D5", children=parts), raw, 0.45, 0.35, part_roles=True,
+                   finer=(THIN_SKINS, *SKIN_DEFLECTION))
     print(f"Exported {raw.name}: {len(parts)} solids, {raw.stat().st_size / 1e6:.1f} MB", flush=True)
     return raw
 

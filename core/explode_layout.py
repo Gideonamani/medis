@@ -16,10 +16,10 @@ import json
 import math
 import re
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
-from core.explode_plan import Move, Plan
+from core.explode_plan import Move, Plan, Turn
 from core.part_roles import ROLES, PartRole
 
 Vec = tuple[float, float, float]
@@ -42,6 +42,12 @@ def union(boxes) -> Box:
 
 def shifted(b: Box, v: Vec) -> Box:
     return (b[0] + v[0], b[1] + v[1], b[2] + v[2], b[3] + v[0], b[4] + v[1], b[5] + v[2])
+
+
+def turned(b: Box, turn: Turn) -> Box:
+    """A box round `b` after the whole turn."""
+    corners = [turn.apply((x, y, z), turn.deg) for x in (b[0], b[3]) for y in (b[1], b[4]) for z in (b[2], b[5])]
+    return tuple([min(c[i] for c in corners) for i in range(3)] + [max(c[i] for c in corners) for i in range(3)])
 
 
 def centre(b: Box) -> Vec:
@@ -130,6 +136,8 @@ class Exceptions:
     path avoids, as (name pattern, name pattern, largest overlap in mm3, reason); the path check still measures them.
     `lead`: a role (or role:unit) that steps aside another way than the template says; a list of moves is made one after another.
     `roles`: parts, by name pattern, that are something else on this model than their name says.
+    `opening`: a first stage of its own, in which roles (or role:unit) turn on their hinges and stay open; they leave as
+    they stand then. `apart`: how far a role (or role:unit) ends from where its lane puts it, so that a nut can float off its bolt. `labels`: another name for a stage of the template, by its id, where this model shows something else in it.
     A file may extend another one (`extends`, a path relative to it): an aircraft its engine, a variant its sister.
     """
 
@@ -138,6 +146,13 @@ class Exceptions:
     lead: Mapping[str, Mapping[str, float] | Sequence[Mapping[str, float]]] = field(default_factory=dict)
     leaves_before: Mapping[str, str] = field(default_factory=dict)
     roles: tuple[tuple[str, PartRole], ...] = ()
+    opening: Stage | None = None
+    turns: Mapping[str, Turn] = field(default_factory=dict)
+    labels: Mapping[str, str] = field(default_factory=dict)
+    apart: Mapping[str, Mapping[str, float]] = field(default_factory=dict)
+
+    def turn_of(self, role: PartRole) -> Turn | None:
+        return self.turns.get(str(role), self.turns.get(role.role))
 
     def role_for(self, name: str) -> PartRole | None:
         return next((role for pattern, role in self.roles if re.match(pattern, name)), None)
@@ -151,7 +166,7 @@ class Exceptions:
         if path is None:
             return cls()
         doc = json.loads(Path(path).read_text(encoding="utf-8"))
-        if doc.get("schema") != EXCEPTIONS_SCHEMA or set(doc) - {"schema", "keep_together", "accepted", "lead_mm", "leaves_before", "roles", "extends"}:
+        if doc.get("schema") != EXCEPTIONS_SCHEMA or set(doc) - {"schema", "keep_together", "accepted", "lead_mm", "leaves_before", "roles", "extends", "opening", "labels", "apart_mm"}:
             raise ValueError(f"{path}: not a {EXCEPTIONS_SCHEMA} file")
         base = cls.load(Path(path).parent / doc["extends"]) if "extends" in doc else cls()
         rows = []
@@ -176,8 +191,18 @@ class Exceptions:
         if not all(str(e.get("reason", "")).strip() for e in doc.get("roles", ())):
             raise ValueError(f"{path}: a role needs a reason")
         roles = tuple((e["parts"], PartRole(*e["role"].split(":"))) for e in doc.get("roles", ()))
+        apart = {e["role"]: e["move"] for e in doc.get("apart_mm", ()) if str(e.get("reason", "")).strip()}
+        if len(apart) != len(doc.get("apart_mm", ())) or {u.split(":")[0] for u in apart} - set(ROLES):
+            raise ValueError(f"{path}: an apart_mm needs a known role and a reason")
+        opening, turns = base.opening, base.turns
+        if o := doc.get("opening"):
+            if not all(str(e.get("reason", "")).strip() for e in o["turns"]) or {e["role"].split(":")[0] for e in o["turns"]} - set(ROLES):
+                raise ValueError(f"{path}: a turn needs a known role and a reason")
+            turns = {e["role"]: Turn(tuple(e["from"]), tuple(e["to"]), float(e["deg"])) for e in o["turns"]}
+            opening = Stage(o["id"], o["label"], tuple(turns))
         return cls((*rows, *base.keep_together), (*accepted, *base.accepted), {**base.lead, **lead},
-                   {**base.leaves_before, **before}, (*roles, *base.roles))
+                   {**base.leaves_before, **before}, (*roles, *base.roles), opening, turns, {**base.labels, **doc.get("labels", {})},
+                   {**base.apart, **apart})
 
     def apply(self, role: PartRole) -> PartRole:
         for target, roles, _ in self.keep_together:
@@ -196,6 +221,7 @@ class Layout:
     stages: list[dict]
     anchor: frozenset[str]
     lane: dict[PartRole, str] = field(default_factory=dict)
+    turns: dict[PartRole, Turn] = field(default_factory=dict)  # groups that stand open on a hinge; `rest` is how they stand then
 
     def final(self, g: PartRole) -> Box:
         return shifted(self.rest[g], self.offsets[g])
@@ -218,9 +244,12 @@ def solve(parts: Mapping[str, tuple[PartRole, Box]], template: Template, excepti
         raise ValueError(f"the template does not place these roles: {lost}")
     if not any(g.role in template.anchor for g in members):
         raise ValueError(f"no part has the anchor role {sorted(template.anchor)}")
-    rest = {g: union(parts[p][1] for p in names) for g, names in members.items()}
+    turns = {g: turn for g in members if (turn := exceptions.turn_of(g))}
+    if len(turns) < len(exceptions.turns):
+        raise ValueError(f"explode.json opens parts this model does not have: {sorted(exceptions.turns)}")
+    rest = {g: union(turned(parts[p][1], turns[g]) if g in turns else parts[p][1] for p in names) for g, names in members.items()}
     core = union(rest[g] for g in members if g.role in template.anchor)
-    out = Layout(members, rest, {g: (0.0, 0.0, 0.0) for g in members}, hidden, [], template.anchor)
+    out = Layout(members, rest, {g: (0.0, 0.0, 0.0) for g in members}, hidden, [], template.anchor, turns=turns)
 
     for lane, ranks in template.lanes.items():
         sides = ("left", "right") if lane == "outboard" else (lane,)
@@ -248,7 +277,15 @@ def solve(parts: Mapping[str, tuple[PartRole, Box]], template: Template, excepti
             travel = max(sum(map(abs, out.offsets[g])) for g, _ in groups)
 
     present = [(s, sorted(g for g in members if exceptions.leaves_before.get(str(g), g.role) in s.roles)) for s in template.stages]
-    present = [(s, gs) for s, gs in present if gs]
+    for g in members:
+        if move := exceptions.apart.get(str(g)):
+            out.offsets[g] = tuple(a + b for a, b in zip(out.offsets[g], _lead(rest[g], move)))
+    unknown = set(exceptions.labels) - {s.id for s in template.stages}
+    if unknown:
+        raise ValueError(f"explode.json names stages the template does not have: {sorted(unknown)}")
+    present = [(replace(s, label=exceptions.labels.get(s.id, s.label)), gs) for s, gs in present if gs]
+    if turns:
+        present.insert(0, (exceptions.opening, sorted(turns)))
     weight = [1.0 + 0.25 * math.sqrt(len(gs)) for _, gs in present]
     t = 0.0
     for (s, gs), w in zip(present, weight):
@@ -264,6 +301,7 @@ STAGE_SECONDS = 2.0   # mean length of a stage in the baked clip
 STEP_OVERLAP = 0.5    # each step of a stage starts when the one before it is this far along
 LEAD_SHARE = 0.3      # of a step, for stepping aside first; and again for coming back into line
 HOLD = 0.04           # share of the clip that rests on the finished layout
+OPEN_SHARE = 0.85     # of an opening stage, for the turn itself; then the parts stand open for a moment
 
 
 def _moves(lead) -> list[Mapping[str, float]]:
@@ -296,6 +334,10 @@ def clip_plan(layout: Layout, template: Template, exceptions: Exceptions = Excep
         t0, t1 = (stage[e] * duration * (1 - HOLD) for e in ("start", "end"))
         plan.stages.append({"id": stage["id"], "label": stage["label"],
                             "start": round(t0 / duration, 4), "end": round(t1 / duration, 4)})
+        if layout.turns and stage["id"] not in listed:
+            plan.turns = {part: replace(turn, t0=t0, t1=t0 + OPEN_SHARE * (t1 - t0))
+                          for g, turn in layout.turns.items() for part in layout.members[g]}
+            continue
         steps: list[list[PartRole]] = []
         last = None
         for role in listed[stage["id"]]:

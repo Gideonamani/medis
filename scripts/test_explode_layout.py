@@ -263,6 +263,70 @@ class ExceptionTests(unittest.TestCase):
         self.assertEqual(layout.offsets, L.solve(parts, t).offsets)
 
 
+class OpeningTests(unittest.TestCase):
+    """Parts that open on their own hinge before anything is taken off, and the other ways one model differs at the end."""
+
+    PARTS = engine(4) | {"door": (PartRole("cowl_upper", "left"), (-300.0, 290.0, -100.0, -100.0, 300.0, 200.0)),
+                         "top": (PartRole("cowl_upper"), (-300.0, -200.0, 200.0, -100.0, 200.0, 220.0))}
+    DOC = {"schema": L.EXCEPTIONS_SCHEMA,
+           "opening": {"id": "doors", "label": "Doors open", "turns": [
+               {"role": "cowl_upper:left", "from": [-300, 300, 200], "to": [-100, 300, 200], "deg": 130, "reason": "hinged"}]},
+           "labels": {"cowling": "Cowling, doors open"},
+           "apart_mm": [{"role": "sump", "move": {"down": 40}, "reason": "room for a bolt"}]}
+
+    def load(self, doc):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "explode.json"
+            path.write_text(json.dumps(doc), encoding="utf-8")
+            return L.Exceptions.load(path)
+
+    def test_a_turn_swings_about_its_hinge_and_then_stays(self):
+        turn = L.Turn((-300, 300, 200), (-100, 300, 200), 130.0, 1.0, 3.0)
+        self.assertEqual((turn.deg_at(0.5), turn.deg_at(2.0), turn.deg_at(9.0)), (0.0, 65.0, 130.0))
+        for got, want in zip(turn.apply((-150, 300, 200), 130.0), (-150, 300, 200)):
+            self.assertAlmostEqual(got, want)  # a point on the hinge stays
+        x, y, z = turn.apply((-150, 300, 100), 90.0)  # a point under the hinge swings out to the left
+        self.assertEqual([round(v, 6) for v in (x, y, z)], [-150, 400, 200])
+        qx, qy, qz, qw = turn.quaternion(90.0)
+        self.assertEqual([round(v, 6) for v in (qx, qy, qz, qw)], [0.707107, 0, 0, 0.707107])
+
+    def test_doors_open_first_and_leave_as_they_stand(self):
+        template, known = L.load_template(installation="tractor_installation"), self.load(self.DOC)
+        layout = L.solve(self.PARTS, template, known)
+        self.assertEqual(layout.stages[0]["label"], "Doors open")
+        self.assertIn("Cowling, doors open", [s["label"] for s in layout.stages])
+        door = PartRole("cowl_upper", "left")
+        self.assertGreater(layout.rest[door][4], 400, "it is measured as it stands open")
+        plan = L.clip_plan(layout, template, known)
+        self.assertEqual(set(plan.turns), {"door"})
+        self.assertEqual(plan.turns["door"].t0, 0.0)
+        self.assertLessEqual(plan.turns["door"].t1, min(m.t0 for moves in plan.moves.values() for m in moves))
+        back = type(plan).from_json(json.loads(json.dumps(plan.to_json())))
+        self.assertEqual(back.turns, {k: L.Turn(tuple(t.p0), tuple(t.p1), t.deg, t.t0, t.t1) for k, t in plan.turns.items()})
+
+    def test_a_plan_without_doors_says_nothing_of_turns(self):
+        template = L.load_template()
+        self.assertNotIn("turns", L.clip_plan(L.solve(engine(4), template), template).to_json())
+
+    def test_a_group_can_end_apart_from_its_lane(self):
+        template = L.load_template(installation="tractor_installation")
+        plain, apart = L.solve(self.PARTS, template), L.solve(self.PARTS, template, self.load(self.DOC))
+        self.assertEqual(apart.offsets[PartRole("sump")][2], plain.offsets[PartRole("sump")][2] - 40)
+
+    def test_what_a_model_does_not_have_is_refused(self):
+        template = L.load_template(installation="tractor_installation")
+        with self.assertRaisesRegex(ValueError, "does not have"):
+            L.solve(engine(4), template, self.load(self.DOC))
+        with self.assertRaisesRegex(ValueError, "names stages"):
+            L.solve(engine(4), template, self.load({"schema": L.EXCEPTIONS_SCHEMA, "labels": {"gizmo": "x"}}))
+
+    def test_a_turn_and_a_gap_need_a_reason(self):
+        for key, row in (("opening", {"id": "d", "label": "D", "turns": [{"role": "cowl_upper", "from": [0, 0, 0], "to": [1, 0, 0], "deg": 9}]}),
+                         ("apart_mm", [{"role": "sump", "move": {"down": 4}}])):
+            with self.subTest(key), self.assertRaisesRegex(ValueError, "reason"):
+                self.load({"schema": L.EXCEPTIONS_SCHEMA, key: row})
+
+
 class LegacyNameTests(unittest.TestCase):
     def test_names_from_the_published_models(self):
         cases = {
