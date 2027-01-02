@@ -18,7 +18,7 @@ export function sharePageOf(hash: string): string | null {
 export function shareLink(href: string, published: boolean = import.meta.env?.PROD ?? false): string {
   const page = sharePageOf(new URL(href).hash);
   // The share pages exist only on the published site.
-  if (!published || !page) return href;
+  if (!published || !page || import.meta.env?.MODE === 'review') return href;
   const url = new URL(`share/${page.split('/').map(encodeURIComponent).join('/')}/`, href);
   url.hash = new URL(href).hash;
   return url.toString();
