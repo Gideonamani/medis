@@ -88,6 +88,8 @@ class LineTests(unittest.TestCase):
             clip, lead = parts[f"Harness_Cover_Clip_cyl_{n}"], parts[f"Harness_lead_cyl_{1 if n % 2 else 2}_lower"]
             self.near(clip, lead, 0.2, f"clip {n} round its lead")
             self.near(clip, parts[f"Harness_Cover_Clip_Screw_cyl_{n}"], 0.1, f"screw of clip {n}")
+            cover = next(c for c in LL.CA._cover() if c.label.endswith("rocker_cover_61247")).moved(LL.CA.head_mount_pose(LL._station(n)) * LL.CA.BOX)
+            self.near(clip, cover, 0.1, f"clip {n} on its rocker cover")
 
 
 if __name__ == "__main__":

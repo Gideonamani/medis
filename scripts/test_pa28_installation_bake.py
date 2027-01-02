@@ -50,7 +50,6 @@ class PA28PreviewRegistrationTests(unittest.TestCase):
                 "Plumbing__63633_207_Heater_Air_Inlet_Hose": "environmental_pneumatic",
                 "Plumbing__Archer_III_Oil_Cooler_Supply_Hose": "lubrication",
                 "Lines__455350_Cable_Throttle": "controls_indicating",
-                "Lines__Clamp_Engine_Control_Cables": "controls_indicating",
                 "Lines__Hose_Fuel_Pump_To_Carburetor": "fuel_metering",
                 "Harness_Cover_Clip_cyl_1": "ignition",
             }.items():

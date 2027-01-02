@@ -174,7 +174,7 @@ def _line_parts() -> list[Part]:
 
 def _lever_parts() -> list[Part]:
     """The three levers, each clamped on its shaft, with the cable's ball joint and bolt."""
-    sleeves = {"throttle": (THROTTLE_SHAFT - Y * 12.0, THROTTLE_SHAFT - Y * 20.0, THROTTLE_SHAFT, 7.05), "mixture": (MIXTURE_STEM - Y * 20.9, None, None, 0.0),
+    sleeves = {"throttle": (THROTTLE_SHAFT - Y * 12.0, THROTTLE_SHAFT - Y * 20.0, THROTTLE_SHAFT, 7.05), "mixture": (MIXTURE_STEM - Y * 20.4, None, None, 0.0),
                "carb_heat": (_heat_shaft() + Y * 12.0, _heat_shaft() + Y * 13.0, _heat_shaft(), 10.05)}
     names = {"throttle": "10-3878_throttle_control_lever", "mixture": "10-3878_mixture_control_lever", "carb_heat": "Lever_Carburetor_Heat"}
     parts: list[Part] = []
@@ -197,7 +197,7 @@ def _end_parts() -> list[Part]:
     tip, out = pump_outlet()
     tee = CARB_INLET + aft * TEE
     parts: list[Part] = [
-        (SL.fitting("elbow", tip + out * TEE, [Z * -1.0], tip + out * 0.1), "Elbow_Fuel_Pump_Outlet", SL.FITTING_BLUE, "fuel_pump"),
+        (SL.fitting("elbow", tip + out * TEE, [Z * -1.0], tip + out * 0.1), "Elbow_Fuel_Pump_Outlet", SL.FITTING_BLUE, "fuel_outlet"),
         (SL.fitting("tee", tee, [aft, Y * -1.0], CARB_INLET + aft * 0.05), "Tee_Carburetor_Inlet", SL.FITTING_BLUE, "fuel_metering"),
         (C.cyl_along(TACH_BOSS + aft * 0.1, TACH_BOSS + aft * (ARM - 0.02), 18.0), "Nut_Tachometer_Cable", SL.STEEL, "tachometer_cable"),
     ]
@@ -225,19 +225,18 @@ def _on_sump(x: float, y: float) -> bd.Vector:
 
 
 def _clamp_parts() -> list[Part]:
-    """What holds the sheaths: brackets on the sump and the airbox close to the levers, and straps that hold two lines together. Fig. 44 and 45 list clamps, not where they sit."""
+    """What holds the sheaths: brackets on the sump and the airbox close to the levers, and a strap that holds two lines together. Fig. 44 and 45 list clamps, not where they sit."""
     runs = {name: SL.wire(path(name)) for name in LINES}
     parts: list[Part] = []
     for name, feet, out in (("throttle", [_on_sump(-500.0, 62.5)], SUMP_DOWN), ("mixture", [_on_sump(-508.0, 88.0)], SUMP_DOWN),
                             ("carb_heat", [bd.Vector(-461.0, -42.0, -456.0)], X * -1.0)):  # xyz-ok: feet on the sump's floor and the airbox's rear wall; tested
         share = 14.0 / runs[name].length
         parts.append((SL.foot_clamp("clamp", runs[name], share, size(name), feet, out), f"Clamp_Cable_{name}", SL.STEEL, LINES[name].role))
-    for first, second, lo, hi, label in (("fuel_pressure", "carb_heat", 0.5, 0.95, "Clamp_Fuel_Pressure_Hose"), ("throttle", "mixture", 0.55, 0.9, "Clamp_Engine_Control_Cables")):
-        one, two = runs[first], runs[second]
-        share = min((k / 100 for k in range(round(lo * 100), round(hi * 100))), key=lambda k: bd.Vertex(one @ k).distance_to(two))
-        there = two.param_at_point(bd.Vertex(one @ share).distance_to_with_closest_points(two)[2])
-        pair = SL.strap("strap", one, share, size(first), two @ there, two % there, size(second)).cut(SL.tube(two, size(second) + 0.1))
-        parts.append((single_solid(pair, "strap"), label, SL.STEEL, LINES[first].role))
+    hose, cable = runs["fuel_pressure"], runs["carb_heat"]  # the two run side by side on their way to the firewall
+    share = min((k / 100 for k in range(50, 95)), key=lambda k: bd.Vertex(hose @ k).distance_to(cable))
+    there = cable.param_at_point(bd.Vertex(hose @ share).distance_to_with_closest_points(cable)[2])
+    pair = SL.strap("strap", hose, share, size("fuel_pressure"), cable @ there, cable % there, size("carb_heat")).cut(SL.tube(cable, size("carb_heat") + 0.1))
+    parts.append((single_solid(pair, "strap"), "Clamp_Fuel_Pressure_Hose", SL.STEEL, "fuel_pressure"))
     return parts
 
 

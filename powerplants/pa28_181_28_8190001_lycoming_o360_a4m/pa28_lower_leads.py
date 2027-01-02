@@ -15,7 +15,7 @@ from cad.build123d import memo
 
 from core.part_roles import with_role
 from core.routing.harness import Fillet, fillet
-from core.shape_ops import styled
+from core.shape_ops import single_solid, styled
 from engines.lycoming_o320_d2j import harness_routes as HR
 from engines.lycoming_o320_d2j.assemblies import standalone_engine as E
 from engines.lycoming_o320_d2j.subassemblies import accessories_and_plumbing as AP
@@ -28,8 +28,10 @@ CYLINDERS = (1, 2, 3, 4)
 LINES = {f"lead_{n}": n for n in (2, 1, 4, 3)}  # the long ones first, so that the short ones fit round them
 CLIP_WHITE, LEAD_BLACK = "#dcdcd6", "#26282b"
 LOWEST_SCREW = 4  # index of the cover screw at the bottom of an installed cover
+FOOT_TOP = 4.4  # mm from a clip's screw up to the flat edge of its foot
 PLUG_RUN = 30.0  # mm of a lead that the plug's nut holds straight
 Y = bd.Vector(0, 1, 0)  # xyz-ok: the sideways axis
+Z = bd.Vector(0, 0, 1)  # xyz-ok: up
 
 
 def replaces(label: str) -> bool:
@@ -141,6 +143,7 @@ def pa28_lower_lead_components() -> list[bd.Solid]:
         long = f"lead_{1 if n % 2 else 2}"
         seat, out = _screw_seat(n), Y * (1.0 if n % 2 == 0 else -1.0)
         clip = SL.foot_clamp("clip", runs[long], _share(runs[long], seat.X), HR.LEAD_OD, [seat], out, bolt=False)
+        clip = single_solid(clip.cut(bd.Pos(seat + Z * (FOOT_TOP + 10.0)) * bd.Box(40.0, 40.0, 20.0)), "clip")  # the foot is flat on top, clear of the cover's raised middle
         parts.append(styled(clip, f"Harness_Cover_Clip_cyl_{n}", CLIP_WHITE))
         local = CA.cover_screw_seat(LOWEST_SCREW)
         screw = CA._cover_screw(local.X, local.Y, local.Z + SL.TAB_T + 0.02).moved(CA.head_mount_pose(_station(n)))
