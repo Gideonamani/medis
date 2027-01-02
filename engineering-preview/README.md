@@ -46,6 +46,35 @@ Share links retain the attempt and scene. Save lasting evidence separately under
 
 ## Dedicated host
 
+### Render pilot
+
+Use **one** web service for all PRs. The [Blueprint](../render.yaml) builds only the trusted
+viewer from main and starts Gunicorn. Each new review uses the same service with its own URL.
+
+1. Land the reviewed workflow and host on main. The dispatch workflow must be on the default
+   branch. Never deploy a candidate branch with the host token.
+2. [Create a fine-grained GitHub token](https://github.com/settings/personal-access-tokens/new)
+   for Gideonamani/medis only. Give it read access to Actions and Pull requests. Set an expiry
+   and rotate the credential in Render before then.
+3. [Deploy the Render Blueprint](https://render.com/deploy?repo=https://github.com/Gideonamani/medis).
+   Confirm a single **Free** web service, Frankfurt, main, automatic deploys off. Enter
+   `REVIEW_TOKEN` in Render's secret prompt only. Never put it in a PR, a repository
+   variable, a workflow log or a browser URL. Keep Render's per-PR environments disabled.
+4. Open `/healthz` on the assigned HTTPS origin. A 200 response confirms the build is present
+   and a token is configured. Only the first artifact request verifies GitHub permissions.
+   Set [Actions → Variables](https://github.com/Gideonamani/medis/settings/variables/actions)
+   → `MEDIS_REVIEW_ORIGIN` to the assigned HTTPS origin only, without a path.
+5. Use a separate, open PR for the first `pa24-cowling` static review. Open the link in the
+   [successful run summary](https://github.com/Gideonamani/medis/actions/workflows/engineering-preview.yml).
+   Push a new revision and verify the old link becomes unavailable. Repeat on the new SHA.
+
+The [free service](https://render.com/docs/free) can take about a minute to wake after
+15 minutes idle. Record wake time separately. A host redeploy is necessary only for
+trusted viewer or server updates. To stop serving, suspend the service and revoke the token.
+Remove the repository variable to stop adding public links to new summaries.
+
+### Local or alternative host
+
 Use a clean, trusted checkout on a separate origin. Build with Node 22. Use Python 3.11 or newer
 for the standard-library application. Set REVIEW_TOKEN through the host secret manager with
 read-only Actions and pull request access scoped to Gideonamani/medis. For a local smoke test run

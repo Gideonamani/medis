@@ -1,0 +1,25 @@
+# One trusted viewer for all temporary reviews. CAD runs only in GitHub Actions.
+services:
+  - type: web
+    name: medis-engineering-preview
+    runtime: python
+    plan: free
+    region: frankfurt
+    branch: main
+    autoDeployTrigger: "off"
+    buildCommand: |
+      set -eu
+      unset REVIEW_TOKEN
+      python -m pip install gunicorn==27.0.1
+      cd preview-lab
+      npm ci --include=dev --ignore-scripts --no-audit --no-fund
+      node scripts/build-review.mjs
+    startCommand: >-
+      gunicorn --chdir engineering-preview --bind "0.0.0.0:$PORT"
+      --workers 1 --threads 2 --timeout 150 --no-control-socket serve:application
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: REVIEW_TOKEN
+        sync: false

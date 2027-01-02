@@ -3,10 +3,13 @@ import gzip
 import hashlib
 import io
 import json
+import os
 import struct
 import unittest
 import zipfile
 from datetime import datetime, timezone
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 import serve
@@ -39,6 +42,24 @@ def sample(**changes):
 
 
 class ReviewTests(unittest.TestCase):
+    def test_health_needs_build_and_credential_without_github_call(self):
+        def probe():
+            status = []
+            body = serve.application(dict(REQUEST_METHOD="GET", PATH_INFO="/healthz"),
+                                     lambda code, headers: status.append(code))
+            return status[0], b"".join(body)
+
+        with TemporaryDirectory() as folder, patch.object(serve, "SITE", Path(folder)), \
+                patch.dict(os.environ, REVIEW_TOKEN="test-only"), patch.object(serve, "github") as github:
+            self.assertEqual(probe()[0], "503 Service Unavailable")
+            (serve.SITE / "review.html").touch()
+            (serve.SITE / "assets").mkdir()
+            (serve.SITE / "assets/review-built.js").touch()
+            self.assertEqual(probe(), ("200 OK", b"ready"))
+            del os.environ["REVIEW_TOKEN"]
+            self.assertEqual(probe()[0], "503 Service Unavailable")
+            github.assert_not_called()
+
     def test_two_pushes_and_close(self):
         R.check_pr(PR)
         for change in [dict(state="closed"), dict(head=dict(PR["head"], sha="a"*40)),

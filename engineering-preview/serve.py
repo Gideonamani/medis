@@ -80,6 +80,12 @@ def application(environ, start_response, resolve=live):
 
     path = environ["PATH_INFO"]
     if environ["REQUEST_METHOD"] == "GET":
+        if path == "/healthz":
+            # Render polls this route. Never spend GitHub API quota or expose a model here.
+            if (os.getenv("REVIEW_TOKEN") and (SITE / "review.html").is_file()
+                    and any((SITE / "assets").glob("review-*.js"))):
+                return send(b"ready", "text/plain")
+            return send(b"unavailable", "text/plain", "503 Service Unavailable")
         if re.fullmatch(r"/assets/[a-zA-Z0-9_.-]+", path):
             file = SITE / path[1:]
             if file.is_file():
