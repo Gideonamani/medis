@@ -346,9 +346,9 @@ def build_piston_unit() -> list[bd.Shape]:
     cuts: list[bd.Shape] = []
     # Four ring grooves (3 upper + 1 lower oil-control groove per X30040A Fig. 12)
     for y_g, w_g, d_g in (
-        (comp_h - 8.0, 2.4, 4.8),
-        (comp_h - 14.5, 2.4, 4.8),
-        (comp_h - 21.0, 3.8, 5.2),
+        (comp_h - 6.0, 2.2, 4.6),
+        (comp_h - 11.2, 2.2, 4.6),
+        (comp_h - 17.0, 3.6, 5.0),
         (-skirt_d + 7.5, 3.8, 4.6),
     ):
         g_ring = bd.Solid.make_cylinder(r_p + 1.0, w_g, bd.Plane((0.0, y_g - w_g / 2.0, 0.0), z_dir=(0, 1, 0))).cut(
