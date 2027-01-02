@@ -24,8 +24,14 @@ def cowling(raw: Path) -> None:
 def static_mesh(raw: Path, out: Path) -> None:
     doc, data = load_glb(raw)
     data = merge_mesh_primitives(doc, data)
+    # Mirror installation_story.bake_clips naming without computing any motion.
+    seen: dict[str, int] = {}
     for node in doc["nodes"]:
         node.pop("extras", None)
+        if "mesh" in node:
+            base = pa24.part_id(node["name"])
+            seen[base] = seen.get(base, 0) + 1
+            node["name"] = base if seen[base] == 1 else f"{base}_{seen[base]}"
     source = out / "static.glb"
     source.write_bytes(pack_glb(doc, data))
     report = optimize(source, out, "model", budget=load_budget())

@@ -3,6 +3,7 @@ FROM node:22-bookworm-slim AS node
 FROM python:3.13-bookworm
 COPY --from=node /usr/local/bin/node /usr/local/bin/
 COPY --from=node /usr/local/lib/node_modules/npm /opt/npm
+RUN apt-get update && apt-get install -y --no-install-recommends libgl1 libglib2.0-0 libxrender1 libxext6 fontconfig fonts-dejavu-core fonts-liberation && rm -rf /var/lib/apt/lists/*
 COPY requirements.lock /tmp/
 RUN python -m pip install --no-cache-dir --require-hashes -r /tmp/requirements.lock
 COPY package*.json /opt/web/

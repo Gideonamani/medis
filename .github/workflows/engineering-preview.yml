@@ -1,5 +1,12 @@
 name: Engineering preview
 on:
+  pull_request:
+    paths:
+      - .github/workflows/engineering-preview.yml
+      - engineering-preview/**
+      - preview-lab/review.html
+      - preview-lab/src/review.*
+      - preview-lab/scripts/*-review.mjs
   workflow_dispatch:
     inputs:
       pr:
@@ -27,6 +34,25 @@ permissions:
   pull-requests: read
 
 jobs:
+  test:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s engineering-preview -v
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - working-directory: preview-lab
+        run: |
+          npm ci --ignore-scripts
+          node scripts/build-review.mjs
+
   review:
     if: >-
       github.ref == 'refs/heads/main' &&
@@ -82,7 +108,7 @@ jobs:
           docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
             --pids-limit 512 --memory 10g --read-only --tmpfs /tmp:rw,exec,size=3g \
             -v "$PWD/candidate:/candidate:ro" -v "$PWD/.cache/cad-geometry:/engine-cache:ro" \
-            medis-export "${args[@]}" > model.glb.gz 2> "$RUNNER_TEMP/export.log" || {
+            medis-export "${args[@]}" 2> "$RUNNER_TEMP/export.log" | head -c 16777217 > model.glb.gz || {
               echo 'Offline export failed. No preview created.'
               exit 1
             }

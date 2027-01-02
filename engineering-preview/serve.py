@@ -6,6 +6,8 @@ import json
 import mimetypes
 import os
 import re
+import struct
+import zlib
 import urllib.request
 import zipfile
 from datetime import datetime, timezone
@@ -93,7 +95,8 @@ def application(environ, start_response, resolve=live):
                     manifest = dict(**vars(review), name=TARGETS[review.target], **info)
                     return send(json.dumps(manifest).encode(), "application/json")
                 return send(data, "application/octet-stream")
-            except (KeyError, ValueError, OSError, zipfile.BadZipFile):
+            except (LookupError, TypeError, ValueError, OSError, EOFError, RecursionError,
+                    struct.error, zlib.error, zipfile.BadZipFile):
                 return send(b"Review unavailable", "text/plain", "410 Gone")
     return send(b"Not found", "text/plain", "404 Not Found")
 

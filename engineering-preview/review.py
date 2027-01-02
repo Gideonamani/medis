@@ -73,8 +73,10 @@ def inspect_model(payload, mode):
         raise ValueError("Transfer budget exceeded")
     with gzip.GzipFile(fileobj=io.BytesIO(payload)) as stream:
         data = stream.read(40 * MIB + 1)
+    if len(data) < 28:
+        raise ValueError("Truncated GLB")
     magic, version, size, length, kind = struct.unpack_from("<4sIII4s", data)
-    if (magic, version, size, kind) != (b"glTF", 2, len(data), b"JSON") or size > 40 * MIB:
+    if (magic, version, size, kind) != (b"glTF", 2, len(data), b"JSON") or not 28 + length <= size <= 40 * MIB:
         raise ValueError("Invalid or oversized GLB")
     binary, tag = struct.unpack_from("<I4s", data, 20 + length)
     if tag != b"BIN\0" or binary + length + 28 != size:
@@ -95,6 +97,8 @@ def inspect_model(payload, mode):
         if isinstance(value, float) and not math.isfinite(value):
             raise ValueError("Non-finite value")
 
+    if not isinstance(doc, dict):
+        raise ValueError("Invalid GLB document")
     check(doc)
     if doc["asset"]["version"] != "2.0" or doc["buffers"][0]["byteLength"] > binary:
         raise ValueError("Bad buffer")
@@ -141,4 +145,5 @@ def inspect_model(payload, mode):
 
 if __name__ == "__main__":
     import sys
-    print(json.dumps(inspect_model(Path(sys.argv[1]).read_bytes(), sys.argv[2]), indent=2))
+    with Path(sys.argv[1]).open("rb") as payload:
+        print(json.dumps(inspect_model(payload.read(16 * MIB + 1), sys.argv[2]), indent=2))
