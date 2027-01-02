@@ -121,13 +121,14 @@ The paint is N8266P's scheme in MEDIS's own colours, the owner's choice from thr
 
 | What | Size | Read from |
 |---|---|---|
-| Dark band with a light line along each edge, over the nose bowl and the side doors | `125 mm` high with its lines, top edge `13 mm` above the thrust line at the nose seam, lines `14.5 mm`, falling `18 mm` a metre aft | `A2_N8266P`, the same camera as in 4.1 |
-| "Comanche 250" in one joined line | `533 mm` long, the C `36 mm` high, standing `49 mm` above the band's lower edge | `A6_N8266P`, right side; the left mirrors it |
+| Dark band with a light line along each edge, over the nose bowl and the side doors. On the nose bowl the dark ends behind the lip, in a light edge, `27 mm` ahead of the crankshaft's face | `125 mm` high with its lines, top edge `13 mm` above the thrust line at the nose seam, lines `14.5 mm`, falling `18 mm` a metre aft | `A2_N8266P`, the same camera as in 4.1; the edge in `A2` and `A3` |
+| "Comanche 250": the word joined, the figures apart | `575 mm` long, the front end `95 mm` behind the crankshaft's face, its line `6 mm` wide in the word and `7 mm` in the figures | `A4_N8266P`, right side, along the door's three latches; the left mirrors it |
+| The same: height and level | The C `36 mm` high, standing `49 mm` above the band's lower edge | `A6_N8266P` |
 | Light spiral on the spinner | `30 mm` wide, `63.5 mm` further out each turn, clockwise seen from ahead | `A1_N8266P`, 56 edge points, 8 mm off on average |
 | Blade tips | Light, bare, light, `51 mm` each | `A1_N8266P` |
 
 - **One band, not two.** The photograph also shows a third light line along the middle of the band, behind the name and on the nose bowl. The owner asked for one dark stripe, so it is left out.
-- **Our own letters.** The script is drawn from a few points in code. It follows the size and place of the name in the photo and is not a copy of Piper's badge; the stroke's width is a guess, less than a pixel there.
+- **Our own letters.** The script is drawn from a few points in code. It follows the size, place and weight of the name in the photos and is not a copy of Piper's badge. As there, short links on the ground join the letters and the last one ends in a short rising tail.
 - **The rim of the spinner.** Seen from ahead the spiral grows evenly, but near the rim the dome runs almost straight back and the photo no longer shows it. There it goes on at the pace it has at nine tenths of the radius.
 - **Paint is part of the sheet.** Each painted area is cut out of its part and has that part's role, so the parts keep their shape and the paint goes wherever they go, also when the doors open.
 
@@ -168,7 +169,7 @@ These two cameras rest on the engine's rocker cover screws. Except for the firew
 - **Fixed because of it: the firewall end was too wide.** Its half width went from `584` to `526 mm`. The real mount foot sits almost against the skin; ours had a hand's width between them. The 584 mm came from photo 15, where the wider cabin behind the cowling shows, so that outline is no longer measured against.
 - **The hinge line was 45 mm off here and is now fixed** (4.4): the table shows the shape before that.
 - **Open: the height of the door's lower edge.** Below the crankshaft's line at the nose seam it reads `113 mm` on N8266P (A2 and A3 agree), `147 mm` on N8052P (13) and `172 mm` on N8333P (16 and 17 agree). The model uses `150 mm`. The engine's height and pitch in the cowling are still `unresolved` claims, and a different engine height on N8266P would shift every line in A2 and A3 the same way. One tape measurement from the crankshaft flange to the door edge would settle it.
-- The doors open to about `150°` in the photographs. They swing clear of everything else in the cowling at `40`, `78`, `120` and `150°`.
+- The open right door of N8266P (A2) fits `112°` to `152°`. The model opens both to `165°`, the owner's choice ([note 07](07_motions_and_exploded_view.md#the-doors)). They swing clear of everything else in the cowling all the way.
 - The leads that run **under** the rocker covers in both photographs are the lower plugs' (read here at first as the upper ones); the upper ones go up behind the rear baffle. [Step 4B](05_hoses_and_leads.md#4b-ignition-leads) routes both.
 
 ### 4.2 Bare panels: cowlings photographed off the aircraft

@@ -2049,6 +2049,7 @@ PA24_PUMP_SHROUD: dict[str, Claim] = {
 
 _A1 = "photo A1 (N8266P 24-3519 from ahead), scaled by the 77 in propeller"
 _A2BAND = "photo A2 (N8266P, right side), on the solved camera at the cowling's own width"
+_A4NAME = "photo A4 (N8266P, right side), along the cowling by the door's three latches"
 _A6NAME = "photo A6 (N8266P, right side), scaled between the nose seam and the firewall and by the band's height"
 
 # The paint N8266P wears, in MEDIS's own colours. Heights are in the engine's frame at the nose seam (x = -60).
@@ -2057,13 +2058,15 @@ PA24_LIVERY: dict[str, Claim] = {
     "band_bottom": mm_claim("band_bottom", -112.0, REC, f"{_A2BAND}: outer edge of the lower pinstripe (-112 to -115)"),
     "pinstripe": mm_claim("pinstripe", 14.5, REC, f"{_A2BAND}: 14 to 16. The photo also shows a third line, along the middle of the band behind the name and on the nose bowl; left out, the owner asked for one dark stripe"),
     "band_drop_per_m": mm_claim("band_drop_per_m", 18.0, REC, f"{_A2BAND}: how much lower the whole band stands a metre further aft (16 to 20)"),
-    "name_front": mm_claim("name_front", -132.0, REC, f"{_A6NAME}: front end of \"Comanche 250\" along the engine's axis. The left side is not photographed from abeam and mirrors the right"),
-    "name_back": mm_claim("name_back", -665.0, REC, f"{_A6NAME}: its rear end"),
-    "name_word": mm_claim("name_word", 384.0, REC, f"{_A6NAME}: length of the word without the figures"),
+    "band_front": mm_claim("band_front", 27.0, REC, f"{_A2BAND}: here, behind the lip, the dark ends in a light edge (22 to 32)"),
+    "name_front": mm_claim("name_front", -95.0, REC, f"{_A4NAME}: front end of \"Comanche 250\" along the engine's axis. The left side is not photographed from abeam and mirrors the right"),
+    "name_back": mm_claim("name_back", -670.0, REC, f"{_A4NAME}: its rear end (-669 to -688)"),
+    "name_word": mm_claim("name_word", 432.0, REC, f"{_A4NAME}: length of the word without the figures, three quarters of the whole"),
     "name_base": mm_claim("name_base", 49.0, REC, f"{_A6NAME}: the letters stand this far above the band's lower edge"),
     "name_capital": mm_claim("name_capital", 36.0, REC, f"{_A6NAME}: height of the C; a pixel is 6.6 there"),
     "name_figure": mm_claim("name_figure", 29.0, REC, f"{_A6NAME}: height of 250"),
-    "name_stroke": mm_claim("name_stroke", 4.6, ILL, "width of the line, under a pixel in the photo; the letters are our own"),
+    "name_stroke": mm_claim("name_stroke", 6.0, REC, f"{_A4NAME}, by the band's height beside it: width of the line in the word. The letters are our own"),
+    "figure_stroke": mm_claim("figure_stroke", 7.0, REC, f"{_A4NAME}, in the same way: width of the line in 250 (6.5 to 8)"),
     "spiral_start": mm_claim("spiral_start", 3.0, REC, f"{_A1}: radius where the light stripe begins, seen from ahead"),
     "spiral_pitch": mm_claim("spiral_pitch", 63.5, REC, f"{_A1}: growth of that radius in one turn, clockwise seen from ahead; 56 edges, 8 mm off on average"),
     "spiral_width": mm_claim("spiral_width", 30.0, REC, f"{_A1}: width of the light stripe seen from ahead"),

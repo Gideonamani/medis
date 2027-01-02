@@ -39,15 +39,15 @@ def _stem(x: float, top: float = 20.0) -> LineString:
     return LineString([(x, 0), (x, top)])
 
 
-#: Lower-case letters 20 high, capital and ascender 36, standing on one line that joins them.
+#: Lower-case letters 20 high, capital and ascender 36. A short line on the ground joins each letter to the next, as in photo A4.
 NAME = [
-    _curve([(56, 29), (46, 35.5), (30, 35), (10, 25), (3, 12), (12, 2), (30, 0)]), LineString([(30, 0), (322, 0)]),
+    _curve([(56, 29), (46, 35.5), (30, 35), (10, 25), (3, 12), (12, 2), (30, 0)]), LineString([(30, 0), (106, 0)]),
     _bowl(66),
-    _stem(106), *_arch(106), *_arch(125),
+    _stem(106), *_arch(106), *_arch(125), LineString([(144, 0), (198, 0)]),
     _bowl(156), _stem(184),
-    _stem(198), *_arch(198, 22),
+    _stem(198), *_arch(198, 22), LineString([(220, 0), (272, 0)]),
     _curve([(258, 16), (246, 20), (234, 14), (233, 7), (244, 0)]),
-    _stem(272, 36), *_arch(272, 22),
+    _stem(272, 36), *_arch(272, 22), LineString([(294, 0), (322, 0)]),
     LineString([(307, 10), (333, 10)]), _curve([(333, 10), (330, 17), (320, 20), (309, 15), (307, 8), (313, 1), (322, 0), (336, 3), (350, 11)]),
 ]
 FIGURES = {
@@ -66,12 +66,12 @@ def _inked(lines: Sequence[LineString], stroke: float, sx: float, sy: float, dx:
     return shape
 
 
-def name_outlines(name_length: float, length: float, capital: float, figure: float, stroke: float) -> dict[str, Polygon]:
+def name_outlines(name_length: float, length: float, capital: float, figure: float, stroke: float, figure_stroke: float) -> dict[str, Polygon]:
     """"Comanche", "2", "5" and "0" from x = 0 to `length` along their line (mm), y up from it."""
     out = {"Comanche": _inked(NAME, stroke, (name_length - stroke) / 352.0, (capital - stroke) / 36.0, 0.5 * stroke)}
     wide = 0.235 * (length - name_length)
     first = name_length + 0.24 * wide
     step = (length - first - wide) / 2.0
     for i, key in enumerate("250"):
-        out[key] = _inked(FIGURES[key], stroke, (wide - stroke) / 30.0, (figure - stroke) / 29.0, first + i * step + 0.5 * stroke)
+        out[key] = _inked(FIGURES[key], figure_stroke, (wide - figure_stroke) / 30.0, (figure - figure_stroke) / 29.0, first + i * step + 0.5 * figure_stroke)
     return out

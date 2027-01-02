@@ -116,11 +116,13 @@ def cad_unit_test_modules() -> list[str]:
 
 
 AIRCRAFT_TESTS = ("scripts.test_pa24_", "scripts.test_pa30_")  # they build a whole powerplant and take minutes: a shard each
+# The Comanche's took 27 of their 30 minutes together. These build its outside; every other module of it is in the second check.
+PA24_OUTSIDE_TESTS = ("scripts.test_pa24_cowl_surface", "scripts.test_pa24_livery", "scripts.test_pa24_propeller")
 
 
-def _other_cad_tests(aircraft: str | None = None) -> list[str]:
+def _other_cad_tests(aircraft: str | None = None, leave_out: tuple[str, ...] = ()) -> list[str]:
     """The modules of one aircraft's own check, or the ones without a check of their own."""
-    return [m for m in cad_unit_test_modules() if m not in (*MOTION_TESTS, *CACHE_TESTS)
+    return [m for m in cad_unit_test_modules() if m not in (*MOTION_TESTS, *CACHE_TESTS, *leave_out)
             and (m.startswith(aircraft) if aircraft else not m.startswith(AIRCRAFT_TESTS))]
 
 
@@ -131,7 +133,7 @@ CHECKS: tuple[Check, ...] = (
     Check("checkpoints", (PY, "scripts/check_checkpoints.py"), "fast"),
     Check("spec-invariants", (PY, "scripts/test_io320_spec.py"), "fast"),
     Check("unit-tests", (PY, "scripts/run_unit_tests.py", *unit_test_modules(), "--elsewhere", *cad_unit_test_modules()), "fast",
-          timeout=1800),  # the `general` shard has the CAD toolchain: there it leaves the CAD modules to the five checks below
+          timeout=1800),  # the `general` shard has the CAD toolchain: there it leaves the CAD modules to the six checks below
     Check("part-versions", (PY, "scripts/check_part_versions.py"), "fast"),
     Check("layers", (PY, "scripts/check_layers.py"), "fast"),
     Check("compile", (PY, "-m", "compileall", "-q", "core", "families", "components", "engines", "powerplants", "accessories", "scripts"), "fast"),
@@ -139,12 +141,14 @@ CHECKS: tuple[Check, ...] = (
     Check("build-oil-sump", (PY, "scripts/smoke_build.py", "engines.lycoming_io320_b1a.subassemblies.oil_sump_accessory", "build_oil_sump"), "cad"),
     # A study no assembly uses: nothing else would build it.
     Check("build-oil-pump-study", (PY, "scripts/smoke_build.py", "engines.lycoming_io320_b1a.subassemblies.accessory_housing_oil_pump", "build_accessory"), "cad"),
-    # Skipped by `unit-tests`, which has no build123d. Together these five hold every module that can skip.
+    # Skipped by `unit-tests`, which has no build123d. Together these six hold every module that can skip.
     Check("geometry-cache", (PY, "scripts/run_unit_tests.py", *CACHE_TESTS), "cad"),
     Check("cad-unit-tests", (PY, "scripts/run_unit_tests.py", *_other_cad_tests()), "cad",
           timeout=1800, shard="unit-tests"),
-    Check("cad-unit-tests-pa24", (PY, "scripts/run_unit_tests.py", *_other_cad_tests("scripts.test_pa24_")), "cad",
+    Check("cad-unit-tests-pa24", (PY, "scripts/run_unit_tests.py", *_other_cad_tests("scripts.test_pa24_", PA24_OUTSIDE_TESTS)), "cad",
           timeout=1800, shard="unit-tests-pa24"),
+    Check("cad-unit-tests-pa24-outside", (PY, "scripts/run_unit_tests.py", *PA24_OUTSIDE_TESTS), "cad",
+          timeout=1800, shard="unit-tests-pa24-outside"),
     Check("cad-unit-tests-pa30", (PY, "scripts/run_unit_tests.py", *_other_cad_tests("scripts.test_pa30_")), "cad",
           timeout=1800, shard="unit-tests-pa30"),
     # The shared operating mechanism, the valve train and the bakes that use them.

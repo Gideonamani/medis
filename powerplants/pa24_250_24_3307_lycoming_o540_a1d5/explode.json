@@ -312,6 +312,11 @@
       "reason": "It can only come out through the open back of the mount, so the firewall and the lines go first."
     },
     {
+      "unit": "service_lines:fuel_pump_outlet",
+      "before": "mount_bolts",
+      "reason": "It lies behind the oil cooler's hoses, between two tubes of the mount: it goes once they are out of its way, with the muffler."
+    },
+    {
       "unit": "mount_bolts:upper_left_nut",
       "before": "mount_bolts",
       "reason": "The pin and the nut come off before the bolt is drawn."
@@ -645,27 +650,45 @@
           "up": 33
         },
         {
-          "forward": 606,
-          "left": 657,
-          "down": 448
+          "left": 40,
+          "down": 40
+        },
+        {
+          "forward": 10,
+          "left": 200,
+          "down": 20
+        },
+        {
+          "left": 740
         }
       ],
-      "reason": "Straight off its spigot on the muffler's shroud first, then out clear of the muffler, which is still in place."
+      "reason": "Off its spigot on the muffler's shroud, round the mount's tube beside it, then out to the left."
     },
     {
       "role": "service_lines:shroud_air_right",
       "move": [
         {
-          "right": 34,
-          "up": 20
+          "right": 17,
+          "up": 10
         },
         {
-          "forward": 397,
-          "right": 882,
-          "up": 253
+          "forward": 18,
+          "right": 13,
+          "down": 10
+        },
+        {
+          "forward": 2
+        },
+        {
+          "forward": 40,
+          "right": 133,
+          "up": 14
+        },
+        {
+          "right": 830
         }
       ],
-      "reason": "Straight off its spigot on the muffler's shroud first, then out clear of the muffler, which is still in place."
+      "reason": "Off its spigot on the muffler's shroud, round the mount's tube beside it, then out to the right."
     },
     {
       "role": "service_lines:carburetor_heat",
@@ -680,57 +703,81 @@
       "role": "service_lines:governor_cable",
       "move": [
         {
-          "forward": 134,
-          "left": 45,
-          "down": 8
+          "aft": 19,
+          "left": 88,
+          "down": 28
         },
         {
-          "forward": 789,
-          "left": 579,
-          "down": 207
+          "forward": 283,
+          "left": 45,
+          "down": 15
+        },
+        {
+          "forward": 600,
+          "left": 520,
+          "down": 180
         }
       ],
-      "reason": "Forward first, then out to the left: clear of the muffler. Stiff as the view keeps it, it brushes the fuel pump and the governor; the real cable bends round them."
+      "reason": "Left off the governor's lever, forward, then out to the left. Stiff as the view keeps it, it just brushes the mount; the real cable bends round it."
     },
     {
       "role": "service_lines:mixture_cable",
-      "move": {
-        "forward": 577,
-        "right": 774,
-        "up": 261
-      },
-      "reason": "Out to the right, over the stacks and clear of the muffler. Stiff as the view keeps it, it brushes the mount's lower right corner; the real cable bends round it."
+      "move": [
+        {
+          "aft": 27,
+          "right": 10,
+          "up": 21
+        },
+        {
+          "aft": 23,
+          "left": 1,
+          "down": 13
+        },
+        {
+          "aft": 950,
+          "left": 16,
+          "down": 10
+        }
+      ],
+      "reason": "Aft through the open back of the mount, under the muffler. Stiff as the view keeps it, it just brushes the muffler's shroud; the real cable bends round it."
     },
     {
       "role": "service_lines:heat_cable",
       "move": [
         {
-          "aft": 3,
-          "right": 4,
-          "up": 38
+          "aft": 27,
+          "left": 10,
+          "up": 21
         },
         {
-          "forward": 219,
-          "left": 950,
-          "up": 221
+          "aft": 23,
+          "right": 1,
+          "down": 13
+        },
+        {
+          "aft": 350,
+          "right": 16,
+          "down": 10
+        },
+        {
+          "aft": 600,
+          "down": 60
         }
       ],
-      "reason": "Out to the left. Stiff as the view keeps it, it brushes the mount's lower left corner; the real cable bends round it."
+      "reason": "Aft through the open back of the mount, under the muffler. Stiff as the view keeps it, it brushes the muffler's shroud; the real cable bends round it."
     },
     {
       "role": "service_lines:tachometer_cable",
       "move": [
         {
-          "left": 4,
-          "up": 79
+          "aft": 32,
+          "up": 16
         },
         {
-          "forward": 72,
-          "left": 266,
-          "up": 961
+          "aft": 968
         }
       ],
-      "reason": "A short pull off its fittings, then up: clear of the muffler, which is still in place."
+      "reason": "Off the tachometer drive, then aft through the open back of the mount."
     },
     {
       "role": "service_lines:breather",
@@ -800,17 +847,10 @@
       "role": "service_lines:manifold_pressure",
       "move": [
         {
-          "aft": 10,
-          "right": 3,
-          "up": 118
-        },
-        {
-          "aft": 662,
-          "left": 713,
-          "up": 231
+          "aft": 1000
         }
       ],
-      "reason": "A short pull off its fittings, then left and aft: clear of the muffler, which is still in place."
+      "reason": "Aft through the open back of the mount, along its own length."
     },
     {
       "role": "service_lines",
@@ -835,28 +875,35 @@
           "up": 40
         },
         {
-          "forward": 307,
-          "left": 368,
-          "up": 878
+          "aft": 1000
         }
       ],
-      "reason": "Straight off its spigot on the muffler's shroud first, then out clear of the muffler, which is still in place."
+      "reason": "Straight off its spigot on the muffler's shroud first, then aft over the mount, where the firewall stood."
     },
     {
       "role": "service_lines:fuel_pump_outlet",
       "move": [
         {
-          "aft": 64,
-          "right": 38,
-          "down": 20
+          "aft": 30,
+          "left": 110,
+          "up": 50
         },
         {
-          "forward": 429,
-          "right": 899,
-          "down": 91
+          "aft": 33,
+          "left": 48,
+          "up": 3
+        },
+        {
+          "forward": 20,
+          "left": 183,
+          "up": 18
+        },
+        {
+          "left": 461,
+          "up": 519
         }
       ],
-      "reason": "A short pull off its fittings, then right and forward: clear of the muffler, which is still in place."
+      "reason": "Left behind the engine, between the mount's tubes, then out and up."
     },
     {
       "role": "service_lines:primer_line",
@@ -894,17 +941,29 @@
       "role": "service_lines:throttle_cable",
       "move": [
         {
-          "forward": 25,
-          "right": 17,
-          "up": 27
+          "aft": 19,
+          "right": 18,
+          "up": 9
         },
         {
-          "forward": 250,
-          "right": 903,
-          "up": 348
+          "aft": 63,
+          "right": 19,
+          "up": 5
+        },
+        {
+          "aft": 62,
+          "left": 13,
+          "down": 22
+        },
+        {
+          "aft": 72,
+          "down": 8
+        },
+        {
+          "aft": 784
         }
       ],
-      "reason": "Out to the right, clear of the muffler. Stiff as the view keeps it, it brushes the mount's lower right corner; the real cable bends round it."
+      "reason": "Aft through the open back of the mount, under the muffler. Stiff as the view keeps it, it brushes the muffler's shroud; the real cable bends round it."
     }
   ],
   "apart_mm": [

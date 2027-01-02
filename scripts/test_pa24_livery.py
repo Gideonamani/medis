@@ -19,7 +19,7 @@ class Lettering(unittest.TestCase):
         from powerplants.pa24_250_24_3307_lycoming_o540_a1d5.pa24_lettering import name_outlines
 
         length = LV["name_front"].value - LV["name_back"].value
-        shapes = name_outlines(LV["name_word"].value, length, LV["name_capital"].value, LV["name_figure"].value, LV["name_stroke"].value)
+        shapes = name_outlines(LV["name_word"].value, length, LV["name_capital"].value, LV["name_figure"].value, LV["name_stroke"].value, LV["figure_stroke"].value)
         self.assertEqual(list(shapes), ["Comanche", "2", "5", "0"])
         ends = [s.bounds for s in shapes.values()]
         self.assertAlmostEqual(ends[0][0], 0.0, delta=6.0)
@@ -54,6 +54,10 @@ class PaintedParts(unittest.TestCase):
             self.assertGreater(band.center().Z, lower.center().Z)
         dark = [k for k in self.paint if self.colour(k) == L.BAND_DARK]
         self.assertEqual(len(dark), 4, "one length on each door and each side of the nose bowl")
+        for side in ("LH", "RH"):
+            edge, band = (self.parts[f"Livery_{what}_Nose_{side}"].bounding_box() for what in ("Band_Edge", "Band"))
+            self.assertEqual(self.colour(f"Livery_Band_Edge_Nose_{side}"), L.TRIM_LIGHT)
+            self.assertGreater(edge.max.X, band.max.X, "the dark ends in a light edge ahead of it, as on N8266P")
 
     def test_the_name_reads_from_outside_on_both_sides(self) -> None:
         for side, sign in (("Left_Door", -1), ("Right_Door", 1)):  # on the left the nose is at the reader's left

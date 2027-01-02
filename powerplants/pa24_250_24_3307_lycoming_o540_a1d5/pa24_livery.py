@@ -62,7 +62,7 @@ def _outline_face(ring: Iterable[tuple[float, float]], holes: Iterable[Iterable[
 def _letters(side: int) -> dict[str, bd.Solid]:
     """The name as prisms through one side of the cowling, readable from outside: it ends towards the nose on the right, and begins there on the left."""
     front, back = _v("name_front"), _v("name_back")
-    shapes = name_outlines(_v("name_word"), front - back, _v("name_capital"), _v("name_figure"), _v("name_stroke"))
+    shapes = name_outlines(_v("name_word"), front - back, _v("name_capital"), _v("name_figure"), _v("name_stroke"), _v("figure_stroke"))
 
     def at(along: float, up: float) -> bd.Vector:
         x = front - along if side > 0 else back + along
@@ -126,10 +126,18 @@ def painted_nose(nose: bd.Solid) -> list[bd.Solid]:
     """The lower nose bowl (airframe-local) with the front ends of both bands.
 
     Here the bands go through the whole sheet: its rolled lip leaves no clean outer layer to cut. They part the two cheeks
-    above them from the chin, which keeps the bowl's label; all of it moves as one.
+    above them from the chin, which keeps the bowl's label; all of it moves as one. The dark ends behind the lip, in a light edge.
     """
     zones = _at_home([*_band(1, "Nose_LH"), *_band(-1, "Nose_RH")])
-    out = [styled(piece, label, colour) for label, colour, prism in zones for piece in [single_solid(nose.intersect(prism), label)]]
+    out = []
+    for label, colour, prism in zones:
+        piece = single_solid(nose.intersect(prism), label)
+        if colour == BAND_DARK:
+            (_, _, behind), = _at_home([("", "", _stripe(-400.0, 300.0, 1 if label.endswith("LH") else -1, x1=_v("band_front")))])
+            dark = max(_solids(piece.intersect(behind)), key=lambda s: abs(s.center().Y))  # the outer sheet, not the lip's return inside it
+            out.append(styled(single_solid(piece.cut(dark), label), label.replace("Band", "Band_Edge"), TRIM_LIGHT))
+            piece = dark
+        out.append(styled(piece, label, colour))
     chin, *cheeks = sorted(nose.cut(*(prism for _, _, prism in zones)).solids(), key=lambda s: -s.volume)
     if len(cheeks) != 2 or abs(sum(s.volume for s in (chin, *cheeks, *out)) - nose.volume) > 0.03 * nose.volume:  # OpenCASCADE integrates this rolled sheet to about 2%
         raise ValueError(f"{nose.label}: the bands cut it into {1 + len(cheeks)} pieces besides their own")

@@ -24,9 +24,11 @@ Each of the parts below met a neighbour when it left the way the shared template
 | Exhaust stacks | Outboard past the mount's lower tubes, then down | The stacks stand over those tubes |
 | Muffler, heater shroud and tail pipe | Aft, after the firewall | They lie across the inside of the mount, above four tubes. Nothing lets them drop |
 | Mount bolts | Along their own axes, 31° off the engine's, after their cotter pins, nuts and washers | Each points towards the engine's centre of mass |
-| Hoses, cables and lines | Each its own way out between the mount's tubes and round the muffler, before both. The five hoses on the muffler's shroud come straight off their spigots first | They run through the mount; as one group they passed through its tubes, and nine hoses and four cables slid through the muffler (F45 in #682) |
+| Hoses, cables and lines | Each its own way out between the mount's tubes and round the muffler, before both; several go aft, where the firewall stood. The five hoses on the muffler's shroud come straight off their spigots first. The hose from the electric pumps to the outlet tee goes last, with the muffler | They run through the mount; as one group they passed through its tubes, and nine hoses and four cables slid through the muffler (F45 in #682). That hose lies behind the oil cooler's hoses |
 | Fuel pumps of the electric system | With the mount | They are bolted to it |
 | Fuel tube to the carburetor | With the carburetor | It passes over a cross tube of the mount, which leaves under it |
+
+**What still brushes.** The view keeps every cable and hose stiff. On the way past the mount and the muffler the carburetor's three cables brush the muffler and its shroud by up to `0.6 cm³`, the governor's cable its own lever and the mount by up to `0.7 cm³`, and the two hoses from the baffles to the shroud the mount by up to `0.6 cm³`. Hoses that lie across each other still pass through one another, most of all the oil cooler's hose past the one to the outlet tee (`5.9 cm³`). The real ones bend round these places. The path check lists them (`flexible` lines) but does not fail on them.
 
 The muffler's way is the view's, not a shop instruction: a mechanic can tilt a part, and the view only slides it. Piper's service manual has not been read for the order of removal.
 
@@ -34,7 +36,7 @@ The muffler's way is the view's, not a shop instruction: a mechanic can tilt a p
 
 Both doors turn 165° about the piano hinges the model already has (`left_cowl_hinge_line`, `right_cowl_hinge_line`), both at once and before anything is taken off. The angle is the owner's choice (1 January 2027, F44 in #682), the sweet spot for both to be up. It is wider than what photo A2 shows: the open right door of N8266P fits 112° to 152°, and its height is still open (F13 in #682). Photos of three other aircraft also show the doors past upright. None of them shows what holds a door open, so the model has no stay.
 
-Nothing had to change for it. At 165° both doors still clear everything. Besides the narrow gaps they have when shut (`0.3 mm` at the hinge), the tightest place is the rear cowl strap, `0.84 mm` from the left door and `0.93 mm` from the right. At 170° both meet that strap.
+Nothing had to change for it. At 165° both doors still clear everything. Besides the narrow gaps they have when shut (`0.3 mm` at the hinge), the tightest place is the rear cowl strap, `0.41 mm` from the left door and `0.44 mm` from the right, measured on the exact solids (`1.4 mm` at 160°). The left door meets its strap just past 167°, the right one by 168°.
 
 ## Skins meshed finer
 
