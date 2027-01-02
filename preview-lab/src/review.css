@@ -1,0 +1,20 @@
+.review {
+  flex: none;
+  padding: 0 16px;
+  color: var(--status-exp-fg);
+  background: var(--status-exp-bg);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.review summary {
+  cursor: pointer;
+  padding: 12px 0;
+  min-height: 44px;
+  font-weight: 500;
+}
+.review div {
+  padding-bottom: 12px;
+  color: var(--text-primary);
+}
+.review a { color: var(--accent-text); text-decoration: underline; }
+.review-error { padding: 10vh 8vw; }
