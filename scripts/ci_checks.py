@@ -116,8 +116,8 @@ def cad_unit_test_modules() -> list[str]:
 
 
 AIRCRAFT_TESTS = ("scripts.test_pa24_", "scripts.test_pa30_")  # they build a whole powerplant and take minutes: a shard each
-# The Comanche's took 27 of their 30 minutes together. These build its outside; every other module of it is in the second check.
-PA24_OUTSIDE_TESTS = ("scripts.test_pa24_cowl_surface", "scripts.test_pa24_livery", "scripts.test_pa24_propeller")
+# The Comanche's took 27 of their 30 minutes together. This module takes more than half of that, so it has a check of its own.
+PA24_LONG_TESTS = ("scripts.test_pa24_installation",)
 
 
 def _other_cad_tests(aircraft: str | None = None, leave_out: tuple[str, ...] = ()) -> list[str]:
@@ -145,10 +145,10 @@ CHECKS: tuple[Check, ...] = (
     Check("geometry-cache", (PY, "scripts/run_unit_tests.py", *CACHE_TESTS), "cad"),
     Check("cad-unit-tests", (PY, "scripts/run_unit_tests.py", *_other_cad_tests()), "cad",
           timeout=1800, shard="unit-tests"),
-    Check("cad-unit-tests-pa24", (PY, "scripts/run_unit_tests.py", *_other_cad_tests("scripts.test_pa24_", PA24_OUTSIDE_TESTS)), "cad",
+    Check("cad-unit-tests-pa24", (PY, "scripts/run_unit_tests.py", *_other_cad_tests("scripts.test_pa24_", PA24_LONG_TESTS)), "cad",
           timeout=1800, shard="unit-tests-pa24"),
-    Check("cad-unit-tests-pa24-outside", (PY, "scripts/run_unit_tests.py", *PA24_OUTSIDE_TESTS), "cad",
-          timeout=1800, shard="unit-tests-pa24-outside"),
+    Check("cad-unit-tests-pa24-installation", (PY, "scripts/run_unit_tests.py", *PA24_LONG_TESTS), "cad",
+          timeout=1800, shard="unit-tests-pa24-installation"),
     Check("cad-unit-tests-pa30", (PY, "scripts/run_unit_tests.py", *_other_cad_tests("scripts.test_pa30_")), "cad",
           timeout=1800, shard="unit-tests-pa30"),
     # The shared operating mechanism, the valve train and the bakes that use them.
