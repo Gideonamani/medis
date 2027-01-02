@@ -344,7 +344,7 @@ SANDCAST_CYLINDER: dict[str, Claim] = {
     "barrel_flange_thickness": mm_claim("barrel_flange_thickness", 11.5, REC, _CYL_REC),
     "barrel_flange_fillet_r": mm_claim("barrel_flange_fillet_r", 1.5, D, "FAA AD 80-01-04: >= 0.050 in (1.27 mm) flange-to-barrel spotface radius"),
     "barrel_wall_od": mm_claim("barrel_wall_od", 146.0, DRV, "Flush with barrel_pilot_od (zero inverted step at Y=0)"),
-    "barrel_fin_od": mm_claim("barrel_fin_od", 164.0, REC, _CYL_REC),
+    "barrel_fin_od": mm_claim("barrel_fin_od", 156.0, REC, "Compact 5 mm tall nitrided steel barrel fins matching Ref Fig. 2C"),
     "barrel_fin_count": scalar_claim("barrel_fin_count", 24, "count", REC, "24 thin nitrided steel barrel fins (1.2 mm thick, 3.6 mm pitch)"),
     "barrel_length_above_flange": mm_claim("barrel_length_above_flange", 150.0, REC, "Covers SB15-6C choke zone through head shrink-fit collar"),
     # Valve seat & guide tip datums from mounting flange face (X30039 Fig. 5-1 Sec. B-B)
@@ -361,13 +361,13 @@ SANDCAST_CYLINDER: dict[str, Claim] = {
     # Head envelope, fins, bottom ports & stamped steel rocker cover
     "head_start_y": mm_claim("head_start_y", 112.0, REC, _CYL_REC),
     "head_dome_apex_y": mm_claim("head_dome_apex_y", 180.18, DRV, "TDC crown (155.52) + squish (1.50) + dome cap (23.16)"),
-    "head_rocker_deck_y": mm_claim("head_rocker_deck_y", 296.0, REC, "Recesses inclined valve tips inside rocker box below cover rail"),
-    "head_fin_count": scalar_claim("head_fin_count", 18, "count", REC, "Zone 1 circumferential cast head fins (1.8 mm thick) + Zone 2 bridge fins"),
-    "port_face_z": mm_claim("port_face_z", -98.0, REC, "Outboard angled bottom-facing updraft intake & downdraft exhaust (clears shrouds >= 19 mm)"),
+    "head_rocker_deck_y": mm_claim("head_rocker_deck_y", 288.0, REC, "Compact tapered rocker box recessing valve tips below cover rail"),
+    "head_fin_count": scalar_claim("head_fin_count", 24, "count", REC, "24 uniform 1.6 mm cast head fins clipped to one smooth lofted arch envelope"),
+    "port_face_z": mm_claim("port_face_z", -94.0, REC, "Proud canted bottom-facing diamond port flanges clearing shrouds >= 19 mm"),
     "intake_port_id": mm_claim("intake_port_id", 44.0, REC, _CYL_REC),
     "exhaust_port_id": mm_claim("exhaust_port_id", 40.0, REC, _CYL_REC),
     "spark_plug_thread_dia": mm_claim("spark_plug_thread_dia", 18.0, D, _CYL_DOC, "18 mm helical coil 520112-3"),
-    "rocker_cover_height": mm_claim("rocker_cover_height", 34.0, REC, "Deep-drawn stamped steel cover 625615 + silicone gasket 655528"),
+    "rocker_cover_height": mm_claim("rocker_cover_height", 26.0, REC, "Crowned deep-drawn stamped steel cover 625615 + silicone gasket 655528"),
     "rocker_cover_screw_count": scalar_claim("rocker_cover_screw_count", 8, "count", D, "X30624A Fig. 10-1: 8x 1/4-20 screws"),
 }
 
