@@ -105,27 +105,30 @@ def _band(side: int, where: str) -> list[Zone]:
     ]
 
 
-def _at_home(zones: list[Zone], placement: H.AirframePlacement) -> list[Zone]:
-    """Prisms stated in the engine's frame, carried to the airframe's, where the cowling is built."""
-    home = H.airframe_placement(placement).inverse()
+def _at_home(zones: list[Zone]) -> list[Zone]:
+    """Prisms stated in the engine's frame, carried to the airframe's, where the cowling is built.
+
+    The paint is on the cowling, so this is always the placement its sizes were read with, also when the airframe is tried elsewhere.
+    """
+    home = H.airframe_placement().inverse()
     return [(label, colour, prism.moved(home)) for label, colour, prism in zones]
 
 
-def painted_door(door: bd.Solid, side: int, placement: H.AirframePlacement) -> list[bd.Solid]:
+def painted_door(door: bd.Solid, side: int) -> list[bd.Solid]:
     """A closed side door (airframe-local) with its length of the band and the aircraft's name."""
     where = "Left_Door" if side > 0 else "Right_Door"
-    plain, upper, band, lower = _paint(door, _at_home(_band(side, where), placement), Q.body_wall(-PAINT_DEPTH, -UNDER))
+    plain, upper, band, lower = _paint(door, _at_home(_band(side, where)), Q.body_wall(-PAINT_DEPTH, -UNDER))
     names = [(f"Livery_Name_{key}_{where}", TRIM_LIGHT, prism) for key, prism in _letters(side).items()]
-    return [plain, upper, lower, *_paint(band, _at_home(names, placement), Q.body_wall(-_v("name_depth"), -UNDER))]
+    return [plain, upper, lower, *_paint(band, _at_home(names), Q.body_wall(-_v("name_depth"), -UNDER))]
 
 
-def painted_nose(nose: bd.Solid, placement: H.AirframePlacement) -> list[bd.Solid]:
+def painted_nose(nose: bd.Solid) -> list[bd.Solid]:
     """The lower nose bowl (airframe-local) with the front ends of both bands.
 
     Here the bands go through the whole sheet: its rolled lip leaves no clean outer layer to cut. They part the two cheeks
     above them from the chin, which keeps the bowl's label; all of it moves as one.
     """
-    zones = _at_home([*_band(1, "Nose_LH"), *_band(-1, "Nose_RH")], placement)
+    zones = _at_home([*_band(1, "Nose_LH"), *_band(-1, "Nose_RH")])
     out = [styled(piece, label, colour) for label, colour, prism in zones for piece in [single_solid(nose.intersect(prism), label)]]
     chin, *cheeks = sorted(nose.cut(*(prism for _, _, prism in zones)).solids(), key=lambda s: -s.volume)
     if len(cheeks) != 2 or abs(sum(s.volume for s in (chin, *cheeks, *out)) - nose.volume) > 0.03 * nose.volume:  # OpenCASCADE integrates this rolled sheet to about 2%

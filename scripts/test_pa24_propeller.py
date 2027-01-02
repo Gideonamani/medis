@@ -42,6 +42,11 @@ class PA24PropellerSolidTests(unittest.TestCase):
 
         cls.M = M
         cls.parts = {s.label: s for s in M.pa24_propeller_components()}
+        # The dome with its painted spiral: pieces that fill the plain dome's room (`pa24_livery.py`)
+        cls.dome = [s for k, s in cls.parts.items() if k.startswith(("16443_00_Spinner_Dome", "Livery_Spi"))]
+
+    def to_dome(self, shape) -> float:
+        return min(shape.distance_to(piece) for piece in self.dome)
 
     def test_each_blade_clamp_is_split_and_bolted(self) -> None:
         for blade in (1, 2):
@@ -86,12 +91,13 @@ class PA24PropellerSolidTests(unittest.TestCase):
         self.assertAlmostEqual(fine - coarse, 15.0, delta=0.1)
 
     def test_ten_screws_hold_the_spinner_on_the_adapters_strip(self) -> None:
-        dome, strip = self.parts["16443_00_Spinner_Dome"], self.parts["16444_00_Spinner_Adapter"]
+        strip = self.parts["16444_00_Spinner_Adapter"]
         self.assertEqual(sum(1 for k in self.parts if k.startswith("Spinner_Screw_")), 10)
         for i in range(1, 11):
-            for part in (dome, strip):
-                self.assertLess(self.parts[f"Spinner_Screw_{i}"].distance_to(part), 0.3)
-        self.assertLess(dome.distance_to(strip), 0.5)
+            screw = self.parts[f"Spinner_Screw_{i}"]
+            self.assertLess(self.to_dome(screw), 0.3)
+            self.assertLess(screw.distance_to(strip), 0.3)
+        self.assertLess(self.to_dome(strip), 0.5)
 
     def test_strip_crosses_the_open_back_of_each_cutout(self) -> None:
         """Beside the blade the spinner's edge is cut away and the adapter's bare strip shows, as in the owner's marked photo."""
@@ -103,8 +109,8 @@ class PA24PropellerSolidTests(unittest.TestCase):
             for y, dome_there in ((0.0, False), (0.7 * P["spinner_neck_half"].value, False), (1.2 * P["spinner_neck_half"].value, True)):
                 a, b = (at * bd.Location((x - self.M.X_HUB_BLADE_AXIS, y, z)) for z in (150.0, 190.0))
                 line = bd.Edge.make_line(a.position, b.position)
-                for label, there in (("16443_00_Spinner_Dome", dome_there), ("16444_00_Spinner_Adapter", True)):
-                    self.assertEqual(line.distance_to(self.parts[label]) < 1e-6, there, f"{label} at {y:.0f} mm from the blade")
+                for label, gap, there in (("spinner", self.to_dome(line), dome_there), ("adapter", line.distance_to(self.parts["16444_00_Spinner_Adapter"]), True)):
+                    self.assertEqual(gap < 1e-6, there, f"{label} at {y:.0f} mm from the blade")
 
 
 if __name__ == "__main__":

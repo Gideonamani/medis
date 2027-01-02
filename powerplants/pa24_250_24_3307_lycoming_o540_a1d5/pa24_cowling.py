@@ -497,16 +497,16 @@ def pa24_cowling_components(
         ]
     left_group = [
         with_role(styled(_rotate_about_hinge(p, lh_hinge, left_door_open_deg), p.label, p.color), "cowl_upper", "left")
-        for p in (*LIVERY.painted_door(left_door_closed, 1, placement), frames[1], *lh_latches)
+        for p in (*LIVERY.painted_door(left_door_closed, 1), frames[1], *lh_latches)
     ]
     right_group = [
         with_role(styled(_rotate_about_hinge(p, rh_hinge, -right_door_open_deg), p.label, p.color), "cowl_upper", "right")
-        for p in (*LIVERY.painted_door(right_door_closed, -1, placement), frames[-1], *rh_latches)
+        for p in (*LIVERY.painted_door(right_door_closed, -1), frames[-1], *rh_latches)
     ]
 
     local_parts: list[bd.Solid] = [
         nose_upper,
-        *LIVERY.painted_nose(nose_lower, placement),
+        *LIVERY.painted_nose(nose_lower),
         top_cowl,
         *left_group,
         *right_group,

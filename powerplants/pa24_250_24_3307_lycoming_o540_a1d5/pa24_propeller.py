@@ -73,7 +73,7 @@ AHEAD, ACROSS = bd.Axis.X.direction, bd.Axis.Y.direction  # in one blade's own f
 LINK_X = 6.0  # the pin under each clamp, ahead of the blade axis at the low pitch stop (Hartzell Manual 168 Fig. 3-1)
 ANGLE_STATION = 30.0 * 25.4  # blade angles are quoted at the 30 in station
 BUILT_ANGLE = float(np.interp(ANGLE_STATION / PROP_RADIUS, [s[0] for s in PA24_BLADE_STATIONS], [s[3] for s in PA24_BLADE_STATIONS])) + P["blade_pitch_offset_deg"].value
-TURNS_WITH_BLADE = ("V8433N_7_Propeller_Blade_{0}", "Blade_Clamp_{0}", "Blade_Counterweight_{0}")
+TURNS_WITH_BLADE = ("V8433N_7_Propeller_Blade_{0}", "Livery_Blade_{0}_", "Blade_Clamp_{0}", "Blade_Counterweight_{0}")
 SLIDES = ("Pitch_Piston", "Pitch_Guide_Rod_", "Pitch_Fork_")
 
 

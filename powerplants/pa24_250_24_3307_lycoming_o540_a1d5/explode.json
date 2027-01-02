@@ -608,8 +608,8 @@
       "role": "service_lines:cabin_heat_right",
       "move": [
         {
-          "forward": 34,
-          "right": 23,
+          "forward": 35,
+          "right": 18,
           "up": 8
         },
         {
@@ -618,15 +618,15 @@
           "down": 62
         }
       ],
-      "reason": "A short pull off its fittings, then right: clear of the muffler, which is still in place."
+      "reason": "Straight off its spigot on the muffler's shroud first, then out clear of the muffler, which is still in place."
     },
     {
       "role": "service_lines:cabin_heat_left",
       "move": [
         {
           "forward": 4,
-          "left": 14,
-          "up": 1
+          "left": 39,
+          "up": 4
         },
         {
           "forward": 811,
@@ -634,15 +634,15 @@
           "down": 117
         }
       ],
-      "reason": "A short pull off its fittings, then forward and left: clear of the muffler, which is still in place."
+      "reason": "Straight off its spigot on the muffler's shroud first, then out clear of the muffler, which is still in place."
     },
     {
       "role": "service_lines:shroud_air_left",
       "move": [
         {
-          "aft": 19,
-          "left": 192,
-          "up": 51
+          "forward": 10,
+          "left": 20,
+          "up": 33
         },
         {
           "forward": 606,
@@ -650,15 +650,14 @@
           "down": 448
         }
       ],
-      "reason": "A short pull off its fittings, then left and forward: clear of the muffler, which is still in place."
+      "reason": "Straight off its spigot on the muffler's shroud first, then out clear of the muffler, which is still in place."
     },
     {
       "role": "service_lines:shroud_air_right",
       "move": [
         {
-          "forward": 5,
-          "right": 14,
-          "down": 17
+          "right": 34,
+          "up": 20
         },
         {
           "forward": 397,
@@ -666,7 +665,7 @@
           "up": 253
         }
       ],
-      "reason": "A short pull off its fittings, then right and forward: clear of the muffler, which is still in place."
+      "reason": "Straight off its spigot on the muffler's shroud first, then out clear of the muffler, which is still in place."
     },
     {
       "role": "service_lines:carburetor_heat",
@@ -679,12 +678,19 @@
     },
     {
       "role": "service_lines:governor_cable",
-      "move": {
-        "forward": 71,
-        "left": 913,
-        "down": 401
-      },
-      "reason": "Out to the left: it runs forward past three cylinders. Stiff as the view keeps it, it brushes one tube of the mount; the real cable bends round it."
+      "move": [
+        {
+          "forward": 134,
+          "left": 45,
+          "down": 8
+        },
+        {
+          "forward": 789,
+          "left": 579,
+          "down": 207
+        }
+      ],
+      "reason": "Forward first, then out to the left: clear of the muffler. Stiff as the view keeps it, it brushes the fuel pump and the governor; the real cable bends round them."
     },
     {
       "role": "service_lines:mixture_cable",
@@ -826,9 +832,7 @@
       "role": "service_lines:defroster",
       "move": [
         {
-          "forward": 12,
-          "left": 2,
-          "up": 3
+          "up": 40
         },
         {
           "forward": 307,
@@ -836,7 +840,7 @@
           "up": 878
         }
       ],
-      "reason": "A short pull off its fittings, then up and left: clear of the muffler, which is still in place."
+      "reason": "Straight off its spigot on the muffler's shroud first, then out clear of the muffler, which is still in place."
     },
     {
       "role": "service_lines:fuel_pump_outlet",
