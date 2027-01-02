@@ -301,16 +301,16 @@ def main() -> int:
         if lbl.startswith("Cowling__"):
             rec = _pack(lbl, s, bb)
             cowl.append(rec)
-            if "22039_03_Nose_Bowl" in lbl:
+            if "22039_03_Nose_Bowl" in lbl or lbl.startswith("Cowling__Livery_") and "Nose" in lbl:
                 nose_bowl.append(rec)
         elif lbl.startswith("Mount__"):
             mount.append(_pack(lbl, s, bb))
         elif lbl.startswith("Firewall__"):
             firewall.append(_pack(lbl, s, bb))
         elif lbl.startswith("Propeller__"):
-            if "16443_00_Spinner" in lbl or "16444_00_Spinner" in lbl:
+            if "16443_00_Spinner" in lbl or "16444_00_Spinner" in lbl or "Livery_Spi" in lbl:
                 spinner.append(_pack(lbl, s, bb))
-            if "Propeller_Blade" in lbl:
+            if "Propeller_Blade" in lbl or "Livery_Blade" in lbl:
                 blades.append(_pack(lbl, s, bb))
         else:
             n_eng += 1
@@ -430,9 +430,10 @@ def main() -> int:
         )
 
     low, high = PA24_PROPELLER["blade_angle_low_deg"].value, PA24_PROPELLER["blade_angle_high_deg"].value
-    fine = {rec[0]: _split_to(MESH[rec[0]], 4.0).reshape(-1, 3) for rec in [*nose_bowl, blades[0]]}
+    first_blade = [rec for rec in blades if "Blade_1" in rec[0]]  # its painted tip and band are pieces of their own
+    fine = {rec[0]: _split_to(MESH[rec[0]], 4.0).reshape(-1, 3) for rec in [*nose_bowl, *first_blade]}
     angles = [round(float(a), 1) for a in np.linspace(low, high, 8)]
-    by_angle = turned_blade_gaps(fine[blades[0][0]], {rec[0]: fine[rec[0]] for rec in nose_bowl}, angles)
+    by_angle = turned_blade_gaps(np.vstack([fine[rec[0]] for rec in first_blade]), {rec[0]: fine[rec[0]] for rec in nose_bowl}, angles)
     results["blades_vs_nose_by_blade_angle"] = {str(a): {"gap_mm": round(g, 1), "nearest": lbl} for a, (g, lbl) in by_angle.items()}
     args.json.write_text(json.dumps(results, indent=2) + "\n")
     print("[turning blade by angle ] " + ", ".join(f"{a} deg {g:.1f} mm" for a, (g, _) in by_angle.items()), flush=True)

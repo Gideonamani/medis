@@ -115,6 +115,22 @@ The same sweep found the guide rods running into the heads of the propeller bolt
 
 ---
 
+### 3.4 The livery ([`pa24_livery.py`](../pa24_livery.py), [`pa24_lettering.py`](../pa24_lettering.py))
+
+The paint is N8266P's scheme in MEDIS's own colours, the owner's choice from three options (1 January 2027): teal body, one dark band, light lines and lettering. There is no registration.
+
+| What | Size | Read from |
+|---|---|---|
+| Dark band with a light line along each edge, over the nose bowl and the side doors | `125 mm` high with its lines, top edge `13 mm` above the thrust line at the nose seam, lines `14.5 mm`, falling `18 mm` a metre aft | `A2_N8266P`, the same camera as in 4.1 |
+| "Comanche 250" in one joined line | `533 mm` long, the C `36 mm` high, standing `49 mm` above the band's lower edge | `A6_N8266P`, right side; the left mirrors it |
+| Light spiral on the spinner | `30 mm` wide, `63.5 mm` further out each turn, clockwise seen from ahead | `A1_N8266P`, 56 edge points, 8 mm off on average |
+| Blade tips | Light, bare, light, `51 mm` each | `A1_N8266P` |
+
+- **One band, not two.** The photograph also shows a third light line along the middle of the band, behind the name and on the nose bowl. The owner asked for one dark stripe, so it is left out.
+- **Our own letters.** The script is drawn from a few points in code. It follows the size and place of the name in the photo and is not a copy of Piper's badge; the stroke's width is a guess, less than a pixel there.
+- **The rim of the spinner.** Seen from ahead the spiral grows evenly, but near the rim the dome runs almost straight back and the photo no longer shows it. There it goes on at the pace it has at nine tenths of the radius.
+- **Paint is part of the sheet.** Each painted area is cut out of its part and has that part's role, so the parts keep their shape and the paint goes wherever they go, also when the doors open.
+
 ## 4. Checked against photographs ([`solve_pa24_cowling_cameras.py`](../../../scripts/solve_pa24_cowling_cameras.py))
 
 The cameras of six photographs are solved together from the spinner, propeller tips and wheels. **No point on the cowling is an anchor** (F12), and a test refuses one. Pixels are in [`photo_picks/`](photo_picks/); overlays are private, Drive only. The four older solves (A1, A5, A6 and `01_N8217P`), which used cowling points as anchors, are withdrawn with their "Match" verdicts.

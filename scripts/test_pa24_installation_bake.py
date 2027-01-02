@@ -79,7 +79,7 @@ class Roles(unittest.TestCase):
             below = tuple(p - d for p, d in zip(turn.p0, (0, 0, 300)))
             self.assertGreater(outboard * turn.apply(below, 90)[1], outboard * turn.p0[1], "it opens outwards")
             self.assertGreater(turn.apply(below, turn.deg)[2], turn.p0[2], "and ends above its hinge")
-            self.assertTrue(112 <= turn.deg <= 152, "the range read from N8266P's photo A2")
+            self.assertEqual(turn.deg, 165, "the owner's angle, for both doors at once")
 
 
 @unittest.skipUnless(importlib.util.find_spec("build123d"), "requires build123d")

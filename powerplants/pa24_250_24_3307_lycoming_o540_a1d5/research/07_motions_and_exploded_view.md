@@ -32,11 +32,13 @@ The muffler's way is the view's, not a shop instruction: a mechanic can tilt a p
 
 ## The doors
 
-Both doors turn 130° about the piano hinges the model already has (`left_cowl_hinge_line`, `right_cowl_hinge_line`), before anything is taken off. The angle is an estimate: the open right door in photo A2 (N8266P) fits 112° to 152°, and its height is still open (F13 in #682). Photos of three other aircraft also show the doors past upright. None of them shows what holds a door open, so the model has no stay.
+Both doors turn 165° about the piano hinges the model already has (`left_cowl_hinge_line`, `right_cowl_hinge_line`), both at once and before anything is taken off. The angle is the owner's choice (1 January 2027, F44 in #682), the sweet spot for both to be up. It is wider than what photo A2 shows: the open right door of N8266P fits 112° to 152°, and its height is still open (F13 in #682). Photos of three other aircraft also show the doors past upright. None of them shows what holds a door open, so the model has no stay.
+
+Nothing had to change for it. At 165° both doors still clear everything; the tightest place is the rear cowl strap, `0.84 mm` from the left door and `0.93 mm` from the right. At 170° both meet that strap.
 
 ## Skins meshed finer
 
-The cowling's sheets are 1 mm thick with frames and rails right behind them. At the bake's 0.45 mm facets those strips stood up to 1.9 mm out through the left door and the bottom cowl, as dark patches. The five sheets are now meshed at 0.08 mm, which adds 0.26 MiB to the transfer.
+The cowling's sheets are 1 mm thick with frames and rails right behind them. At the bake's 0.45 mm facets those strips stood up to 1.9 mm out through the left door and the bottom cowl, as dark patches. These sheets and the painted parts are now meshed within 0.15 mm, and the letters and the band under them within 0.06 mm.
 
 ## First card
 

@@ -2047,5 +2047,31 @@ PA24_PUMP_SHROUD: dict[str, Claim] = {
     "tab_hole_x": mm_claim("tab_hole_x", 65.0, REC, f"{_P23107}; photos 2 and 4: its hole 18 to 19 from the back, on the circle of the pump's cover screws"),
 }
 
-for _group, _claims in (("air_hoses", PA24_AIR_HOSES), ("ignition_leads", PA24_IGNITION_LEADS), ("lines", PA24_LINES), ("pump_shroud", PA24_PUMP_SHROUD)):
+_A1 = "photo A1 (N8266P 24-3519 from ahead), scaled by the 77 in propeller"
+_A2BAND = "photo A2 (N8266P, right side), on the solved camera at the cowling's own width"
+_A6NAME = "photo A6 (N8266P, right side), scaled between the nose seam and the firewall and by the band's height"
+
+# The paint N8266P wears, in MEDIS's own colours. Heights are in the engine's frame at the nose seam (x = -60).
+PA24_LIVERY: dict[str, Claim] = {
+    "band_top": mm_claim("band_top", 13.0, REC, f"{_A2BAND}: outer edge of the upper pinstripe (12 to 14)"),
+    "band_bottom": mm_claim("band_bottom", -112.0, REC, f"{_A2BAND}: outer edge of the lower pinstripe (-112 to -115)"),
+    "pinstripe": mm_claim("pinstripe", 14.5, REC, f"{_A2BAND}: 14 to 16. The photo also shows a third line, along the middle of the band behind the name and on the nose bowl; left out, the owner asked for one dark stripe"),
+    "band_drop_per_m": mm_claim("band_drop_per_m", 18.0, REC, f"{_A2BAND}: how much lower the whole band stands a metre further aft (16 to 20)"),
+    "name_front": mm_claim("name_front", -132.0, REC, f"{_A6NAME}: front end of \"Comanche 250\" along the engine's axis. The left side is not photographed from abeam and mirrors the right"),
+    "name_back": mm_claim("name_back", -665.0, REC, f"{_A6NAME}: its rear end"),
+    "name_word": mm_claim("name_word", 384.0, REC, f"{_A6NAME}: length of the word without the figures"),
+    "name_base": mm_claim("name_base", 49.0, REC, f"{_A6NAME}: the letters stand this far above the band's lower edge"),
+    "name_capital": mm_claim("name_capital", 36.0, REC, f"{_A6NAME}: height of the C; a pixel is 6.6 there"),
+    "name_figure": mm_claim("name_figure", 29.0, REC, f"{_A6NAME}: height of 250"),
+    "name_stroke": mm_claim("name_stroke", 4.6, ILL, "width of the line, under a pixel in the photo; the letters are our own"),
+    "spiral_start": mm_claim("spiral_start", 3.0, REC, f"{_A1}: radius where the light stripe begins, seen from ahead"),
+    "spiral_pitch": mm_claim("spiral_pitch", 63.5, REC, f"{_A1}: growth of that radius in one turn, clockwise seen from ahead; 56 edges, 8 mm off on average"),
+    "spiral_width": mm_claim("spiral_width", 30.0, REC, f"{_A1}: width of the light stripe seen from ahead"),
+    "spiral_from_deg": Claim("spiral_from_deg", 210.0, "deg", REC, f"{_A1}: where it begins, from the aircraft's left (the photo's right) towards the top; on the real one this turns with the propeller"),
+    "tip_band": mm_claim("tip_band", 51.0, REC, f"{_A1}: white tip, then bare metal, then a second white band, 51 to 52 each, taken as 2 in"),
+    "paint_depth": mm_claim("paint_depth", 1.2, ILL, "real paint is under 0.1 thick. Here it is the outer 1.2 of the sheet itself, so nothing gets thicker and no colour shows through another"),
+    "name_depth": mm_claim("name_depth", 0.8, ILL, "the letters lie in the band, which stays one piece under them"),
+}
+
+for _group, _claims in (("air_hoses", PA24_AIR_HOSES), ("ignition_leads", PA24_IGNITION_LEADS), ("lines", PA24_LINES), ("pump_shroud", PA24_PUMP_SHROUD), ("livery", PA24_LIVERY)):
     ALL_CLAIMS.update({f"{_group}.{_k}": _v for _k, _v in _claims.items()})

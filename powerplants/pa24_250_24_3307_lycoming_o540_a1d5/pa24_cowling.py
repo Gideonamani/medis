@@ -31,13 +31,12 @@ from core import castings as C
 from core.materials import Palette
 from core.part_roles import with_role
 from powerplants.geometry import single_solid, styled
-from powerplants.pa24_250_24_3307_lycoming_o540_a1d5 import pa24_cowl_inner as IN, pa24_cowl_lines as L, pa24_cowl_surface as Q, pa24_housing_datums as H
+from powerplants.pa24_250_24_3307_lycoming_o540_a1d5 import pa24_cowl_inner as IN, pa24_cowl_lines as L, pa24_cowl_surface as Q, pa24_housing_datums as H, pa24_livery as LIVERY
 from powerplants.pa24_250_24_3307_lycoming_o540_a1d5.spec import PA24_COWLING as CW
 
 SYSTEM_TAG = "cowling"
 
-COWL_WHITE = "#edf1f5"
-COWL_TRIM_RED = "#9e2a2b"
+COWL_PAINT = LIVERY.BODY_TEAL
 NOSE_LIP_DARK = "#2d333b"
 LATCH_STEEL = "#8a929c"
 HINGE_ALUM = "#a5aeb8"
@@ -189,7 +188,7 @@ def _build_carb_scoop() -> list[bd.Solid]:
             up = -up
         points.append((tuple(mid[i]), (up.X, up.Y, up.Z)))
     scoop_raw = _with_heads(Q.scoop_wall(), _dome_heads(points, 8.0, 1.0), "23134-00 scoop")
-    scoop = with_role(styled(scoop_raw, "23134_00_Carburetor_Air_Scoop", COWL_WHITE), "cowl_lower")
+    scoop = with_role(styled(scoop_raw, "23134_00_Carburetor_Air_Scoop", COWL_PAINT), "cowl_lower")
 
     throat = rows[0]
     middle = throat.mean(0)
@@ -232,7 +231,7 @@ def _build_vent_blister() -> bd.Solid:
     foot = _base_plate(x + 20.0, x + 21.0, y, 45.0, [(x + 20.0, -39.0), (x + 20.0, 39.0), (x + 57.0, 14.0), (x + 57.0, -14.0)])
     aft = _box(-60.0, x - 12.0, y - 90.0, y + 90.0, -760.0, -400.0)
     blister = foot.fuse(dome(0.0)).cut(dome(-1.8)).cut(aft).cut(_body_volume())
-    return with_role(styled(single_solid(blister, "vent blister"), "Bottom_Cowl_Vent_Blister_RH", COWL_WHITE), "cowl_lower")
+    return with_role(styled(single_solid(blister, "vent blister"), "Bottom_Cowl_Vent_Blister_RH", COWL_PAINT), "cowl_lower")
 
 
 def _build_cabin_inlets() -> list[bd.Solid]:
@@ -245,7 +244,7 @@ def _build_cabin_inlets() -> list[bd.Solid]:
         foot = _base_plate(x - 132.0 + hw, x - 24.0, y, hw, [(x - 34.0, -hw + 6.0), (x - 34.0, hw - 6.0), (x - 80.0, -hw + 6.0), (x - 80.0, hw - 6.0), (x - 126.0, 0.0)])
         inlet = Q.capped(outside).fuse(foot).cut(Q.capped(bore)).cut(_body_volume())
         out.append(
-            with_role(styled(single_solid(inlet, f"21933-00 inlet {tag}"), f"21933_00_Cabin_Air_Inlet_{tag}", COWL_WHITE), "cowl_lower")
+            with_role(styled(single_solid(inlet, f"21933-00 inlet {tag}"), f"21933_00_Cabin_Air_Inlet_{tag}", COWL_PAINT), "cowl_lower")
         )
     return out
 
@@ -299,7 +298,7 @@ def _build_hinges_and_straps() -> list[bd.Solid]:
         barrel = C.cyl_along(p0, p1, _v("hinge_barrel_dia"))
         out.append(
             with_role(
-                styled(single_solid(barrel, f"189 364 hinge {tag}"), f"189_364_Cowl_Piano_Hinge_{tag}", COWL_WHITE),
+                styled(single_solid(barrel, f"189 364 hinge {tag}"), f"189_364_Cowl_Piano_Hinge_{tag}", COWL_PAINT),
                 "cowl_upper",
             )
         )
@@ -317,7 +316,7 @@ def _build_oil_filler_assembly(shell: bd.Solid) -> list[bd.Solid]:
     """Oil filler access plate 18872-10 (24-1 to 24-3433) with wing stud 487 583 & washer 494 060."""
     plate_raw = _meet(shell, _oil_plate_prism(grow=-0.8), "18872-10 plate")
     plate = with_role(
-        styled(plate_raw, "18872_10_Oil_Filler_Plate", COWL_WHITE),
+        styled(plate_raw, "18872_10_Oil_Filler_Plate", COWL_PAINT),
         "cowl_upper",
     )
     xs = _v("oil_plate_x_center")
@@ -369,7 +368,7 @@ def _build_nose_gear_door(gear_door_open_deg: float) -> list[bd.Solid]:
     )
     door_posed = _rotate_about_hinge(door_closed, door_hinge, -gear_door_open_deg)
     door = with_role(
-        styled(door_posed, "21112_00_Nose_Gear_Door", COWL_WHITE),
+        styled(door_posed, "21112_00_Nose_Gear_Door", COWL_PAINT),
         "cowl_lower",
         "nose_gear_door",
     )
@@ -408,11 +407,11 @@ def pa24_cowling_components(
                 n = (L.upper_z(x - 2.0, y) - L.upper_z(x + 2.0, y), L.upper_z(x, y - 2.0) - L.upper_z(x, y + 2.0), 4.0)
                 rivets.append(((x, y, z), n))
     nose_upper = with_role(
-        styled(_with_heads(nose_upper_raw, _dome_heads(upper_rivets, 5.0, 0.7), "upper lip"), "22039_03_Nose_Bowl_Upper_Lip", COWL_WHITE),
+        styled(_with_heads(nose_upper_raw, _dome_heads(upper_rivets, 5.0, 0.7), "upper lip"), "22039_03_Nose_Bowl_Upper_Lip", COWL_PAINT),
         "cowl_upper",
     )
     nose_lower = with_role(
-        styled(_with_heads(nose_lower_raw, _dome_heads(lower_rivets, 5.0, 0.7), "lower nose"), "22039_03_Nose_Bowl_Lower", COWL_WHITE),
+        styled(_with_heads(nose_lower_raw, _dome_heads(lower_rivets, 5.0, 0.7), "lower nose"), "22039_03_Nose_Bowl_Lower", COWL_PAINT),
         "cowl_lower",
     )
 
@@ -429,7 +428,7 @@ def pa24_cowling_components(
         .cut(_oil_plate_prism(grow=0.4))
     )
     top_cowl = with_role(
-        styled(_main_part(top_raw, "SK928-11 top cowl"), "SK928_11_Top_Cowl", COWL_WHITE),
+        styled(_main_part(top_raw, "SK928-11 top cowl"), "SK928_11_Top_Cowl", COWL_PAINT),
         "cowl_upper",
     )
 
@@ -439,7 +438,7 @@ def pa24_cowling_components(
         styled(
             _main_part(_meet(_meet(aft_body, _hinge_cutter_wedge(1, pad=0.5 * PANEL_GAP), "left half"), above_rail, "SK928-12 left door").cut(_hinge_groove(1)), "SK928-12 left door"),
             "SK928_12_Left_Cowl_Door",
-            COWL_WHITE,
+            COWL_PAINT,
         ),
         "cowl_upper",
         "left",
@@ -448,7 +447,7 @@ def pa24_cowling_components(
         styled(
             _main_part(_meet(_meet(aft_body, _hinge_cutter_wedge(-1, pad=0.5 * PANEL_GAP), "right half"), above_rail, "SK928-13 right door").cut(_hinge_groove(-1)), "SK928-13 right door"),
             "SK928_13_Right_Cowl_Door",
-            COWL_WHITE,
+            COWL_PAINT,
         ),
         "cowl_upper",
         "right",
@@ -474,7 +473,7 @@ def pa24_cowling_components(
     vent = (_v("vent_blister_x"), _v("vent_blister_y"))
     bottom_raw = bottom_raw.cut(C.cyl_along(bd.Vector(*vent, -720.0), bd.Vector(*vent, -400.0), 34.0))
     bottom_cowl = with_role(
-        styled(single_solid(bottom_raw, "22857-02 bottom cowl"), "22857_02_Bottom_Cowl", COWL_WHITE),
+        styled(single_solid(bottom_raw, "22857-02 bottom cowl"), "22857_02_Bottom_Cowl", COWL_PAINT),
         "cowl_lower",
     )
 
@@ -498,16 +497,16 @@ def pa24_cowling_components(
         ]
     left_group = [
         with_role(styled(_rotate_about_hinge(p, lh_hinge, left_door_open_deg), p.label, p.color), "cowl_upper", "left")
-        for p in (left_door_closed, frames[1], *lh_latches)
+        for p in (*LIVERY.painted_door(left_door_closed, 1, placement), frames[1], *lh_latches)
     ]
     right_group = [
         with_role(styled(_rotate_about_hinge(p, rh_hinge, -right_door_open_deg), p.label, p.color), "cowl_upper", "right")
-        for p in (right_door_closed, frames[-1], *rh_latches)
+        for p in (*LIVERY.painted_door(right_door_closed, -1, placement), frames[-1], *rh_latches)
     ]
 
     local_parts: list[bd.Solid] = [
         nose_upper,
-        nose_lower,
+        *LIVERY.painted_nose(nose_lower, placement),
         top_cowl,
         *left_group,
         *right_group,
