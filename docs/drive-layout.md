@@ -40,6 +40,7 @@ Update the same Google Doc rather than making a second one. A new PDF snapshot c
 MEDIS/                                           1GrCqNphvxalx5ckXIOEJApEjdh9tuZ5_
   Reference/                                            1o-Nyqmr86STIdSe8VASCbqCYnyPBfS1e  publications, each in references/register.json
     Lycoming/                                           1wf0V-j3AJZWpF-E-cLIup7WY99Ih8NkU  Lycoming catalogues, manuals, SIs, SLs; FAA TCDS
+    Continental/                                        1e3ZJ9Il9w9V6Ohfn6TfWOxjym9-3eDGh  Continental manuals, IPCs, spec sheets, family dossiers; FAA TCDS
     Airframe/                                           1H2Yw7a82big-F2jOix4eLjSdsGg5DJeo
       Piper PA-30/                                      1KUQabRw_c0zAhmhNMfF6wZ3ojXNmE0q2
       Cessna 172P/                                      1ev3Eb63VmFelmnwxwQY9QOSkf2YdKrX7
@@ -57,6 +58,11 @@ MEDIS/                                           1GrCqNphvxalx5ckXIOEJApEjdh9tuZ
         Marvel-Schebler/                                1rcz9Sytx6YiFEWOFpWsQflTH_AesFJ_P  float carburetors
     Handbooks/                                          1nTiVG4JJLKzHGnI7z66K6FJzlKrsgvci  FAA handbooks and other general texts
   Engines/                                              1RH9sNamcNvHFQJoTixBCJqHEOq0KIrlz
+    Continental IO-520-F/                               1q2XHYIWdfoBRl2ENBhyzZiWW3dEo-UZX
+      Research_Photos/                                  1UyCjCvR40KqrS9BOjjUWV_ExfZrVHCfD
+      Exports_STEP/                                     123AkD5Z-h8aAnHwNmCqEmxLGyBB6EKUK
+      Exports_GLB/                                      1WrYhFPIV58u_bmY96_fJnFz9SHgXrja6
+      QA_Renders/                                       1YAbiVoVbMzdgZ75b7m9gSmsyvYxYaDWH
     Lycoming IO-320-B1A/                                1K8xogSl_TKnyWAmK7f7vLVBAU8TNmAW0
       Research_Photos/                                  1qo2WFqJWoV001tGJScs9a5Dbj6PwiEpp
       Exports_STEP/                                     17qgqJ1WLlklR-o6nnXvKI41km5sXt-Iu
