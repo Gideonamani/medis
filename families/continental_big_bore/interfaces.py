@@ -206,3 +206,52 @@ def sandcast_crank_bays() -> tuple[CrankBay, ...]:
         CrankBay(4, 3, lands[2][0], lands[3][1], (6, 5, 4)),
         CrankBay(2, 1, lands[3][0], lands[4][1], (3, 2, 1)),
     )
+
+
+@dataclass(frozen=True)
+class CamLobeSpec:
+    """One lobe on the 9-lobe Continental camshaft (535661), phased for 1-6-3-2-5-4."""
+
+    name: str
+    kind: str                  # "intake" (shared) or "exhaust" (individual)
+    cylinders: tuple[int, ...]
+    x: float
+    lobe_angle_deg: float      # Peak angle in YZ (+Y = 0 deg, +Z = 90 deg) at crank_deg = 0
+
+
+def sandcast_cam_lobes() -> tuple[CamLobeSpec, ...]:
+    """Nine cam lobes (3 shared intake + 6 individual exhaust) aligned to the Sandcast tappet guides.
+
+    The camshaft turns at -0.5x crank speed (CCW viewed from rear). Peak exhaust lift occurs at
+    250 deg local cycle; peak intake lift at 470 deg local cycle. Opposing cylinders (6/5, 4/3, 2/1)
+    fire 360 deg apart and share one wide intake lobe centered between their inner tappet guides.
+    """
+    cyls = cylinders()
+    half_pitch = _CASE.guide_pitch / 2.0
+    lobes: list[CamLobeSpec] = []
+    for left_n, right_n in ((6, 5), (4, 3), (2, 1)):
+        xl, xr = cyls[left_n].x, cyls[right_n].x
+        # Outer guides: individual exhaust lobes
+        for n, x_ex in ((left_n, xl + half_pitch), (right_n, xr - half_pitch)):
+            st = cyls[n]
+            lifter_ang = 0.0 if st.bank_sign > 0 else 180.0
+            ex_crank = (st.fire_offset_deg + 250.0) % 720.0
+            lobes.append(CamLobeSpec(
+                name=f"exhaust_cyl{n}",
+                kind="exhaust",
+                cylinders=(n,),
+                x=x_ex,
+                lobe_angle_deg=(lifter_ang + 0.5 * ex_crank) % 360.0,
+            ))
+        # Inner guides: single shared intake lobe serving both opposing cylinders
+        x_in = 0.5 * ((xl - half_pitch) + (xr + half_pitch))
+        in_crank = (cyls[left_n].fire_offset_deg + 470.0) % 720.0
+        lobes.append(CamLobeSpec(
+            name=f"intake_cyl{left_n}_{right_n}",
+            kind="intake",
+            cylinders=(left_n, right_n),
+            x=x_in,
+            lobe_angle_deg=(0.5 * in_crank) % 360.0,
+        ))
+    return tuple(sorted(lobes, key=lambda lb: -lb.x))
+

@@ -281,3 +281,54 @@ SANDCAST_CRANK = {
     "transfer_dia": mm_claim("transfer_dia", 5, REC, _CRANK_VIEW),
     "gear_screw_count": scalar_claim("gear_screw_count", 6, "count", D, "X30039 §7-13(e), X-30040A Fig. 7 item 23"),
 }
+
+# Part 3/4: Rotating group & cam-below-crank timing train (provisional reconstruction around documented core limits)
+_ROT_VIEW = "X30040A Figs. 7, 11, 12; X30039 Fig. 5-8, §7-13, Table XII. Provisional L2 reconstruction"
+SANDCAST_ROTATING: dict[str, Claim] = {
+    # Dynamic pendulum counterweights (631968 4th/5th on cheek 5; 352117 6th x2 on cheek 2)
+    "damper_outer_radius": mm_claim("damper_outer_radius", 76.5, REC, _ROT_VIEW),
+    "damper_inner_flat_z": mm_claim("damper_inner_flat_z", 36.0, REC, _ROT_VIEW),
+    "damper_thickness": mm_claim("damper_thickness", 23.0, REC, _ROT_VIEW),
+    "damper_slot_width": mm_claim("damper_slot_width", 11.2, REC, _ROT_VIEW),
+    "damper_slot_radius": mm_claim("damper_slot_radius", 68.5, REC, _ROT_VIEW),
+    "damper_bushing_od": mm_claim("damper_bushing_od", 17.8, REC, "350998 blade bushing nominal fit inside provisional 18 mm opening"),
+    # Connecting rod 633403 (6.625 in C-to-C documented in CONTINENTAL_520_CORE)
+    "rod_big_end_bore": mm_claim("rod_big_end_bore", 57.34, DRV, "crankpin_dia (57.137 mm) + 0.20 mm nominal oil/CAD clearance"),
+    "rod_big_end_od": mm_claim("rod_big_end_od", 74.0, REC, _ROT_VIEW),
+    "rod_big_end_width": mm_claim("rod_big_end_width", 33.5, REC, _ROT_VIEW),
+    "rod_small_end_od": mm_claim("rod_small_end_od", 43.0, REC, _ROT_VIEW),
+    "rod_small_end_width": mm_claim("rod_small_end_width", 31.0, REC, _ROT_VIEW),
+    "rod_bolt_dia": in_claim("rod_bolt_dia", 7 / 16, D, "X30040A Fig. 11: 629340 7/16-28 connecting rod bolt"),
+    "rod_bolt_half_pitch": mm_claim("rod_bolt_half_pitch", 34.5, REC, _ROT_VIEW),
+    # Piston 631475 & pin 630046 (5.250 in bore & 1.1244 in pin documented in CONTINENTAL_520_CORE)
+    "piston_od": mm_claim("piston_od", 132.95, DRV, "5.250 in bore (133.35 mm) minus 0.40 mm cold clearance"),
+    "piston_comp_height": mm_claim("piston_comp_height", 49.0, REC, _ROT_VIEW),
+    "piston_skirt_drop": mm_claim("piston_skirt_drop", 30.0, REC, _ROT_VIEW),
+    "piston_ring_count": scalar_claim("piston_ring_count", 4, "count", D, "X30040A Fig. 12: 4-ring piston (3 upper + 1 lower oil control)"),
+    "piston_pin_length": mm_claim("piston_pin_length", 104.0, REC, _ROT_VIEW),
+    "piston_pin_id": mm_claim("piston_pin_id", 17.5, REC, _ROT_VIEW),
+}
+
+_TIM_VIEW = "X30040A Fig. 9; X30039 Fig. 2-2, Table VIII. Ratios documented; tooth counts & lobe profiles provisional"
+SANDCAST_TIMING: dict[str, Claim] = {
+    # 2:1 crank-to-cam rear spur gear pair (center distance = cam_offset_z = 114.3 mm -> m = 2.54 mm = 10 DP)
+    "crank_gear_teeth": scalar_claim("crank_gear_teeth", 30, "count", REC, _TIM_VIEW),
+    "cam_gear_teeth": scalar_claim("cam_gear_teeth", 60, "count", REC, "X30040A Fig. 9 (631845); 60 teeth apparent on hardware ref in dossier 01"),
+    "gear_module": mm_claim("gear_module", 2.54, DRV, "2 * cam_offset_z (114.3 mm) / (30 + 60) = 2.54 mm (10 DP)"),
+    "gear_face_width": mm_claim("gear_face_width", 14.0, REC, _TIM_VIEW),
+    "gear_center_x": mm_claim("gear_center_x", -712.0, REC, "Centered inside rear gear chamber (-722.28 to -696.78 mm)"),
+    # Camshaft 535661 (4 journals, 9 lobes: 3 shared intake + 6 exhaust)
+    "cam_journal_od": mm_claim("cam_journal_od", 31.65, DRV, "Sandcast cam_id (31.76 mm) minus 0.11 mm oil/CAD clearance"),
+    "cam_shaft_od": mm_claim("cam_shaft_od", 24.0, REC, _TIM_VIEW),
+    "cam_base_circle_dia": mm_claim("cam_base_circle_dia", 33.0, REC, _TIM_VIEW),
+    "cam_lobe_lift": mm_claim("cam_lobe_lift", 7.8, REC, _TIM_VIEW),
+    "cam_intake_lobe_width": mm_claim("cam_intake_lobe_width", 20.0, REC, _TIM_VIEW),
+    "cam_exhaust_lobe_width": mm_claim("cam_exhaust_lobe_width", 12.0, REC, _TIM_VIEW),
+    # Hydraulic lifters 628488 (qty 12, seated in guide_id = 25.43 mm)
+    "lifter_od": mm_claim("lifter_od", 25.30, DRV, "Sandcast guide_id (25.43 mm) minus 0.13 mm clearance"),
+    "lifter_length": mm_claim("lifter_length", 48.0, REC, _TIM_VIEW),
+    # Front governor drive bevel gear 534655 on camshaft nose (X = governor_x = -48 mm)
+    "gov_bevel_od": mm_claim("gov_bevel_od", 46.0, REC, _TIM_VIEW),
+    "gov_bevel_width": mm_claim("gov_bevel_width", 14.0, REC, _TIM_VIEW),
+}
+

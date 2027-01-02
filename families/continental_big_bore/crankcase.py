@@ -82,7 +82,9 @@ def _casting():
     # Carry the casting over the front of the gear chest into the crown.
     shoulder = _slab(1, -6, 76, [(REAR, 87), (REAR, 165), (REAR + 49, 164),
                                 (REAR + 57, 123), (REAR + 93, 102), (REAR + 108, 80)], 10)
-    return single_solid(shell.fuse(rail, spine, *nose, tower, ring, shoulder), "Sandcast envelope")
+    # Lower rear cam-gear housing flare enclosing the 60T cam gear ahead of the aft wall.
+    cam_bell = _round(0, (REAR, 0, CAM), WEBS[-1] - REAR + 4, 88)
+    return single_solid(shell.fuse(rail, spine, *nose, tower, ring, shoulder, cam_bell), "Sandcast envelope")
 
 
 def _cores(side):
@@ -141,9 +143,12 @@ def _cores(side):
         )
     # The aft face is a split machined wall with individual openings.
     # Core the gear space from inside, leaving the rear web and rim intact.
-    yield _slab(0, REAR + 10, WEBS[-1] - S.main_half_span - REAR - 10,
+    gear_depth = WEBS[-1] - S.main_half_span - REAR - 10
+    yield _slab(0, REAR + 10, gear_depth,
                 [(-20, -138), (55, -138), (63, -91), (80, -50),
                  (80, 75), (91, 104), (91, 170), (-20, 170)], 10)
+    # 60T camshaft gear clearance cavity (opens cleanly through sump rail into 12-qt sump).
+    yield _round(0, (REAR + 10, 0, CAM), gear_depth, 81.5)
     yield _round(0, (REAR - 2, 0, CAM), 16, 22)
     if side == -1:
         yield _round(0, (REAR - 2, S.starter_y, S.starter_z), 16, S.rear_aperture / 2)
