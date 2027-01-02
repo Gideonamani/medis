@@ -128,8 +128,8 @@ def installed_parts(variant: str) -> list:
     from scripts.part_store import once
 
     with run_memo(), sharing(once):
-        parts = [s for group, build, args in standalone_groups(crank_deg=REST_CRANK_DEG, engine_id=ENGINE_ID)
-                 for s in cached_list(f"o360_a4m_{group}", build, *args)]
+        parts = [s for gname, fn, args in standalone_groups(crank_deg=REST_CRANK_DEG, engine_id=ENGINE_ID)
+                 for s in cached_list(f"o360_a4m_{gname}", fn, *args)]
         return [item.solid for item in pa28_installation_parts(engine_parts=parts, variant=variant)]
 
 
