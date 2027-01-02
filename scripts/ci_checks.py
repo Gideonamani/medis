@@ -131,7 +131,7 @@ CHECKS: tuple[Check, ...] = (
     Check("checkpoints", (PY, "scripts/check_checkpoints.py"), "fast"),
     Check("spec-invariants", (PY, "scripts/test_io320_spec.py"), "fast"),
     Check("unit-tests", (PY, "scripts/run_unit_tests.py", *unit_test_modules(), "--elsewhere", *cad_unit_test_modules()), "fast",
-          timeout=1800),  # 40 s without the CAD toolchain; the `general` shard has it, so there every CAD test runs here too
+          timeout=1800),  # the `general` shard has the CAD toolchain: there it leaves the CAD modules to the five checks below
     Check("part-versions", (PY, "scripts/check_part_versions.py"), "fast"),
     Check("layers", (PY, "scripts/check_layers.py"), "fast"),
     Check("compile", (PY, "-m", "compileall", "-q", "core", "families", "components", "engines", "powerplants", "accessories", "scripts"), "fast"),
