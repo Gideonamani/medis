@@ -20,7 +20,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from core.engine_interface import CylinderStation, flat_engine_cylinders
-from families.continental_big_bore.spec import CONTINENTAL_520_CORE, Values
+from families.continental_big_bore.spec import CONTINENTAL_520_CORE, SANDCAST_CASE, Values
 
 _CORE = Values(CONTINENTAL_520_CORE, "continental_520_core")
 
@@ -129,3 +129,129 @@ SANDCAST_GEAR_TRAIN: tuple[GearRatioSpec, ...] = (
     GearRatioSpec("starter_drive", 32.0, "CC facing starter pad (starter turns 32x crank speed on 32:1 reduction)", "X30039 Fig. 2-2 items 16-22; E5CE Note 4"),
     GearRatioSpec("generator_belt_drive", 2.0, "CC facing generator pad (belt off starter adapter)", "E5CE Note 4"),
 )
+
+
+def sandcast_web_centres() -> tuple[float, ...]:
+    """Reconstructed shared bearing and tie stations, nose to gear end."""
+    x = cylinder_x_stations()
+    first = (x[6] + x[5] + _CORE.cyl_bay_pitch) / 2
+    return tuple(first - i * _CORE.cyl_bay_pitch for i in range(4))
+
+
+_CASE = Values(SANDCAST_CASE, "sandcast")
+
+
+def cooler_pattern() -> tuple[tuple[tuple[float, float], ...], tuple[tuple[float, float], ...]]:
+    """Studs and oil ports in world X,Z on the right case. View from -Y.
+
+    X30040A F Spec 2 F1 item 5 is the small case gasket. The twelve
+    perimeter screws on the cooler side of 626332 never enter the casting.
+    """
+    s = _CASE
+    x, z = s.cooler_x, s.cooler_lower_z
+    lower = tuple((x + i * s.cooler_stud_span / 2, z) for i in (-1, 0, 1))
+    upper = tuple((x + i * s.cooler_upper_pitch / 2, z + s.cooler_rise) for i in (-1, 1))
+    ports = tuple((x + i * s.cooler_stud_span / 4, z) for i in (-1, 1))
+    return lower + upper, ports
+
+
+def main_lands() -> tuple[tuple[float, float], ...]:
+    """Provisional (aft, forward) axial contact bands, front pair first.
+
+    M78-9 p. 7 distributes 10 half-shells over four supports. Keep the
+    front pair on the same pier, independent of the through-bolt station.
+    """
+    front, *others = sandcast_web_centres()
+    half = _CASE.main_half_span
+    aft = front - half
+    middle = aft + _CASE.front_span / 2
+    gap = _CASE.front_relief / 2
+    return ((middle + gap, aft + _CASE.front_span), (aft, middle - gap),
+            *((w - half, w + half) for w in others))
+
+
+def starter_feed() -> tuple[tuple[float, float, float], tuple[float, float, float]]:
+    """Proposed line from the right rear main into the needle seat, world XYZ.
+
+    X30039 §5-36 identifies the endpoints and clock sector only. Terminate
+    both ends in void so the feed opens cleanly after the two bores are cut.
+    """
+    s = _CASE
+    x = main_lands()[-1][0] + s.starter_depth / 2
+    y = s.main_id / 4
+    z = s.starter_z + (s.starter_y - y) * s.starter_feed_slope
+    return (x, -y, z), (x, -s.starter_y, s.starter_z)
+
+
+@dataclass(frozen=True)
+class CrankBay:
+    """Axial landmarks of two opposed crankpins, nose-to-aft, in mm."""
+    front_cylinder: int
+    rear_cylinder: int
+    front_main_aft: float
+    rear_main_front: float
+    cheek_numbers: tuple[int, int, int]
+
+
+def sandcast_crank_bays() -> tuple[CrankBay, ...]:
+    """Four Phase 2 supports; nine cheeks numbered rear-to-front.
+
+    X30039 §7-13 and Fig. 4-24 place the sixth-order pair on cheek 2
+    and the fourth/fifth pair on cheek 5; the front bay has no damper
+    blades. The exact axial widths are still reconstructed.
+    """
+    lands = main_lands()
+    return (
+        CrankBay(6, 5, lands[1][0], lands[2][1], (9, 8, 7)),
+        CrankBay(4, 3, lands[2][0], lands[3][1], (6, 5, 4)),
+        CrankBay(2, 1, lands[3][0], lands[4][1], (3, 2, 1)),
+    )
+
+
+@dataclass(frozen=True)
+class CamLobeSpec:
+    """One lobe on the 9-lobe Continental camshaft (535661), phased for 1-6-3-2-5-4."""
+
+    name: str
+    kind: str                  # "intake" (shared) or "exhaust" (individual)
+    cylinders: tuple[int, ...]
+    x: float
+    lobe_angle_deg: float      # Peak angle in YZ (+Y = 0 deg, +Z = 90 deg) at crank_deg = 0
+
+
+def sandcast_cam_lobes() -> tuple[CamLobeSpec, ...]:
+    """Nine cam lobes (3 shared intake + 6 individual exhaust) aligned to the Sandcast tappet guides.
+
+    The camshaft turns at -0.5x crank speed (CCW viewed from rear). Peak exhaust lift occurs at
+    250 deg local cycle; peak intake lift at 470 deg local cycle. Opposing cylinders (6/5, 4/3, 2/1)
+    fire 360 deg apart and share one wide intake lobe centered between their inner tappet guides.
+    """
+    cyls = cylinders()
+    half_pitch = _CASE.guide_pitch / 2.0
+    lobes: list[CamLobeSpec] = []
+    for left_n, right_n in ((6, 5), (4, 3), (2, 1)):
+        xl, xr = cyls[left_n].x, cyls[right_n].x
+        # Outer guides: individual exhaust lobes
+        for n, x_ex in ((left_n, xl + half_pitch), (right_n, xr - half_pitch)):
+            st = cyls[n]
+            lifter_ang = 0.0 if st.bank_sign > 0 else 180.0
+            ex_crank = (st.fire_offset_deg + 250.0) % 720.0
+            lobes.append(CamLobeSpec(
+                name=f"exhaust_cyl{n}",
+                kind="exhaust",
+                cylinders=(n,),
+                x=x_ex,
+                lobe_angle_deg=(lifter_ang + 0.5 * ex_crank) % 360.0,
+            ))
+        # Inner guides: single shared intake lobe serving both opposing cylinders
+        x_in = 0.5 * ((xl - half_pitch) + (xr + half_pitch))
+        in_crank = (cyls[left_n].fire_offset_deg + 470.0) % 720.0
+        lobes.append(CamLobeSpec(
+            name=f"intake_cyl{left_n}_{right_n}",
+            kind="intake",
+            cylinders=(left_n, right_n),
+            x=x_in,
+            lobe_angle_deg=(0.5 * in_crank) % 360.0,
+        ))
+    return tuple(sorted(lobes, key=lambda lb: -lb.x))
+

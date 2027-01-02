@@ -143,6 +143,10 @@ class AffectedChecks(unittest.TestCase):
                             found.add(path.relative_to(ROOT).as_posix())
         self.assertEqual(found - followed, set(), "load it with EngineVariant.load, or import it by its full name")
 
+    def test_io520_case_has_a_gate_before_full_assembly(self) -> None:
+        for path in ("families/continental_big_bore/crankcase.py", "scripts/check_io520_sandcast_case.py"):
+            self.assertIn("cad-unit-tests", C.affected_checks([path]), path)
+
     def test_every_engine_and_powerplant_module_reaches_a_cad_check(self) -> None:
         from core import engine_registry
 

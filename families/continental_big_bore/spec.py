@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
-from core.evidence import Claim, EvidenceStatus, in_claim, scalar_claim
+from core.evidence import Claim, EvidenceStatus, in_claim, mm_claim, scalar_claim
 
 D = EvidenceStatus.DOCUMENTED
 DRV = EvidenceStatus.DERIVED
@@ -164,3 +164,172 @@ CONTINENTAL_520_CORE: dict[str, Claim] = {
         "11.94 in (measured +/-5 mm)",
     ),
 }
+
+
+def _case_estimate(name: str, mm: float):
+    return mm_claim(name, mm, REC, "X30040A Fig. 1, X30039 Figs. 8-1, 8-4, 8-7. Provisional Sandcast layout")
+
+
+# Keep the Sandcast-only housing dimensions separate from the family-wide core.
+_LIMITS = "X30039 Table VIII p. 6-3, Crankcase. Midpoint of new limits"
+_COOLER = "X30040A F Spec 2 sheet F1 items 3,5 and X30039 Fig. 4-11, plate 626332. Unscaled"
+_CHEST = "X30039 §2-3a, Fig. 2-2 and M90-17 Fig. 5. Rear chamber layout only"
+_SADDLES = "M78-9 p. 7, IO-520 Phase 2 and X30039 Fig. 8-1. Shell count only, widths estimated"
+SANDCAST_CASE = {
+    "main_id": in_claim("main_id", 2.563, DRV, _LIMITS, "2.5625–2.5635 in STD"),
+    "cam_id": in_claim("cam_id", 1.2505, DRV, _LIMITS, "1.2500–1.2510 in Sandcast"),
+    "guide_id": in_claim("guide_id", 1.001, DRV, _LIMITS, "1.0005–1.0015 in"),
+    "governor_id": in_claim("governor_id", .8755, DRV, _LIMITS, ".8750–.8760 in"),
+    "stud_od": in_claim("stud_od", 7/16, D, "X30039 Table X, cylinder mount pads"),
+    "register_id": _case_estimate("register_id", 146.2),
+    "bolt_z": _case_estimate("bolt_z", 51),
+    "stud_pitch_x": _case_estimate("stud_pitch_x", 57),
+    "stud_z": _case_estimate("stud_z", 78),
+    "deck_bolt_id": _case_estimate("deck_bolt_id", 12.7),
+    "tie_id": _case_estimate("tie_id", 9.6),
+    "tie_drop": _case_estimate("tie_drop", 30),
+    "guide_pitch": _case_estimate("guide_pitch", 49),
+    "nose_tie_x": _case_estimate("nose_tie_x", -30),
+    "nose_tie_z": _case_estimate("nose_tie_z", 48),
+    "governor_x": _case_estimate("governor_x", -48),
+    "mag_y": _case_estimate("mag_y", 52),
+    "mag_z": _case_estimate("mag_z", 132),
+    "mag_id": _case_estimate("mag_id", 77),
+    "mount_front_left": _case_estimate("mount_front_left", -258),
+    "mount_front_right": _case_estimate("mount_front_right", -325),
+    "mount_rear": _case_estimate("mount_rear", -677),
+    "mount_pitch": _case_estimate("mount_pitch", 42),
+    "mount_stud": in_claim("mount_stud", 3/8, D, "X30039 Table X, engine mount pads"),
+    "oil_rail_y": _case_estimate("oil_rail_y", 65),
+    "oil_rail_z": _case_estimate("oil_rail_z", -93),
+    "seal_id": _case_estimate("seal_id", 85),
+    # The photos constrain order and shape, not pitch. The dimensions below
+    # are a provisional fit to the available casting envelope in millimetres.
+    "cooler_x": mm_claim("cooler_x", -70, REC, _COOLER),
+    "cooler_lower_z": mm_claim("cooler_lower_z", -78, REC, _COOLER),
+    "cooler_stud_span": mm_claim("cooler_stud_span", 88, REC, _COOLER),
+    "cooler_upper_pitch": mm_claim("cooler_upper_pitch", 42, REC, _COOLER),
+    "cooler_rise": mm_claim("cooler_rise", 96, REC, _COOLER),
+    "cooler_port_id": mm_claim("cooler_port_id", 18, REC, _COOLER),
+    "cooler_face": mm_claim("cooler_face", 101, REC, _COOLER),
+    "cooler_stud": in_claim("cooler_stud", 1/4, D, "X30039 Table X, Oil Cooler Mount Pads"),
+    "starter_seat_id": in_claim("starter_seat_id", .9995, DRV, _LIMITS, ".9990–1.0000 in"),
+    "adapter_pitch": mm_claim("adapter_pitch", 68, REC, _CHEST),
+    "adapter_drill": mm_claim("adapter_drill", 6.4, REC, _CHEST),
+    "starter_depth": mm_claim("starter_depth", 10, REC, _CHEST),
+    "starter_feed_id": in_claim("starter_feed_id", .0943, DRV,
+                                "X30039 §5-36 p. 5-10, midpoint", ".0918–.0968 in"),
+    "starter_feed_slope": scalar_claim("starter_feed_slope", .67, "ratio", REC,
+                                      "X30039 §5-36, 10–11 o'clock entry viewed from aft. Assumed straight"),
+    "starter_y": mm_claim("starter_y", 63, REC, _CHEST),
+    "starter_z": mm_claim("starter_z", -19, REC, _CHEST),
+    "rear_aperture": mm_claim("rear_aperture", 46, REC, _CHEST),
+    "deck_root": _case_estimate("deck_root", 82),
+    "deck_lug": _case_estimate("deck_lug", 12),
+    "main_half_span": mm_claim("main_half_span", 20, REC, _SADDLES),
+    "front_span": mm_claim("front_span", 52, REC, _SADDLES),
+    "front_relief": mm_claim("front_relief", 4, REC, _SADDLES),
+    "thrust_radius": mm_claim("thrust_radius", 41, REC, _SADDLES),
+}
+
+# Bare Sandcast crankshaft review. These values are reconstruction parameters,
+# not manufacturing dimensions or a frozen bearing/damper interface.
+_CRANK_VIEW = "X30039 Fig. 4-24, Fig. 6-2 Chart 2; X30040A Fig. 7. Unscaled topology / provisional reconstruction"
+SANDCAST_CRANK = {
+    "pin_width": mm_claim("pin_width", 38.5, REC, _CRANK_VIEW),
+    "main_cheek_radius": mm_claim("main_cheek_radius", 38, REC, _CRANK_VIEW),
+    "pin_cheek_radius": mm_claim("pin_cheek_radius", 32., REC, _CRANK_VIEW),
+    "nose_od": mm_claim("nose_od", 64., REC, _CRANK_VIEW),
+    "nose_bore": mm_claim("nose_bore", 38, REC, _CRANK_VIEW),
+    "nose_bore_aft": mm_claim("nose_bore_aft", -109, REC, _CRANK_VIEW),
+    "pilot_od": mm_claim("pilot_od", 59, REC, _CRANK_VIEW),
+    "pilot_projection": mm_claim("pilot_projection", 8., REC, _CRANK_VIEW),
+    "rear_stub_od": mm_claim("rear_stub_od", 59, REC, _CRANK_VIEW),
+    "rear_stub_end": mm_claim("rear_stub_end", -723., REC, _CRANK_VIEW),
+    "rear_shoulder_length": mm_claim("rear_shoulder_length", 7., REC, _CRANK_VIEW),
+    "hanger_radial_station": mm_claim("hanger_radial_station", 53., REC, _CRANK_VIEW),
+    "hanger_hole_half_pitch": mm_claim("hanger_hole_half_pitch", 17, REC, _CRANK_VIEW),
+    "hanger_blade_thickness": mm_claim("hanger_blade_thickness", 10, REC, _CRANK_VIEW),
+    "hanger_opening_dia": mm_claim("hanger_opening_dia", 18., REC,
+        "Fig. 7 and Fig. 4-24 show openings. Unscaled reconstructed opening, NOT Ref. 53 installed bushing bore or press-fit diameter."),
+    "heel_fall": mm_claim("heel_fall", 14, REC, _CRANK_VIEW),
+    "journal_port": mm_claim("journal_port", 6, REC, "X30039 Table XI p. 6-18, related 520 photos in dossier 02. Mouth only."),
+    "port_depth": mm_claim("port_depth", 4, REC, "Display extent only. Internal oil drillings and tubes unresolved."),
+    "outer_fall": mm_claim("outer_fall", 16, REC, _CRANK_VIEW),
+    "flying_fall": mm_claim("flying_fall", 9, REC, _CRANK_VIEW),
+    "fall_start": mm_claim("fall_start", 34, REC, _CRANK_VIEW),
+    "edge_round": mm_claim("edge_round", 1.85, REC, _CRANK_VIEW),
+    "journal_fillet": mm_claim("journal_fillet", 1.35, REC, _CRANK_VIEW),
+    "pin_bore": mm_claim("pin_bore", 23, REC, _CRANK_VIEW),
+    "blade_root_half": mm_claim("blade_root_half", 25, REC, _CRANK_VIEW),
+    "blade_tip_half": mm_claim("blade_tip_half", 29, REC, _CRANK_VIEW),
+    "blade_crown": mm_claim("blade_crown", 67, REC, _CRANK_VIEW),
+    "blade_corner": mm_claim("blade_corner", 5, REC, _CRANK_VIEW),
+    "blade_edge": mm_claim("blade_edge", 1, REC, _CRANK_VIEW),
+    "thrust_od": mm_claim("thrust_od", 77, REC, _CRANK_VIEW),
+    "thrust_width": mm_claim("thrust_width", 8, REC, _CRANK_VIEW),
+    "nose_step": mm_claim("nose_step", -14, REC, _CRANK_VIEW),
+    "neck_fillet": mm_claim("neck_fillet", 7, REC, _CRANK_VIEW),
+    "rim_round": mm_claim("rim_round", 1.2, REC, _CRANK_VIEW),
+    "mouth_break": mm_claim("mouth_break", 0.8, REC, _CRANK_VIEW),
+    "rear_bore": mm_claim("rear_bore", 30, REC, _CRANK_VIEW),
+    "rear_bore_depth": mm_claim("rear_bore_depth", 46, REC, _CRANK_VIEW),
+    "gear_hole_circle": mm_claim("gear_hole_circle", 45, REC, _CRANK_VIEW),
+    "gear_screw_envelope": mm_claim("gear_screw_envelope", 7.9, REC, _CRANK_VIEW),
+    "dowel_seat": mm_claim("dowel_seat", 7, REC, _CRANK_VIEW),
+    "gear_seat_depth": mm_claim("gear_seat_depth", 17, REC, _CRANK_VIEW),
+    "transfer_dia": mm_claim("transfer_dia", 5, REC, _CRANK_VIEW),
+    "gear_screw_count": scalar_claim("gear_screw_count", 6, "count", D, "X30039 §7-13(e), X-30040A Fig. 7 item 23"),
+}
+
+# Part 3/4: Rotating group & cam-below-crank timing train (provisional reconstruction around documented core limits)
+_ROT_VIEW = "X30040A Figs. 7, 11, 12; X30039 Fig. 5-8, §7-13, Table XII. Provisional L2 reconstruction"
+SANDCAST_ROTATING: dict[str, Claim] = {
+    # Dynamic pendulum counterweights (631968 4th/5th on cheek 5; 352117 6th x2 on cheek 2)
+    "damper_outer_radius": mm_claim("damper_outer_radius", 76.5, REC, _ROT_VIEW),
+    "damper_inner_flat_z": mm_claim("damper_inner_flat_z", 36.0, REC, _ROT_VIEW),
+    "damper_thickness": mm_claim("damper_thickness", 23.0, REC, _ROT_VIEW),
+    "damper_slot_width": mm_claim("damper_slot_width", 11.2, REC, _ROT_VIEW),
+    "damper_slot_radius": mm_claim("damper_slot_radius", 68.5, REC, _ROT_VIEW),
+    "damper_bushing_od": mm_claim("damper_bushing_od", 17.8, REC, "350998 blade bushing nominal fit inside provisional 18 mm opening"),
+    # Connecting rod 633403 (6.625 in C-to-C documented in CONTINENTAL_520_CORE)
+    "rod_big_end_bore": mm_claim("rod_big_end_bore", 57.34, DRV, "crankpin_dia (57.137 mm) + 0.20 mm nominal oil/CAD clearance"),
+    "rod_big_end_od": mm_claim("rod_big_end_od", 74.0, REC, _ROT_VIEW),
+    "rod_big_end_width": mm_claim("rod_big_end_width", 33.5, REC, _ROT_VIEW),
+    "rod_small_end_od": mm_claim("rod_small_end_od", 43.0, REC, _ROT_VIEW),
+    "rod_small_end_width": mm_claim("rod_small_end_width", 31.0, REC, _ROT_VIEW),
+    "rod_bolt_dia": in_claim("rod_bolt_dia", 7 / 16, D, "X30040A Fig. 11: 629340 7/16-28 connecting rod bolt"),
+    "rod_bolt_half_pitch": mm_claim("rod_bolt_half_pitch", 34.5, REC, _ROT_VIEW),
+    # Piston 631475 & pin 630046 (5.250 in bore & 1.1244 in pin documented in CONTINENTAL_520_CORE)
+    "piston_od": mm_claim("piston_od", 132.95, DRV, "5.250 in bore (133.35 mm) minus 0.40 mm cold clearance"),
+    "piston_comp_height": mm_claim("piston_comp_height", 49.0, REC, _ROT_VIEW),
+    "piston_skirt_drop": mm_claim("piston_skirt_drop", 30.0, REC, _ROT_VIEW),
+    "piston_ring_count": scalar_claim("piston_ring_count", 4, "count", D, "X30040A Fig. 12: 4-ring piston (3 upper + 1 lower oil control)"),
+    "piston_pin_length": mm_claim("piston_pin_length", 104.0, REC, _ROT_VIEW),
+    "piston_pin_id": mm_claim("piston_pin_id", 17.5, REC, _ROT_VIEW),
+}
+
+_CAM_OFFSET_MM = float(CONTINENTAL_520_CORE["cam_offset_z"].value)
+_TIM_VIEW = "X30040A Fig. 9; X30039 Fig. 2-2, Table VIII. Ratios documented; tooth counts & lobe profiles provisional"
+SANDCAST_TIMING: dict[str, Claim] = {
+    # 2:1 crank-to-cam rear spur gear pair (center distance = cam_offset_z -> m = 2 * cam_offset_z / 90)
+    "crank_gear_teeth": scalar_claim("crank_gear_teeth", 30, "count", REC, _TIM_VIEW),
+    "cam_gear_teeth": scalar_claim("cam_gear_teeth", 60, "count", REC, "X30040A Fig. 9 (631845); 60 teeth apparent on hardware ref in dossier 01"),
+    "gear_module": mm_claim("gear_module", 2.0 * _CAM_OFFSET_MM / (30 + 60), DRV, "2 * cam_offset_z / (30 + 60)"),
+    "gear_face_width": mm_claim("gear_face_width", 14.0, REC, _TIM_VIEW),
+    "gear_center_x": mm_claim("gear_center_x", -712.0, REC, "Centered inside rear gear chamber (-722.28 to -696.78 mm)"),
+    # Camshaft 535661 (4 journals, 9 lobes: 3 shared intake + 6 exhaust)
+    "cam_journal_od": mm_claim("cam_journal_od", 31.65, DRV, "Sandcast cam_id (31.76 mm) minus 0.11 mm oil/CAD clearance"),
+    "cam_shaft_od": mm_claim("cam_shaft_od", 24.0, REC, _TIM_VIEW),
+    "cam_base_circle_dia": mm_claim("cam_base_circle_dia", 33.0, REC, _TIM_VIEW),
+    "cam_lobe_lift": mm_claim("cam_lobe_lift", 7.8, REC, _TIM_VIEW),
+    "cam_intake_lobe_width": mm_claim("cam_intake_lobe_width", 20.0, REC, _TIM_VIEW),
+    "cam_exhaust_lobe_width": mm_claim("cam_exhaust_lobe_width", 12.0, REC, _TIM_VIEW),
+    # Hydraulic lifters 628488 (qty 12, seated in guide_id = 25.43 mm)
+    "lifter_od": mm_claim("lifter_od", 25.30, DRV, "Sandcast guide_id (25.43 mm) minus 0.13 mm clearance"),
+    "lifter_length": mm_claim("lifter_length", 48.0, REC, _TIM_VIEW),
+    # Front governor drive bevel gear 534655 on camshaft nose (X = governor_x = -48 mm)
+    "gov_bevel_od": mm_claim("gov_bevel_od", 46.0, REC, _TIM_VIEW),
+    "gov_bevel_width": mm_claim("gov_bevel_width", 14.0, REC, _TIM_VIEW),
+}
+
