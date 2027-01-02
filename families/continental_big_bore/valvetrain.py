@@ -21,6 +21,7 @@ from core.primitives import hex_head
 from core.shape_ops import single_solid
 from families.continental_big_bore import interfaces as I
 from families.continental_big_bore.cylinder_assembly import (
+    LIFTER_CUP_OFFSET,
     Y_DECK,
     cylinder_location,
     rocker_shaft_frame,
@@ -229,11 +230,11 @@ def _rocker_shaft_assembly(kind: str) -> list[bd.Shape]:
         bd.Plane(p_hub + u_shaft * s0, z_dir=u_shaft),
     )
     style(shaft, f"{kind}_rocker_shaft_652984", "polished_steel")
-    # Vertical MS90725-12 hold-down bolt seated on flat machined outer tower top land (Y = 286.0 mm)
+    # Vertical MS90725-12 hold-down bolt seated on flat machined outer tower top land (Y = 290.0 mm)
     t_out = (sgn * 54.0 - p_hub.X) / u_shaft.X
     p_out = p_hub + u_shaft * t_out
     bolt = hex_head(11.1, 5.0, 0.4).moved(
-        bd.Plane((p_out.X, 286.1, p_out.Z), z_dir=(0, 1, 0)).location
+        bd.Plane((p_out.X, 290.1, p_out.Z), z_dir=(0, 1, 0)).location
     )
     style(bolt, f"{kind}_rocker_shaft_bolt_MS90725_12", "plated_bolt_steel")
     return [shaft, bolt]
@@ -251,16 +252,16 @@ def _rocker_arm_unit(kind: str) -> list[bd.Shape]:
 
     # Stout forged upper beam arching outboard (+Y) from hub into spherical rolling toe pad (Ref Fig. 3D)
     p_toe_ctr = p_tip0 + d_v * 4.05
-    p_arm_start = p_hub + bd.Vector(0.0, 9.0, 0.0)
-    p_arm_end = p_toe_ctr + d_v * 5.0
+    p_arm_start = p_hub + bd.Vector(0.0, 8.5, 0.0)
+    p_arm_end = p_toe_ctr + d_v * 6.0
     v_up = p_arm_end - p_arm_start
-    arm_up = bd.Solid.make_cone(7.5, 2.8, v_up.length, bd.Plane(p_arm_start, z_dir=v_up.normalized()))
+    arm_up = bd.Solid.make_cone(9.5, 3.2, v_up.length, bd.Plane(p_arm_start, z_dir=v_up.normalized()))
     toe_pad = bd.Solid.make_sphere(4.0, bd.Plane(p_toe_ctr))
 
     # Stout forged lower beam reaching to exact 1.40:1 pushrod socket cup p_sock0
     v_dn = p_sock0 - p_hub
-    arm_dn = bd.Solid.make_cone(10.5, 7.8, v_dn.length, bd.Plane(p_hub, z_dir=v_dn.normalized()))
-    cup_boss = bd.Solid.make_cylinder(9.0, 11.0, bd.Plane((p_sock0.X, p_sock0.Y - 4.0, p_sock0.Z), z_dir=(0, 1, 0)))
+    arm_dn = bd.Solid.make_cone(11.5, 8.8, v_dn.length, bd.Plane(p_hub, z_dir=v_dn.normalized()))
+    cup_boss = bd.Solid.make_cylinder(9.5, 12.0, bd.Plane((p_sock0.X, p_sock0.Y - 4.0, p_sock0.Z), z_dir=(0, 1, 0)))
 
     bushing_od = V.rocker_bushing_id + 3.2
     bore = bd.Solid.make_cylinder(bushing_od / 2.0, 28.0, bd.Plane(p_hub - u_shaft * 14.0, z_dir=u_shaft))
@@ -338,7 +339,7 @@ def build_valvetrain(crank_deg: float = 0.0, include_springs: bool = True) -> li
             ax = axes[kind]
             y_face, _ = lifter_y_face_and_lift(n, kind, crank_deg)
             theta_rad, v_lift, _ = rocker_angle_and_valve_lift(n, kind, crank_deg)
-            y_cup_local = (y_face + 47.0) - Y_DECK
+            y_cup_local = (y_face + LIFTER_CUP_OFFSET) - Y_DECK
 
             # 1. Fixed seat, guide, angled V-rocker shaft + bolt, & Z_CAM pushrod shroud assembly
             fixed = [*_fixed_seat_and_guide(kind), *_rocker_shaft_assembly(kind), *_shroud_tube_unit(kind)]

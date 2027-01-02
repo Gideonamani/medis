@@ -356,9 +356,9 @@ def build_piston_unit() -> list[bd.Shape]:
         )
         cuts.append(g_ring)
 
-    # Shallow 6.0 mm machined valve-relief pockets on crown (symmetric in +/-X, aligned to inclined valve rims)
+    # Shallow 6.0 mm machined valve-relief pockets on crown (symmetric in +/-X, aligned to Z=+4/+10 inclined valve rims)
     for sx in (-1.0, 1.0):
-        cuts.append(bd.Solid.make_cylinder(32.0, 8.0, bd.Plane((sx * 30.0, comp_h - 6.0, +4.0), z_dir=(0, 1, 0))))
+        cuts.append(bd.Solid.make_cylinder(34.0, 8.0, bd.Plane((sx * 30.0, comp_h - 6.0, +7.0), z_dir=(0, 1, 0))))
 
     # Pin bore through bosses
     cuts.append(_cyl_x(-r_p - 2.0, r_p + 2.0, 2.0 * pin_r + 0.10, 0.0, 0.0))

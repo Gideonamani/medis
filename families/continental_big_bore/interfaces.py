@@ -299,7 +299,7 @@ def sandcast_valve_axes() -> dict[str, ValveAxisSpec]:
     return {
         "exhaust": ValveAxisSpec(
             kind="exhaust",
-            seat_center=(+27.0, cyl.flange_to_exhaust_seat_gage, -6.0),
+            seat_center=(+27.0, cyl.flange_to_exhaust_seat_gage, +4.0),
             axis_dir=_dir(+1.0, vt.exhaust_valve_cant_deg, vt.exhaust_valve_splay_deg),
             seat_gage_dia=cyl.exhaust_seat_gage_dia,
             valve_head_od=vt.exhaust_valve_head_od,
@@ -312,7 +312,7 @@ def sandcast_valve_axes() -> dict[str, ValveAxisSpec]:
         ),
         "intake": ValveAxisSpec(
             kind="intake",
-            seat_center=(-26.0, cyl.flange_to_intake_seat_gage, -4.0),
+            seat_center=(-26.0, cyl.flange_to_intake_seat_gage, +10.0),
             axis_dir=_dir(-1.0, vt.intake_valve_cant_deg, vt.intake_valve_splay_deg),
             seat_gage_dia=cyl.intake_seat_gage_dia,
             valve_head_od=vt.intake_valve_head_od,
