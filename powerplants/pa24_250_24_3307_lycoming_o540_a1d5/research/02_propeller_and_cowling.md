@@ -45,16 +45,20 @@ In PR #1 (`01_layout.md`), `AWI_21497-38.jpg` indicated ~`3.3°` right thrust an
 
 ### 3.1 Hartzell `HC-A2VK-1` / `V8433N-7` Propeller & `16443-00` Spinner ([`pa24_propeller.py`](../pa24_propeller.py))
 
-12 separate valid, named, role-tagged solids mounted to `X_PROP_FLANGE_FRONT = +51.0 mm` (`LW-16064` starter ring support forward face `+59.0 mm`):
+Valid, named, role-tagged solids mounted to `X_PROP_FLANGE_FRONT = +51.0 mm` (`LW-16064` starter ring support, forward face `+59.0 mm`). The hub, clamps, adapter and cut-outs were rebuilt after step 4 (F24, 3.3); the table shows them as they are now:
 
 | Part / Solid Label | Qty | Key Size & Evidence Status | Source / Notes |
 |---|---:|---|---|
-| `HC_A2VK_1_Propeller_Hub` | 1 | Split clamping hub (`156 mm` flange OD, `96 mm` sockets, `116 × 130 mm` forward pitch cylinder) (`reconstructed`) | IPC Fig. 24A p. 3, SM Fig. 7A-3; wrench pockets clear 6× `AN8` hex heads |
-| `V8433N_7_Propeller_Blade_1/2` | 2 | **`77.0 in` (`1,955.8 mm`)** dia (`documented` range `76` to `77-7/16 in`), one smooth surface through 9 twisted stations, round at the hub (`reconstructed`) | TCDS 1A15 / SM p. 7A-8, blade chord & tip silhouette from `A1_N8266P` |
-| `B_1322_Propeller_Hub_Shim` | 1 | **`hub_shim_t = 2.0 mm`** (`reconstructed`, range `1.0–3.2 mm`) — kept on its **own separate claim** | SM Fig. 7A-3 item 11; `1,120 mm` trial distance remains referenced to bare crankshaft face |
+| `HC_A2VK_1_Propeller_Hub` | 1 | `141 mm` flange, `76 mm` bored body, an arm with a bearing shoulder for each blade (`reconstructed`) | Hartzell Manual 168, Fig. 3-1 |
+| `Blade_Clamp_1A/1B`, `2A/2B` | 4 | `110 mm` round, split in two along the blade, lugs `58 mm` out, one half carries the counterweight's arm (`reconstructed`) | The same figure; photos 13 and 14 |
+| `Blade_Clamp_*_Bolt/Nut_1..4`, `Blade_Counterweight_*` | 18 | 3/8 in bolts at the outer end, 5/16 in at the inner (`reconstructed`) | The same |
+| `Pitch_Cylinder`, `Pitch_Piston`, `Pitch_Guide_Collar`, `Pitch_Guide_Rod_*`, `Pitch_Fork_*` | 7 | What turns the blades, where the blade angle as built (`18.9°` at the 30 in station) puts it (`reconstructed`) | The same figure, its outside half |
+| `V8433N_7_Propeller_Blade_1/2` | 2 | **`77.0 in` (`1,955.8 mm`)** dia (`documented` range `76` to `77-7/16 in`), round `88.8 mm` shank with a thicker butt in the clamp, then one smooth surface through 9 twisted stations (`reconstructed`) | TCDS 1A15 / SM p. 7A-8, silhouette from `A1_N8266P`, shank from photos 13 and 14 |
+| `B_1322_Propeller_Hub_Shim` | 1 | **`hub_shim_t = 2.0 mm`** (`reconstructed`, range `1.0–3.2 mm`) — kept on its **own separate claim** | SM Fig. 7A-3 item 11; Hartzell's figure measures 1.7 mm; `1,120 mm` trial distance remains referenced to bare crankshaft face |
 | `AN8_Propeller_Mounting_Bolt_1..6` | 6 | `1/2-20` on `4.75 in` BC (`documented`) | Lycoming SI-1098Q & `A1D5_I.PROP_FLANGE_BUSHINGS` |
-| `16444_00_Spinner_Adapter` | 1 | `345 mm` OD bulkhead plate + forward screw skirt (`reconstructed`) | IPC Fig. 24A p. 3 & SM para 7A-17a-b mating to `LW-16064` |
-| `16443_00_Spinner_Dome` | 1 | **`352 mm` base dia × `353 mm` long**, `r(t) = R·(1 − t^2.3)^0.88`, U-shaped blade cutouts (`reconstructed`) | Fitted to its outline, base rim and tip in photos 13, 14, 16 and 17 together with the cameras. The earlier 305 mm came from A1 alone, scaled by blade tips that are not at the spinner's distance |
+| `16444_00_Spinner_Adapter` | 1 | Flat on the starter ring support's rim, cone, and a `28 mm` strip under the spinner's edge (`reconstructed`) | Hartzell's figure (adapter ring); the owner's marked photo; SM para 7A-17a-b |
+| `16443_00_Spinner_Dome` | 1 | **`352 mm` base dia × `353 mm` long**, `r(t) = R·(1 − t^2.3)^0.88`, round cut-outs with two screwed tabs (`reconstructed`) | Fitted to its outline, base rim and tip in photos 13, 14, 16 and 17 together with the cameras. The earlier 305 mm came from A1 alone, scaled by blade tips that are not at the spinner's distance |
+| `Spinner_Screw_1..10`, `Spinner_Anchor_Nut_1..10` | 20 | No. 10 with `10 mm` heads, `18 mm` ahead of the rim (`reconstructed`) | Photos 13 and 14 |
 
 ### 3.2 Five-Piece Cowling ([`pa24_cowling.py`](../pa24_cowling.py))
 
@@ -69,7 +73,64 @@ In PR #1 (`01_layout.md`), `AWI_21497-38.jpg` indicated ~`3.3°` right thrust an
 
 **Two values come from the engine and not from a photograph.** The port side has up to `19 mm` more room than the lines through the middle and seam sections give (`port_flank`), outboard of the hinge line only, on that side alone: without it cylinder no. 2's rocker cover stood 12 mm through the door. No closed photograph shows the width there, and no photo miss changed. The upper lip's inner return stops `36 mm` behind its roll because the propeller governor's cover sits behind it; the photographs do not show where it ends.
 
+### 3.3 The hub and spinner against real photographs (F24)
+
+The owner marked the hub on a photograph of a red and white PA-24 and asked whether ours shows like that. It did not. The answer came from three places: that photograph, photos 13 and 14 (N8052P, private), which show the same hub close up from both sides, and Hartzell Manual 168, Fig. 3-1, a sectioned drawing of `(B)HC-A2(MV,V)(F,K,L)-1`, the type of `HC-A2VK-1`.
+
+- **The photographed propellers are that type.** All three show a steel clamp split along the blade with a lug and a bolt on each side, as in Fig. 3-1. No name plate can be read, so the type rests on the shape.
+- **The figure is to scale.** Set on its K flange's `4.75 in` bolt circle, its F flange's circle reads `101.6 mm`, which is the documented `4.00 in`. Its blade shank reads `88.8 mm`; photos 13 and 14 read `88.9` and `89.7 mm` with the spinner as the only scale.
+
+[`solve_pa24_propeller.py`](../../../scripts/solve_pa24_propeller.py) carries the picked pixels onto the solved spinner:
+
+| Reading (mm or degrees) | 13 | 14 | Hartzell's figure | Before | Now |
+|---|---:|---:|---:|---:|---:|
+| Blade axis ahead of the spinner's rim | `86.1` | `89.6` | `94` (another spinner) | `63.0` | `88.1` |
+| Shank in the mouth of the clamp | `88.9` | `89.7` | `88.8` | `62` | `88.8` |
+| Cut-out: radius | `85.4` | `84.8` | | `54` | `84.5` |
+| Cut-out: middle, ahead of the rim | `88.0` | `94.3` | | `63.0` | `88.1` |
+| Tab: end, round from the blade | `14.3°` | `13.3°` | | no tab | `14.1°` |
+| Screws, round from the blade | `17.3, 53.8, 92.0°` | `15.7, 51.7, 87.7°` | | none | `16.5, 53, 90°` |
+| Clamp's split, round from straight ahead | `45.4, 44.6°` | `55.3°` | `50°` | none | `50°` at the low stop, `45.6°` as built |
+
+The owner's photograph shaped nothing but the length of the lugs. A camera solved on nine of its points (screws, lug holes, split, bolt ends) lands on the model within 1 to 26 pixels, up to about 6 mm; the two bolt ends are the worst.
+
+**The blades were 25 mm too far aft.** This is the largest change, and nobody had seen it.
+
+- **It undoes part of 4.3's reasoning.** The blades came close to the lip partly because they stood in the wrong place. The turn of the whole lip (`lip_square_deg`) was needed only to keep a blade at its coarse stop out of the cowling. The smallest gap is now `45.7 mm` as built and `28.3 mm` at the coarse stop, where it was `20.6` and `3.2`. The turn is no longer needed for that, and N7669P and D-EHHO spoke against it. The lip is left as the owner approved it.
+- **The hub's rear is 7.5 mm too long.** Hartzell's figure puts the blade axis `79.5 mm` ahead of the hub's seat, the photographs `87 mm` if the spinner's rim stands where we have it (`hub_seat_extra`). Photo 13 also shows the starter ring gear 3 to 9 mm closer behind the rim than ours. Both say the same: the spinner's rim, and with it the whole cowling, belongs about `7 mm` farther aft on the engine, so the firewall is nearer `1,127` than `1,120 mm` from the crankshaft's face. That moves every part between them, so it stays an open point (F37) and waits for a measured flange length.
+
+**The cone behind the spinner bends inwards** by up to about 8 mm where the real one is straight. The nose of our stand-in starter `ERZ-8011` reaches in under the ring gear and would rub on a straight cone. The aircraft's Delco-Remy starter is not drawn yet; with it the bend should go (`adapter_bend_r`).
+
+**The blades turn between their stops** (F38). Hartzell's figure shows the piston twice: its outside half, with the clamp, the fork and the weight, has it `15` to `21 mm` farther forward than its sectioned half. Oil pressure pushes this piston forward to fine pitch, so the outside half is the low stop. The model first took the clamps and the piston from that half but left the blades at `18.9°`, so the whole mechanism stood `4.4°` behind its blades, and turning them to the low stop drove the weights into the piston. Now the clamps, weights and pins are turned on from the low stop with the blade, and the piston, rods and forks follow the pins: `15.0 mm` of travel over `14.5°` to `32°`, which agrees with the figure's two halves. `at_pitch` moves the built parts to any blade angle and `test_pa24_propeller.py` holds the whole range free.
+
+| Smallest gap (mm) at a blade angle of | `14.5°` | `18.9°` as built | `23°` | `27.5°` | `32°` |
+|---|---:|---:|---:|---:|---:|
+| Counterweight to piston | `3.5` | `8.4` | `9.8` | `11.7` | `15.1` |
+| Guide rod to propeller bolt | `16.3` | `12.5` | `9.0` | `5.1` | `1.3` |
+| Lug bolt to spinner | `13.6` | `13.6` | `13.7` | `13.7` | `13.7` |
+
+The same sweep found the guide rods running into the heads of the propeller bolts from about `18°` upward, by `12 mm` at the coarse stop. The figure hides the rods' ends inside the guide collar and shows a mounting nut straight behind them, so the real rods stop short of it. Ours now end `13 mm` farther forward (`rod_aft`, illustrative), still inside the collar. The `7.5 mm` of extra flange above takes part of that room, so look at this length again with F37.
+
+**What is inferred:** the thickness of the counterweight across the blade, the length of the guide rods, the shape of the forks and the collar behind them, the anchor nuts, and the lugs' small balance-plate holes' depth. **Left out:** the balls of the blade bearing, the tube inside each blade, grease fittings, lock wire, balance plates, the index mark, and the twelve bolts of the adapter, because the engine's `LW-16064` has no holes for them.
+
 ---
+
+### 3.4 The livery ([`pa24_livery.py`](../pa24_livery.py), [`pa24_lettering.py`](../pa24_lettering.py))
+
+The paint is N8266P's scheme in MEDIS's own colours, the owner's choice from three options (1 January 2027): teal body, one dark band, light lines and lettering. There is no registration.
+
+| What | Size | Read from |
+|---|---|---|
+| Dark band with a light line along each edge, over the nose bowl and the side doors. On the nose bowl the dark ends behind the lip, in a light edge, `27 mm` ahead of the crankshaft's face | `125 mm` high with its lines, top edge `13 mm` above the thrust line at the nose seam, lines `14.5 mm`, falling `18 mm` a metre aft | `A2_N8266P`, the same camera as in 4.1; the edge in `A2` and `A3` |
+| "Comanche 250": the word joined, the figures apart | `575 mm` long, the front end `95 mm` behind the crankshaft's face, its line `6 mm` wide in the word and `7 mm` in the figures | `A4_N8266P`, right side, along the door's three latches; the left mirrors it |
+| The same: height and level | The C `36 mm` high, standing `49 mm` above the band's lower edge | `A6_N8266P` |
+| Light spiral on the spinner | `30 mm` wide, `63.5 mm` further out each turn, clockwise seen from ahead | `A1_N8266P`, 56 edge points, 8 mm off on average |
+| Blade tips | Light, bare, light, `51 mm` each | `A1_N8266P` |
+
+- **One band, not two.** The photograph also shows a third light line along the middle of the band, behind the name and on the nose bowl. The owner asked for one dark stripe, so it is left out.
+- **Our own letters.** The script is drawn from a few points in code. It follows the size, place and weight of the name in the photos and is not a copy of Piper's badge. As there, short links on the ground join the letters and the last one ends in a short rising tail.
+- **The rim of the spinner.** Seen from ahead the spiral grows evenly, but near the rim the dome runs almost straight back and the photo no longer shows it. There it goes on at the pace it has at nine tenths of the radius.
+- **Paint is part of the sheet.** Each painted area is cut out of its part and has that part's role, so the parts keep their shape and the paint goes wherever they go, also when the doors open.
 
 ## 4. Checked against photographs ([`solve_pa24_cowling_cameras.py`](../../../scripts/solve_pa24_cowling_cameras.py))
 
@@ -108,7 +169,7 @@ These two cameras rest on the engine's rocker cover screws. Except for the firew
 - **Fixed because of it: the firewall end was too wide.** Its half width went from `584` to `526 mm`. The real mount foot sits almost against the skin; ours had a hand's width between them. The 584 mm came from photo 15, where the wider cabin behind the cowling shows, so that outline is no longer measured against.
 - **The hinge line was 45 mm off here and is now fixed** (4.4): the table shows the shape before that.
 - **Open: the height of the door's lower edge.** Below the crankshaft's line at the nose seam it reads `113 mm` on N8266P (A2 and A3 agree), `147 mm` on N8052P (13) and `172 mm` on N8333P (16 and 17 agree). The model uses `150 mm`. The engine's height and pitch in the cowling are still `unresolved` claims, and a different engine height on N8266P would shift every line in A2 and A3 the same way. One tape measurement from the crankshaft flange to the door edge would settle it.
-- The doors open to about `150°` in the photographs. They swing clear of everything else in the cowling at `40`, `78`, `120` and `150°`.
+- The open right door of N8266P (A2) fits `112°` to `152°`. The model opens both to `165°`, the owner's choice ([note 07](07_motions_and_exploded_view.md#the-doors)). They swing clear of everything else in the cowling all the way.
 - The leads that run **under** the rocker covers in both photographs are the lower plugs' (read here at first as the upper ones); the upper ones go up behind the rear baffle. [Step 4B](05_hoses_and_leads.md#4b-ignition-leads) routes both.
 
 ### 4.2 Bare panels: cowlings photographed off the aircraft
@@ -142,6 +203,8 @@ The owner compared the model with D-EHHO and saw two things: the real top cowl a
 
 The photograph's own reading stands first in each cell (–: no clear edge to read on the old shape). The real gap is now `8 to 9 mm` round the top `100°`, where it ran from `16` to `35 mm`. On N8266P (A2) it reads about `12 mm`, so aircraft differ.
 
+*(Later the blades themselves proved to stand 25 mm too far aft: 3.3. The gaps to the blades below are from before that.)*
+
 **Lower lip.** The lip as a whole now faces the propeller (`lip_square_deg = 3.2°`), which sets its starboard side back, where the blades came closest, and brings its port side forward. The lower lip also leans back `12 mm` from the upper one (`lip_crest_low_x`). Nearly all of the clearance comes from the turn, not from the lean: more lean gains nothing against the blades, and beyond `14 mm` or so the chin meets the scoop's edge.
 
 In the photographs that shaped the nose, the opening in 16 and 17 and the chin in 13 fit better than before; the chin in 16 fits worse (`3 / 9` to `8 / 20 mm`).
@@ -168,7 +231,7 @@ With the baffles in place, the owner saw that the gap between the red seal and t
 
 ## 5. Clearances and interference
 
-As step 2 left them. The present values are in [step 3B, section 4](04_under_the_cowling.md).
+As step 2 left them, with the blades still 25 mm too far aft (3.3). The present values are in [step 3B, section 4](04_under_the_cowling.md).
 
 ### 5.1 Smallest gaps ([`check_pa24_cowling_clearances.py`](../../../scripts/check_pa24_cowling_clearances.py), good to about 1 mm)
 

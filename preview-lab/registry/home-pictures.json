@@ -1533,6 +1533,21 @@
       },
       "sourceCommit": "574f16c72bb4068644d67c28edf7ec5e08e9e951",
       "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-jihostroj-pcu5000-governor-d1aa852b.webp"
+    },
+    "model-pa24-250-o540-a1d5-installation": {
+      "file": "home-model-pa24-250-o540-a1d5-installation-ee4af9bb.webp",
+      "bytes": 21398,
+      "sha256": "ee4af9bb9caa538555e789109663fde83deda309e333107adb7969fb4b9ac489",
+      "width": 760,
+      "height": 448,
+      "madeFrom": {
+        "recipe": "89f2c1429898",
+        "models": {
+          "pa24-250-o540-a1d5-installation": "5489291bd3ce"
+        }
+      },
+      "sourceCommit": "0dbd34c0ecf10ced93924545d5d544fd13797026",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-pa24-250-o540-a1d5-installation-ee4af9bb.webp"
     }
   }
 }

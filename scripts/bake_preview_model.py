@@ -96,6 +96,15 @@ BAKERS: dict[str, Baker] = {
              "engines/lycoming_o360_a4m/spec.py",
              "powerplants/pa28_181_28_8190001_lycoming_o360_a4m/pa28_installation.py"),
         ),
+        Baker(
+            "pa24-250-o540-a1d5-installation",
+            "pa24-250-24-3307-installation-story",
+            "pa24-250-o540-a1d5-installation",
+            ("scripts/bake_pa24_installation_story.py",
+             "engines/lycoming_o540_a1d5/assemblies/standalone_engine.py",
+             "engines/lycoming_o540_a1d5/spec.py",
+             "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/pa24_installation.py"),
+        ),
         # Standalone accessory components for the Explore library (#102 to #107), from scripts/bake_accessory.py.
         *(Baker(a.model_id, a.model_id, a.model_id, a.entry_points) for a in ACCESSORIES.values()),
     )
@@ -295,6 +304,11 @@ def bake_pa28(baker: Baker, name: str, out: Path, engine_cache: Path | None) -> 
     return out / f"{name}.glb", out / f"{name}-contract.json"
 
 
+def bake_pa24(baker: Baker, name: str, out: Path, engine_cache: Path | None) -> tuple[Path, Path]:
+    run([PY, "scripts/bake_pa24_installation_story.py", "--out", str(out), "--name", name])
+    return out / f"{name}.glb", out / f"{name}-contract.json"
+
+
 def bake_airborne(baker, name, out, engine_cache):
     sys.path.insert(0, str(ROOT))
     from scripts.bake_airborne import bake_study
@@ -313,6 +327,7 @@ BAKE_FUNCS = {
     "c172p-o320-d2j-installation": bake_c172p,
     "pa30-io320-b1a-left": bake_pa30,
     "pa28-181-o360-a4m-installation": bake_pa28,
+    "pa24-250-o540-a1d5-installation": bake_pa24,
     **{model_id: bake_accessory for model_id in ACCESSORIES},
 }
 
@@ -322,7 +337,12 @@ BAKED_WITH = {
     "c172p-o320-d2j-installation": "lycoming-o320-d2j",
     "pa30-io320-b1a-left": "lycoming-io320-b1a",
     "pa28-181-o360-a4m-installation": "lycoming-o360-a4m",
+    "pa24-250-o540-a1d5-installation": "lycoming-o540-a1d5",
 }
+
+
+# Installations whose engine does not turn the wide-deck fours' rear gears: their gear check needs the engine named.
+OWN_GEARS = {"pa24-250-o540-a1d5-installation"}
 
 
 def bake_jobs(models: list[str]) -> list[dict]:
@@ -348,8 +368,9 @@ def bake_jobs(models: list[str]) -> list[dict]:
 def without_a_card(listed: set[str]) -> list[str]:
     """The models that can bake but not be published: not in the registry, and with no first card to add there.
 
-    An installation's card is written by hand, so between the merge of its bake and that card the workflow leaves it
-    out: its bake would only stop at `view_of` and end the whole run red. Adding its registry entry ends that."""
+    An installation with no `card.json` has its card written by hand, so between the merge of its bake and that card
+    the workflow leaves it out: its bake would only stop at `view_of` and end the whole run red. Adding its registry
+    entry ends that."""
     first_cards = {"airborne-211cc", *FIRST_CARDS, *ACCESSORIES}
     return [model_id for model_id in BAKERS if model_id not in listed and model_id not in first_cards]
 
@@ -428,7 +449,7 @@ def bake_one(model: str, out_root: Path, engine_cache: Path | None, commit: str)
     # An accessory has no engine gear train; its bake samples its own exploded path instead.
     unopt = glb.with_suffix(".unopt.glb")
     if model != "airborne-211cc" and model not in ACCESSORIES:
-        bare = next((e for e in ENGINES.values() if e.model_id == model), None)  # an installation runs on the wide-deck fours' gears
+        bare = next((e for e in ENGINES.values() if e.model_id == (model if model not in OWN_GEARS else BAKED_WITH[model])), None)  # the other installations run on the wide-deck fours' gears
         run([PY, "scripts/check_gear_train_motion.py", "--glb-only", "--glb", str(unopt),
              "--json", str(out / f"{name}.gear-train.json"),
              *(["--engine", bare.engine_id] if bare else [])])

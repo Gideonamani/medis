@@ -1,0 +1,1064 @@
+{
+  "schema": "medis.explode-exceptions/v1",
+  "extends": "../../engines/lycoming_o540_a1d5/explode.json",
+  "opening": {
+    "id": "cowl-doors",
+    "label": "Cowling doors open",
+    "turns": [
+      {
+        "role": "cowl_upper:left",
+        "from": [
+          -1084.5,
+          301.6,
+          206.6
+        ],
+        "to": [
+          -75.5,
+          346.1,
+          129.9
+        ],
+        "deg": 165,
+        "reason": "The real doors swing up on a piano hinge along their top edge. The owner asked for 165 degrees, both at once; the open right door in our photo of N8266P fits 112 to 152."
+      },
+      {
+        "role": "cowl_upper:right",
+        "from": [
+          -35.3,
+          -372.6,
+          129.9
+        ],
+        "to": [
+          -1045.5,
+          -397.4,
+          206.5
+        ],
+        "deg": 165,
+        "reason": "As on the left."
+      }
+    ]
+  },
+  "labels": {
+    "cowling": "Cowling, with its doors still open",
+    "baffles-exhaust": "Ring gear, baffles and exhaust stacks",
+    "airframe": "Lines, muffler, engine mount and firewall"
+  },
+  "keep_together": [
+    {
+      "as": "propeller",
+      "roles": [
+        "propeller",
+        "propeller_spacer",
+        "propeller_bolts",
+        "spinner",
+        "spinner_bulkhead_aft",
+        "spinner_bulkhead_fwd"
+      ],
+      "reason": "The blades pass through the spinner's round cut-outs, and the hub's clamps are wider than those, so the propeller, its bolts and the spinner leave as one."
+    },
+    {
+      "as": "airbox:box",
+      "roles": [
+        "airbox"
+      ],
+      "reason": "The air box leaves the carburetor as one piece, before the starter."
+    }
+  ],
+  "roles": [
+    {
+      "parts": "Mount__(AN310_7|AN960_716|AN380_3_3)_.*lower_right$",
+      "role": "mount_bolts:lower_right_nut",
+      "reason": "The cotter pin, the castle nut and the washers come off before their bolt can be drawn."
+    },
+    {
+      "parts": "Mount__(AN310_7|AN960_716|AN380_3_3)_.*lower_left$",
+      "role": "mount_bolts:lower_left_nut",
+      "reason": "The cotter pin, the castle nut and the washers come off before their bolt can be drawn."
+    },
+    {
+      "parts": "Mount__(AN310_7|AN960_716|AN380_3_3)_.*upper_right$",
+      "role": "mount_bolts:upper_right_nut",
+      "reason": "The cotter pin, the castle nut and the washers come off before their bolt can be drawn."
+    },
+    {
+      "parts": "Mount__(AN310_7|AN960_716|AN380_3_3)_.*upper_left$",
+      "role": "mount_bolts:upper_left_nut",
+      "reason": "The cotter pin, the castle nut and the washers come off before their bolt can be drawn."
+    },
+    {
+      "parts": "Firewall__AN365_",
+      "role": "engine_mount",
+      "reason": "The nuts on the mount's firewall bolts stand on its feet, ahead of the firewall."
+    },
+    {
+      "parts": "Mount__(J3049_35_Rubber_Fwd|Y6769_1S)_.*upper_left$",
+      "role": "crankcase_half:left",
+      "reason": "The forward half of a shock mount and its spacer stay on the engine's bracket when the bolt is drawn out and the mount leaves."
+    },
+    {
+      "parts": "Mount__(J3049_35_Rubber_Fwd|Y6769_1S)_.*upper_right$",
+      "role": "crankcase_half:right",
+      "reason": "The forward half of a shock mount and its spacer stay on the engine's bracket when the bolt is drawn out and the mount leaves."
+    },
+    {
+      "parts": "Mount__(J3049_35_Rubber_Fwd|Y6769_1S)_.*lower_(left|right)$",
+      "role": "sump",
+      "reason": "The lower two engine brackets are bolted to the sump, so these stay on it, as above."
+    },
+    {
+      "parts": "Lines__(22475-00_Bracket_Governor_Cable|19987-00_Ball_Joint_governor)$",
+      "role": "cylinder:governor",
+      "reason": "The cable's bracket is bolted to the governor and its ball joint stays on the governor's lever, so both leave with it."
+    },
+    {
+      "parts": "OilCooler__|Lines__458931_Elbow_Cooler_|Baffles__(21139-12_Baffle|Seal_Strip)_Left_Front$",
+      "role": "baffles:cooler",
+      "reason": "The cooler hangs on the left front baffle, right under the governor and beside the starter: the two come out forward as one piece."
+    },
+    {
+      "parts": "Baffles__(21138-00_Baffle|Seal_Strip)_Right_Front$",
+      "role": "baffles:right_front",
+      "reason": "This baffle stands around the generator and its pulley, so it comes out forward."
+    },
+    {
+      "parts": "Baffles__14513-02_Tie_Rod_Left$",
+      "role": "baffles:tie_rod_left",
+      "reason": "The tie rod runs the length of the cylinder bank under the heads and is drawn out forward."
+    },
+    {
+      "parts": "Baffles__14513-02_Tie_Rod_Right$",
+      "role": "baffles:tie_rod_right",
+      "reason": "The tie rod runs the length of the cylinder bank under the heads and is drawn out forward."
+    },
+    {
+      "parts": "Baffles__(21535-00|21513-00|21533-00|22291-00|Seal_Strip_Left_(Side|Rear)$)",
+      "role": "baffles:left",
+      "reason": "The left side and rear baffles wrap around the left cylinders, so they step out to the left before they go up."
+    },
+    {
+      "parts": "Baffles__(21530-00|21512-00|21532-00|21579-00|Seal_Strip_Right_(Side|Rear)$)",
+      "role": "baffles:right",
+      "reason": "The right side and rear baffles wrap around the right cylinders, so they step out to the right before they go up."
+    },
+    {
+      "parts": "Exhaust__(21664-02_|21685-|21194-02_)",
+      "role": "exhaust:left",
+      "reason": "The left stack, with the braces and the tail pipe's support that are clamped to it, comes out past the mount's left lower tube."
+    },
+    {
+      "parts": "Exhaust__(24543-00_|756-777_|24474-00_)",
+      "role": "exhaust:right",
+      "reason": "The right stack, with the heater shroud around it, comes out past the mount's right lower tube, which stands further out than the left one."
+    },
+    {
+      "parts": "Lines__(17766-43_|Hose_End_fuel_pressure_)",
+      "role": "service_lines:fuel_pressure",
+      "reason": "A line of its own, so that it can leave the mount on the side where it is open."
+    },
+    {
+      "parts": "Lines__(21592-00_|Hose_End_oil_in_)",
+      "role": "service_lines:oil_to_engine",
+      "reason": "A line of its own, so that it can leave the mount on the side where it is open."
+    },
+    {
+      "parts": "Lines__(21593-00_|Hose_End_oil_out_|454933_|Zip_Tie_)",
+      "role": "service_lines:oil_to_cooler",
+      "reason": "A line of its own, so that it can leave the mount on the side where it is open."
+    },
+    {
+      "parts": "AirHoses__(10525-76_Hose_Cabin_Air_RH|Hose_Clamp_fresh_(air_)?right_)",
+      "role": "service_lines:cabin_air_right",
+      "reason": "A line of its own, so that it can leave the mount on the side where it is open."
+    },
+    {
+      "parts": "AirHoses__(10525-76_Hose_Cabin_Air_LH|Hose_Clamp_fresh_(air_)?left_)",
+      "role": "service_lines:cabin_air_left",
+      "reason": "A line of its own, so that it can leave the mount on the side where it is open."
+    },
+    {
+      "parts": "AirHoses__(10525-76_Hose_Cabin_Heat_RH|Hose_Clamp_heat_right_)",
+      "role": "service_lines:cabin_heat_right",
+      "reason": "A line of its own, so that it can leave the mount on the side where it is open."
+    },
+    {
+      "parts": "AirHoses__(10525-84_|Hose_Clamp_heat_left_)",
+      "role": "service_lines:cabin_heat_left",
+      "reason": "A line of its own, so that it can leave the mount on the side where it is open."
+    },
+    {
+      "parts": "AirHoses__10525-19_",
+      "role": "service_lines:shroud_air_left",
+      "reason": "A line of its own, so that it can leave the mount on the side where it is open."
+    },
+    {
+      "parts": "AirHoses__22502-18_",
+      "role": "service_lines:shroud_air_right",
+      "reason": "A line of its own, so that it can leave the mount on the side where it is open."
+    },
+    {
+      "parts": "AirHoses__(10525-60_|Hose_Clamp_carb_)",
+      "role": "service_lines:carburetor_heat",
+      "reason": "A line of its own, so that it can leave the mount on the side where it is open."
+    },
+    {
+      "parts": "Lines__(22633-02_|Cable_End_governor)",
+      "role": "service_lines:governor_cable",
+      "reason": "A line of its own, so that it can leave the mount on the side where it is open."
+    },
+    {
+      "parts": "Lines__(23177-00_|Cable_End_mixture)",
+      "role": "service_lines:mixture_cable",
+      "reason": "A line of its own, so that it can leave the mount on the side where it is open."
+    },
+    {
+      "parts": "Lines__(455177_|Cable_End_carb_heat|Bolt_Control_carb_heat)",
+      "role": "service_lines:heat_cable",
+      "reason": "A line of its own, so that it can leave the mount on the side where it is open."
+    },
+    {
+      "parts": "Lines__(Cable_Tachometer_Drive|Nut_Tachometer_Cable)",
+      "role": "service_lines:tachometer_cable",
+      "reason": "A line of its own, so that it can leave the mount on the side where it is open."
+    },
+    {
+      "parts": "Lines__(22494-00_|21459-00_|Clamp_Oil_Breather_)",
+      "role": "service_lines:breather",
+      "reason": "A line of its own, so that it can leave the mount on the side where it is open."
+    },
+    {
+      "parts": "Lines__(17766-19_|Hose_End_fuel_supply_|Fitting_Fuel_Supply_)",
+      "role": "service_lines:fuel_supply",
+      "reason": "A line of its own, so that it can leave the mount on the side where it is open."
+    },
+    {
+      "parts": "Lines__(17766-20_Hose_Fuel_Pumps_To_Engine_Pump|Hose_End_fuel_inlet_)",
+      "role": "service_lines:fuel_pump_inlet",
+      "reason": "A line of its own, so that it can leave the mount on the side where it is open."
+    },
+    {
+      "parts": "Lines__(Hose_Oil_Pressure|Hose_End_oil_pressure_|Clamp_Pressure_Hoses)",
+      "role": "service_lines:oil_pressure",
+      "reason": "A line of its own, so that it can leave the mount on the side where it is open."
+    },
+    {
+      "parts": "Lines__(Hose_Manifold_Pressure|Hose_End_manifold_)",
+      "role": "service_lines:manifold_pressure",
+      "reason": "A line of its own, so that it can leave the mount on the side where it is open."
+    },
+    {
+      "parts": "AirHoses__(22502-05_|Hose_Clamp_defrost_)",
+      "role": "service_lines:defroster",
+      "reason": "A line of its own, so that it can leave the mount on the side where it is open."
+    },
+    {
+      "parts": "AirHoses__(22502-21_|Hose_Clamp_blast_)",
+      "role": "service_lines:pump_blast_air",
+      "reason": "A line of its own, so that it can leave the mount on the side where it is open."
+    },
+    {
+      "parts": "Lines__(455185_|Cable_End_throttle)",
+      "role": "service_lines:throttle_cable",
+      "reason": "A line of its own, so that it can leave the mount on the side where it is open."
+    },
+    {
+      "parts": "Lines__(17766-20_Hose_Fuel_Pumps_To_Outlet_Tee|Hose_End_fuel_outlet_)",
+      "role": "service_lines:fuel_pump_outlet",
+      "reason": "A line of its own, so that it can leave the mount on the side where it is open."
+    },
+    {
+      "parts": "Lines__21150-03_",
+      "role": "service_lines:primer_line",
+      "reason": "A line of its own, so that it can leave the mount on the side where it is open."
+    },
+    {
+      "parts": "Exhaust__",
+      "role": "exhaust:muffler",
+      "reason": "The muffler lies across the inside of the mount, above its four lower tubes: nothing lets it drop with the stacks. It follows once the firewall and the lines are away."
+    }
+  ],
+  "leaves_before": [
+    {
+      "unit": "airbox:box",
+      "before": "starter_ring",
+      "reason": "The air box and its filter stand under the starter, which has to drop past them."
+    },
+    {
+      "unit": "fuel_metering:starter",
+      "before": "starter_ring",
+      "reason": "The starter's nose reaches over the ring gear's teeth, so it comes off before the ring gear goes forward."
+    },
+    {
+      "unit": "baffles:cooler",
+      "before": "starter_ring",
+      "reason": "It reaches under the starter's nose and closes the way of the tie rod, so it goes ahead of both."
+    },
+    {
+      "unit": "baffles:right_front",
+      "before": "starter_ring",
+      "reason": "It goes with its twin on the left, ahead of the tie rod behind it."
+    },
+    {
+      "unit": "baffles:tie_rod_left",
+      "before": "starter_ring",
+      "reason": "It is drawn out right behind the front baffle it ends at, and is back in line behind it at the end."
+    },
+    {
+      "unit": "baffles:tie_rod_right",
+      "before": "starter_ring",
+      "reason": "It is drawn out right behind the front baffle it ends at, and is back in line behind it at the end."
+    },
+    {
+      "unit": "exhaust:muffler",
+      "before": "mount_bolts",
+      "reason": "It can only come out through the open back of the mount, so the firewall and the lines go first."
+    },
+    {
+      "unit": "service_lines:fuel_pump_outlet",
+      "before": "mount_bolts",
+      "reason": "It lies behind the oil cooler's hoses, between two tubes of the mount: it goes once they are out of its way, with the muffler."
+    },
+    {
+      "unit": "mount_bolts:upper_left_nut",
+      "before": "mount_bolts",
+      "reason": "The pin and the nut come off before the bolt is drawn."
+    },
+    {
+      "unit": "mount_bolts:upper_right_nut",
+      "before": "mount_bolts",
+      "reason": "The pin and the nut come off before the bolt is drawn."
+    },
+    {
+      "unit": "mount_bolts:lower_left_nut",
+      "before": "mount_bolts",
+      "reason": "The pin and the nut come off before the bolt is drawn."
+    },
+    {
+      "unit": "mount_bolts:lower_right_nut",
+      "before": "mount_bolts",
+      "reason": "The pin and the nut come off before the bolt is drawn."
+    }
+  ],
+  "lead_mm": [
+    {
+      "role": "cowl_lower",
+      "move": [
+        {
+          "forward": 120
+        },
+        {
+          "down": 450
+        }
+      ],
+      "reason": "The nose bowl reaches back under the oil cooler: it comes forward first, then drops."
+    },
+    {
+      "role": "baffles:cooler",
+      "move": [
+        {
+          "down": 60
+        },
+        {
+          "forward": 490
+        }
+      ],
+      "reason": "Down from under the governor, then forward past the starter and the crankshaft's flange."
+    },
+    {
+      "role": "baffles:right_front",
+      "move": [
+        {
+          "down": 60
+        },
+        {
+          "down": 140,
+          "forward": 140
+        },
+        {
+          "forward": 400
+        }
+      ],
+      "reason": "Down and forward past the generator and the crankshaft's flange, low enough for the longer right tie rod to come out over it."
+    },
+    {
+      "role": "baffles:tie_rod_left",
+      "move": {
+        "forward": 575
+      },
+      "reason": "It is drawn out forward, along its own length."
+    },
+    {
+      "role": "baffles:tie_rod_right",
+      "move": {
+        "forward": 630
+      },
+      "reason": "It is drawn out forward, along its own length."
+    },
+    {
+      "role": "exhaust:left",
+      "move": [
+        {
+          "left": 150
+        },
+        {
+          "down": 420
+        }
+      ],
+      "reason": "Out past the mount's left lower tube, then down."
+    },
+    {
+      "role": "exhaust:right",
+      "move": [
+        {
+          "right": 60,
+          "forward": 40
+        },
+        {
+          "right": 180
+        },
+        {
+          "down": 420
+        }
+      ],
+      "reason": "Forward past the cabin heat box on the firewall, out past the mount's right lower tube, which stands further out than the left one, then down."
+    },
+    {
+      "role": "fuel_metering:starter",
+      "move": {
+        "down": 1
+      },
+      "reason": "Loosens the starter a millimetre while the left front baffle, which reaches under its nose, comes out."
+    },
+    {
+      "role": "mount_bolts:upper_left",
+      "move": {
+        "aft": 257,
+        "outboard": 99,
+        "up": 118
+      },
+      "reason": "The bolt is drawn out along its own axis, 31 degrees off the engine's."
+    },
+    {
+      "role": "mount_bolts:upper_right",
+      "move": {
+        "aft": 257,
+        "outboard": 99,
+        "up": 118
+      },
+      "reason": "The bolt is drawn out along its own axis, 31 degrees off the engine's."
+    },
+    {
+      "role": "mount_bolts:lower_left",
+      "move": {
+        "aft": 257,
+        "outboard": 99,
+        "down": 118
+      },
+      "reason": "The bolt is drawn out along its own axis, 31 degrees off the engine's."
+    },
+    {
+      "role": "mount_bolts:lower_right",
+      "move": {
+        "aft": 257,
+        "outboard": 99,
+        "down": 118
+      },
+      "reason": "The bolt is drawn out along its own axis, 31 degrees off the engine's."
+    },
+    {
+      "role": "exhaust:muffler",
+      "move": {
+        "aft": 700
+      },
+      "reason": "Out through the open back of the mount, with its heater shroud and tail pipe, then down to the stacks."
+    },
+    {
+      "role": "mount_bolts:upper_left_nut",
+      "move": [
+        {
+          "forward": 43,
+          "right": 17,
+          "down": 20
+        },
+        {
+          "up": 330
+        }
+      ],
+      "reason": "Off the bolt along its axis, then clear over or under the mount."
+    },
+    {
+      "role": "mount_bolts:upper_right_nut",
+      "move": [
+        {
+          "forward": 43,
+          "left": 17,
+          "down": 20
+        },
+        {
+          "up": 330
+        }
+      ],
+      "reason": "Off the bolt along its axis, then clear over or under the mount."
+    },
+    {
+      "role": "mount_bolts:lower_left_nut",
+      "move": [
+        {
+          "forward": 13,
+          "right": 5,
+          "up": 6
+        },
+        {
+          "forward": 250,
+          "left": 371,
+          "down": 371
+        }
+      ],
+      "reason": "Off the bolt's end, short of the sump's bracket, then out and down past the mount."
+    },
+    {
+      "role": "mount_bolts:lower_right_nut",
+      "move": [
+        {
+          "forward": 13,
+          "left": 5,
+          "up": 6
+        },
+        {
+          "forward": 250,
+          "right": 371,
+          "down": 371
+        }
+      ],
+      "reason": "Off the bolt's end, short of the sump's bracket, then out and down past the mount."
+    },
+    {
+      "role": "service_lines:fuel_pressure",
+      "move": [
+        {
+          "aft": 18,
+          "right": 190,
+          "up": 29
+        },
+        {
+          "forward": 162,
+          "right": 987,
+          "down": 2
+        }
+      ],
+      "reason": "A short pull off its fittings, then right: clear of the muffler, which is still in place."
+    },
+    {
+      "role": "service_lines:oil_to_engine",
+      "move": [
+        {
+          "aft": 18,
+          "left": 6,
+          "down": 5
+        },
+        {
+          "aft": 359,
+          "left": 821,
+          "down": 444
+        }
+      ],
+      "reason": "A short pull off its fittings, then left and down: clear of the muffler, which is still in place."
+    },
+    {
+      "role": "service_lines:oil_to_cooler",
+      "move": [
+        {
+          "aft": 12,
+          "left": 17,
+          "up": 3
+        },
+        {
+          "forward": 523,
+          "left": 715,
+          "down": 463
+        }
+      ],
+      "reason": "A short pull off its fittings, then left and forward: clear of the muffler, which is still in place."
+    },
+    {
+      "role": "service_lines:cabin_air_right",
+      "move": [
+        {
+          "left": 17,
+          "up": 52
+        },
+        {
+          "forward": 346,
+          "right": 627,
+          "up": 698
+        }
+      ],
+      "reason": "A short pull off its fittings, then up and right: clear of the muffler, which is still in place."
+    },
+    {
+      "role": "service_lines:cabin_air_left",
+      "move": [
+        {
+          "forward": 5,
+          "left": 6,
+          "up": 12
+        },
+        {
+          "forward": 593,
+          "left": 385,
+          "up": 707
+        }
+      ],
+      "reason": "A short pull off its fittings, then up and forward: clear of the muffler, which is still in place."
+    },
+    {
+      "role": "service_lines:cabin_heat_right",
+      "move": [
+        {
+          "forward": 35,
+          "right": 18,
+          "up": 8
+        },
+        {
+          "forward": 19,
+          "right": 998,
+          "down": 62
+        }
+      ],
+      "reason": "Straight off its spigot on the muffler's shroud first, then out clear of the muffler, which is still in place."
+    },
+    {
+      "role": "service_lines:cabin_heat_left",
+      "move": [
+        {
+          "forward": 4,
+          "left": 39,
+          "up": 4
+        },
+        {
+          "forward": 811,
+          "left": 573,
+          "down": 117
+        }
+      ],
+      "reason": "Straight off its spigot on the muffler's shroud first, then out clear of the muffler, which is still in place."
+    },
+    {
+      "role": "service_lines:shroud_air_left",
+      "move": [
+        {
+          "forward": 10,
+          "left": 20,
+          "up": 33
+        },
+        {
+          "left": 40,
+          "down": 40
+        },
+        {
+          "forward": 10,
+          "left": 200,
+          "down": 20
+        },
+        {
+          "left": 740
+        }
+      ],
+      "reason": "Off its spigot on the muffler's shroud, round the mount's tube beside it, then out to the left."
+    },
+    {
+      "role": "service_lines:shroud_air_right",
+      "move": [
+        {
+          "right": 17,
+          "up": 10
+        },
+        {
+          "forward": 18,
+          "right": 13,
+          "down": 10
+        },
+        {
+          "forward": 2
+        },
+        {
+          "forward": 40,
+          "right": 133,
+          "up": 14
+        },
+        {
+          "right": 830
+        }
+      ],
+      "reason": "Off its spigot on the muffler's shroud, round the mount's tube beside it, then out to the right."
+    },
+    {
+      "role": "service_lines:carburetor_heat",
+      "move": {
+        "aft": 670,
+        "right": 670,
+        "up": 330
+      },
+      "reason": "Aft and out to the right."
+    },
+    {
+      "role": "service_lines:governor_cable",
+      "move": [
+        {
+          "aft": 19,
+          "left": 88,
+          "down": 28
+        },
+        {
+          "forward": 283,
+          "left": 45,
+          "down": 15
+        },
+        {
+          "forward": 600,
+          "left": 520,
+          "down": 180
+        }
+      ],
+      "reason": "Left off the governor's lever, forward, then out to the left. Stiff as the view keeps it, it just brushes the mount; the real cable bends round it."
+    },
+    {
+      "role": "service_lines:mixture_cable",
+      "move": [
+        {
+          "aft": 27,
+          "right": 10,
+          "up": 21
+        },
+        {
+          "aft": 23,
+          "left": 1,
+          "down": 13
+        },
+        {
+          "aft": 950,
+          "left": 16,
+          "down": 10
+        }
+      ],
+      "reason": "Aft through the open back of the mount, under the muffler. Stiff as the view keeps it, it just brushes the muffler's shroud; the real cable bends round it."
+    },
+    {
+      "role": "service_lines:heat_cable",
+      "move": [
+        {
+          "aft": 27,
+          "left": 10,
+          "up": 21
+        },
+        {
+          "aft": 23,
+          "right": 1,
+          "down": 13
+        },
+        {
+          "aft": 350,
+          "right": 16,
+          "down": 10
+        },
+        {
+          "aft": 600,
+          "down": 60
+        }
+      ],
+      "reason": "Aft through the open back of the mount, under the muffler. Stiff as the view keeps it, it brushes the muffler's shroud; the real cable bends round it."
+    },
+    {
+      "role": "service_lines:tachometer_cable",
+      "move": [
+        {
+          "aft": 32,
+          "up": 16
+        },
+        {
+          "aft": 968
+        }
+      ],
+      "reason": "Off the tachometer drive, then aft through the open back of the mount."
+    },
+    {
+      "role": "service_lines:breather",
+      "move": [
+        {
+          "aft": 47,
+          "left": 74,
+          "down": 47
+        },
+        {
+          "aft": 400,
+          "left": 43,
+          "up": 5
+        }
+      ],
+      "reason": "Round the mount's lower tube, then aft behind the firewall, which is already on its way."
+    },
+    {
+      "role": "service_lines:fuel_supply",
+      "move": [
+        {
+          "forward": 86,
+          "right": 101,
+          "up": 142
+        },
+        {
+          "forward": 271,
+          "right": 687,
+          "up": 674
+        }
+      ],
+      "reason": "A short pull off its fittings, then right and up: clear of the muffler, which is still in place."
+    },
+    {
+      "role": "service_lines:fuel_pump_inlet",
+      "move": [
+        {
+          "aft": 19,
+          "left": 78,
+          "down": 32
+        },
+        {
+          "forward": 714,
+          "right": 48,
+          "down": 699
+        }
+      ],
+      "reason": "A short pull off its fittings, then forward and down: clear of the muffler, which is still in place."
+    },
+    {
+      "role": "service_lines:oil_pressure",
+      "move": [
+        {
+          "forward": 13,
+          "right": 8,
+          "up": 23
+        },
+        {
+          "aft": 435,
+          "right": 803,
+          "up": 407
+        }
+      ],
+      "reason": "A short pull off its fittings, then right and aft: clear of the muffler, which is still in place."
+    },
+    {
+      "role": "service_lines:manifold_pressure",
+      "move": [
+        {
+          "aft": 1000
+        }
+      ],
+      "reason": "Aft through the open back of the mount, along its own length."
+    },
+    {
+      "role": "service_lines",
+      "move": [
+        {
+          "aft": 63,
+          "right": 1,
+          "down": 24
+        },
+        {
+          "forward": 730,
+          "right": 430,
+          "down": 531
+        }
+      ],
+      "reason": "A short pull off its fittings, then forward and down: clear of the muffler, which is still in place."
+    },
+    {
+      "role": "service_lines:defroster",
+      "move": [
+        {
+          "up": 40
+        },
+        {
+          "aft": 1000
+        }
+      ],
+      "reason": "Straight off its spigot on the muffler's shroud first, then aft over the mount, where the firewall stood."
+    },
+    {
+      "role": "service_lines:fuel_pump_outlet",
+      "move": [
+        {
+          "aft": 30,
+          "left": 110,
+          "up": 50
+        },
+        {
+          "aft": 33,
+          "left": 48,
+          "up": 3
+        },
+        {
+          "forward": 20,
+          "left": 183,
+          "up": 18
+        },
+        {
+          "left": 461,
+          "up": 519
+        }
+      ],
+      "reason": "Left behind the engine, between the mount's tubes, then out and up."
+    },
+    {
+      "role": "service_lines:primer_line",
+      "move": [
+        {
+          "forward": 45,
+          "left": 61,
+          "down": 53
+        },
+        {
+          "forward": 371,
+          "left": 460,
+          "down": 807
+        }
+      ],
+      "reason": "A short pull off its fittings, then down and left: clear of the muffler, which is still in place."
+    },
+    {
+      "role": "service_lines:pump_blast_air",
+      "move": [
+        {
+          "aft": 16,
+          "left": 59,
+          "up": 117
+        },
+        {
+          "forward": 51,
+          "left": 984,
+          "up": 172
+        }
+      ],
+      "reason": "A short pull off its fittings, then left: clear of the muffler, which is still in place."
+    },
+    {
+      "role": "service_lines:throttle_cable",
+      "move": [
+        {
+          "aft": 19,
+          "right": 18,
+          "up": 9
+        },
+        {
+          "aft": 63,
+          "right": 19,
+          "up": 5
+        },
+        {
+          "aft": 62,
+          "left": 13,
+          "down": 22
+        },
+        {
+          "aft": 72,
+          "down": 8
+        },
+        {
+          "aft": 784
+        }
+      ],
+      "reason": "Aft through the open back of the mount, under the muffler. Stiff as the view keeps it, it brushes the muffler's shroud; the real cable bends round it."
+    }
+  ],
+  "apart_mm": [
+    {
+      "role": "airbox:box",
+      "move": {
+        "up": 390
+      },
+      "reason": "The tail pipe hangs 46 cm below the stacks, far behind the air box: the two can share a height."
+    },
+    {
+      "role": "cowl_lower",
+      "move": {
+        "up": 290
+      },
+      "reason": "Close under the tail pipe, as the air box moved up."
+    },
+    {
+      "role": "cowl_lower:nose_gear_door",
+      "move": {
+        "up": 290
+      },
+      "reason": "With the bottom cowl."
+    },
+    {
+      "role": "mount_bolts:upper_left_nut",
+      "move": {
+        "forward": 34,
+        "right": 13,
+        "down": 16
+      },
+      "reason": "In line with its bolt, 90 mm off its end."
+    },
+    {
+      "role": "mount_bolts:upper_left",
+      "move": {
+        "aft": 43,
+        "left": 17,
+        "up": 20
+      },
+      "reason": "Drawn back along its own axis, so that the nut stands clear of it."
+    },
+    {
+      "role": "mount_bolts:upper_right_nut",
+      "move": {
+        "forward": 34,
+        "left": 13,
+        "down": 16
+      },
+      "reason": "In line with its bolt, 90 mm off its end."
+    },
+    {
+      "role": "mount_bolts:upper_right",
+      "move": {
+        "aft": 43,
+        "right": 17,
+        "up": 20
+      },
+      "reason": "Drawn back along its own axis, so that the nut stands clear of it."
+    },
+    {
+      "role": "mount_bolts:lower_left_nut",
+      "move": {
+        "forward": 34,
+        "right": 13,
+        "up": 16
+      },
+      "reason": "In line with its bolt, 90 mm off its end."
+    },
+    {
+      "role": "mount_bolts:lower_left",
+      "move": {
+        "aft": 43,
+        "left": 17,
+        "down": 20
+      },
+      "reason": "Drawn back along its own axis, so that the nut stands clear of it."
+    },
+    {
+      "role": "mount_bolts:lower_right_nut",
+      "move": {
+        "forward": 34,
+        "left": 13,
+        "up": 16
+      },
+      "reason": "In line with its bolt, 90 mm off its end."
+    },
+    {
+      "role": "mount_bolts:lower_right",
+      "move": {
+        "aft": 43,
+        "right": 17,
+        "down": 20
+      },
+      "reason": "Drawn back along its own axis, so that the nut stands clear of it."
+    }
+  ]
+}

@@ -21,8 +21,9 @@ from core.part_roles import with_role
 from core.routing.harness import Fillet, fillet
 from core.shape_ops import filleted_wire, single_solid, styled
 from families.lycoming_parallel_valve import cylinder_assembly as CA, intake_pipes
-from families.lycoming_parallel_valve.o540 import intake, plumbing as PB, stations as I
+from families.lycoming_parallel_valve.o540 import accessory_housing as AH, intake, plumbing as PB, stations as I
 from families.lycoming_parallel_valve.placement import connector
+from families.lycoming_parallel_valve.wide_deck import housing_stations_six as HS
 from powerplants.pa24_250_24_3307_lycoming_o540_a1d5 import pa24_airbox as AB, pa24_firewall_openings as FO, pa24_housing_datums as H, pa24_oil_cooler as OC
 from powerplants.pa24_250_24_3307_lycoming_o540_a1d5.spec import LINE_POINTS, LINES_SEEN as SEEN, PA24_LINES as LI  # noqa: F401  SEEN is read by the fitter
 
@@ -31,6 +32,8 @@ EXPLODE_VECTOR = (-160.0, 0.0, 0.0)  # xyz-ok: explode direction, not a place
 
 SLEEVE_ORANGE, FITTING_BLUE, ALUMINIUM, STEEL, RUBBER = "#c9632b", "#3f62a8", "#b9bdbf", "#9a9ea3", "#26282b"
 SHEATH, BRASS, CAN_GREY = "#3b3d40", "#b08d4f", "#a7abab"
+HOSE_BLACK = "#2c2e31"
+HOSE_COLOURS = (SLEEVE_ORANGE, HOSE_BLACK)
 
 X, Y, Z = bd.Vector(1, 0, 0), bd.Vector(0, 1, 0), bd.Vector(0, 0, 1)  # xyz-ok: the three axes
 
@@ -66,6 +69,11 @@ LINES = {
     "fuel_outlet": Line("17766-20_Hose_Fuel_Pumps_To_Outlet_Tee", "hose_od", "hose_bend", SLEEVE_ORANGE),
     "fuel_tube": Line("23317-00_Tube_Fuel_To_Carburetor", "fuel_tube_od", "fuel_tube_bend", ALUMINIUM),
     "fuel_pressure": Line("17766-43_Hose_Fuel_Pressure", "pressure_od", "pressure_bend", SLEEVE_ORANGE),
+    # The other three lines at the firewall's upper right, photos A2 and A3 (N8266P). Piper's part numbers for them are not known.
+    "oil_pressure": Line("Hose_Oil_Pressure", "pressure_od", "pressure_bend", SLEEVE_ORANGE),
+    "manifold": Line("Hose_Manifold_Pressure", "manifold_od", "pressure_bend", HOSE_BLACK),
+    "manifold_tube": Line("Tube_Manifold_Pressure", "manifold_tube_od", "manifold_tube_bend", ALUMINIUM),
+    "primer_feed": Line("21150-03_Primer_Line_Cockpit_To_Engine", "", "", STEEL),
     # The bare engine's own lines, taken another way round the mount and the exhaust.
     "primer_right": Line("LW-12098-0-130_Primer_Line_Right", "", "", STEEL),
     "primer_left": Line("LW-12098-0-100_Primer_Line_Left", "", "", STEEL),
@@ -83,6 +91,9 @@ BREATHER_FITTING = bd.Vector(-789.4, 35.0, 140.0)  # xyz-ok: end of breather fit
 DRAIN_PORT = bd.Vector(-447.8, 143.0, -301.0)  # xyz-ok: face of the sump's left drain hole
 PUMP_IN, PUMP_OUT, PUMP_WAY = bd.Vector(-823.9, 16.0, -142.2), bd.Vector(-801.8, 102.0, -133.0), bd.Vector(0.0, 0.9945, 0.1045)  # xyz-ok: ports of fuel pump LW-15472
 CARB_INLET = bd.Vector(-481.0, 69.1, -357.8)  # xyz-ok: fuel inlet of the MA-4-5
+# Photo A3 (N8266P): the grey tube lies just outside the left side baffle. It meets its hose at the baffle's rear corner and goes down between the
+# last two rocker covers to cylinder 6's intake side, where the photograph loses it. Its joint there is open (finding F28).
+MANIFOLD_UNION, MANIFOLD_WAY, MANIFOLD_FOOT = bd.Vector(-740.0, 397.6, 99.0), bd.Vector(-0.82, -0.55, -0.15).normalized(), bd.Vector(-506.0, 397.6, -29.0)  # xyz-ok: read from photo A3
 SUMP_FLOOR_Z = -292.0  # xyz-ok: underside of oil sump LW-13901 behind the carburetor
 
 # Bare-engine parts that come off or move when these go on.
@@ -90,7 +101,7 @@ REPLACED_ENGINE_PARTS = {
     "Fuel__carburetor_mixture_lever", "Sump__STD-551_Drain_Plug_Left", "Drains__71737_Drain_Tube_cyl_2", "Fuel__STD-853_Primer_Tee_Left",
     "Fuel__Primer_Nut_Left_1", "Fuel__Primer_Nut_Left_2", "Fuel__Primer_Nut_Left_3", "Fuel__LW-12098-0-130_Primer_Line_Right", "Fuel__LW-12098-0-100_Primer_Line_Left",
     "Fuel__LW-12098-0-190_Primer_Line_cyl_4", "Fuel__LW-12098-0-130_Primer_Line_cyl_5", "Fuel__LW-12098-0-130_Primer_Line_cyl_6",
-    "Fuel__LW-18959-175-25_Clamp_cyl_5", "Fuel__LW-12598_Sleeve_cyl_5",
+    "Fuel__LW-18959-175-25_Clamp_cyl_5", "Fuel__LW-12598_Sleeve_cyl_5", "Fuel__61597_Primer_Cap", "AccessoryHousing__1102_Plug_1",
 }
 
 
@@ -104,8 +115,8 @@ def _placed(x: float, y: float, z: float) -> bd.Vector:
 
 # What goes through or onto each opening in the firewall.
 AT_OPENING = {"Engine_Control_1": ("throttle", "mixture"), "Engine_Control_2": ("governor",), "Engine_Control_3": ("carb_heat",), "Engine_Control_4": ("tach",),
-              "Firewall_Hose_Fitting_1": ("fuel_pressure",)}
-THROUGH = {line for name, lines in AT_OPENING.items() if name.startswith("Engine_Control") for line in lines}
+              "Firewall_Hose_Fitting_1": ("manifold",), "Firewall_Hose_Fitting_2": ("fuel_pressure",), "Firewall_Hose_Fitting_3": ("oil_pressure",), "Primer_Line_Grommet": ("primer_feed",)}
+THROUGH = {line for name, lines in AT_OPENING.items() if name.startswith(("Engine_Control", "Primer")) for line in lines}
 
 
 def _forward() -> bd.Vector:
@@ -168,6 +179,12 @@ def _inlet_way() -> bd.Vector:
     return X * math.cos(turn) + PUMP_WAY.cross(X) * math.sin(turn)
 
 
+def oil_tap() -> tuple[bd.Vector, bd.Vector, bd.Vector]:
+    """The oil pressure tap in the accessory housing's right flank, in place of a pipe plug 1102: its face, the middle of its elbow, and the way the elbow looks, up and back."""
+    seat = AH.K.point(HS.PLUGS_1102[1][0])
+    return seat, seat - X * 18.0, bd.Vector(-0.7071, 0.0, 0.7071)  # xyz-ok: a direction
+
+
 def _outlet_ways() -> tuple[bd.Vector, bd.Vector]:
     """The two arms of the tee in the engine pump's outlet: the hose's, up and back, and the carburetor tube's, opposite."""
     turn = math.radians(_v("outlet_tee_deg"))
@@ -182,7 +199,7 @@ SOCKET = 24.0  # length of the metal end of a hose
 @cache
 def ends() -> dict[str, tuple[End, End]]:
     """Both ends of every line, each where the line leaves its fitting; a hose, where it leaves its metal end."""
-    return {name: tuple(End(e.at + e.way * SOCKET, e.way) if LINES[name].colour == SLEEVE_ORANGE else e for e in pair) for name, pair in _seats().items()}
+    return {name: tuple(End(e.at + e.way * SOCKET, e.way) if LINES[name].colour in HOSE_COLOURS else e for e in pair) for name, pair in _seats().items()}
 
 
 @cache
@@ -213,16 +230,20 @@ def _seats() -> dict[str, tuple[End, End]]:
         "fuel_inlet": (End(here(reach, -24.0, PUMP_TEE_Z), pumps.y_dir * -1.0), End(PUMP_IN - PUMP_WAY * TEE + _inlet_way() * 24.0, _inlet_way())),
         "fuel_outlet": (End(here(-reach, 0.0, PUMP_TEE_Z) + _lean() * 24.0, _lean()), End(outlet + up * 24.0, up)),
         "fuel_tube": (End(outlet + to_carb * 24.0, to_carb), End(inlet + Z * 24.0, Z)),
-        "fuel_pressure": (End(inlet + aft * 24.0, aft), End(out["Firewall_Hose_Fitting_1"], f)),
+        "fuel_pressure": (End(inlet + aft * 24.0, aft), End(out["Firewall_Hose_Fitting_2"], f)),
+        "oil_pressure": (End(oil_tap()[1] + oil_tap()[2] * 24.0, oil_tap()[2]), End(out["Firewall_Hose_Fitting_3"], f)),
+        "manifold": (End(MANIFOLD_UNION + MANIFOLD_WAY * 14.0, MANIFOLD_WAY), End(out["Firewall_Hose_Fitting_1"], f)),
+        "manifold_tube": (End(MANIFOLD_UNION, X), End(MANIFOLD_FOOT, (bd.Vector(*LINE_POINTS["manifold_tube"][0]) - MANIFOLD_FOOT).normalized())),
+        "primer_feed": (End(union - Z * 9.0, Z * -1.0), End(out["Primer_Line_Grommet"], f)),
         "primer_right": (End(bd.Vector(*PB.TEES[-1]) + aft * 9.0, aft), End(union - Y * 9.0, Y * -1.0)),
         "primer_left": (End(primer_tee() + aft * 9.0, aft), End(union + Y * 9.0, Y)),
         "drain_2": (End(drain[0] + drain[1] * 0.5, drain[1]), End(seat_2 + out_2 * (PB.NIPPLE_HEX + PB.HOSE_LENGTH - 26.0), out_2)),
     }
 
 
-STRAIGHT = {"governor": 6.0, "throttle": 20.0, "mixture": 20.0, "carb_heat": 20.0, "tach": 14.0, "breather": 36.0, "fuel_tube": 30.0, "primer_right": 7.0, "primer_left": 26.0, "drain_2": 27.0}
-KEEP = {"breather": (23.0, 0.0), "primer_right": (6.0, 6.0), "primer_left": (6.0, 6.0), "drain_2": (14.0, 28.0)}  # mm at each end that no bend may reach
-ENGINE_TUBES = {"primer_right": (PB.LINE_OD, PB.LINE_ID, PB.LINE_BEND), "primer_left": (PB.LINE_OD, PB.LINE_ID, PB.LINE_BEND), "drain_2": (PB.TUBE_OD, PB.TUBE_ID, PB.TUBE_BEND)}
+STRAIGHT = {"governor": 6.0, "throttle": 20.0, "mixture": 20.0, "carb_heat": 20.0, "tach": 14.0, "breather": 36.0, "fuel_tube": 30.0, "primer_right": 7.0, "primer_left": 26.0, "primer_feed": 14.0, "drain_2": 27.0}
+KEEP = {"breather": (23.0, 0.0), "primer_right": (6.0, 6.0), "primer_left": (6.0, 6.0), "primer_feed": (8.0, 2.0), "drain_2": (14.0, 28.0)}  # mm at each end that no bend may reach
+ENGINE_TUBES = {"primer_right": (PB.LINE_OD, PB.LINE_ID, PB.LINE_BEND), "primer_left": (PB.LINE_OD, PB.LINE_ID, PB.LINE_BEND), "primer_feed": (PB.LINE_OD, PB.LINE_ID, PB.LINE_BEND), "drain_2": (PB.TUBE_OD, PB.TUBE_ID, PB.TUBE_BEND)}
 
 
 def primer_tee() -> bd.Vector:
@@ -272,16 +293,28 @@ SUPPORTS = (
     Support("21177-00_Bracket_Carburetor_Heat", "carb_heat", 0.018, ((-418.1, 66.0, -500.0),), (0.0, 1.0, 0.0)),  # xyz-ok: foot on the air box
     Support("22475-00_Bracket_Governor_Cable", "governor", 0.0155, (tuple(GOVERNOR_STUD),), (0.0, 1.0, 0.0), 8.1),  # xyz-ok: a direction
     Support("80032-10_Clamp_Carburetor_Tube", "fuel_tube", 0.75, ((-563.0, 98.4, SUMP_FLOOR_Z),), (0.0, 0.0, -1.0)),  # xyz-ok: foot on the sump
+    Support("Clamp_Manifold_Tube_Rear", "manifold_tube", 0.166, ((-683.0, 389.1, 66.0),), (0.0, 1.0, 0.0)),  # xyz-ok: foot on the left side baffle
+    Support("Clamp_Manifold_Tube_Front", "manifold_tube", 0.82, ((-498.0, 389.1, 30.0),), (0.0, 1.0, 0.0)),  # xyz-ok: foot on the left side baffle
     Support("Clamp_Oil_Breather_Upper", "breather", 0.4, ((-1070.65, 21.0, -78.1),), (1.0, 0.0, 0.0)),  # xyz-ok: foot on the firewall
 )
 # Lines strapped to a tube of the mount: share along the line, and the tube's two ends and diameter.
 TIED = {
     "breather": (0.9, bd.Vector(-1044.7, -193.9, -496.98), bd.Vector(-632.5, -191.11, -451.67), 15.88),  # xyz-ok: tube of mount 21497-38
-    "fuel_pressure": (0.45, bd.Vector(-1021.25, -521.72, 20.61), bd.Vector(-695.11, -196.89, -270.18), 19.05),  # xyz-ok: tube of mount 21497-38
+    "fuel_pressure": (0.94, bd.Vector(-1014.7, -515.3, 22.8), bd.Vector(-701.5, -208.1, 170.1), 22.23),  # xyz-ok: tube of mount 21497-38
 }
-TIED["oil_in"] = (0.445, bd.Vector(-1066.2, 422.9, 14.3), bd.Vector(-704.7, 200.7, -262.2), 19.05)  # xyz-ok: tube of mount 21497-38, as in photo A3
-TIED["oil_out"] = (0.422, bd.Vector(-1071.7, 399.4, -491.9), bd.Vector(-689.1, 210.0, -288.4), 22.23)  # xyz-ok: tube of mount 21497-38
-HOSE_PAIRS = (0.62, 0.8)  # shares along the oil return hose where clamps 454 933 hold it to the other one
+# The supply hose hangs on two tubes of mount 21497-38, the upper one as in photo A3 (N8266P); the return hose hangs on the supply hose.
+TIED["oil_out"] = (0.395, bd.Vector(-1066.2, 422.9, 14.3), bd.Vector(-704.7, 200.7, -262.2), 19.05)  # xyz-ok: tube of mount 21497-38
+TIED["manifold"] = (0.12, bd.Vector(-1066.6, 423.2, 22.8), bd.Vector(-704.2, 203.4, 168.1), 22.23)  # xyz-ok: tube of mount 21497-38
+TIED["oil_pressure"] = (0.82, bd.Vector(-1014.7, -515.3, 22.8), bd.Vector(-701.5, -208.1, 170.1), 22.23)  # xyz-ok: tube of mount 21497-38
+OIL_OUT_LOWER = (0.56, bd.Vector(-1071.7, 399.4, -491.9), bd.Vector(-689.1, 210.0, -288.4), 22.23)  # xyz-ok: tube of mount 21497-38
+HOSE_TIE = 0.225  # share along the oil return hose where photo A3 shows a zip tie round both
+HOSE_PAIRS = (0.41, 0.5)  # shares along it where clamps 454 933 hold the two together
+# Two lines held together: the first, the share along it, the second, the strap's name, width, thickness and colour.
+PAIRS = (
+    ("oil_in", HOSE_TIE, "oil_out", "Zip_Tie_Oil_Hoses", 5.0, 1.2, ALUMINIUM),
+    *(("oil_in", share, "oil_out", f"454933_Clamp_Oil_Hoses_{n}", 12.0, 1.6, STEEL) for n, share in enumerate(HOSE_PAIRS, 1)),
+    ("oil_pressure", 0.7, "manifold", "Clamp_Pressure_Hoses", 10.0, 1.6, STEEL),
+)
 _cyl = C.cyl_along
 
 
@@ -398,6 +431,26 @@ def _drain_valve() -> list[Part]:
     return [(valve, "14184-00_Valve_Oil_Drain", BRASS), (single_solid(tube, "tube"), "13586-54_Tube_Oil_Drain", RUBBER)]
 
 
+# What is screwed or clamped to another part and comes off with it, not with the lines. Other parts leave as lines.
+STAYS_ON: dict[str, tuple[str, ...]] = {
+    "drain_tubes:2": ("71737_Drain_Tube_cyl_2",),
+    "fuel_metering": ("carburetor_mixture_lever", "70371-03_Stud_Mixture_Cable", "22114-00_Elbow_Carburetor_Inlet",
+                      "23317-00_Tube_Fuel_To_Carburetor", "80032-10_Clamp_Carburetor_Tube"),
+    "fuel_metering:primer": ("LW-12098", "STD-853", "Primer_Nut_"),
+    "intake_pipes:5": ("LW-18959", "LW-12598"),
+    "accessory_housing": ("458931_Elbow_Engine_Outlet", "458932_Elbow_Engine_Inlet", "Elbow_Oil_Pressure_Tap"),
+    "governor": ("22475-00_Bracket_Governor_Cable", "19987-00_Ball_Joint_governor"),
+    "airbox": ("21177-00_Bracket_Carburetor_Heat", "19987-00_Ball_Joint_carb_heat"),
+    "baffles:cooler": ("458931_Elbow_Cooler_",),
+    "baffles:left": ("Tube_Manifold_Pressure", "Nut_Manifold_Tube", "Union_Manifold_Pressure", "Clamp_Manifold_Tube_"),
+    "engine_mount": ("Bracket_Fuel_Pumps", "Bolt_Fuel_Pump_Bracket_", "481666_Electric_Fuel_Pump_", "Fitting_Fuel_Pump_", "21657-00_Tube_Fuel_Pump_Cross_",
+                     "Clamp_To_Mount_"),
+    "fuel_pump": ("488314_Tee_Fuel_Pump_Outlet", "Elbow_Fuel_Pump_Inlet"),
+    "sump": ("14184-00_Valve_Oil_Drain", "13586-54_Tube_Oil_Drain"),
+    "breather": ("Nipple_Oil_Breather",),
+}
+
+
 @memo
 def fixed_shapes() -> list[bd.Solid]:
     """What the lines are fitted round besides the finished parts: the pumps with their pipes, and the drain valve."""
@@ -430,16 +483,17 @@ def _supports() -> list[Part]:
         if s.stud:
             solid = solid.cut(*(_cyl(bd.Vector(*f) - out, bd.Vector(*f) + out * 9.0, s.stud) for f in s.feet))
         parts.append((single_solid(solid, s.part), s.part, STEEL))
-    for name, (share, a, b, od) in TIED.items():
+    for name, tag, (share, a, b, od) in (*((k, k, v) for k, v in TIED.items()), ("oil_out", "oil_out_lower", OIL_OUT_LOWER)):
         at, way = _on_line(name, share)
         along = (b - a).normalized()
         clamp = _strap("clamp", [(at, way, size(name)), (a + along * (at - a).dot(along), along, od)], first_bore=_tube(wire(path(name)), size(name) + 0.1))
-        parts.append((clamp, f"Clamp_To_Mount_{name}", STEEL))
-    run = wire(path("oil_out"))
-    for n, share in enumerate(HOSE_PAIRS, 1):
-        at, way = _on_line("oil_in", share)
+        parts.append((clamp, f"Clamp_To_Mount_{tag}", STEEL))
+    for first, share, second, label, wide, thick, colour in PAIRS:
+        at, way = _on_line(first, share)
+        run = wire(path(second))
         k = run.param_at_point(bd.Vertex(at).distance_to_with_closest_points(run)[2])
-        parts.append((_strap("clamp", [(at, way, size("oil_in")), (run @ k, run % k, size("oil_out"))]), f"454933_Clamp_Oil_Hoses_{n}", STEEL))
+        strap = _strap("clamp", [(at, way, size(first)), (run @ k, run % k, size(second))], wide, thick, first_bore=_tube(wire(path(first)), size(first) + 0.1))
+        parts.append((single_solid(strap.cut(_tube(run, size(second) + 0.1)), label), label, colour))
     return parts
 
 
@@ -450,9 +504,9 @@ def _line_parts() -> list[Part]:
         if name in ENGINE_TUBES:
             parts.append((single_solid(PB._tube(run, od, ENGINE_TUBES[name][1]), line.part), line.part, line.colour))
             continue
-        bore = {"breather": od - 2.4, "fuel_tube": od - 1.8}.get(name, 0.0)
+        bore = {"breather": od - 2.4, "fuel_tube": od - 1.8, "manifold_tube": od - 1.8}.get(name, 0.0)
         body = _tube(run, od, bore)
-        if line.colour == SLEEVE_ORANGE:
+        if line.colour in HOSE_COLOURS:
             for n, end in enumerate(ends()[name], 1):
                 socket = _socket(end, od)
                 parts.append((socket, f"Hose_End_{name}_{n}", STEEL))
@@ -470,9 +524,11 @@ def _line_parts() -> list[Part]:
 def _primer_parts() -> list[Part]:
     """The left tee moved forward out of the mount's leg, and the lines and clamp that follow it."""
     shift, tee = X * _v("primer_tee_shift"), primer_tee()
+    union = bd.Vector(*PB.UNION)
     ways = [X * -1.0, X, Y]
     body, nuts = PB._tee(tee, ways)
-    parts: list[Part] = [(body, "STD-853_Primer_Tee_Left", BRASS), *((nut, f"Primer_Nut_Left_{k}", BRASS) for k, nut in enumerate(nuts, 1))]
+    parts: list[Part] = [(body, "STD-853_Primer_Tee_Left", BRASS), *((nut, f"Primer_Nut_Left_{k}", BRASS) for k, nut in enumerate(nuts, 1)),
+                         (PB._hexagon(PB.NUT_AF, union - Z * 5.6, union - Z * (5.6 + PB.NUT_LENGTH), 6.65), "Primer_Nut_Union_3", BRASS)]
     for n in (4, 5, 6):  # xyz-ok: cylinder numbers
         number, leave, corners, u = PB.LINES[n]
         points, start = [bd.Vector(*p) for p in corners], bd.Vector(*(PB.TEES[-1] if n == 5 else tuple(tee)))
@@ -520,6 +576,12 @@ def _end_parts() -> list[Part]:
         (_join("nipple", _cyl(BREATHER_FITTING + X * 8.0, BREATHER_FITTING + aft * 0.1, 15.4), _cyl(BREATHER_FITTING + aft * 0.05, BREATHER_FITTING + aft * 15.9, _v("breather_od"))).cut(_cyl(BREATHER_FITTING + X * 9.0, BREATHER_FITTING + aft * 17.0, 12.0)), "Nipple_Oil_Breather", STEEL),
         (_cyl(BREATHER_FITTING + aft * 4.0, BREATHER_FITTING + aft * 38.0, 25.4).cut(_cyl(BREATHER_FITTING + aft * 3.0, BREATHER_FITTING + aft * 39.0, _v("breather_od") + 0.05)), "21459-00_Hose_Oil_Breather", RUBBER),
     ]
+    seat, corner, way = oil_tap()
+    parts += [
+        (_join("elbow", _fitting("elbow", corner, [way]), _cyl(seat - X * 0.05, corner, 13.0)), "Elbow_Oil_Pressure_Tap", FITTING_BLUE),
+        (_join("union", _hex(MANIFOLD_UNION + X * 9.0, MANIFOLD_UNION - X * 3.0, 14.3).cut(_cyl(MANIFOLD_UNION + X * 10.0, MANIFOLD_UNION - X * 4.0, _v("manifold_tube_od") + 0.1)), _hex(MANIFOLD_UNION - MANIFOLD_WAY, MANIFOLD_UNION + MANIFOLD_WAY * 13.98, 12.0).cut(_cyl(MANIFOLD_UNION, MANIFOLD_UNION + X * 9.0, 14.0))), "Union_Manifold_Pressure", FITTING_BLUE),
+        (_hex(MANIFOLD_FOOT, MANIFOLD_FOOT + ends()["manifold_tube"][1].way * 12.0, 14.3).cut(_cyl(MANIFOLD_FOOT - ends()["manifold_tube"][1].way, MANIFOLD_FOOT + ends()["manifold_tube"][1].way * 13.0, _v("manifold_tube_od") + 0.1)).solids()[0], "Nut_Manifold_Tube", FITTING_BLUE),
+    ]
     parts += _rod_end("throttle", Y * -1.0, (6.2, 15.1, 6.5))  # xyz-ok: bolt sizes
     parts += _rod_end("mixture", MIXTURE_AXIS, (5.0, 11.6, 6.5))  # xyz-ok: bolt sizes
     parts += _rod_end("governor", X, None)
@@ -532,6 +594,10 @@ def pa24_line_components() -> list[bd.Solid]:
     shapes = [styled(s, label, colour) for s, label, colour in made]
     lever = _mixture_lever()
     shapes.append(styled(single_solid(lever, "mixture lever"), "carburetor_mixture_lever", STEEL))
+    for shape in shapes:
+        for role, names in STAYS_ON.items():
+            if shape.label.startswith(names):
+                with_role(shape, *role.split(":"))
     return with_role(shapes, "service_lines")
 
 

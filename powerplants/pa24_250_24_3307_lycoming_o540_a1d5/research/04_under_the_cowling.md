@@ -23,7 +23,7 @@ The engine's two cooler port plugs come off, because the cooler lines take their
 
 | Feature | Value | From |
 |---|---|---|
-| Collector pipe, risers | 54 mm, 38 mm; collector 193 mm below the crank line | A3 through its camera; right side checked in A2 |
+| Collector pipe, risers | 38 mm risers; the collector grows to 44 mm ahead of the second riser and 54 mm ahead of the third; 181 mm below the crank line | A3 through its camera; right side checked in A2 |
 | Turn into the muffler | 900 to 1,010 mm behind the crank face; set at 961 | A3; near the middle of that range, 31 mm clear of the firewall |
 | Tail pipe | 63.5 mm, 205 mm left, ends about 100 mm below the cowl | A1; loose-part photo 11 |
 | Side sheets | Close behind the rocker cover flanges, foot at Z −46 | A2, A3 |
@@ -39,6 +39,8 @@ Each value has its status and source in `spec.py`.
 | Checked | Result |
 |---|---|
 | Rocker covers, risers, collector, right stack's shroud; A2, A3 | **Match** |
+| Stack flanges on the engine's ports, all six | **Corrected after step 4, found by the owner (F32).** They stood 14.4 mm too far inboard: the stacks used the barrels' mounting pose, which leaves out this engine's taller cylinders (`head_lift`). Now on the engine's own gaskets and studs, to 0.1 mm |
+| Slope of the risers below the ports; A2, A3 | **Corrected with the hoses (F33).** The real pipes drop, then sweep aft in one curve; ours leaned aft at once and the collector hung 12 mm too low. Measured across the sight lines, from about 40 mm below the ports: both collectors lie within 14 mm of the photographs and risers 1, 2, 3, 4 and 6 within 24 mm, most within 10. **Riser 5 stays 21 to 35 mm off:** in A2 it sweeps aft earlier, and on our engine the end of plug lead B5 stands in that place. The lower plugs' lead ends hang about 30 mm lower on our engine than in the photographs; that is the engine's, not this step's. At the ports ours stand 14 to 36 mm forward of the real ones, and the engine's own intake pipes are off as much, so that part is the camera or the shape of the heads |
 | Top cowl's edge over the red seal; A2, A3 | **Fixed here**: it was about 45 mm off. See [02, section 4.4](02_propeller_and_cowling.md) |
 | Seal round the rear corners; A2, A3 | **Fixed here, found by the owner**: the strip turns the corner and runs inboard along each rear sheet. Ours had stopped at the corner and left 24 mm open on the left, up to 60 mm on the right |
 | Left seal, A3 | **Differs, explained**: the real strip springs 5 to 10 mm higher with the door open; ours is drawn as the closed door presses it |
@@ -64,7 +66,7 @@ All on the final build of 1,980 solids.
 | Bottom cowl and tail pipe | - | 5.6 mm | The pipe moves with the engine |
 | Air scoop and the air box's flap | - | 15.8 mm | |
 | Seals and cowling | - | 0.1 to 3 mm | Meant to touch in service |
-| Blades and cowling, as built; at the coarse stop | 20.6; 3.2 mm | 20.6; 3.2 mm | Nose lip (F16) |
+| Blades and cowling, as built; at the coarse stop | 20.6; 3.2 mm | **45.7; 28.3 mm** | The blades moved 25 mm ahead to where the photographs show them ([step 2, 3.3](02_propeller_and_cowling.md#33-the-hub-and-spinner-against-real-photographs-f24)) |
 
 An engine on rubber mounts moves several millimetres, so the gaps under 10 mm beside engine parts stay a question of the engine's height, which no photograph settles. F15 is eased, not closed.
 
@@ -97,6 +99,8 @@ An engine on rubber mounts moves several millimetres, so the gaps under 10 mm be
 
 ## 7. Worth reusing
 
+- **Test a joint against the other part, not against your own copy of it.** The stack's test asked whether the stack met `pa24_exhaust.port`, which held the same mistake. A flange that only touches a gasket makes no overlap, so the clash check stayed quiet too. Measure each joint on the solids of both sides.
+- **What bolts to a head uses `head_mount_pose`,** never `cylinder_mount_pose`: the two differ on every engine with a `head_lift`.
 - **Add the neighbours, then compare again.** The hinge line's 45 mm miss was on record for a step, but nobody could see it until the seal stood beside it.
 - **Say which photograph outranks which, and why.** Three closed views and two loose panels agreed on a narrower top. Two open-door views with known engine parts right beside the line settled it.
 - **Look down on it with the lid off.** Both side views matched the photographs while two rear strips were missing; one view from above showed it.

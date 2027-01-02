@@ -156,13 +156,18 @@ class HoseEnd(NamedTuple):
 
 
 def hose_ends() -> dict[str, HoseEnd]:
-    """The four elbows of the two oil hoses. On the engine the return's looks up and to port, as in photo A3; the other looks
-    down, because the oil filter, magneto and fuel pump leave no other way out."""
+    """The four elbows of the two oil hoses. The two on the engine are 45 degree ones that look aft and to port: the return's over the left
+    magneto, the other's under the oil filter and behind that magneto."""
     aft, rear = bd.Vector(*AH.AFT), bd.Vector(-1.0, 0.0, 0.0)  # xyz-ok: directions
-    turned = lambda key: bd.Vector(0.0, math.cos(math.radians(_v(key))), math.sin(math.radians(_v(key))))  # noqa: E731
+
+    def turned(key: str) -> bd.Vector:
+        """The way an elbow's arm looks: `_turn` degrees off the port's axis, towards `_deg` in the plane across it (0 to port, 90 up)."""
+        off, round_ = math.radians(_v(f"{key}_turn")), math.radians(_v(f"{key}_deg"))
+        return bd.Vector(-math.cos(off), math.sin(off) * math.cos(round_), math.sin(off) * math.sin(round_))  # xyz-ok: a direction
+
     seats = {
-        "engine_out": (AH.K.point((*HS.COOLER_SUPPLY_YZ, HS.COOLER_SUPPLY_DEPTH)), aft, turned("elbow_out_deg")),
-        "engine_in": (AH.K.point((*HS.COOLER_RETURN_YZ, HS.COOLER_RETURN_DEPTH)), aft, turned("elbow_in_deg")),
+        "engine_out": (AH.K.point((*HS.COOLER_SUPPLY_YZ, HS.COOLER_SUPPLY_DEPTH)), aft, turned("elbow_out")),
+        "engine_in": (AH.K.point((*HS.COOLER_RETURN_YZ, HS.COOLER_RETURN_DEPTH)), aft, turned("elbow_in")),
         "cooler_in": (*cooler_ports()[0], rear),
         "cooler_out": (*cooler_ports()[1], rear),
     }

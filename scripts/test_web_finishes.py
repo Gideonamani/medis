@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import importlib.util
+import re
 import shutil
 import sys
 import tempfile
@@ -148,6 +149,14 @@ class ExportRawGlbTest(unittest.TestCase):
         self.assertLess(counts["hydraulic_return_spring_78290"] * 3, counts["hydraulic_return_coil"])
         self.assertGreater(counts["hydraulic_return_spring_78290"], counts["hydraulic_return_coil"] / 8)
         self.assertGreater(counts["lower_spring_seat"], 0)
+
+        plain, skin = (bd.Solid.make_cylinder(200, 300) for _ in range(2))
+        plain.label, skin.label = "Cowling__frame", "Cowling__skin"
+        skin.move(bd.Pos(500, 0, 0))
+        W.export_raw_glb(bd.Compound(label="t", children=[plain, skin]), folder / "t.glb", 0.45, 0.35,
+                         finer=[(re.compile("skin$"), 0.05, 0.1)])
+        counts = triangles(folder / "t.glb")
+        self.assertGreater(counts["Cowling__skin"], 2 * counts["Cowling__frame"])
 
     def test_spring_labels(self) -> None:
         for label in ("exhaust_inner_spring", "Valvetrain__hydraulic_return_spring_78290_2",

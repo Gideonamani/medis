@@ -248,6 +248,7 @@ The nine characteristics are in `AGENTS.md` (What every model must have). For ea
 | `lycoming-o540-a1d5` | yes | yes | no | no |
 | `lycoming-o540-a4e5` | yes | yes | no | no |
 | `marvel-schebler-ma45-carburetor` | yes | yes | no | no |
+| `pa24-250-o540-a1d5-installation` | yes | yes | no | no |
 | `pa30-io320-b1a-left` | yes | yes | no | no |
 | `plane-power-10-1051-alternator` | yes | yes | Plane-Power 10-1051 alternator | yes |
 | `slick-4250-magneto` | yes | yes | Slick 4250 magneto | yes |

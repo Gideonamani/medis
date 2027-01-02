@@ -30,7 +30,8 @@ Airframe-local millimetres: +Y left, +Z up, seen from ahead the aircraft's left 
 | Upper cable hole | Left only | +400, 0, just below the crossbeam | Round, 21, in a grommet | Two cables leave it on N8266P | Photo 27; A3 |
 | Lower cable hole | Left only | +428, −33 | Round, 21, in a grommet | Electrical, which cable is open | Photo 27; A3 shows a round fitting there |
 | Defroster plate `22352-00` | Middle | +120, 140, in the crown | Tube, 38 | Warm air to the windscreen | Fig. 13B item 26. **Provisional**: A3 shows its hose rising here, the plate is hidden |
-| Hose fitting 1 | Right only | −437, 124, in the crown | Bulkhead fitting | An instrument or fluid line | Position from photo 7 (1959). **Provisional**: A2 shows a group of fittings here, between about Y −390 and −460 |
+| Hose fittings 1, 2 and 3 | Right only | (−422, 130), (−448, 103.5), (−418, 104), in the crown | Bulkhead fittings | Manifold, fuel and oil pressure; which is which is partly inferred, see [06](06_cables_and_lines.md) | A2 through its camera, good to about 15 mm; the same triangle on G-ODAL. Set on the inboard side of the reading, or the closed door would touch them |
+| Primer line's hole | Right only | −388, 108, in the crown | Grommet, 14 | The thinner fourth line | A2 and G-ODAL |
 
 Symmetry was tested, not assumed. The hot-air boxes, both spigots, the steering flanges and the shaft holes agree left to right within the spread of the measurement, so those pairs share a number or nearly do. The control holes, left cable holes and hose fitting have no partner.
 
@@ -97,7 +98,7 @@ The two-hole strap moved to match. The form of the drag-link lugs, and the small
 | Engine control holes, photo 27 | **Match**; not visible on any other later firewall |
 | Upright angles above the wheel well, photo 27 | **Differs**: the photograph shows no foot on them there. Ours has one, from the 1959 firewall, cut back beside the control seals. The upright now stands on the outer edge, as in the photograph |
 | Left cable holes, photo 27 and A3 | **Match**: the two photographs agree within 15 mm |
-| Right hose fittings, A2 | **Partly**: fitting 1 stands inside the real group. The others of that group are not modelled |
+| Right hose fittings, A2 | **Match**, to about 15 mm, since the hoses were redone (F28): three fittings and a hole for a fourth line |
 | Hot-air box colour and shape, A2 and A3 | **Match**; the hose clamp hides the spigot |
 | Firewall outline, photo 27 | **Differs**: our crown is up to 40 mm fuller at the shoulders and our lower corners are cut in more. The outline is shared with the cowling, which fits N8266P, and N8351P is modified |
 | Mount: all tubes, nose gear legs, retraction bracket, strap; photo 27 and the loose `21497-38` | **Match**. Our tubes look slightly thicker than the loose mount's |
@@ -108,7 +109,7 @@ The two-hole strap moved to match. The form of the drag-link lugs, and the small
 |---|---|---|
 | Exact box depths and the shape of the inner side | Room beside the exhaust | A ruled photograph of `22343-00` and `22492-00` |
 | What each cable hole and control hole carries (F22), and where the fourth plate `22103-02` goes | Assumed in [step 4C](06_cables_and_lines.md) | Close photograph of a firewall from 24-2202 up |
-| How many fittings the right crown has, exactly where, and which hose each takes | Step 4 | Close view of the right crown |
+| Exactly where the right crown's fittings stand, and which hose each takes | Step 4 | Close view of the right crown |
 | The left fresh-air box is 12 mm narrower than the right, though `22492-00` is one part number, two off (F23) | Looks only | Both boxes, square from ahead |
 | Holes seen only on the 1959 firewall, not modelled: control seal (−111, −81), grommet (103, −36), wiring hole (424, 119), crown fittings (−347, 124), (−311, 162), (−309, 112), (−310, 137); right (−357, −75), (−263, −52), (−371, −500), (−162, −340), (−136, −375), crown (−333, 153); left (188, −369), (303, −366), crown (27, 164), (113, 115), (327, 117); centre (−33, −79) | None yet | A firewall from 24-2299 or later |
 | Form of the drag-link lugs; the retraction bracket's forward tab | Nose gear, not modelled | Close view of the lower mount |

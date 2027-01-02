@@ -209,8 +209,9 @@ def merge_mesh_primitives(doc: dict, binary: bytearray) -> bytearray:
 
     before_prims = 0
     for mesh in doc["meshes"]:
-        prims = mesh["primitives"]
-        before_prims += len(prims)
+        # the CAD export writes a loose vertex of a solid as a point, which draws nothing and is no triangle
+        prims = [p for p in mesh["primitives"] if p.get("mode", 4) == 4]
+        before_prims += len(mesh["primitives"])
         pos_list, norm_list, idx_list = [], [], []
         v_offset = 0
         mat_id = prims[0].get("material")

@@ -7,6 +7,7 @@ from pathlib import Path
 sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)]
 
 import installation_clip as C  # noqa: E402
+from core.explode_plan import Turn  # noqa: E402
 from core.legacy_part_roles import role_of  # noqa: E402
 from core.part_roles import PartRole  # noqa: E402
 
@@ -64,6 +65,21 @@ class ClipTests(unittest.TestCase):
             self.assertAlmostEqual(got, want / 1000)
         self.assertNotIn(("Crankshaft__forging", "translation"), tracks)
         self.assertEqual({p for n, p in tracks if n.startswith("Nacelle")}, {"scale"})
+
+    def test_a_hinged_part_turns_and_follows_its_hinge(self):
+        plan = C.plan_for(MODEL, BOXES, stated=STATED)
+        name = "Cowl__0552162-35_Lower_Cowl_Assembly"
+        plan.moves[name] = []
+        plan.turns = {name: Turn((0.0, 400.0, 0.0), (100.0, 400.0, 0.0), 90.0, 0.0, 2.0)}
+        nodes = [(i, n, (0.0, 0.0, 0.0)) for i, n in enumerate(BOXES)]
+        still = {i: (0.0, 0.0, 0.0, 1.0) for i in range(len(BOXES))}
+        rows = C.exploded_channels(plan, nodes, lambda v: v, still, lambda q: q)
+        tracks = {(list(BOXES)[i], path): values for i, path, _, values in rows}
+        self.assertEqual([round(v, 6) for v in tracks[name, "rotation"][:4]], [0, 0, 0, 1])
+        self.assertEqual([round(v, 6) for v in tracks[name, "rotation"][-4:]], [0.707107, 0, 0, 0.707107])
+        self.assertEqual([round(v, 6) for v in tracks[name, "translation"][-3:]], [0, 0.4, -0.4])  # its origin, 400 mm from the hinge
+        with self.assertRaisesRegex(ValueError, "opens on a hinge"):
+            C.exploded_channels(plan, nodes, lambda v: v)
 
     def test_reassembly_is_the_exploded_clip_backwards(self):
         exploded, reassembly = C.contract_motions(C.plan_for(MODEL, BOXES, stated=STATED))

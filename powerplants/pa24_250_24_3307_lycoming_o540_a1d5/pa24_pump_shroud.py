@@ -126,7 +126,7 @@ def pa24_pump_shroud_components() -> list[bd.Solid]:
         washer = C.cyl_x(T + 0.01, T + WASHER_T, _v("washer_od"), y, 0.0).cut(C.cyl_x(-1.0, 9.0, _v("lug_hole"), y, 0.0))
         made.append((single_solid(washer, "washer").moved(frame().location), f"23107-00_Fuel_Pump_Shroud_Washer_{n}", STEEL))
         made.append((single_solid(screws[name], "screw").moved(bd.Location((-_v("screw_shift"), 0, 0))), name, STEEL))
-    return with_role([styled(s, label, colour) for s, label, colour in made], "service_lines")
+    return with_role([styled(s, label, colour) for s, label, colour in made], "fuel_pump")  # the pump's own screws hold it
 
 
 @model

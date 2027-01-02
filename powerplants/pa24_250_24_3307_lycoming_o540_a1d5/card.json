@@ -1,0 +1,22 @@
+{
+  "id": "pa24-250-o540-a1d5-installation",
+  "name": "Piper Comanche 250 Powerplant",
+  "designation": "PA-24-250 Comanche (S/N 24-3307) · Lycoming O-540-A1D5",
+  "category": "Powerplant Installation",
+  "status": "Under Review",
+  "evidenceTier": "reconstructed",
+  "featured": false,
+  "summary": "See how the Comanche 250's six-cylinder O-540-A1D5 sits behind its Hartzell constant-speed propeller: cowling, baffles and oil cooler, exhaust and heaters, hoses, controls, engine mount and firewall.",
+  "engineeringScope": "Piper Comanche parts catalogue and service manual, Lycoming O-540 parts catalogue, Hartzell Manual 168, FAA type certificate data sheets, and photographs of real Comanches, which win over the drawings where the two differ. Includes operating-cycle, exploded and reassembly animations.",
+  "disclaimer": "Under review. Many sizes are reconstructed from photographs and catalogue figures, because no maker's drawings of the cowling, mount or exhaust were found. The upper cowling is made a little wider than Piper's on purpose, to close the gap over the baffles. Hose routes follow one aircraft, N8266P. Known differences are listed in issue #682. Not for airworthiness or maintenance certification.",
+  "sourcePath": "powerplants/pa24_250_24_3307_lycoming_o540_a1d5/",
+  "trackingIssues": [
+    682
+  ],
+  "productionTarget": "4212PistonEngine / pa24-250-o540-a1d5-installation",
+  "defaultView": {
+    "azimuthDeg": 42,
+    "elevationDeg": 20,
+    "distanceScale": 2.3
+  }
+}

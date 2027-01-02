@@ -15,9 +15,11 @@ from core.explode_plan import Plan
 from core.hardware_names import parse as parse_hardware
 from core.legacy_part_roles import role_of
 from core.part_roles import PartRole
+from scripts.web_glb import qmul
 
 ROOT = Path(__file__).resolve().parents[1]
 KEYS_PER_MOVE = 12
+KEYS_PER_TURN = 36   # a hinged part's own origin may stand a metre off the hinge: straight steps between keys stay under 1 mm
 HIDE_SECONDS = 1.0   # context parts shrink away at the start of the clip
 HIDDEN_SCALE = 0.001
 
@@ -28,6 +30,7 @@ INSTALLATIONS = {
     "c172p-o320-d2j-installation": "c172p_17274010_lycoming_o320_d2j",
     "pa28-181-o360-a4m-installation": "pa28_181_28_8190001_lycoming_o360_a4m",
     "pa28-181-archer3-o360-a4m-installation": "pa28_181_28_8190001_lycoming_o360_a4m",  # same folder, variant="archer3"
+    "pa24-250-o540-a1d5-installation": "pa24_250_24_3307_lycoming_o540_a1d5",
 }
 
 
@@ -90,8 +93,12 @@ def plan_for(model: str, boxes_mm: Mapping[str, L.Box], played_boxes_mm: Mapping
 
 
 def exploded_channels(plan: Plan, nodes: Iterable[tuple[int, str, tuple[float, float, float]]],
-                      to_gltf: Callable[[tuple[float, float, float]], tuple[float, float, float]]) -> list[tuple]:
-    """Animation channels for (node index, plan label, rest translation in CAD metres)."""
+                      to_gltf: Callable[[tuple[float, float, float]], tuple[float, float, float]],
+                      rotations: Mapping[int, tuple[float, float, float, float]] | None = None,
+                      turn_to_gltf: Callable[[tuple], tuple] | None = None) -> list[tuple]:
+    """Animation channels for (node index, plan label, rest translation in CAD metres).
+
+    A plan that opens parts on a hinge also needs the nodes' rest rotations (x, y, z, w; CAD frame) and how the GLB turns one."""
     nodes = list(nodes)
     missing = [label for _, label, _ in nodes if label not in plan.moves]
     if missing:
@@ -100,15 +107,23 @@ def exploded_channels(plan: Plan, nodes: Iterable[tuple[int, str, tuple[float, f
     for index, label, rest in nodes:
         if label in plan.hidden:
             out.append((index, "scale", [0.0, HIDE_SECONDS, plan.duration], [1.0] * 3 + [HIDDEN_SCALE] * 6))
-        moves = plan.moves[label]
-        if not moves:
+        moves, turn = plan.moves[label], plan.turns.get(label)
+        if not moves and not turn:
             continue
-        times = sorted({0.0, plan.duration}
+        swing = [turn.t0 + (turn.t1 - turn.t0) * k / KEYS_PER_TURN for k in range(KEYS_PER_TURN + 1)] if turn else []
+        times = sorted({0.0, plan.duration, *swing}
                        | {m.t0 + (m.t1 - m.t0) * k / KEYS_PER_MOVE for m in moves for k in range(KEYS_PER_MOVE + 1)})
         values: list[float] = []
         for t in times:
             d = plan.displacement(label, t)
-            values.extend(to_gltf(tuple(r + c / 1000.0 for r, c in zip(rest, d))))
+            at = tuple(c / 1000.0 for c in turn.apply(tuple(1000.0 * c for c in rest), turn.deg_at(t))) if turn else rest
+            values.extend(to_gltf(tuple(r + c / 1000.0 for r, c in zip(at, d))))
+        if turn:
+            if rotations is None or turn_to_gltf is None:
+                raise ValueError(f"{label!r} opens on a hinge: this baker has to pass the nodes' rotations")
+            when = sorted({0.0, *swing})
+            out.append((index, "rotation", when, [c for t in when for c in turn_to_gltf(
+                qmul(turn.quaternion(turn.deg_at(t)), rotations[index]))]))
         out.append((index, "translation", times, values))
     return out
 

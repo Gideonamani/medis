@@ -60,7 +60,7 @@ AIM_NOSE, AIM_AFT = 15.0, 25.0
 WIDE = ("13", "14", "16", "17")  # taken with one camera near its wide end: they share one lens term
 
 X_RIM = float(A1D5_I.X_PROP_FLANGE_FRONT) + PR["ring_support_land_t"].value + 1.2
-X_BLADES = X_RIM - 1.2 + 0.15 + PR["hub_shim_t"].value + 0.10 + 62.0
+X_BLADES = X_RIM - 1.2 + 0.15 + PR["hub_shim_t"].value + 0.10 + PR["hub_blade_axis_offset"].value
 
 
 @dataclass(frozen=True)

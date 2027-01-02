@@ -15,7 +15,7 @@ Step 4 comes in three parts: [4A air hoses](#4a-air-hoses), [4B ignition leads](
 | `10525-76`, 2 in | Warm air to the cabin, right | Shroud → box `22343-00` | Fig. 13B items 9, 9a | 18 in, 457 mm | 497 mm |
 | `10525-84`, 2 in | Warm air to the cabin, left | Shroud → box `22343-00` | Fig. 13B items 9, 9a | 16 in, 406 mm | 326 mm |
 | `10525-76`, 2 in (two) | Cold air to the cabin | Scoop funnel `21932-00` → box `22492-00` | Fig. 13B items 2, 3 | 18 in, 457 mm | 504 mm right, 536 mm left |
-| `22502-05` | Warm air to the windscreen | Shroud → plate `22352-00` in the crown | Fig. 13B item 21 | 22½ in, 572 mm | 522 mm |
+| `22502-05` | Warm air to the windscreen | Shroud → plate `22352-00` in the crown | Fig. 13B item 21; route from A3 | 22½ in, 572 mm | 670 mm since the oil hoses were moved (step 4C); it loops to the left as on N8266P |
 | `22502-21`, 3/4 in | Cooling air to the engine's fuel pump | Left rear baffle → shroud `23107-00` | Fig. 24A item 34, Fig. 30B item 70 | Not printed | 321 mm |
 | `10525-60`, 2 in | Hot air to the carburetor air box, against ice | Right stack's shroud → air box | Fig. 24A item 44 | Not printed | 433 mm |
 
