@@ -32,23 +32,24 @@ class CylindersAndValvetrainLayoutTest(unittest.TestCase):
         self.assertAlmostEqual(v.exhaust_valve_cant_deg, 15.0, places=3)
 
     def test_inclined_valve_axes_and_non_crossflow_symmetry(self) -> None:
+        import math
         axes = I.sandcast_valve_axes()
         self.assertEqual(set(axes.keys()), {"intake", "exhaust"})
-        # Exhaust sits +X, intake sits -X in cylinder-local frame; both canted outward (+Y) and slightly +Z
         ex, in_ = axes["exhaust"], axes["intake"]
         self.assertGreater(ex.seat_center[0], 0.0)
         self.assertLess(in_.seat_center[0], 0.0)
-        self.assertGreater(ex.axis_dir[1], 0.95)
-        self.assertGreater(in_.axis_dir[1], 0.95)
-        self.assertGreater(ex.axis_dir[0], 0.0)
-        self.assertLess(in_.axis_dir[0], 0.0)
+        # Verify exact orthogonal XY and YZ projected angles (P0-2)
+        self.assertAlmostEqual(math.degrees(math.atan2(abs(in_.axis_dir[0]), in_.axis_dir[1])), 11.5, places=3)
+        self.assertAlmostEqual(math.degrees(math.atan2(in_.axis_dir[2], in_.axis_dir[1])), 16.533, places=3)
+        self.assertAlmostEqual(math.degrees(math.atan2(abs(ex.axis_dir[0]), ex.axis_dir[1])), 15.0, places=3)
+        self.assertAlmostEqual(math.degrees(math.atan2(ex.axis_dir[2], ex.axis_dir[1])), 25.4, places=3)
 
 
 @unittest.skipUnless(importlib.util.find_spec("build123d"), "requires CAD toolchain")
 class CylindersAndValvetrainCADTest(unittest.TestCase):
     def test_cylinders_and_valvetrain_static_and_overlap_fit(self) -> None:
         from scripts.check_io520_cylinders_and_valvetrain import check
-        check(angles=(0.0, 360.0))
+        check(angles=(0.0, 120.0, 360.0, 480.0))
 
 
 if __name__ == "__main__":

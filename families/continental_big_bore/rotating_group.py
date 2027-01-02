@@ -344,17 +344,21 @@ def build_piston_unit() -> list[bd.Shape]:
     body = single_solid(body.cut(interior, rod_slot), "piston shell")
 
     cuts: list[bd.Shape] = []
-    # Four ring grooves (3 upper + 1 lower oil-control groove per X30040A Fig. 12)
+    # Four ring grooves (3 compact upper rings + 1 lower oil-control groove per X30040A Fig. 12; >= 3.4 mm pin ligament)
     for y_g, w_g, d_g in (
-        (comp_h - 6.0, 2.2, 4.6),
-        (comp_h - 11.2, 2.2, 4.6),
-        (comp_h - 17.0, 3.6, 5.0),
-        (-skirt_d + 7.5, 3.8, 4.6),
+        (comp_h - 5.2, 1.6, 4.4),
+        (comp_h - 9.8, 1.6, 4.4),
+        (comp_h - 15.2, 3.2, 4.8),
+        (-skirt_d + 7.5, 3.6, 4.6),
     ):
         g_ring = bd.Solid.make_cylinder(r_p + 1.0, w_g, bd.Plane((0.0, y_g - w_g / 2.0, 0.0), z_dir=(0, 1, 0))).cut(
             bd.Solid.make_cylinder(r_p - d_g, w_g + 2.0, bd.Plane((0.0, y_g - w_g / 2.0 - 1.0, 0.0), z_dir=(0, 1, 0)))
         )
         cuts.append(g_ring)
+
+    # Shallow 6.0 mm machined valve-relief pockets on crown (symmetric in +/-X, +Z side for inclined valves)
+    for sx in (-1.0, 1.0):
+        cuts.append(bd.Solid.make_cylinder(32.0, 8.0, bd.Plane((sx * 30.0, comp_h - 6.0, +16.0), z_dir=(0, 1, 0))))
 
     # Pin bore through bosses
     cuts.append(_cyl_x(-r_p - 2.0, r_p + 2.0, 2.0 * pin_r + 0.10, 0.0, 0.0))
@@ -409,9 +413,9 @@ def build_rods_and_pistons(crank_deg: float = 0.0) -> list[bd.Shape]:
             cyl_rods.append(placed)
         out.extend(with_motion(with_role(cyl_rods, "piston", f"cyl{n}"), "rod", str(n)))
 
-        # Piston orientation: local +Y points along bank_sign * +Y
+        # Piston orientation: local +Y points along bank_sign * +Y, keeping +Z up on both banks
         p_ang = 0.0 if st.bank_sign > 0 else 180.0
-        piston_loc = bd.Pos(st.x, wy, 0.0) * bd.Rot(X=p_ang)
+        piston_loc = bd.Pos(st.x, wy, 0.0) * bd.Rot(Z=p_ang)
         cyl_pistons = []
         for p in piston_proto:
             placed = p.moved(piston_loc)

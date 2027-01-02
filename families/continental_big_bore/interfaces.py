@@ -273,6 +273,7 @@ class ValveAxisSpec:
     seat_gage_dia: float
     valve_head_od: float
     valve_length: float
+    flange_to_guide_tip: float
     seat_angle_deg: float
     cant_deg: float
     splay_deg: float
@@ -280,7 +281,7 @@ class ValveAxisSpec:
 
 
 def sandcast_valve_axes() -> dict[str, ValveAxisSpec]:
-    """Documented X30039 Fig. 5-1 inclined valve axes in cylinder-local coordinates (mm).
+    """Documented X30039 Fig. 5-1 inclined valve axes using orthogonal projected-plane angles (mm).
 
     Cylinder-local frame: origin at crankcase deck face (Y_local = 0), +Y outward along bore,
     +Z up (ports/pushrods at -Z), +X exhaust side (-X intake side). Right-bank cylinders rotate
@@ -289,10 +290,11 @@ def sandcast_valve_axes() -> dict[str, ValveAxisSpec]:
     cyl = Values(SANDCAST_CYLINDER, "sandcast_cylinder")
     vt = Values(SANDCAST_VALVETRAIN, "sandcast_valvetrain")
 
-    def _dir(x_sign: float, cant_deg: float, splay_deg: float) -> tuple[float, float, float]:
-        c = math.radians(cant_deg)
-        s = math.radians(splay_deg)
-        return (x_sign * math.sin(c) * math.cos(s), math.cos(c), math.sin(c) * math.sin(s))
+    def _dir(x_sign: float, xy_deg: float, yz_deg: float) -> tuple[float, float, float]:
+        tx = math.tan(math.radians(xy_deg))
+        tz = math.tan(math.radians(yz_deg))
+        inv = 1.0 / math.sqrt(tx * tx + 1.0 + tz * tz)
+        return (x_sign * tx * inv, inv, tz * inv)
 
     return {
         "exhaust": ValveAxisSpec(
@@ -302,6 +304,7 @@ def sandcast_valve_axes() -> dict[str, ValveAxisSpec]:
             seat_gage_dia=cyl.exhaust_seat_gage_dia,
             valve_head_od=vt.exhaust_valve_head_od,
             valve_length=_CORE.exhaust_valve_length,
+            flange_to_guide_tip=cyl.flange_to_exhaust_guide_tip,
             seat_angle_deg=_CORE.exhaust_valve_seat_angle,
             cant_deg=vt.exhaust_valve_cant_deg,
             splay_deg=vt.exhaust_valve_splay_deg,
@@ -314,6 +317,7 @@ def sandcast_valve_axes() -> dict[str, ValveAxisSpec]:
             seat_gage_dia=cyl.intake_seat_gage_dia,
             valve_head_od=vt.intake_valve_head_od,
             valve_length=_CORE.intake_valve_length,
+            flange_to_guide_tip=cyl.flange_to_intake_guide_tip,
             seat_angle_deg=_CORE.intake_valve_seat_angle,
             cant_deg=vt.intake_valve_cant_deg,
             splay_deg=vt.intake_valve_splay_deg,
