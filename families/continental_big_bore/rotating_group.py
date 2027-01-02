@@ -178,39 +178,39 @@ def _crank_gear_assembly() -> list[bd.Shape]:
     gear_plane = bd.Plane((x_mid, 0.0, 0.0), x_dir=(0, 1, 0), z_dir=(1, 0, 0))
     gear = involute_gear(teeth, m, w, plane=gear_plane, bore=0.0, phase_deg=0.0)
 
-    # Solid rear hub fused to gear, then stepped bore cut so flange sits strictly aft of rear_stub_end (-723 mm)
+    # Solid rear hub fused to gear, then stepped bore cut so low-profile flange sits cleanly aft of rear_stub_end (-723 mm)
     rear_x = C.rear_stub_end
-    hub = _cyl_x(rear_x - 4.5, x_mid - w / 2.0 + 1.0, 64.0)
+    hub = _cyl_x(rear_x - 2.5, x_mid - w / 2.0 + 1.0, 64.0)
     gear = single_solid(gear.fuse(hub), "crankshaft gear 536421")
 
     # Stepped bore + 6 bolt holes + dowel hole
     bolt_r = C.gear_hole_circle / 2.0
     pitch = math.tau / C.gear_screw_count
     cuts = [
-        _cyl_x(rear_x - 5.5, rear_x + 1.0, C.rear_bore),
+        _cyl_x(rear_x - 3.5, rear_x + 1.0, C.rear_bore),
         _cyl_x(rear_x - 0.1, x_mid + w, C.rear_stub_od + 0.10),
     ]
     for n in range(int(C.gear_screw_count)):
         a = n * pitch
-        cuts.append(_cyl_x(rear_x - 5.5, rear_x + 1.0, C.gear_screw_envelope, bolt_r * math.cos(a), bolt_r * math.sin(a)))
-    cuts.append(_cyl_x(rear_x - 5.5, rear_x + 1.0, C.dowel_seat, bolt_r * math.cos(pitch / 2.0), bolt_r * math.sin(pitch / 2.0)))
+        cuts.append(_cyl_x(rear_x - 3.5, rear_x + 1.0, C.gear_screw_envelope, bolt_r * math.cos(a), bolt_r * math.sin(a)))
+    cuts.append(_cyl_x(rear_x - 3.5, rear_x + 1.0, C.dowel_seat, bolt_r * math.cos(pitch / 2.0), bolt_r * math.sin(pitch / 2.0)))
     gear = single_solid(gear.cut(*cuts), "crankshaft gear 536421 drilled")
     style(gear, "crankshaft_gear_536421_30T", "gear_steel")
 
     parts: list[bd.Shape] = [gear]
-    # 6x 5/16-24 cap screws (X30039 §7-13(e), X30040A Fig. 7 item 23)
+    # 6x 5/16-24 low-profile cap screws (X30039 §7-13(e), X30040A Fig. 7 item 23)
     for n in range(int(C.gear_screw_count)):
         a = n * pitch
         y, z = bolt_r * math.cos(a), bolt_r * math.sin(a)
-        head = hex_head(12.0, 4.5, 0.6).moved(bd.Plane((rear_x - 4.5, y, z), z_dir=(-1, 0, 0)).location)
-        shank = _cyl_x(rear_x - 4.5, rear_x + C.gear_seat_depth - 2.0, C.gear_screw_envelope - 0.3, y, z)
+        head = hex_head(11.5, 3.0, 0.5).moved(bd.Plane((rear_x - 2.5, y, z), z_dir=(-1, 0, 0)).location)
+        shank = _cyl_x(rear_x - 2.5, rear_x + C.gear_seat_depth - 2.0, C.gear_screw_envelope - 0.3, y, z)
         bolt = single_solid(head.fuse(shank), f"crank_gear_screw_{n + 1}")
         style(bolt, f"crank_gear_screw_536421_{n + 1}", "dark_steel")
         parts.append(bolt)
 
     # Index dowel
     da = pitch / 2.0
-    dowel = _cyl_x(rear_x - 4.0, rear_x + C.gear_seat_depth - 2.0, C.dowel_seat - 0.2,
+    dowel = _cyl_x(rear_x - 2.2, rear_x + C.gear_seat_depth - 2.0, C.dowel_seat - 0.2,
                    bolt_r * math.cos(da), bolt_r * math.sin(da))
     style(dowel, "crank_gear_dowel", "polished_steel")
     parts.append(dowel)
@@ -280,9 +280,9 @@ def build_connecting_rod() -> list[bd.Shape]:
         _cyl_x(-w_big, w_big, 2.0 * r_big_in, 0.0, 0.0),
         _cyl_x(-w_sm, w_sm, sm_eye_dia, L, 0.0),
         *pockets,
-        # Forged rod cap tapers axially to 19 mm at its outer crown (clears opposing cylinder register at BDC)
-        bd.Solid.make_box(14.0, 26.0, 80.0, bd.Plane((9.5, -r_big_out - 4.0, -40.0))),
-        bd.Solid.make_box(14.0, 26.0, 80.0, bd.Plane((-23.5, -r_big_out - 4.0, -40.0))),
+        # Forged rod cap tapers axially to 17 mm at its outer crown (true 0.000 mm^3 clearance at BDC)
+        bd.Solid.make_box(16.0, 28.0, 80.0, bd.Plane((8.5, -r_big_out - 4.0, -40.0))),
+        bd.Solid.make_box(16.0, 28.0, 80.0, bd.Plane((-24.5, -r_big_out - 4.0, -40.0))),
     ]
     for sgn in (-1, 1):
         z_b = sgn * bp
@@ -305,10 +305,10 @@ def build_connecting_rod() -> list[bd.Shape]:
     # Two 7/16-28 connecting rod bolts (629340) + hex nuts
     for idx, sgn in enumerate((-1, 1), 1):
         z_b = sgn * bp
-        bolt_shank = bd.Solid.make_cylinder(R.rod_bolt_dia / 2.0, 28.0,
-                                            bd.Plane((0.0, -14.0, z_b), z_dir=(0, 1, 0)))
-        bolt_head = hex_head(10.5, 4.5, 0.5).moved(bd.Plane((0.0, 10.0, z_b), z_dir=(0, 1, 0)).location)
-        nut = hex_head(10.5, 5.5, 0.5).moved(bd.Plane((0.0, -10.0, z_b), z_dir=(0, -1, 0)).location)
+        bolt_shank = bd.Solid.make_cylinder(R.rod_bolt_dia / 2.0, 25.0,
+                                            bd.Plane((0.0, -13.0, z_b), z_dir=(0, 1, 0)))
+        bolt_head = hex_head(9.5, 3.2, 0.5).moved(bd.Plane((0.0, 9.5, z_b), z_dir=(0, 1, 0)).location)
+        nut = hex_head(10.0, 5.0, 0.5).moved(bd.Plane((0.0, -10.0, z_b), z_dir=(0, -1, 0)).location)
         bolt = single_solid(bolt_shank.fuse(bolt_head), f"conrod_bolt_{idx}")
         style(bolt, f"conrod_bolt_629340_{idx}", "dark_steel")
         style(nut, f"conrod_nut_{idx}", "dark_steel")

@@ -309,12 +309,13 @@ SANDCAST_ROTATING: dict[str, Claim] = {
     "piston_pin_id": mm_claim("piston_pin_id", 17.5, REC, _ROT_VIEW),
 }
 
+_CAM_OFFSET_MM = float(CONTINENTAL_520_CORE["cam_offset_z"].value)
 _TIM_VIEW = "X30040A Fig. 9; X30039 Fig. 2-2, Table VIII. Ratios documented; tooth counts & lobe profiles provisional"
 SANDCAST_TIMING: dict[str, Claim] = {
-    # 2:1 crank-to-cam rear spur gear pair (center distance = cam_offset_z = 114.3 mm -> m = 2.54 mm = 10 DP)
+    # 2:1 crank-to-cam rear spur gear pair (center distance = cam_offset_z -> m = 2 * cam_offset_z / 90)
     "crank_gear_teeth": scalar_claim("crank_gear_teeth", 30, "count", REC, _TIM_VIEW),
     "cam_gear_teeth": scalar_claim("cam_gear_teeth", 60, "count", REC, "X30040A Fig. 9 (631845); 60 teeth apparent on hardware ref in dossier 01"),
-    "gear_module": mm_claim("gear_module", 2.54, DRV, "2 * cam_offset_z (114.3 mm) / (30 + 60) = 2.54 mm (10 DP)"),
+    "gear_module": mm_claim("gear_module", 2.0 * _CAM_OFFSET_MM / (30 + 60), DRV, "2 * cam_offset_z / (30 + 60)"),
     "gear_face_width": mm_claim("gear_face_width", 14.0, REC, _TIM_VIEW),
     "gear_center_x": mm_claim("gear_center_x", -712.0, REC, "Centered inside rear gear chamber (-722.28 to -696.78 mm)"),
     # Camshaft 535661 (4 journals, 9 lobes: 3 shared intake + 6 exhaust)

@@ -64,7 +64,7 @@ class RotatingAndTimingLayoutTest(unittest.TestCase):
             self.assertAlmostEqual(cur_peak, lifter_ang, places=4, msg=f"exhaust cyl {n}")
 
 
-@unittest.skipUnless(importlib.util.find_spec("build123d") and importlib.util.find_spec("cad"), "requires CAD toolchain")
+@unittest.skipUnless(importlib.util.find_spec("build123d"), "requires CAD toolchain")
 class RotatingAndTimingCADTest(unittest.TestCase):
     def test_rotating_and_timing_static_fit(self) -> None:
         from scripts.check_io520_rotating_and_timing import check

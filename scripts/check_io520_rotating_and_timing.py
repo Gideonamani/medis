@@ -60,7 +60,7 @@ def _overlap_vol(a: bd.Shape, b: bd.Shape) -> float:
     return sum(s.volume for s in common.solids())
 
 
-def _check_pair(group_a: list[bd.Shape], group_b: list[bd.Shape], label: str, tol: float = 1.0) -> None:
+def _check_pair(group_a: list[bd.Shape], group_b: list[bd.Shape], label: str, tol: float = 0.01) -> None:
     worst = 0.0
     worst_names = ("", "")
     for a in group_a:

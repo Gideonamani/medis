@@ -22,15 +22,16 @@ Gideon's deferred finding **SC-R01** on `#707` flagged the rear accessory-side i
 
 ## Key provisional boundaries
 
-- `CONT-CORE:CORE-DATUM-01` (`cam_offset_z = 114.3 mm`) remains `unresolved`. Parameterized via `S.cam_offset_z` so the `30T`/`60T` gear pitch circles (`m = 2.54 mm`, `38.1 + 76.2 = 114.3 mm`), camshaft, and lifters move together if the datum is updated.
-- Counterweight outer radius (`76.5 mm`), clevis thickness (`23.0 mm`), rod big-end width (`33.5 mm`), piston compression height (`49.0 mm`), and cam lobe lift (`7.8 mm`) are tagged `RECONSTRUCTED` in `SANDCAST_ROTATING` and `SANDCAST_TIMING`.
+- `CONT-CORE:CORE-DATUM-01` (`cam_offset_z = 114.3 mm`) remains `unresolved`. `gear_module` is derived dynamically as `2 * cam_offset_z / (30 + 60)` so the `30T`/`60T` gear pitch circles, camshaft, and lifters move together if the datum is updated.
+- Counterweight outer radius (`76.5 mm`), clevis thickness (`23.0 mm`), rod big-end width (`33.5 mm`, tapered to `17 mm` at the forged cap crown), piston compression height (`49.0 mm`), and cam lobe lift (`7.8 mm`) are tagged `RECONSTRUCTED` in `SANDCAST_ROTATING` and `SANDCAST_TIMING`.
+- `#715`'s provisional `rear_stub_end = -723.0 mm` sits `0.72 mm` aft of the `-722.28 mm` interior rear gear-chamber wall; the low-profile crank gear flange (`-725.5 mm`) and screw heads (`-728.5 mm`) remain recessed `3.8 mm` inside `X_CRANKCASE_REAR = -732.28 mm` pending exact stub/chamber depth verification against `X30039 Fig. 2-2`.
 - No cylinder barrels/heads, pushrods, rockers, valves, bearing shells, oil sump, or web-optimized animation clips are claimed in this part.
 
 ## Verification & archived review artifacts
 
 - **Native & STEP validity:** `140/140` native solids valid (`1` crankshaft, `52` counterweight/bushing/pin/retainer solids, `8` crank gear + screws/dowel, `60` rod/piston/pin/plug solids, `19` camshaft/cam gear/governor bevel/lifter solids); camshaft STEP round-trip valid (`BRepCheck_Analyzer`).
 - **Crankcase gauges:** `scripts/check_io520_sandcast_case.py` passes all `59` gauges (`25` left + `34` right) with the flared rear cam-gear housing bell and `R = 81.5 mm` sump-open cam-gear pocket.
-- **Multi-angle exact B-Rep clearances:** `0.000 mm³` overlap across all `14` checked pairs (counterweights vs. shaft/case, `30T` crank gear vs. shaft/`60T` cam gear/case, cam+`60T` gear+governor bevel vs. case (`SC-R01`), `12` flat-follower lifters vs. cam/case, `6` rods vs. shaft/counterweights/cam/case, `6` pistons vs. counterweights/case).
+- **Multi-angle exact B-Rep clearances (`tol = 0.01 mm³`):** True `0.000 mm³` overlap across all `14` checked pairs (counterweights vs. shaft/case, `30T` crank gear vs. shaft/`60T` cam gear/case, cam+`60T` gear+governor bevel vs. case (`SC-R01`), `12` flat-follower lifters vs. cam/case, `6` rods vs. shaft/counterweights/cam/case, `6` pistons vs. counterweights/case).
 - **Google Drive archive:** `MEDIS/Engines/Continental IO-520-F/QA_Renders/2027-01-02 IO-520-F rotating and timing/` (`1u5YIXmPYBdPn-Qwl6nhkyECHB_NAr66j`)
   - `IO520F_Part3_Rotating_Timing_Review.png` (`1UYJbPHfPUEVbGrhVqUaWvOYbkRVl8HNa`, SHA-256 `c33f2d0ffc113bb43d78cc7e836eecdc3a221e9c5a4a29c711f014c9fd9e434b`)
   - `open_case_split_sc_r01.png` (`1LTlVbgIYxQE1uJTXX2909fVQUCGRF2lE`, SHA-256 `801f5081dc49b83590eaf21f99c55c9c5480ece4f93228e1d95d6462474a9142`)
