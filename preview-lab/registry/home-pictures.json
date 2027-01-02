@@ -1535,19 +1535,19 @@
       "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-jihostroj-pcu5000-governor-d1aa852b.webp"
     },
     "model-pa24-250-o540-a1d5-installation": {
-      "file": "home-model-pa24-250-o540-a1d5-installation-223ae67d.webp",
-      "bytes": 14348,
-      "sha256": "223ae67d3c511066e982f576060c87a63b5036ed75dc048c46ea25a6373df172",
+      "file": "home-model-pa24-250-o540-a1d5-installation-ee4af9bb.webp",
+      "bytes": 21398,
+      "sha256": "ee4af9bb9caa538555e789109663fde83deda309e333107adb7969fb4b9ac489",
       "width": 760,
       "height": 448,
       "madeFrom": {
         "recipe": "89f2c1429898",
         "models": {
-          "pa24-250-o540-a1d5-installation": "810b38c712d4"
+          "pa24-250-o540-a1d5-installation": "5489291bd3ce"
         }
       },
-      "sourceCommit": "8c17ce698d9fe6859090c8d81d69bdd9c0548723",
-      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-pa24-250-o540-a1d5-installation-223ae67d.webp"
+      "sourceCommit": "0dbd34c0ecf10ced93924545d5d544fd13797026",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-pa24-250-o540-a1d5-installation-ee4af9bb.webp"
     }
   }
 }
