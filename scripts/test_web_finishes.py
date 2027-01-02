@@ -154,7 +154,7 @@ class ExportRawGlbTest(unittest.TestCase):
         plain.label, skin.label = "Cowling__frame", "Cowling__skin"
         skin.move(bd.Pos(500, 0, 0))
         W.export_raw_glb(bd.Compound(label="t", children=[plain, skin]), folder / "t.glb", 0.45, 0.35,
-                         finer=(re.compile("skin$"), 0.05, 0.1))
+                         finer=[(re.compile("skin$"), 0.05, 0.1)])
         counts = triangles(folder / "t.glb")
         self.assertGreater(counts["Cowling__skin"], 2 * counts["Cowling__frame"])
 

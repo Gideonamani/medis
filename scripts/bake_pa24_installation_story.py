@@ -48,8 +48,11 @@ AIRFRAME: dict[str, tuple[tuple[str, ...], str]] = {
 
 # The cowling's sheets, 1 mm thick with frames and rails right behind them: at the bake's own 0.45 mm those strips stood
 # up to 2 mm out through the left door and the bottom cowl.
-THIN_SKINS = re.compile(r"^Cowling__(SK928_1[123]_|22857_02_|22039_03_)")
-SKIN_DEFLECTION = (0.08, 0.2)  # mm, rad
+FINER = (  # (label pattern, mm, rad)
+    (re.compile(r"^Cowling__(SK928_1[123]_|22857_02_|22039_03_Nose_Bowl_Lower|Livery_(Nose|Upper|Lower|Band_Nose))|^Propeller__(16443_00_|Livery_Spi)"), 0.15, 0.35),
+    # Paint lies in the sheets (`pa24_livery.py`): here one colour is under another that follows the same curve
+    (re.compile(r"^Cowling__Livery_(Name|Band_(Left|Right)_Door)"), 0.06, 0.12),
+)
 
 
 def part_id(raw_name: str) -> str:
@@ -90,7 +93,7 @@ def export_source_glb(raw: Path) -> Path:
     parts = installed_parts()
     raw.parent.mkdir(parents=True, exist_ok=True)
     export_raw_glb(bd.Compound(label="PA24_250_24_3307_O540_A1D5", children=parts), raw, 0.45, 0.35, part_roles=True,
-                   finer=(THIN_SKINS, *SKIN_DEFLECTION))
+                   finer=FINER)
     print(f"Exported {raw.name}: {len(parts)} solids, {raw.stat().st_size / 1e6:.1f} MB", flush=True)
     return raw
 

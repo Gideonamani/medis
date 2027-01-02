@@ -37,6 +37,7 @@ from core.part_roles import carry_role, with_role
 from engines.lycoming_o540_a1d5 import interfaces as A1D5_I
 from families.lycoming_parallel_valve.wide_deck.six_starter_ring import LW_16064
 from powerplants.geometry import single_solid, styled
+from powerplants.pa24_250_24_3307_lycoming_o540_a1d5 import pa24_livery as LIVERY
 from powerplants.pa24_250_24_3307_lycoming_o540_a1d5.pa24_cowl_surface import skin
 from powerplants.pa24_250_24_3307_lycoming_o540_a1d5.spec import (
     PA24_BLADE_STATIONS,
@@ -48,7 +49,6 @@ SYSTEM_TAG = "propeller"
 BLADE_ALUMINUM = "#bcc4cc"
 HUB_STEEL = "#6d757e"
 CLAMP_GRAY = "#8b9094"
-SPINNER_POLISHED = "#d8e0e8"
 ADAPTER_ALUM = "#b7bcc1"
 SHIM_STEEL = "#7b838c"
 
@@ -73,7 +73,7 @@ AHEAD, ACROSS = bd.Axis.X.direction, bd.Axis.Y.direction  # in one blade's own f
 LINK_X = 6.0  # the pin under each clamp, ahead of the blade axis at the low pitch stop (Hartzell Manual 168 Fig. 3-1)
 ANGLE_STATION = 30.0 * 25.4  # blade angles are quoted at the 30 in station
 BUILT_ANGLE = float(np.interp(ANGLE_STATION / PROP_RADIUS, [s[0] for s in PA24_BLADE_STATIONS], [s[3] for s in PA24_BLADE_STATIONS])) + P["blade_pitch_offset_deg"].value
-TURNS_WITH_BLADE = ("V8433N_7_Propeller_Blade_{0}", "Blade_Clamp_{0}", "Blade_Counterweight_{0}")
+TURNS_WITH_BLADE = ("V8433N_7_Propeller_Blade_{0}", "Livery_Blade_{0}_", "Blade_Clamp_{0}", "Blade_Counterweight_{0}")
 SLIDES = ("Pitch_Piston", "Pitch_Guide_Rod_", "Pitch_Fork_")
 
 
@@ -428,30 +428,45 @@ def _cutout_tool() -> bd.Solid:
     return bd.extrude(bd.Pos(Z=60.0) * hole, DOME_RADIUS).solid()
 
 
-def _build_spinner_dome() -> bd.Solid:
-    """Piper 16443-00 rounded spinner dome (352 mm across, 353 mm long), cut out round the blades and screwed on at its edge."""
+def _spinner_profile() -> list[tuple[float, float]]:
+    """The dome's outside as (x, radius), from the front edge of the adapter's strip to the tip."""
     n, length = 28, P["spinner_length"].value
     x_band = X_DOME_BASE + P["adapter_strip"].value  # straight over the adapter's strip, which also keeps the screw holes exact
     line = [(x := X_DOME_BASE + (1.0 - (1.0 - i / n) ** 1.6) * length, max(spinner_radius_at(x), 0.6)) for i in range(n + 1)]
-    outer = [(x_band, spinner_radius_at(x_band))] + [p for p in line if p[0] > x_band + 4.0]
-    inner = [(x_band, outer[0][1] - SKIN_T)]
-    for (x0, r0), (x, r), (x1, r1) in zip(outer, outer[1:], outer[2:]):  # one skin thickness in from the outside
-        run = math.hypot(x1 - x0, r1 - r0)
-        q = (x + SKIN_T * (r1 - r0) / run, r - SKIN_T * (x1 - x0) / run)
-        if q[1] > 0.6 and q[0] < X_DOME_TIP - SKIN_T:
-            inner.append(q)
-    inner.append((X_DOME_TIP - SKIN_T, 0.6))
-    rim = [(X_DOME_BASE, DOME_RADIUS - SKIN_T), (X_DOME_BASE, DOME_RADIUS)]
+    return [(x_band, spinner_radius_at(x_band))] + [p for p in line if p[0] > x_band + 4.0]
+
+
+def _spinner_shell(outside: float, inside: float) -> bd.Solid:
+    """The closed dome between two distances from its outer profile (positive outwards), before any cut."""
+    profile = _spinner_profile()
+
+    def line_at(by: float) -> list[tuple[float, float]]:
+        if by == 0.0:
+            return profile
+        out = [(profile[0][0], profile[0][1] + by)]
+        for (x0, r0), (x, r), (x1, r1) in zip(profile, profile[1:], profile[2:]):
+            run = math.hypot(x1 - x0, r1 - r0)
+            q = (x - by * (r1 - r0) / run, r + by * (x1 - x0) / run)
+            if q[1] > 0.6 and q[0] < X_DOME_TIP + by:
+                out.append(q)
+        return [*out, (X_DOME_TIP + by, 0.6)]
 
     def at(p: tuple[float, float]) -> bd.Vector:
         return bd.Vector(p[0], 0.0, p[1])
 
+    outer, inner = line_at(outside), line_at(inside)
+    rim = [(X_DOME_BASE, DOME_RADIUS + inside), (X_DOME_BASE, DOME_RADIUS + outside)]
     line_of, curve = bd.Edge.make_line, bd.Edge.make_spline
     face = bd.Face(bd.Wire([
         line_of(at(rim[1]), at(outer[0])), curve([at(p) for p in outer]), line_of(at(outer[-1]), at(inner[-1])),
         curve([at(p) for p in reversed(inner)]), line_of(at(inner[0]), at(rim[0])), line_of(at(rim[0]), at(rim[1])),
     ]))
-    dome = bd.Solid.revolve(face, 360.0, bd.Axis.X).rotate(bd.Axis.X, 35.0)  # the seam lies between two screws
+    return bd.Solid.revolve(face, 360.0, bd.Axis.X).rotate(bd.Axis.X, 35.0)  # the seam lies between two screws
+
+
+def _build_spinner_dome() -> list[bd.Solid]:
+    """Piper 16443-00 rounded spinner dome (352 mm across, 353 mm long), cut out round the blades, screwed on at its edge, and painted."""
+    dome = _spinner_shell(0.0, -SKIN_T)
     before = dome.volume
     for clock in _clocks():
         dome = dome.cut(_cutout_tool().moved(_at_blade(clock)))
@@ -460,10 +475,11 @@ def _build_spinner_dome() -> bd.Solid:
 
     if not 0.75 * before < dome.volume < 0.95 * before:
         raise ValueError(f"spinner: the cut-outs left {dome.volume:.0f} of {before:.0f} mm3")
-    return with_role(
-        styled(single_solid(dome, "16443-00 spinner"), "16443_00_Spinner_Dome", SPINNER_POLISHED),
+    plain = with_role(
+        styled(single_solid(dome, "16443-00 spinner"), "16443_00_Spinner_Dome", LIVERY.BODY_TEAL),
         "spinner",
     )
+    return LIVERY.painted_spinner(plain, spinner_radius_at, X_DOME_BASE, X_DOME_TIP, P["blade_clock_deg"].value)
 
 
 @memo
@@ -476,10 +492,10 @@ def pa24_propeller_components() -> list[bd.Solid]:
         _build_hub(),
         *_build_pitch_change(),
         *(part for i, c in enumerate(_clocks(), 1) for part in _build_clamp(i, c)),
-        _build_blade(1, clk),
-        _build_blade(2, clk + 180.0),
+        *LIVERY.painted_blade(_build_blade(1, clk), 1, PROP_RADIUS),
+        *LIVERY.painted_blade(_build_blade(2, clk + 180.0), 2, PROP_RADIUS),
         *_build_prop_bolts(),
-        _build_spinner_dome(),
+        *_build_spinner_dome(),
         *_build_spinner_screws(),
     ]
     return with_motion(parts, "crank")

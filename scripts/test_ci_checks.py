@@ -75,6 +75,12 @@ class CIShardTest(unittest.TestCase):
         self.assertEqual(self._run_tests(skip), 1)
         self.assertEqual(self._run_tests(skip, "--elsewhere", "scripts.test_made_up"), 0)
 
+    def test_with_cad_installed_a_module_is_left_to_its_own_check(self) -> None:
+        from scripts.run_unit_tests import to_run
+
+        self.assertEqual(to_run(["a", "b"], ["b"], has_cad=True), ["a"])
+        self.assertEqual(to_run(["a", "b"], ["b"], has_cad=False), ["a", "b"])
+
     def test_every_check_is_in_exactly_one_listed_shard(self) -> None:
         self.assertEqual(len({c.name for c in CI.CHECKS}), len(CI.CHECKS))
         self.assertEqual(set(CI.SHARDS), {c.shard for c in CI.CHECKS})
