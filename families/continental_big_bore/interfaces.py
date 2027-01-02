@@ -11,8 +11,8 @@ Continental differences from Lycoming encoded here:
   - Cylinder numbering runs REAR-TO-FRONT (right: #1 rear, #3 mid, #5 front; left: #2 rear, #4 mid, #6 front).
   - Left bank (#6, #4, #2) sits forward (+X) of right bank (#5, #3, #1) (`X30039` Sec. 2-3b).
   - Single camshaft sits DIRECTLY BELOW (`-Z`) the crankshaft centerline (`X30039` Fig. 6-2 Charts 1 & 2).
-  - Standard right-hand rotation is clockwise viewed from the rear looking forward (`-X` viewing direction, i.e.
-    right-hand rule negative about `+X`, matching `CRANK_ROTATION_SIGN = -1`).
+  - Standard right-hand rotation is clockwise viewed from the rear looking forward along +X. This is a positive
+    right-hand rotation about the engine X axis.
 """
 
 from __future__ import annotations
@@ -24,8 +24,9 @@ from families.continental_big_bore.spec import CONTINENTAL_520_CORE, Values
 
 _CORE = Values(CONTINENTAL_520_CORE, "continental_520_core")
 
-# Standard right-hand Continental rotation: clockwise viewed from the rear looking forward (+X).
-CRANK_ROTATION_SIGN: int = -1
+# Standard right-hand Continental rotation: clockwise viewed from the rear looking forward (+X),
+# which is positive (+1) under the right-hand rule about engine +X (matching core/engine_interface.py).
+CRANK_ROTATION_SIGN: int = 1
 FIRING_ORDER: tuple[int, ...] = (1, 6, 3, 2, 5, 4)  # X30039 Table II (p. 1-2)
 
 # Primary axial stations (X = 0 at forward crankcase nose oil-seal face)
@@ -125,6 +126,6 @@ SANDCAST_GEAR_TRAIN: tuple[GearRatioSpec, ...] = (
     GearRatioSpec("left_magneto_drive_gear", 1.5, "CW facing rear pad (AND 20000 spline)", "X30039 Fig. 2-2 item 14; E5CE Note 4"),
     GearRatioSpec("right_magneto_drive_gear", 1.5, "CW facing rear pad (AND 20000 spline)", "X30039 Fig. 2-2 item 15; E5CE Note 4"),
     GearRatioSpec("fuel_pump_drive_gear", 1.0, "Driven by cam cluster gear", "X30039 Fig. 2-2 item 23"),
-    GearRatioSpec("starter_drive", 1.0 / 32.0, "CC facing starter pad (32:1 reduction)", "X30039 Fig. 2-2 items 16-22; E5CE Note 4"),
+    GearRatioSpec("starter_drive", 32.0, "CC facing starter pad (starter turns 32x crank speed on 32:1 reduction)", "X30039 Fig. 2-2 items 16-22; E5CE Note 4"),
     GearRatioSpec("generator_belt_drive", 2.0, "CC facing generator pad (belt off starter adapter)", "E5CE Note 4"),
 )
