@@ -48,9 +48,9 @@ _WEBS = I.sandcast_web_centres()
 _X_STATIONS = I.cylinder_x_stations()
 _DECK_DX = _WEBS[0] - _X_STATIONS[6]
 
-# Compact rocker-shaft placement (clears crankcase tappet bore while keeping rocker box compact at 144 x 128 mm)
+# Compact proud V-rocker-shaft placement (sits 8 mm proud of shallow 268 mm gasket rail, Ref Figs. 2A/2B)
 PUSHROD_HEAD_Y = 232.0
-ROCKER_SHAFT_Y = 282.0
+ROCKER_SHAFT_Y = 276.0
 ROCKER_SHAFT_Z = -14.0
 
 # Proud outboard canted bottom port flange centers (clears |X| in [15, 34] mm shroud corridor by >= 19 mm)
@@ -65,16 +65,11 @@ def _cyl_y(y0: float, y1: float, dia: float, x: float = 0.0, z: float = 0.0) -> 
 
 def shroud_axis_endpoints(kind: str) -> tuple[bd.Vector, bd.Vector]:
     """Exact coaxial shroud-tube endpoints `(Y=3.0 crankcase mouth, Y=PUSHROD_HEAD_Y head boss)` on pushrod centerline."""
-    ax = I.sandcast_valve_axes()[kind]
-    d_v = bd.Vector(*ax.axis_dir)
-    p_toe = bd.Vector(*ax.seat_center) + d_v * (ax.valve_length + 4.05)
-    l_valve_eff = (p_toe.Z - ROCKER_SHAFT_Z) * d_v.Y - (p_toe.Y - ROCKER_SHAFT_Y) * d_v.Z
-    l_push_eff = (l_valve_eff / V.rocker_ratio) * (1.048 if kind == "intake" else 1.020)
-    z_sock = ROCKER_SHAFT_Z - l_push_eff
-    y_sock = ROCKER_SHAFT_Y - 4.2
+    _, _, _, _, _, p_sock0 = rocker_shaft_frame(kind)
+    y_sock = p_sock0.Y - 4.2
     y_cup0 = 63.7 - Y_DECK
-    slope = (z_sock - Z_CAM) / (y_sock - y_cup0)
-    x_p = (+1.0 if kind == "exhaust" else -1.0) * (K.guide_pitch / 2.0)
+    slope = (p_sock0.Z - Z_CAM) / (y_sock - y_cup0)
+    x_p = p_sock0.X
     p0 = bd.Vector(x_p, 3.0, Z_CAM + (3.0 - y_cup0) * slope)
     p1 = bd.Vector(x_p, PUSHROD_HEAD_Y, Z_CAM + (PUSHROD_HEAD_Y - y_cup0) * slope)
     return p0, p1
@@ -120,13 +115,13 @@ def _rocker_box_wire(y: float, inset: float = 0.0) -> bd.Wire:
         (-w + 22.0, y, -h_bot),
         (+w - 22.0, y, -h_bot),
         (+w - 10.0, y, -h_bot + 14.0),
-        (+w, y, +h_top - 18.0),
-        (+w - 20.0, y, +h_top),
-        (-w + 20.0, y, +h_top),
-        (-w, y, +h_top - 18.0),
+        (+w, y, +h_top - 10.0),
+        (+w - 12.0, y, +h_top),
+        (-w + 12.0, y, +h_top),
+        (-w, y, +h_top - 10.0),
     ]
     wire = bd.Wire.make_polygon(pts)
-    return wire.fillet_2d(max(4.0, 14.0 - inset * 0.4), wire.vertices())
+    return wire.fillet_2d(max(4.0, 10.0 - inset * 0.3), wire.vertices())
 
 
 def _cover_screw_positions() -> tuple[tuple[float, float], ...]:
@@ -181,9 +176,59 @@ def _swept_port_runner(kind: str, radius: float) -> bd.Solid:
     return single_solid(bd.Solid.sweep(profile, spine), f"{kind} port runner")
 
 
+def rocker_shaft_frame(kind: str) -> tuple[bd.Vector, bd.Vector, float, float, bd.Vector, bd.Vector]:
+    """Return `(p_hub, u_shaft, l_valve_eff, l_push_eff, p_tip0, p_sock0)` for non-collinear angled V-rocker shaft.
+
+    `u_shaft = normalize(d_v x (p_sock0 - p_tip0))` gives each rocker its own obtuse-V shaft axis in 3D
+    (Ref Figs. 2A/2B) so the rocker swings strictly in-plane with its inclined valve stem with zero side-loading.
+    """
+    ax = I.sandcast_valve_axes()[kind]
+    d_v = bd.Vector(*ax.axis_dir)
+    p_tip0 = bd.Vector(*ax.seat_center) + d_v * ax.valve_length
+    p_toe_ctr = p_tip0 + d_v * 4.05
+
+    x_hub = +30.0 if kind == "exhaust" else -30.0
+    p_hub = bd.Vector(x_hub, ROCKER_SHAFT_Y, ROCKER_SHAFT_Z)
+    x_push = (+1.0 if kind == "exhaust" else -1.0) * (K.guide_pitch / 2.0)
+
+    # First-pass pushrod socket Z using shaft elevation, then compute true 3D V-axis u_shaft
+    l_v_init = (p_toe_ctr.Z - ROCKER_SHAFT_Z) * d_v.Y - (p_toe_ctr.Y - ROCKER_SHAFT_Y) * d_v.Z
+    l_p_init = (l_v_init / V.rocker_ratio) * (1.048 if kind == "intake" else 1.020)
+    p_sock_est = bd.Vector(x_push, ROCKER_SHAFT_Y, ROCKER_SHAFT_Z - l_p_init)
+
+    # True non-collinear shaft axis perpendicular to (valve axis, rocker arm plane)
+    u_raw = d_v.cross(p_sock_est - p_toe_ctr).normalized()
+    # Orient u_shaft so +theta right-hand rotation moves valve toe inward (-d_v) and pushrod socket outward (+Y)
+    if u_raw.X < 0.0:
+        u_raw = -u_raw
+    u_shaft = u_raw
+
+    # Exact 3D moment arm along valve-opening direction (-d_v) under positive rotation about u_shaft
+    t_valve = u_shaft.cross(p_toe_ctr - p_hub)
+    l_valve_eff = t_valve.dot(-d_v)
+    l_push_eff = (l_valve_eff / V.rocker_ratio) * (1.055 if kind == "intake" else 1.025)
+    # Solve exact p_sock0 below p_hub so pushrod moment arm along +Y equals l_push_eff:
+    # (u_shaft x (p_sock0 - p_hub)).Y = u_shaft.Z * (x_push - x_hub) - u_shaft.X * (z_sock - z_hub) = l_push_eff
+    z_sock = ROCKER_SHAFT_Z + (u_shaft.Z * (x_push - x_hub) - l_push_eff) / max(0.5, u_shaft.X)
+    p_sock0 = bd.Vector(x_push, ROCKER_SHAFT_Y, z_sock)
+    return p_hub, u_shaft, l_valve_eff, l_push_eff, p_tip0, p_sock0
+
+
+def _concave_root_fillet(r_wall: float, y_flange: float, r_fillet: float) -> bd.Solid:
+    """True revolved concave quarter-circle AD 80-01-04 fillet (R >= 1.27 mm) blending barrel neck into flange."""
+    # Profile in XY plane: square corner minus quarter-circle centered at (r_wall + r_fillet, y_flange + r_fillet)
+    n_arc = 16
+    pts = [(r_wall, y_flange), (r_wall + r_fillet, y_flange)]
+    for i in range(n_arc + 1):
+        ang = -math.pi / 2.0 - (math.pi / 2.0) * (i / n_arc)
+        pts.append((r_wall + r_fillet + r_fillet * math.cos(ang), y_flange + r_fillet + r_fillet * math.sin(ang)))
+    wire = bd.Wire.make_polygon([(x, y, 0.0) for x, y in pts])
+    return bd.Solid.revolve(bd.Face(wire), 360.0, bd.Axis((0, 0, 0), (0, 1, 0)))
+
+
 @memo
 def build_cylinder_barrel() -> list[bd.Shape]:
-    """Nitrided steel barrel (5.252" bore, 24 compact fins, bright polished pilot skirt, AD 80-01-04 fillet, 6+2 parity)."""
+    """Nitrided steel barrel: 20.5 mm wrench-clearance neck, 24 fins (Y=32..104), bright pilot skirt, cloverleaf flange & R=2.0 mm concave fillet."""
     bore_r = C.barrel_bore_id / 2.0
     pilot_d = C.barrel_pilot_od
     pilot_len = C.barrel_pilot_depth
@@ -192,28 +237,29 @@ def build_cylinder_barrel() -> list[bd.Shape]:
     fin_d = C.barrel_fin_od
     n_fins = int(C.barrel_fin_count)
     barrel_top = C.barrel_length_above_flange
-    fillet_r = C.barrel_flange_fillet_r
+    fillet_r = max(2.0, C.barrel_flange_fillet_r)
 
     parts: list[bd.Solid] = [
         _cyl_y(-pilot_len, barrel_top, wall_d),
         _cyl_y(108.0, 118.0, 150.0),  # Exposed shrink-fit seal band
-        _cyl_y(0.0, flange_t, 166.0),
-        bd.Solid.make_cone(wall_d / 2.0 + fillet_r + 1.5, wall_d / 2.0, fillet_r + 1.5,
-                           bd.Plane((0.0, flange_t, 0.0), z_dir=(0, 1, 0))),
+        # Trimmer Ø154 mm cloverleaf base ring (just 4 mm radial shoulder outside Ø146 mm barrel wall, Ref Fig. 2C)
+        _cyl_y(0.0, flange_t, 154.0),
+        # True revolved concave quarter-circle AD 80-01-04 fillet (R = 2.0 mm >= 1.27 mm)
+        _concave_root_fillet(wall_d / 2.0, flange_t, fillet_r),
     ]
     for bx, bz, _, _ in deck_bolt_positions_local():
         parts.append(_cyl_y(0.0, flange_t, 24.0, bx, bz))
 
-    # 24 thin compact nitrided steel barrel fins (1.2 mm thick, Y = 18..104 mm)
-    fin_start = 18.0
+    # 24 thin compact barrel fins starting at Y = 32.0 mm (20.5 mm smooth black wrench-clearance neck above flange, Fig. 2C)
+    fin_start = 32.0
     fin_pitch = (104.0 - fin_start) / max(1, n_fins - 1)
     for i in range(n_fins):
         yf = fin_start + i * fin_pitch
-        parts.append(_cyl_y(yf, yf + 1.2, fin_d))
+        parts.append(_cyl_y(yf, yf + 1.15, fin_d))
 
     blank = single_solid(parts[0].fuse(*parts[1:]), "cylinder barrel blank")
 
-    # Machine honed bore, chamfered O-ring gland at Y=0, 8 hold-down holes, and shroud fin-clearance corridor
+    # Machine honed bore, chamfered O-ring gland at Y=0, 8 hold-down holes, 0.5 mm spotface rings & shroud corridor
     oring_gland = bd.Solid.make_cylinder(pilot_d / 2.0 + 2.2, 3.2, bd.Plane((0.0, -3.2, 0.0), z_dir=(0, 1, 0))).cut(
         bd.Solid.make_cylinder(pilot_d / 2.0 - 2.2, 4.0, bd.Plane((0.0, -3.6, 0.0), z_dir=(0, 1, 0)))
     )
@@ -221,9 +267,10 @@ def build_cylinder_barrel() -> list[bd.Shape]:
         _cyl_y(-pilot_len - 2.0, barrel_top + 2.0, C.barrel_bore_id),
         oring_gland,
     ]
-    for bx, bz, bdia, _ in deck_bolt_positions_local():
+    for bx, bz, bdia, thread in deck_bolt_positions_local():
         cuts.append(_cyl_y(-2.0, flange_t + 2.0, bdia, bx, bz))
-    # Trim lower barrel fin tips along the coaxial shroud corridors (clears Ø19 mm shrouds >= 3.0 mm)
+        sf_dia = 22.0 if thread == "1/2-20" else 19.5
+        cuts.append(_cyl_y(flange_t - 0.5, flange_t + 2.0, sf_dia, bx, bz))
     for kind in ("intake", "exhaust"):
         p0, p1 = shroud_axis_endpoints(kind)
         d_s = (p1 - p0).normalized()
@@ -231,25 +278,31 @@ def build_cylinder_barrel() -> list[bd.Shape]:
 
     barrel = single_solid(blank.cut(*cuts), "cylinder barrel")
     style(barrel, "cylinder_barrel_steel", "fastener_black")
-    # Paint honed bore AND bright machined crankcase pilot skirt (Y < 0, matching Ref Fig. 2C) polished_steel
+    # Paint honed bore AND entire bare-steel pilot skirt (Y < -0.1, Ref Fig. 2C) bright polished_steel
     paint_faces(
         barrel,
         [f for f in barrel.faces() if (
             (f.geom_type == bd.GeomType.CYLINDER and f.radius is not None and abs(f.radius - bore_r) < 0.15)
-            or f.center().Y < -0.5
+            or f.center().Y < -0.1
         )],
         "polished_steel",
+    )
+    # Paint recessed circular hold-down nut spotface rings warm cadmium/zinc primer (Ref Fig. 2C)
+    paint_faces(
+        barrel,
+        [f for f in barrel.faces() if f.geom_type == bd.GeomType.PLANE and abs(f.center().Y - (flange_t - 0.5)) < 0.15],
+        "fastener_cadmium",
     )
 
     oring = bd.Solid.make_torus(pilot_d / 2.0 + 0.1, 1.30, bd.Plane((0.0, -1.6, 0.0), z_dir=(0, 1, 0)))
     style(oring, "cylinder_base_oring_641066", "rubber_seal")
 
-    # 8 hold-down nuts (2x 1/2-20 through-bolts 652541 + 6x 7/16-20 studs 652422) in bright plated steel
+    # 8 hold-down nuts (2x 1/2-20 through-bolts 652541 + 6x 7/16-20 studs 652422) seated on recessed spotfaces
     nuts: list[bd.Shape] = []
     for idx, (bx, bz, _, thread) in enumerate(deck_bolt_positions_local(), 1):
         af = 18.2 if thread == "1/2-20" else 15.8
         tag = "652541_half" if thread == "1/2-20" else "652422_7_16"
-        nut = hex_head(af, 9.5, 0.6).moved(bd.Plane((bx, flange_t + 0.1, bz), z_dir=(0, 1, 0)).location)
+        nut = hex_head(af, 9.5, 0.6).moved(bd.Plane((bx, flange_t - 0.4, bz), z_dir=(0, 1, 0)).location)
         style(nut, f"cylinder_hold_down_nut_{idx}_{tag}", "plated_bolt_steel")
         nuts.append(nut)
 
@@ -273,16 +326,16 @@ def build_cylinder_head() -> list[bd.Shape]:
     body_mid = bd.Solid.make_cylinder(75.0, 56.0, bd.Plane((0.0, y_apex - 4.0, 0.0), z_dir=(0, 1, 0)))
     rb_outer = bd.Solid.make_loft([s2, s3], ruled=True)
 
-    # 2. ONE continuous smooth arched fin envelope (24 uniform 1.6 mm fins, Y=114..268 mm, zero double-chin step)
-    # Peaks smoothly over combustion dome (Y~170) and tapers inward toward compact 144x116 rocker rim (Fig. 2B/2C)
+    # 2. ONE continuous smooth arched fin envelope (24 uniform 1.6 mm fins, Y=114..256 mm, zero double-chin step)
+    # Peaks smoothly over combustion dome (Y~168) and tapers inward toward shallow 268 mm gasket rail (Fig. 2B/2C)
     n_fins = int(C.head_fin_count)
-    fin_start, fin_end = 114.0, 268.0
+    fin_start, fin_end = 114.0, 256.0
     fin_pitch = (fin_end - fin_start) / max(1, n_fins - 1)
     fins: list[bd.Solid] = []
     for i in range(n_fins):
         yf = fin_start + i * fin_pitch
         t = i / max(1, n_fins - 1)
-        # Smooth bell curve peaking at t ~ 0.35 (Y ~ 168 mm) and tapering cleanly into compact rocker rim (72 x +60/-56)
+        # Smooth bell curve peaking at t ~ 0.35 (Y ~ 166 mm) and tapering cleanly into compact rocker rim (72 x +60/-70.5)
         arch = math.sin(math.pi * (t ** 0.85))
         half_x = 73.0 + 16.0 * arch
         z_top = 61.0 + 25.0 * arch
@@ -339,8 +392,8 @@ def build_cylinder_head() -> list[bd.Shape]:
         _cyl_y(y0 - 2.0, C.barrel_length_above_flange, C.barrel_wall_od),
         _cyl_y(C.barrel_length_above_flange - 2.0, _tdc_crown_y_local() + 0.5, C.barrel_bore_id),
         combustion_chamber_cavity(),
-        # Open compact rocker box cavity (Y = 242..292 mm, inset 8.5 mm wall)
-        bd.Solid.extrude(bd.Face(_rocker_box_wire(242.0, inset=8.5)), (0.0, y_deck - 238.0, 0.0)),
+        # Open shallow rocker box cavity (Y = 238..272 mm, inset 8.5 mm wall)
+        bd.Solid.extrude(bd.Face(_rocker_box_wire(238.0, inset=8.5)), (0.0, y_deck - 234.0, 0.0)),
         # Smooth curved internal intake & exhaust gas runners
         _swept_port_runner("exhaust", C.exhaust_port_id / 2.0),
         _swept_port_runner("intake", C.intake_port_id / 2.0),
@@ -375,31 +428,51 @@ def build_cylinder_head() -> list[bd.Shape]:
 
     head = single_solid(head_blank.cut(*cuts), "cylinder head machined")
 
-    # Unified central V-shaped cast rocker-shaft pedestal tower (widens cleanly into floor, Fig. 2A/2B) + outer pedestals
-    v_base = bd.Wire.make_polygon([
-        (-16.0, 236.0, ROCKER_SHAFT_Z - 18.0), (+16.0, 236.0, ROCKER_SHAFT_Z - 18.0),
-        (+12.0, 236.0, ROCKER_SHAFT_Z + 18.0), (-12.0, 236.0, ROCKER_SHAFT_Z + 18.0),
-    ])
-    v_top = bd.Wire.make_polygon([
-        (-10.0, 286.0, ROCKER_SHAFT_Z - 14.0), (+10.0, 286.0, ROCKER_SHAFT_Z - 14.0),
-        (+10.0, 286.0, ROCKER_SHAFT_Z + 14.0), (-10.0, 286.0, ROCKER_SHAFT_Z + 14.0),
-    ])
-    ped_center = bd.Solid.make_loft([v_base, v_top], ruled=True)
-    ped_outer = [
-        bd.Solid.make_box(11.0, 48.0, 28.0, bd.Plane((px - 5.5, 238.0, ROCKER_SHAFT_Z - 14.0)))
-        for px in (-56.0, +56.0)
-    ]
-    shaft_bore = bd.Solid.make_cylinder(
-        V.rocker_pedestal_bore_id / 2.0, 140.0,
-        bd.Plane((-70.0, ROCKER_SHAFT_Y, ROCKER_SHAFT_Z), z_dir=(1, 0, 0)),
-    )
-    head = single_solid(head.fuse(ped_center, *ped_outer).cut(shaft_bore), "cylinder head with V-pedestal")
+    # Proud unified central V-tower (Y = 236..292 mm, 24 mm proud of shallow 268 mm gasket rail, Ref Figs. 2A/2B)
+    # + integral wall-fused outer towers (Y = 236..286 mm) bored coaxially along each non-collinear angled u_shaft
+    rb_envelope = bd.Solid.extrude(bd.Face(_rocker_box_wire(234.0, inset=0.5)), (0.0, 62.0, 0.0))
+    tower_parts: list[bd.Solid] = []
+    shaft_bores: list[bd.Solid] = []
+    for kind in ("intake", "exhaust"):
+        p_hub, u_shaft, _, _, _, _ = rocker_shaft_frame(kind)
+        u_xz = bd.Vector(u_shaft.X, 0.0, u_shaft.Z).normalized()
+        n_xz = bd.Vector(-u_xz.Z, 0.0, u_xz.X)  # horizontal normal perpendicular to angled shaft in XZ
+        sgn = +1.0 if kind == "exhaust" else -1.0
+
+        # Central V-tower arm: meets symmetrically at X = 0 (-Z apex) and fans outward along angled shaft
+        t_zero = (0.0 - p_hub.X) / u_shaft.X
+        p_zero = p_hub + u_shaft * t_zero
+        c_ctr = bd.Vector(p_zero.X + sgn * 7.5, 236.0, p_zero.Z - 2.0)
+        pl_c = bd.Plane(c_ctr, x_dir=u_xz, z_dir=bd.Vector(0, 1, 0))
+        arm_c = bd.Solid.make_box(22.0, 28.0, 56.0, pl_c.shift_origin(pl_c.from_local_coords((-11.0, -14.0, 0.0))))
+        tower_parts.append(arm_c)
+
+        # Integral outer tower: extends from X = ±45 mm all the way into perimeter sidewall, trimmed to rocker box envelope
+        t_out = (sgn * 58.0 - p_hub.X) / u_shaft.X
+        p_out = p_hub + u_shaft * t_out
+        o_ctr = bd.Vector(p_out.X, 236.0, p_out.Z)
+        pl_o = bd.Plane(o_ctr, x_dir=u_xz, z_dir=bd.Vector(0, 1, 0))
+        arm_o = bd.Solid.make_box(28.0, 28.0, 50.0, pl_o.shift_origin(pl_o.from_local_coords((-14.0, -14.0, 0.0))))
+        tower_parts.append(single_solid(arm_o.intersect(rb_envelope), f"{kind} outer tower"))
+
+        # Coaxial SB M92-6 shaft bore (Ø19.05 mm) along exact non-collinear (p_hub, u_shaft)
+        s0 = -28.0 if kind == "exhaust" else -34.0
+        shaft_bores.append(
+            bd.Solid.make_cylinder(
+                V.rocker_pedestal_bore_id / 2.0, 62.0,
+                bd.Plane(p_hub + u_shaft * s0, z_dir=u_shaft),
+            )
+        )
+
+    head = single_solid(head.fuse(*tower_parts).cut(*shaft_bores), "cylinder head with proud V-towers")
     style(head, "cylinder_head_cast_aluminum", "cast_aluminum")
-    # Paint machined rocker deck rail AND canted bottom port gasket faces bright machined_aluminum
+    # Paint shallow gasket rail (268), proud V-tower flat top lands (286/292), & canted bottom port faces machined_aluminum
     paint_faces(
         head,
         [f for f in head.faces() if f.geom_type == bd.GeomType.PLANE and (
             abs(f.center().Y - y_deck) < 0.25
+            or abs(f.center().Y - 292.0) < 0.25
+            or abs(f.center().Y - 286.0) < 0.25
             or (f.center().Z < C.port_face_z + 6.0 and abs(f.normal_at().dot(ex_norm)) > 0.98)
             or (f.center().Z < C.port_face_z + 6.0 and abs(f.normal_at().dot(in_norm)) > 0.98)
         )],
@@ -461,15 +534,15 @@ def build_rocker_cover() -> list[bd.Shape]:
     gasket = single_solid(g_outer.cut(g_inner), "rocker cover gasket 655528")
     style(gasket, "rocker_cover_gasket_655528", "rubber_seal")
 
-    # Compact crowned deep-drawn stamped shell (5 smooth tapered stations + rounded embossed rib)
+    # Compact crowned deep-drawn stamped shell (vertical skirt clearing proud towers/rockers + crowned top + embossed rib)
     y_c0 = y_deck + 2.0
     flange = bd.Solid.extrude(bd.Face(_rocker_box_wire(y_c0, inset=0.0)), (0.0, 3.0, 0.0))
     outer_dome = bd.Solid.make_loft([
-        _rocker_box_wire(y_c0 + 2.5, inset=3.5),
-        _rocker_box_wire(y_c0 + h * 0.45, inset=5.5),
-        _rocker_box_wire(y_c0 + h * 0.78, inset=9.5),
-        _rocker_box_wire(y_c0 + h - 2.0, inset=15.0),
-        _rocker_box_wire(y_c0 + h, inset=21.0),
+        _rocker_box_wire(y_c0 + 2.5, inset=2.0),
+        _rocker_box_wire(y_c0 + h * 0.58, inset=2.5),
+        _rocker_box_wire(y_c0 + h * 0.84, inset=6.5),
+        _rocker_box_wire(y_c0 + h - 2.0, inset=12.0),
+        _rocker_box_wire(y_c0 + h, inset=18.0),
     ], ruled=True)
     # Rounded embossed stiffening rib across crown
     rib_w = bd.Wire.make_polygon([
@@ -480,10 +553,10 @@ def build_rocker_cover() -> list[bd.Shape]:
     rib = bd.Solid.extrude(bd.Face(rib_w), (0.0, 2.4, 0.0))
 
     inner_cav = bd.Solid.make_loft([
-        _rocker_box_wire(y_c0 - 1.0, inset=5.8),
-        _rocker_box_wire(y_c0 + h * 0.45, inset=7.8),
-        _rocker_box_wire(y_c0 + h * 0.78, inset=11.8),
-        _rocker_box_wire(y_c0 + h - 2.5, inset=18.0),
+        _rocker_box_wire(y_c0 - 1.0, inset=4.2),
+        _rocker_box_wire(y_c0 + h * 0.58, inset=4.7),
+        _rocker_box_wire(y_c0 + h * 0.84, inset=8.7),
+        _rocker_box_wire(y_c0 + h - 2.5, inset=14.5),
     ], ruled=True)
     cover = single_solid(flange.fuse(outer_dome, rib).cut(inner_cav), "rocker cover 625615")
     style(cover, "rocker_cover_625615", "alodine_tan")

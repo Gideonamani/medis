@@ -52,11 +52,11 @@ from families.continental_big_bore.spec import (
 from families.continental_big_bore.timing_train import build_timing_train
 from families.continental_big_bore.valvetrain import (
     _rocker_arm_unit,
-    _rot_x_about_shaft,
     _valve_and_retainer,
     build_valvetrain,
     rocker_angle_and_valve_lift,
     rocker_geometry,
+    rocker_pivot_location,
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -183,8 +183,8 @@ def check_invariants() -> None:
             if vl > max_vl:
                 max_vl = vl
                 # Verify peak-lift rolling toe contact & SB M93-8 Rotocoil clearance
-                from families.continental_big_bore.cylinder_assembly import ROCKER_SHAFT_Y, ROCKER_SHAFT_Z
-                piv = bd.Pos(0.0, ROCKER_SHAFT_Y, ROCKER_SHAFT_Z) * bd.Rot(X=math.degrees(theta)) * bd.Pos(0.0, -ROCKER_SHAFT_Y, -ROCKER_SHAFT_Z)
+                from families.continental_big_bore.valvetrain import rocker_pivot_location
+                piv = rocker_pivot_location(kind, theta)
                 arm_p = arm.moved(piv)
                 val_p = valve.moved(bd.Pos(*(d_v * (-vl))))
                 ret_p = ret.moved(bd.Pos(*(d_v * (-vl))))

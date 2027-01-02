@@ -21,10 +21,9 @@ from core.primitives import hex_head
 from core.shape_ops import single_solid
 from families.continental_big_bore import interfaces as I
 from families.continental_big_bore.cylinder_assembly import (
-    ROCKER_SHAFT_Y,
-    ROCKER_SHAFT_Z,
     Y_DECK,
     cylinder_location,
+    rocker_shaft_frame,
     shroud_axis_endpoints,
 )
 from families.continental_big_bore.spec import (
@@ -56,25 +55,22 @@ def _lobe_map() -> dict[tuple[int, str], I.CamLobeSpec]:
 
 def rocker_geometry(kind: str) -> tuple[float, float, bd.Vector, bd.Vector]:
     """Return `(L_valve_eff, L_push_eff, p_tip0, p_sock0)` in cylinder-local coordinates for exact `V.rocker_ratio`."""
-    ax = I.sandcast_valve_axes()[kind]
-    p_tip0 = bd.Vector(*ax.seat_center) + bd.Vector(*ax.axis_dir) * ax.valve_length
-    d_v = bd.Vector(*ax.axis_dir)
-    p_toe_ctr = p_tip0 + d_v * 4.05
-    dy_v = p_toe_ctr.Y - ROCKER_SHAFT_Y
-    dz_v = p_toe_ctr.Z - ROCKER_SHAFT_Z
-    # Effective moment arm along valve-opening direction (-d_v) under positive +X rocker rotation
-    l_valve_eff = dz_v * d_v.Y - dy_v * d_v.Z
-    l_push_eff = (l_valve_eff / V.rocker_ratio) * (1.048 if kind == "intake" else 1.020)
-    x_push = (+1.0 if kind == "exhaust" else -1.0) * (K.guide_pitch / 2.0)
-    p_sock0 = bd.Vector(x_push, ROCKER_SHAFT_Y, ROCKER_SHAFT_Z - l_push_eff)
+    _, _, l_valve_eff, l_push_eff, p_tip0, p_sock0 = rocker_shaft_frame(kind)
     return l_valve_eff, l_push_eff, p_tip0, p_sock0
 
 
-def _rot_x_about_shaft(pt: bd.Vector, theta_rad: float) -> bd.Vector:
-    dy = pt.Y - ROCKER_SHAFT_Y
-    dz = pt.Z - ROCKER_SHAFT_Z
+def _rot_about_shaft(pt: bd.Vector, p_hub: bd.Vector, u_shaft: bd.Vector, theta_rad: float) -> bd.Vector:
+    """Exact 3D Rodrigues rotation of `pt` by `theta_rad` about non-collinear angled V-shaft `(p_hub, u_shaft)`."""
+    v = pt - p_hub
     c, s = math.cos(theta_rad), math.sin(theta_rad)
-    return bd.Vector(pt.X, ROCKER_SHAFT_Y + dy * c - dz * s, ROCKER_SHAFT_Z + dy * s + dz * c)
+    return p_hub + v * c + u_shaft.cross(v) * s + u_shaft * (u_shaft.dot(v) * (1.0 - c))
+
+
+def rocker_pivot_location(kind: str, theta_rad: float) -> bd.Location:
+    """Exact 3D build123d Location rotating a rocker arm by `theta_rad` about its angled V-shaft `(p_hub, u_shaft)`."""
+    p_hub, u_shaft, *_ = rocker_shaft_frame(kind)
+    pl = bd.Plane(p_hub, z_dir=u_shaft).location
+    return pl * bd.Rot(Z=math.degrees(theta_rad)) * pl.inverse()
 
 
 def lifter_y_face_and_lift(cyl_n: int, kind: str, crank_deg: float) -> tuple[float, float]:
@@ -90,13 +86,13 @@ def lifter_y_face_and_lift(cyl_n: int, kind: str, crank_deg: float) -> tuple[flo
 
 
 def rocker_angle_and_valve_lift(cyl_n: int, kind: str, crank_deg: float) -> tuple[float, float, float]:
-    """Return `(rocker_theta_rad, valve_lift_mm, lifter_lift_mm)` coupled identically by rocker pivot kinematics."""
+    """Return `(rocker_theta_rad, valve_lift_mm, lifter_lift_mm)` coupled identically by angled V-shaft kinematics."""
     _, lif_lift = lifter_y_face_and_lift(cyl_n, kind, crank_deg)
-    _, l_push_eff, p_tip0, _ = rocker_geometry(kind)
+    p_hub, u_shaft, _, l_push_eff, p_tip0, _ = rocker_shaft_frame(kind)
     theta_rad = math.asin(min(0.95, lif_lift / l_push_eff))
     d_v = bd.Vector(*I.sandcast_valve_axes()[kind].axis_dir)
     p_toe_ctr = p_tip0 + d_v * 4.05
-    p_toe_rot = _rot_x_about_shaft(p_toe_ctr, theta_rad)
+    p_toe_rot = _rot_about_shaft(p_toe_ctr, p_hub, u_shaft, theta_rad)
     # Exact projection of spherical toe-pad center arc onto valve-opening direction (-d_v)
     v_lift = max(0.0, (p_toe_ctr - p_toe_rot).dot(d_v))
     return theta_rad, v_lift, lif_lift
@@ -224,16 +220,20 @@ def _valve_springs(kind: str, lift_mm: float) -> list[bd.Shape]:
 
 @memo
 def _rocker_shaft_assembly(kind: str) -> list[bd.Shape]:
-    """Full-width ground steel rocker shaft (`652984`, SB M92-6) + MS90725-12 hold-down bolt."""
-    x0 = +4.0 if kind == "exhaust" else -62.0
+    """Full-width ground steel angled V-rocker shaft (`652984`, SB M92-6) + MS90725-12 bolt on outer tower top land."""
+    p_hub, u_shaft, *_ = rocker_shaft_frame(kind)
+    sgn = +1.0 if kind == "exhaust" else -1.0
+    s0 = -26.0 if kind == "exhaust" else -32.0
     shaft = bd.Solid.make_cylinder(
         V.rocker_shaft_od / 2.0, 58.0,
-        bd.Plane((x0, ROCKER_SHAFT_Y, ROCKER_SHAFT_Z), z_dir=(1, 0, 0)),
+        bd.Plane(p_hub + u_shaft * s0, z_dir=u_shaft),
     )
     style(shaft, f"{kind}_rocker_shaft_652984", "polished_steel")
-    x_bolt = +56.0 if kind == "exhaust" else -56.0
+    # Vertical MS90725-12 hold-down bolt seated on flat machined outer tower top land (Y = 286.0 mm)
+    t_out = (sgn * 54.0 - p_hub.X) / u_shaft.X
+    p_out = p_hub + u_shaft * t_out
     bolt = hex_head(11.1, 5.0, 0.4).moved(
-        bd.Plane((x_bolt, ROCKER_SHAFT_Y + 9.0, ROCKER_SHAFT_Z), z_dir=(0, 1, 0)).location
+        bd.Plane((p_out.X, 286.1, p_out.Z), z_dir=(0, 1, 0)).location
     )
     style(bolt, f"{kind}_rocker_shaft_bolt_MS90725_12", "plated_bolt_steel")
     return [shaft, bolt]
@@ -241,15 +241,13 @@ def _rocker_shaft_assembly(kind: str) -> list[bd.Shape]:
 
 @memo
 def _rocker_arm_unit(kind: str) -> list[bd.Shape]:
-    """Stout forged steel rocker arm (`652130` exh / `652131` int) + bronze bushing (`652129`) with exact 1.40:1 lever geometry."""
+    """Stout forged steel rocker arm (`652130` exh / `652131` int) + bronze bushing (`652129`) coaxial with angled V-shaft."""
     ax = I.sandcast_valve_axes()[kind]
-    _, _, p_tip0, p_sock0 = rocker_geometry(kind)
+    p_hub, u_shaft, _, _, p_tip0, p_sock0 = rocker_shaft_frame(kind)
     d_v = bd.Vector(*ax.axis_dir)
-    x_hub = +32.0 if kind == "exhaust" else -32.0
-    p_hub = bd.Vector(x_hub, ROCKER_SHAFT_Y, ROCKER_SHAFT_Z)
 
-    # Stout forged central pivot hub around rocker shaft
-    boss = bd.Solid.make_cylinder(16.5, 22.0, bd.Plane((x_hub - 11.0, ROCKER_SHAFT_Y, ROCKER_SHAFT_Z), z_dir=(1, 0, 0)))
+    # Stout forged central pivot hub coaxial with angled V-shaft (p_hub, u_shaft)
+    boss = bd.Solid.make_cylinder(16.5, 22.0, bd.Plane(p_hub - u_shaft * 11.0, z_dir=u_shaft))
 
     # Stout forged upper beam arching outboard (+Y) from hub into spherical rolling toe pad (Ref Fig. 3D)
     p_toe_ctr = p_tip0 + d_v * 4.05
@@ -265,14 +263,14 @@ def _rocker_arm_unit(kind: str) -> list[bd.Shape]:
     cup_boss = bd.Solid.make_cylinder(9.0, 11.0, bd.Plane((p_sock0.X, p_sock0.Y - 4.0, p_sock0.Z), z_dir=(0, 1, 0)))
 
     bushing_od = V.rocker_bushing_id + 3.2
-    bore = bd.Solid.make_cylinder(bushing_od / 2.0, 28.0, bd.Plane((x_hub - 14.0, ROCKER_SHAFT_Y, ROCKER_SHAFT_Z), z_dir=(1, 0, 0)))
+    bore = bd.Solid.make_cylinder(bushing_od / 2.0, 28.0, bd.Plane(p_hub - u_shaft * 14.0, z_dir=u_shaft))
     cup = bd.Solid.make_sphere(5.0, bd.Plane((p_sock0.X, p_sock0.Y - 4.2, p_sock0.Z)))
 
     arm = single_solid(boss.fuse(arm_up, toe_pad, arm_dn, cup_boss).cut(bore, cup), f"{kind} rocker arm")
     style(arm, f"{kind}_rocker_arm_{'652130' if kind == 'exhaust' else '652131'}", "forged_steel")
 
-    bushing = bd.Solid.make_cylinder(bushing_od / 2.0 - 0.05, 22.0, bd.Plane((x_hub - 11.0, ROCKER_SHAFT_Y, ROCKER_SHAFT_Z), z_dir=(1, 0, 0))).cut(
-        bd.Solid.make_cylinder(V.rocker_bushing_id / 2.0, 26.0, bd.Plane((x_hub - 13.0, ROCKER_SHAFT_Y, ROCKER_SHAFT_Z), z_dir=(1, 0, 0)))
+    bushing = bd.Solid.make_cylinder(bushing_od / 2.0 - 0.05, 22.0, bd.Plane(p_hub - u_shaft * 11.0, z_dir=u_shaft)).cut(
+        bd.Solid.make_cylinder(V.rocker_bushing_id / 2.0, 26.0, bd.Plane(p_hub - u_shaft * 13.0, z_dir=u_shaft))
     )
     bushing = single_solid(bushing, f"{kind} rocker bushing")
     style(bushing, f"{kind}_rocker_bushing_652129", "bearing_bronze")
@@ -317,8 +315,8 @@ def _shroud_tube_unit(kind: str) -> list[bd.Shape]:
 
 def _pushrod_solid(kind: str, y_cup_local: float, theta_rad: float) -> bd.Solid:
     """Articulated steel pushrod (`652451-8`, nominal `V.pushrod_length = 334.16 mm`) from lifter cup to rotating rocker cup."""
-    _, _, _, p_sock0 = rocker_geometry(kind)
-    p_sock = _rot_x_about_shaft(bd.Vector(p_sock0.X, p_sock0.Y - 4.2, p_sock0.Z), theta_rad)
+    p_hub, u_shaft, _, _, _, p_sock0 = rocker_shaft_frame(kind)
+    p_sock = _rot_about_shaft(bd.Vector(p_sock0.X, p_sock0.Y - 4.2, p_sock0.Z), p_hub, u_shaft, theta_rad)
     p_lif = bd.Vector(p_sock0.X, y_cup_local + 1.0, Z_CAM)
     vec = p_sock - p_lif
     # Nominal reference length check against V.pushrod_length (13.156 in = 334.16 mm)
@@ -342,7 +340,7 @@ def build_valvetrain(crank_deg: float = 0.0, include_springs: bool = True) -> li
             theta_rad, v_lift, _ = rocker_angle_and_valve_lift(n, kind, crank_deg)
             y_cup_local = (y_face + 47.0) - Y_DECK
 
-            # 1. Fixed seat, guide, full-width rocker shaft + bolt, & Z_CAM pushrod shroud assembly
+            # 1. Fixed seat, guide, angled V-rocker shaft + bolt, & Z_CAM pushrod shroud assembly
             fixed = [*_fixed_seat_and_guide(kind), *_rocker_shaft_assembly(kind), *_shroud_tube_unit(kind)]
             for p in fixed:
                 m = p.moved(loc)
@@ -372,12 +370,8 @@ def build_valvetrain(crank_deg: float = 0.0, include_springs: bool = True) -> li
                     with_motion(m, "spring", str(n), kind)
                     out.append(m)
 
-            # 4. Pivoting forged rocker arm + bushing around (ROCKER_SHAFT_Y, ROCKER_SHAFT_Z)
-            pivot = (
-                bd.Pos(0.0, ROCKER_SHAFT_Y, ROCKER_SHAFT_Z)
-                * bd.Rot(X=math.degrees(theta_rad))
-                * bd.Pos(0.0, -ROCKER_SHAFT_Y, -ROCKER_SHAFT_Z)
-            )
+            # 4. Pivoting forged rocker arm + bushing around its non-collinear angled V-shaft (p_hub, u_shaft)
+            pivot = rocker_pivot_location(kind, theta_rad)
             for p in _rocker_arm_unit(kind):
                 m = p.moved(loc * pivot)
                 m.label = f"cyl{n}_{p.label}"

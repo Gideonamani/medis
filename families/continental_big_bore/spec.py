@@ -361,13 +361,13 @@ SANDCAST_CYLINDER: dict[str, Claim] = {
     # Head envelope, fins, bottom ports & stamped steel rocker cover
     "head_start_y": mm_claim("head_start_y", 112.0, REC, _CYL_REC),
     "head_dome_apex_y": mm_claim("head_dome_apex_y", 180.18, DRV, "TDC crown (155.52) + squish (1.50) + dome cap (23.16)"),
-    "head_rocker_deck_y": mm_claim("head_rocker_deck_y", 288.0, REC, "Compact tapered rocker box recessing valve tips below cover rail"),
+    "head_rocker_deck_y": mm_claim("head_rocker_deck_y", 268.0, REC, "Shallow gasket rail with proud central V-tower & angled shafts (Ref Figs. 2A/2B)"),
     "head_fin_count": scalar_claim("head_fin_count", 24, "count", REC, "24 uniform 1.6 mm cast head fins clipped to one smooth lofted arch envelope"),
     "port_face_z": mm_claim("port_face_z", -94.0, REC, "Proud canted bottom-facing diamond port flanges clearing shrouds >= 19 mm"),
     "intake_port_id": mm_claim("intake_port_id", 44.0, REC, _CYL_REC),
     "exhaust_port_id": mm_claim("exhaust_port_id", 40.0, REC, _CYL_REC),
     "spark_plug_thread_dia": mm_claim("spark_plug_thread_dia", 18.0, D, _CYL_DOC, "18 mm helical coil 520112-3"),
-    "rocker_cover_height": mm_claim("rocker_cover_height", 26.0, REC, "Crowned deep-drawn stamped steel cover 625615 + silicone gasket 655528"),
+    "rocker_cover_height": mm_claim("rocker_cover_height", 44.0, REC, "Crowned deep-drawn stamped steel cover 625615 enclosing proud V-towers & rockers"),
     "rocker_cover_screw_count": scalar_claim("rocker_cover_screw_count", 8, "count", D, "X30624A Fig. 10-1: 8x 1/4-20 screws"),
 }
 
