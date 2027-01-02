@@ -17,10 +17,17 @@ Continental differences from Lycoming encoded here:
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 from core.engine_interface import CylinderStation, flat_engine_cylinders
-from families.continental_big_bore.spec import CONTINENTAL_520_CORE, SANDCAST_CASE, Values
+from families.continental_big_bore.spec import (
+    CONTINENTAL_520_CORE,
+    SANDCAST_CASE,
+    SANDCAST_CYLINDER,
+    SANDCAST_VALVETRAIN,
+    Values,
+)
 
 _CORE = Values(CONTINENTAL_520_CORE, "continental_520_core")
 
@@ -254,4 +261,68 @@ def sandcast_cam_lobes() -> tuple[CamLobeSpec, ...]:
             lobe_angle_deg=(0.5 * in_crank) % 360.0,
         ))
     return tuple(sorted(lobes, key=lambda lb: -lb.x))
+
+
+@dataclass(frozen=True)
+class ValveAxisSpec:
+    """Inclined valve geometry in cylinder-local frame (+Y outward, +Z up, +X exhaust on left bank)."""
+
+    kind: str                              # "intake" or "exhaust"
+    seat_center: tuple[float, float, float]
+    axis_dir: tuple[float, float, float]   # Unit vector from seat toward stem tip (+Y outward)
+    seat_gage_dia: float
+    valve_head_od: float
+    valve_length: float
+    flange_to_guide_tip: float
+    seat_angle_deg: float
+    cant_deg: float
+    splay_deg: float
+    guide_id: float
+
+
+def sandcast_valve_axes() -> dict[str, ValveAxisSpec]:
+    """Documented X30039 Fig. 5-1 inclined valve axes using orthogonal projected-plane angles (mm).
+
+    Cylinder-local frame: origin at crankcase deck face (Y_local = 0), +Y outward along bore,
+    +Z up (ports/pushrods at -Z), +X exhaust side (-X intake side). Right-bank cylinders rotate
+    180 deg around Z so exhaust/intake swap fore-aft while ports and pushrods stay at -Z.
+    """
+    cyl = Values(SANDCAST_CYLINDER, "sandcast_cylinder")
+    vt = Values(SANDCAST_VALVETRAIN, "sandcast_valvetrain")
+
+    def _dir(x_sign: float, xy_deg: float, yz_deg: float) -> tuple[float, float, float]:
+        tx = math.tan(math.radians(xy_deg))
+        tz = math.tan(math.radians(yz_deg))
+        inv = 1.0 / math.sqrt(tx * tx + 1.0 + tz * tz)
+        return (x_sign * tx * inv, inv, tz * inv)
+
+    return {
+        "exhaust": ValveAxisSpec(
+            kind="exhaust",
+            seat_center=(+27.0, cyl.flange_to_exhaust_seat_gage, +4.0),
+            axis_dir=_dir(+1.0, vt.exhaust_valve_cant_deg, vt.exhaust_valve_splay_deg),
+            seat_gage_dia=cyl.exhaust_seat_gage_dia,
+            valve_head_od=vt.exhaust_valve_head_od,
+            valve_length=_CORE.exhaust_valve_length,
+            flange_to_guide_tip=cyl.flange_to_exhaust_guide_tip,
+            seat_angle_deg=_CORE.exhaust_valve_seat_angle,
+            cant_deg=vt.exhaust_valve_cant_deg,
+            splay_deg=vt.exhaust_valve_splay_deg,
+            guide_id=vt.exhaust_guide_id,
+        ),
+        "intake": ValveAxisSpec(
+            kind="intake",
+            seat_center=(-26.0, cyl.flange_to_intake_seat_gage, +10.0),
+            axis_dir=_dir(-1.0, vt.intake_valve_cant_deg, vt.intake_valve_splay_deg),
+            seat_gage_dia=cyl.intake_seat_gage_dia,
+            valve_head_od=vt.intake_valve_head_od,
+            valve_length=_CORE.intake_valve_length,
+            flange_to_guide_tip=cyl.flange_to_intake_guide_tip,
+            seat_angle_deg=_CORE.intake_valve_seat_angle,
+            cant_deg=vt.intake_valve_cant_deg,
+            splay_deg=vt.intake_valve_splay_deg,
+            guide_id=vt.intake_guide_id,
+        ),
+    }
+
 

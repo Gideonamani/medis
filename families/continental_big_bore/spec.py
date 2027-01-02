@@ -302,7 +302,7 @@ SANDCAST_ROTATING: dict[str, Claim] = {
     "rod_bolt_half_pitch": mm_claim("rod_bolt_half_pitch", 34.5, REC, _ROT_VIEW),
     # Piston 631475 & pin 630046 (5.250 in bore & 1.1244 in pin documented in CONTINENTAL_520_CORE)
     "piston_od": mm_claim("piston_od", 132.95, DRV, "5.250 in bore (133.35 mm) minus 0.40 mm cold clearance"),
-    "piston_comp_height": mm_claim("piston_comp_height", 49.0, REC, _ROT_VIEW),
+    "piston_comp_height": mm_claim("piston_comp_height", 35.5, REC, "X30039 Fig. 5-1 + 8.5:1 spherical-cap dome reconciliation (3.4 mm pin-to-ring ligament, valve reliefs)"),
     "piston_skirt_drop": mm_claim("piston_skirt_drop", 30.0, REC, _ROT_VIEW),
     "piston_ring_count": scalar_claim("piston_ring_count", 4, "count", D, "X30040A Fig. 12: 4-ring piston (3 upper + 1 lower oil control)"),
     "piston_pin_length": mm_claim("piston_pin_length", 104.0, REC, _ROT_VIEW),
@@ -332,4 +332,73 @@ SANDCAST_TIMING: dict[str, Claim] = {
     "gov_bevel_od": mm_claim("gov_bevel_od", 46.0, REC, _TIM_VIEW),
     "gov_bevel_width": mm_claim("gov_bevel_width", 14.0, REC, _TIM_VIEW),
 }
+
+# Part 4/4: Continental non-crossflow 5.25" cylinder assembly & inclined overhead valve train
+_CYL_DOC = "X30039 Fig. 5-1 (p. 5-5) & Table XII; MEDIS_Continental_IO-520_Cylinder_Research_Dossier.pdf"
+_CYL_REC = "X30039 Fig. 5-1, X30624A Fig. 10-1, hardware photos Figs. 2A-2F & 3A-3F. Provisional L2 reconstruction"
+SANDCAST_CYLINDER: dict[str, Claim] = {
+    # Documented barrel & head datums (X30039 Fig. 5-1 & AD 80-01-04)
+    "barrel_bore_id": in_claim("barrel_bore_id", 5.252, D, _CYL_DOC, "5.251-5.253 in STD new bore"),
+    "barrel_pilot_od": mm_claim("barrel_pilot_od", 146.0, DRV, "Sandcast register_id (146.2 mm) minus 0.20 mm (0.004-0.010 in L)"),
+    "barrel_pilot_depth": mm_claim("barrel_pilot_depth", 14.0, REC, _CYL_REC),
+    "barrel_flange_thickness": mm_claim("barrel_flange_thickness", 11.5, REC, _CYL_REC),
+    "barrel_flange_fillet_r": mm_claim("barrel_flange_fillet_r", 1.5, D, "FAA AD 80-01-04: >= 0.050 in (1.27 mm) flange-to-barrel spotface radius"),
+    "barrel_wall_od": mm_claim("barrel_wall_od", 146.0, DRV, "Flush with barrel_pilot_od (zero inverted step at Y=0)"),
+    "barrel_fin_od": mm_claim("barrel_fin_od", 156.0, REC, "Compact 5 mm tall nitrided steel barrel fins matching Ref Fig. 2C"),
+    "barrel_fin_count": scalar_claim("barrel_fin_count", 24, "count", REC, "24 thin nitrided steel barrel fins (1.2 mm thick, 3.6 mm pitch)"),
+    "barrel_length_above_flange": mm_claim("barrel_length_above_flange", 150.0, REC, "Covers SB15-6C choke zone through head shrink-fit collar"),
+    # Valve seat & guide tip datums from mounting flange face (X30039 Fig. 5-1 Sec. B-B)
+    "flange_to_intake_seat_gage": in_claim("flange_to_intake_seat_gage", 6.645, D, _CYL_DOC, "6.640-6.650 in"),
+    "flange_to_exhaust_seat_gage": in_claim("flange_to_exhaust_seat_gage", 6.600, D, _CYL_DOC, "6.595-6.605 in"),
+    "flange_to_intake_guide_tip": in_claim("flange_to_intake_guide_tip", 10.997, D, _CYL_DOC, "10.995-10.999 in"),
+    "flange_to_exhaust_guide_tip": in_claim("flange_to_exhaust_guide_tip", 10.941, D, _CYL_DOC, "10.939-10.943 in"),
+    "intake_seat_gage_dia": in_claim("intake_seat_gage_dia", 2.250, D, _CYL_DOC, "2.250 in gage dia"),
+    "exhaust_seat_gage_dia": in_claim("exhaust_seat_gage_dia", 1.781, D, _CYL_DOC, "1.781 in gage dia"),
+    # Exact 8.50:1 spherical-cap combustion dome (h_sq = 1.5 mm, h_cap = 23.162 mm, R_sph = 107.620 mm)
+    "dome_squish_mm": mm_claim("dome_squish_mm", 1.5, DRV, "Squish band above TDC piston crown for 8.50:1 CR"),
+    "dome_cap_height_mm": mm_claim("dome_cap_height_mm", 23.162, DRV, "Exact spherical cap height for Vc = 189.34 cc (8.50:1 CR)"),
+    "dome_sphere_radius_mm": mm_claim("dome_sphere_radius_mm", 107.620, DRV, "(r_bore^2 + h_cap^2) / (2 * h_cap)"),
+    # Head envelope, fins, bottom ports & stamped steel rocker cover
+    "head_start_y": mm_claim("head_start_y", 112.0, REC, _CYL_REC),
+    "head_dome_apex_y": mm_claim("head_dome_apex_y", 180.18, DRV, "TDC crown (155.52) + squish (1.50) + dome cap (23.16)"),
+    "head_rocker_deck_y": mm_claim("head_rocker_deck_y", 268.0, REC, "Shallow gasket rail with proud central V-tower & angled shafts (Ref Figs. 2A/2B)"),
+    "head_fin_count": scalar_claim("head_fin_count", 24, "count", REC, "24 uniform 1.6 mm cast head fins clipped to one smooth lofted arch envelope"),
+    "port_face_z": mm_claim("port_face_z", -94.0, REC, "Proud canted bottom-facing diamond port flanges clearing shrouds >= 19 mm"),
+    "intake_port_id": mm_claim("intake_port_id", 44.0, REC, _CYL_REC),
+    "exhaust_port_id": mm_claim("exhaust_port_id", 40.0, REC, _CYL_REC),
+    "spark_plug_thread_dia": mm_claim("spark_plug_thread_dia", 18.0, D, _CYL_DOC, "18 mm helical coil 520112-3"),
+    "rocker_cover_height": mm_claim("rocker_cover_height", 44.0, REC, "Crowned deep-drawn stamped steel cover 625615 enclosing proud V-towers & rockers"),
+    "rocker_cover_screw_count": scalar_claim("rocker_cover_screw_count", 8, "count", D, "X30624A Fig. 10-1: 8x 1/4-20 screws"),
+}
+
+SANDCAST_VALVETRAIN: dict[str, Claim] = {
+    # Inclined valve geometry — orthogonal projected planes (X30039 Fig. 5-1 Sec. A-A, B-B, C-C)
+    "intake_valve_cant_deg": scalar_claim("intake_valve_cant_deg", 11.5, "deg", D, _CYL_DOC),
+    "exhaust_valve_cant_deg": scalar_claim("exhaust_valve_cant_deg", 15.0, "deg", D, _CYL_DOC),
+    "intake_valve_splay_deg": scalar_claim("intake_valve_splay_deg", 16.533, "deg", D, _CYL_DOC),
+    "exhaust_valve_splay_deg": scalar_claim("exhaust_valve_splay_deg", 25.4, "deg", D, _CYL_DOC),
+    # Valve stem, guides & heads (updated P/Ns 655771 Int / 539988 Exh)
+    "valve_stem_od": in_claim("valve_stem_od", 0.43375, D, _CYL_DOC, "0.4335-0.4340 in solid stem"),
+    "intake_guide_id": in_claim("intake_guide_id", 0.4357, D, _CYL_DOC, "0.4352-0.4362 in"),
+    "exhaust_guide_id": in_claim("exhaust_guide_id", 0.4375, D, _CYL_DOC, "0.4370-0.4380 in"),
+    "valve_guide_od": mm_claim("valve_guide_od", 17.5, REC, _CYL_REC),
+    "valve_guide_length": mm_claim("valve_guide_length", 68.0, REC, _CYL_REC),
+    "intake_valve_head_od": mm_claim("intake_valve_head_od", 58.2, DRV, "Slightly over 57.15 mm (2.250 in) seat gage dia"),
+    "exhaust_valve_head_od": mm_claim("exhaust_valve_head_od", 46.2, DRV, "Slightly over 45.24 mm (1.781 in) seat gage dia"),
+    # SIL98-3B dual opposite-hand helical springs (654441 outer L.H. / 654442 inner R.H.) & exhaust Rotocoil 652112
+    "inner_spring_closed_len": in_claim("inner_spring_closed_len", 1.746, D, "SIL98-3B / X30039 Table VIII: 654442 R.H. inner @ 1.746 in closed"),
+    "outer_spring_closed_len": in_claim("outer_spring_closed_len", 1.790, D, "SIL98-3B / X30039 Table VIII: 654441 L.H. outer @ 1.790 in closed"),
+    "outer_spring_od": mm_claim("outer_spring_od", 36.5, REC, _CYL_REC),
+    "inner_spring_od": mm_claim("inner_spring_od", 25.5, REC, _CYL_REC),
+    # Rocker shafts (652984, SB M92-6 19.05 mm pedestal bore), bushings (652129), arms (652131/652130) & pushrods (652451-8)
+    "rocker_shaft_od": in_claim("rocker_shaft_od", 0.74925, D, _CYL_DOC, "0.7490-0.7495 in"),
+    "rocker_pedestal_bore_id": in_claim("rocker_pedestal_bore_id", 0.75025, D, "SB M92-6 / X30039 Table XII: 0.7495-0.7510 in boss bore"),
+    "rocker_bushing_id": in_claim("rocker_bushing_id", 0.7510, D, _CYL_DOC, "0.7505-0.7515 in"),
+    "rocker_ratio": scalar_claim("rocker_ratio", 1.40, "ratio", REC, _CYL_REC),
+    "pushrod_length": in_claim("pushrod_length", 13.156, D, "X30624A Fig. 10-1: 652451-8 (13.156 in = 334.16 mm)"),
+    "pushrod_od": mm_claim("pushrod_od", 9.5, REC, _CYL_REC),
+    "shroud_tube_od": mm_claim("shroud_tube_od", 19.0, REC, "537296 beaded steel oil-return tube (Fig. 3F)"),
+    "shroud_tube_id": mm_claim("shroud_tube_id", 15.8, REC, _CYL_REC),
+}
+
 
