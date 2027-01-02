@@ -146,6 +146,15 @@ def carry_bakes(registry: dict, earlier: dict, skip: set[str]) -> list[str]:
     return carried
 
 
+def listed_aircraft(text: str, listed: set[str]) -> str:
+    """`applications.json` with "planned" dropped from each aircraft whose model the Lab now lists; the rest of the text stays as written."""
+    lines = text.split("\n")
+    for i, line in enumerate(lines):
+        if '"planned": true' in line and any(f'"model": "{model}"' in line for model in listed):
+            lines[i] = line.replace('"planned": true, ', "")
+    return "\n".join(lines)
+
+
 def _mib(n: int) -> str:
     return f"{n / 1048576:.2f} MiB"
 
@@ -217,6 +226,9 @@ def main() -> int:
         checks = args.checks.read_text(encoding="utf-8") if args.checks and args.checks.is_file() else None
         args.pr_body.write_text(pr_body(results, before, checks, carried, args.failed.split()), encoding="utf-8")
     args.registry.write_text(json.dumps(registry, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    aircraft = args.registry.with_name("applications.json")
+    if aircraft.is_file():
+        aircraft.write_text(listed_aircraft(aircraft.read_text(encoding="utf-8"), {m["id"] for m in registry["models"]}), encoding="utf-8")
     return 0
 
 

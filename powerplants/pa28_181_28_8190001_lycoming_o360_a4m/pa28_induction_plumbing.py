@@ -69,15 +69,21 @@ def _oval_x(x0: float, x1: float, y: float, z: float, w: float, h: float) -> bd.
     return bd.extrude(plane * bd.SlotOverall(w, h), x1 - x0).solid()
 
 
-def fuel_pump_inlet_port() -> tuple[bd.Vector, bd.Vector]:
-    """Face centre and outward direction of the installed LW-15472's inlet boss (`accessories/lycoming_lw15472`)."""
+def fuel_pump_port(which: str) -> tuple[bd.Vector, bd.Vector]:
+    """Face centre and outward direction of the installed LW-15472's "inlet" or "outlet" boss (`accessories/lycoming_lw15472`)."""
+    side = -1.0 if which == "inlet" else 1.0
+
     def at(y: float) -> bd.Vector:
-        point = bd.Vector((LW15472.XS - LW15472.PORT_DX) * LW15472.SCALE, y, LW15472.PORT_Z * LW15472.SCALE)
+        point = bd.Vector((LW15472.XS + side * LW15472.PORT_DX) * LW15472.SCALE, y, LW15472.PORT_Z * LW15472.SCALE)
         return (pump_location() * bd.Pos(point)).position
 
-    face = -(LW15472.R_BODY + 7.0) * LW15472.SCALE  # as `_lower_body` draws the boss
+    face = side * (LW15472.R_BODY + 7.0) * LW15472.SCALE  # as `_lower_body` draws the boss
     tip = at(face)
-    return tip, (at(face - 1.0) - tip).normalized()
+    return tip, (at(face + side) - tip).normalized()
+
+
+def fuel_pump_inlet_port() -> tuple[bd.Vector, bd.Vector]:
+    return fuel_pump_port("inlet")
 
 
 def fuel_inlet_elbow() -> tuple[bd.Solid, bd.Vector]:

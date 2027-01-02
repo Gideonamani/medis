@@ -26,7 +26,7 @@ on:
       model:
         description: 'Which model to bake: "behind" bakes only the models main has moved past'
         type: choice
-        options: [behind, all, lycoming-o320-d2j, lycoming-o320-e2d, lycoming-o320-d2g, lycoming-o320-e2h, lycoming-o320-h2ad, lycoming-o360-a4m, lycoming-o540-a4e5, lycoming-o540-a1d5, c172p-o320-d2j-installation, lycoming-io320-b1a, pa30-io320-b1a-left, pa24-250-o540-a1d5-installation, airborne-211cc,
+        options: [behind, all, lycoming-o320-d2j, lycoming-o320-e2d, lycoming-o320-d2g, lycoming-o320-e2h, lycoming-o320-h2ad, lycoming-o360-a4m, lycoming-o540-a4e5, lycoming-o540-a1d5, c172p-o320-d2j-installation, lycoming-io320-b1a, pa30-io320-b1a-left, pa24-250-o540-a1d5-installation, pa28-181-o360-a4m-installation, pa28-181-archer3-o360-a4m-installation, airborne-211cc,
                   bendix-psh5bd-carburetor, marvel-schebler-ma45-carburetor, lycoming-lw15472-fuel-pump, bendix-s20-magneto, slick-4373-magneto, slick-4251-magneto, slick-4250-magneto, slick-6351-magneto, champion-rem38e-spark-plug, champion-ch48111-1-oil-filter, champion-ch48110-1-oil-filter, electro-mz-6222-starter, hartzell-erb8011-starter, hartzell-alx8521-alternator, jihostroj-pcu5000-governor, plane-power-10-1051-alternator]
         default: behind
 
@@ -370,7 +370,7 @@ jobs:
           {
             echo "| Check | Result |"; echo "|---|---|"
             # Fetch every model as the deploy will, from the release just written, and check sizes and hashes.
-            if node scripts/fetch-assets.mjs --max-total-mb 100 > ../build/registry/fetch.log 2>&1; then r=pass; else r="**fail**"; fi
+            if node scripts/fetch-assets.mjs --max-total-mb 300 > ../build/registry/fetch.log 2>&1; then r=pass; else r="**fail**"; fi
             echo "| Download and SHA-256 of every model (\`fetch-assets.mjs\`) | $r |"
             if npm test > ../build/registry/test.log 2>&1; then r=pass; else r="**fail**"; fi
             echo "| Registry, IPC figures and unit tests (\`npm test\`) | $r |"
@@ -412,7 +412,7 @@ jobs:
         env:
           MISSING: ${{ steps.baked.outputs.missing }}
         run: |
-          git checkout -- preview-lab/registry/models.json
+          git checkout -- preview-lab/registry/models.json preview-lab/registry/applications.json
           python3 scripts/update_preview_registry.py build/preview-bake/*.bake.json --release-base "$RELEASE_BASE" \
             --carry build/registry/earlier.json --looks build/registry/looks.json --failed "$MISSING" --pr-body build/registry/body.md --checks build/registry/checks.md
           if [ -f build/registry/pictures.md ]; then
@@ -425,7 +425,7 @@ jobs:
           python3 scripts/generate_status.py  # the status page lists the registry's models
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add preview-lab/registry/models.json preview-lab/registry/home-pictures.json docs/STATUS.md docs/ARCADE_COVERAGE.md
+          git add preview-lab/registry/models.json preview-lab/registry/applications.json preview-lab/registry/home-pictures.json docs/STATUS.md docs/ARCADE_COVERAGE.md
           git commit -m "Preview Lab: rebake models from ${SHA::7}" -m "Baked by .github/workflows/bake-preview-models.yml (issue #118)."
           # GitHub refuses this branch if a merge since it was started changed a workflow: catch up with main first.
           git fetch origin main
@@ -496,7 +496,7 @@ jobs:
             exit 0
           fi
           mkdir -p build/registry
-          (cd preview-lab && npm ci && node scripts/fetch-assets.mjs --max-total-mb 100)
+          (cd preview-lab && npm ci && node scripts/fetch-assets.mjs --max-total-mb 300)
           RELEASE_BASE="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG" bash scripts/retake_pictures.sh
           if git diff --quiet -- preview-lab/registry/home-pictures.json; then exit 0; fi
           (cd preview-lab && npm test)

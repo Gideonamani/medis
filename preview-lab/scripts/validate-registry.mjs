@@ -23,10 +23,10 @@ const VALID_MILESTONE_STATES = new Set(['done', 'in_progress', 'blocked', 'remai
 const SHA256_RE = /^[0-9a-f]{64}$/;
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
-// Hard size ceilings matching releases/web-budget.json + tight 100 MiB total GitHub Pages cap.
+// Hard size ceilings matching releases/web-budget.json + our own cap on the whole site's models: 300 MiB (GitHub Pages allows 1 GB).
 const MAX_TRANSFER_BYTES_PER_MODEL = 16 * 1024 * 1024; // 16 MiB
 const MAX_DECODED_BYTES_PER_MODEL = 40 * 1024 * 1024; // 40 MiB
-const MAX_TOTAL_STAGED_BYTES = 100 * 1024 * 1024; // 100 MiB
+const MAX_TOTAL_STAGED_BYTES = 300 * 1024 * 1024; // 300 MiB
 
 // Rebakes update metrics and revision metadata without rewriting editorial copy.
 export function hasBakeDetails(text = '') {
@@ -196,7 +196,7 @@ export function validateRegistries(labRoot = LAB_ROOT) {
 
   if (totalStagedBytes > MAX_TOTAL_STAGED_BYTES) {
     errors.push(
-      `models.json: total staged assets (${(totalStagedBytes / 1048576).toFixed(2)} MiB) exceed 100 MiB GitHub Pages ceiling`
+      `models.json: total staged assets (${(totalStagedBytes / 1048576).toFixed(2)} MiB) exceed our 300 MiB cap`
     );
   }
 
@@ -252,6 +252,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     process.exit(1);
   }
   console.log(
-    `Registry validation PASSED (${modelCount} preview models, ${pipelineCount} pipeline records, ${(totalStagedBytes / 1048576).toFixed(2)} MiB total staged <= 100 MiB cap).`
+    `Registry validation PASSED (${modelCount} preview models, ${pipelineCount} pipeline records, ${(totalStagedBytes / 1048576).toFixed(2)} MiB total staged <= 300 MiB cap).`
   );
 }

@@ -97,6 +97,15 @@ BAKERS: dict[str, Baker] = {
              "powerplants/pa28_181_28_8190001_lycoming_o360_a4m/pa28_installation.py"),
         ),
         Baker(
+            "pa28-181-archer3-o360-a4m-installation",
+            "pa28-181-archer3-installation-story",
+            "pa28-181-archer3-o360-a4m-installation",
+            ("scripts/bake_pa28_installation_story.py",
+             "engines/lycoming_o320_d2j/assemblies/standalone_engine.py",
+             "engines/lycoming_o360_a4m/spec.py",
+             "powerplants/pa28_181_28_8190001_lycoming_o360_a4m/pa28_installation.py"),
+        ),
+        Baker(
             "pa24-250-o540-a1d5-installation",
             "pa24-250-24-3307-installation-story",
             "pa24-250-o540-a1d5-installation",
@@ -300,7 +309,8 @@ def bake_pa30(baker: Baker, name: str, out: Path, engine_cache: Path | None) -> 
 
 
 def bake_pa28(baker: Baker, name: str, out: Path, engine_cache: Path | None) -> tuple[Path, Path]:
-    run([PY, "scripts/bake_pa28_installation_story.py", "--out", str(out), "--name", name])
+    variant = "archer3" if "archer3" in baker.model_id else "archer2"
+    run([PY, "scripts/bake_pa28_installation_story.py", "--variant", variant, "--out", str(out), "--name", name])
     return out / f"{name}.glb", out / f"{name}-contract.json"
 
 
@@ -327,6 +337,7 @@ BAKE_FUNCS = {
     "c172p-o320-d2j-installation": bake_c172p,
     "pa30-io320-b1a-left": bake_pa30,
     "pa28-181-o360-a4m-installation": bake_pa28,
+    "pa28-181-archer3-o360-a4m-installation": bake_pa28,
     "pa24-250-o540-a1d5-installation": bake_pa24,
     **{model_id: bake_accessory for model_id in ACCESSORIES},
 }
@@ -337,6 +348,7 @@ BAKED_WITH = {
     "c172p-o320-d2j-installation": "lycoming-o320-d2j",
     "pa30-io320-b1a-left": "lycoming-io320-b1a",
     "pa28-181-o360-a4m-installation": "lycoming-o360-a4m",
+    "pa28-181-archer3-o360-a4m-installation": "lycoming-o360-a4m",
     "pa24-250-o540-a1d5-installation": "lycoming-o540-a1d5",
 }
 

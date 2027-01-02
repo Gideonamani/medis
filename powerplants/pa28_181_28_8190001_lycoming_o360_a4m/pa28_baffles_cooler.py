@@ -161,8 +161,7 @@ def _tie_rod(x0: float, x1: float, y: float, z: float, dia: float) -> bd.Solid:
 def pa28_baffles_components(variant: str = "archer2") -> list[bd.Solid]:
     """Build Piper 62986 cooling baffle sheets, inter-cylinder deflectors, tie rods, and silicone seals.
 
-    The Archer III has low trays instead of front sheets, so that its round inlets blow over the cylinders, and its oil
-    cooler draws through an opening in the port rear sheet instead of a duct from the starboard one.
+    The Archer III's oil cooler draws through an opening in the port rear sheet instead of a duct from the starboard one.
     """
     parts: list[bd.Solid] = []
     shape = H.SHAPES[variant]
@@ -182,23 +181,15 @@ def pa28_baffles_components(variant: str = "archer2") -> list[bd.Solid]:
     parts += _side_baffles("LH", x_aft_lh, x_fwd_lh, A4M_I.X_CYL4, A4M_I.X_CYL2, "63093_62233_LH_Side_Baffle", shape)
     parts += _side_baffles("RH", x_aft_rh, x_fwd_rh, A4M_I.X_CYL3, A4M_I.X_CYL1, "63092_62234_RH_Side_Baffle", shape)
 
-    # 2. Front cheek baffle ramps (63244-02 LH, 99577-00 RH) staying clear of crankcase/alternator/starter
-    # Start inboard at |Y| = 215 mm (outside crankcase & alternator) and slope up to z_top
-    z_low = A3B["front_tray_z"].value if archer3 else -45.0
-    lh_fwd = _inside_cowl(_box(x_fwd_lh - t, x_fwd_lh, 215.0, y_side + t, 18.0, z_top), shape=shape)
-    rh_fwd = _inside_cowl(_box(x_fwd_rh - t, x_fwd_rh, -(y_side + t), -218.0, 18.0, z_top), shape=shape)
-    # Lower front chin deflectors under #1 and #2 cylinders (outside alternator)
-    lh_fwd_lo = _inside_cowl(_box(x_fwd_lh - t, x_fwd_lh, 225.0, y_side + t, z_bot, z_low), shape=shape)
-    rh_fwd_lo = _inside_cowl(_box(x_fwd_rh - t, x_fwd_rh, -(y_side + t), -225.0, z_bot, z_low), shape=shape)
-    if archer3:
-        lip = A3B["front_tray_lip"].value
-        lh_fwd_lo = single_solid(lh_fwd_lo.fuse(_box(x_fwd_lh - t, x_fwd_lh + lip, 225.0, y_side, z_low - t, z_low)), "port front tray")
-        rh_fwd_lo = single_solid(rh_fwd_lo.fuse(_box(x_fwd_rh - t, x_fwd_rh + lip, -y_side, -225.0, z_low - t, z_low)), "starboard front tray")
-    else:
-        parts.append(with_role(styled(lh_fwd, "63244_02_LH_Front_Baffle", BAFFLE_ALUM), "baffles", "left"))
-        parts.append(with_role(styled(rh_fwd, "99577_00_RH_Front_Baffle", BAFFLE_ALUM), "baffles", "right"))
-    parts.append(with_role(styled(lh_fwd_lo, "99578_00_LH_Front_Fairing", BAFFLE_ALUM), "baffles", "left"))
-    parts.append(with_role(styled(rh_fwd_lo, "99573_00_RH_Front_Fairing", BAFFLE_ALUM), "baffles", "right"))
+    # 2. Front baffles: a low tray ahead of each front cylinder, level with the lower edge of its fins, so that both inlets blow over the
+    # cylinders. 761-678 Fig. 42 draws the Archer II's as low sloping ramps too, not as sheets standing in the inlets.
+    lip, z_low = A3B["front_tray_lip"].value, A3B["front_tray_z"].value
+    names = ("99578_00_LH_Front_Fairing", "99573_00_RH_Front_Fairing") if archer3 else ("63244_02_LH_Front_Baffle", "99577_00_RH_Front_Baffle")
+    for sgn, x_fwd, name, unit in ((1.0, x_fwd_lh, names[0], "left"), (-1.0, x_fwd_rh, names[1], "right")):
+        (w0, w1), (l0, l1) = sorted((sgn * 225.0, sgn * (y_side + t))), sorted((sgn * 225.0, sgn * y_side))
+        wall = _inside_cowl(_box(x_fwd - t, x_fwd, w0, w1, z_bot, z_low), shape=shape)
+        tray = single_solid(wall.fuse(_box(x_fwd - t, x_fwd + lip, l0, l1, z_low - t, z_low)), "front tray")
+        parts.append(with_role(styled(tray, name, BAFFLE_ALUM), "baffles", unit))
 
     # 3. Rear baffle walls (62387-09 LH rear, 62383-03 RH rear with 4 in circular oil-cooler duct opening)
     # Clear crankcase rear (|Y| >= 186 mm on LH; RH oil filler tube sits around Y in [-249,-146] at X=-500..-458,

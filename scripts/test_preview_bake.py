@@ -224,6 +224,14 @@ class ApplyBake(unittest.TestCase):
             self.assertIs(got[1], e2d[1], "a different piston stays the E2D's own")
             self.assertIs(got[2], e2d[2])
 
+    def test_an_aircraft_is_no_longer_planned_once_its_model_is_listed(self):
+        text = (fresh.ROOT / "preview-lab/registry/applications.json").read_text(encoding="utf-8")
+        planned = [a["model"] for a in json.loads(text)["aircraft"] if a.get("planned")]
+        self.assertEqual(upd.listed_aircraft(text, set()), text)
+        for model in planned:
+            now = json.loads(upd.listed_aircraft(text, {model}))["aircraft"]
+            self.assertEqual([a["model"] for a in now if a.get("planned")], [m for m in planned if m != model])
+
     def test_an_unknown_model_is_refused(self):
         with self.assertRaises(KeyError):
             upd.apply_bake(copy.deepcopy(REGISTRY), result(model="no-such-model"), BASE)
@@ -380,7 +388,7 @@ class Freshness(unittest.TestCase):
 
     def test_a_model_whose_card_is_written_by_hand_waits_for_it(self):
         # The PA-28-181 was merged before its card, and every bake after it ended red (#594).
-        archer, others = "pa28-181-o360-a4m-installation", set(bake.BAKERS)
+        archer, others = "pa30-io320-b1a-left", set(bake.BAKERS)  # an installation with no card.json of its own
         with contextlib.redirect_stderr(io.StringIO()) as said:
             self.assertEqual(fresh.first_bakes(others - {archer}), [])
         self.assertIn(archer, said.getvalue())
