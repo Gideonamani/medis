@@ -77,7 +77,7 @@ PA28_PROPELLER: dict[str, Claim] = {
     "spacer_od": mm_claim("spacer_od", 160.0, REC, f"{_SENS} (SPM8S5 forged aluminum spacer OD clearing 4.75 in BCD)"),
     "hub_t": in_claim("hub_t", 3.500, REC, f"{_SENS} (2025 forged aluminum 76EM8 hub thickness ~3.50 in)"),
     "hub_dia": mm_claim("hub_dia", 164.0, REC, f"{_SENS} (76EM8S5 central hub diameter ~6.45 in)"),
-    "blade_clock_deg": scalar_claim("blade_clock_deg", 60.0, "deg", D, f"{_MM61} p. 2: install blades at 2 and 8 o'clock at TDC"),
+    "blade_clock_deg": scalar_claim("blade_clock_deg", 30.0, "deg", D, f"{_MM61} p. 2: with the crankshaft at TC, install the propeller with its tips at two and eight o'clock, seen from in front; measured up from port"),
     # Piper 65805-00 spinner + 65803-03 rear & 65804-00 front bulkheads
     "spinner_base_dia": mm_claim("spinner_base_dia", 362.0, M, f"{_MM6} Fig. 6-1 front view (60 px x 6.05 mm/px = 363 mm; 14.25 in)"),
     "spinner_length": mm_claim("spinner_length", 362.0, M, f"{_MM6} Fig. 6-1 side view (56 px x 6.49 mm/px = 363 mm; 14.25 in)"),
@@ -311,6 +311,46 @@ PA28_PLUMBING: dict[str, Claim] = {
     "oil_pressure_hose_od": mm_claim("oil_pressure_hose_od", 12.0, REC, f"{_IPC40} item 26 (63901-27 -4 AN oil pressure hose)"),
 }
 
+PA28_LINES: dict[str, Claim] = {
+    "cable_od": mm_claim("cable_od", 6.4, ILL, "Sheath of the engine control cables, 1/4 in; 761-678 Fig. 44 gives no size"),
+    "cable_bend": mm_claim("cable_bend", 60.0, ILL, "Least bend of a control cable here"),
+    "tach_od": mm_claim("tach_od", 7.5, ILL, "The tachometer's drive cable"),
+    "fuel_od": mm_claim("fuel_od", 16.0, ILL, "-6 AN fuel hose in its fire sleeve, as `fuel_hose_od`"),
+    "fuel_bend": mm_claim("fuel_bend", 63.5, DRV, "Least bend of a size 6 aircraft-type fuel hose, 2.5 in (Danfoss Aeroquip FCA0603)"),
+    "pressure_od": mm_claim("pressure_od", 14.0, ILL, "-4 AN hose in its fire sleeve"),
+    "pressure_bend": mm_claim("pressure_bend", 50.8, DRV, "Least bend of a size 4 hose of the same series, 2 in (Danfoss Aeroquip FCA0403)"),
+    "throttle_lever": mm_claim("throttle_lever", 36.0, ILL, "Shaft to bolt hole. The bare engine's lever points straight at the firewall, where no cable could turn it; here it hangs down"),
+    "mixture_lever": mm_claim("mixture_lever", 32.0, ILL, "As throttle_lever"),
+    "heat_lever": mm_claim("heat_lever", 34.0, ILL, "Lever on the carburetor heat valve's shaft, outboard of the float bowl"),
+    "controls_y": mm_claim("controls_y", -20.0, ILL, "761-678 Fig. 44 item 35: throttle and mixture cables pass the firewall through one plate, near the middle; its place is in no source read"),
+    "controls_z": mm_claim("controls_z", -85.0, ILL, "As controls_y"),
+    "controls_pitch": mm_claim("controls_pitch", 30.0, ILL, "Between the two cables in that plate"),
+    "heat_y": mm_claim("heat_y", -85.0, ILL, "Fig. 44: the carburetor heat cable passes the firewall by itself; place as controls_y"),
+    "heat_z": mm_claim("heat_z", -85.0, ILL, "As heat_y"),
+    "tach_y": mm_claim("tach_y", 30.0, ILL, "Where the tachometer cable passes the firewall; place as controls_y"),
+    "tach_z": mm_claim("tach_z", 130.0, ILL, "As tach_y"),
+    "pressure_y": mm_claim("pressure_y", -120.0, ILL, "761-678 Fig. 45: the fuel pressure gauge's hose ends at a fitting in the firewall; place as controls_y"),
+    "pressure_z": mm_claim("pressure_z", -30.0, ILL, "As pressure_y"),
+}
+
+# Corners of the lines between their two ends, one way for both Archers, from `scripts/fit_pa28_lines.py`.
+LINE_POINTS: dict[str, tuple[tuple[float, float, float], ...]] = {
+    "throttle": ((-520.1, 62.5, -351.2), (-741.0, -14.1, -142.0), (-850.6, -35.0, -78.3)),  # xyz-ok: fitted path, scripts/fit_pa28_lines.py
+    "mixture": ((-591.7, 62.5, -404.1), (-781.6, 81.9, -166.0), (-847.4, -5.0, -77.9)),  # xyz-ok: fitted path, scripts/fit_pa28_lines.py
+    "carb_heat": ((-535.0, -113.5, -421.6), (-860.7, -85.0, -79.6)),  # xyz-ok: fitted path, scripts/fit_pa28_lines.py
+    "tach": ((-634.3, 0.0, 114.3), (-907.3, 30.0, 131.3)),  # xyz-ok: fitted path, scripts/fit_pa28_lines.py
+    "fuel_outlet": ((-608.0, 122.1, -210.8), (-605.8, -6.2, -341.9), (-563.3, -45.0, -357.7)),  # xyz-ok: fitted path, scripts/fit_pa28_lines.py
+    "fuel_pressure": ((-487.0, -153.6, -357.7), (-775.9, -98.5, -64.3), (-819.8, -120.0, -19.1)),  # xyz-ok: fitted path, scripts/fit_pa28_lines.py
+}
+
+# Corners of the lower ignition leads from the crossing clamp to their plugs, `scripts/fit_pa28_lines.py --leads`.
+LEAD_POINTS: dict[str, tuple[tuple[float, float, float], ...]] = {
+    "lead_2": ((-573.6, 42.5, -161.7), (-580.9, 397.1, -107.9), (-443.9, 401.3, -72.4), (-342.6, 402.3, -66.0), (-210.0, 403.1, -61.2), (-238.0, 428.0, -181.0)),  # xyz-ok: fitted path, scripts/fit_pa28_lines.py
+    "lead_1": ((-573.6, -79.4, -146.9), (-596.3, -299.9, -122.3), (-447.2, -401.8, -75.7), (-152.0, -402.1, -61.9), (-180.0, -428.0, -181.0)),  # xyz-ok: fitted path, scripts/fit_pa28_lines.py
+    "lead_4": ((-573.6, 77.0, -169.1), (-590.1, 125.2, -161.7), (-548.6, 387.3, -121.4), (-445.1, 415.4, -79.7), (-419.2, 425.6, -178.9)),  # xyz-ok: fitted path, scripts/fit_pa28_lines.py
+    "lead_3": ((-573.6, -130.6, -154.3), (-659.0, -290.1, -139.0), (-433.1, -407.6, -86.9), (-380.6, -412.1, -88.9), (-361.2, -418.9, -173.1)),  # xyz-ok: fitted path, scripts/fit_pa28_lines.py
+}
+
 ALL_CLAIMS: dict[str, Claim] = {
     **{f"datum.{k}": v for k, v in PA28_AIRFRAME_DATUMS.items()},
     **{f"propeller.{k}": v for k, v in PA28_PROPELLER.items()},
@@ -322,4 +362,5 @@ ALL_CLAIMS: dict[str, Claim] = {
     **{f"exhaust.{k}": v for k, v in PA28_EXHAUST.items()},
     **{f"induction.{k}": v for k, v in PA28_INDUCTION.items()},
     **{f"plumbing.{k}": v for k, v in PA28_PLUMBING.items()},
+    **{f"lines.{k}": v for k, v in PA28_LINES.items()},
 }

@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 from concurrent.futures import ProcessPoolExecutor
+import importlib
 from pathlib import Path
 import pickle
 import re
@@ -69,16 +70,24 @@ def rounded(points: np.ndarray, radius: float, step: float = 4.0) -> tuple[np.nd
 
 
 class Fit:
-    def __init__(self, name: str, grid: Grid, others: dict[str, np.ndarray]) -> None:
+    def __init__(self, name: str, grid: Grid, others: dict[str, np.ndarray], lines=PL) -> None:
+        self.lines = lines
         self.name, self.grid = name, grid
-        self.radius, self.bend = PL.size(name) / 2, PL.bend(name) * 1.01
-        self.a, self.b = ((np.array(tuple(e.at)), np.array(tuple(e.way))) for e in PL.ends()[name])
-        self.start = PL.STRAIGHT.get(name, 30.0)
-        self.seen = np.array(PL.SEEN.get(name, ())).reshape(-1, 3)
-        self.others = [(cKDTree(q), PL.size(k) / 2) for k, q in others.items()]
-        nuts = [np.linspace(s, s - w * 24.0, 7) for k, pair in PL._seats().items() if k != name and k not in PL.ENGINE_TUBES for s, w in ((np.array(tuple(e.at)), np.array(tuple(e.way))) for e in pair)]
+        self.radius, self.bend = lines.size(name) / 2, lines.bend(name) * 1.01
+        self.a, self.b = ((np.array(tuple(e.at)), np.array(tuple(e.way))) for e in lines.ends()[name])
+        self.start = lines.STRAIGHT.get(name, 30.0)
+        self.seen = np.array(lines.SEEN.get(name, ())).reshape(-1, 3)
+        self.others = [(cKDTree(q), lines.size(k) / 2) for k, q in others.items()]
+        nuts = [np.linspace(s, s - w * 24.0, 7) for k, pair in lines._seats().items() if k != name and k not in lines.ENGINE_TUBES for s, w in ((np.array(tuple(e.at)), np.array(tuple(e.way))) for e in pair)]
         nuts = [q for q in nuts if min(np.linalg.norm(q - e, axis=1).min() for e in (self.a[0], self.b[0])) > 50.0]  # not what the line itself screws into
-        self.others.append((cKDTree(np.vstack(nuts)), FITTING_R))
+        if nuts:
+            self.others.append((cKDTree(np.vstack(nuts)), FITTING_R))
+
+    def __getstate__(self) -> dict:
+        return {**self.__dict__, "lines": self.lines.__name__}  # a module goes to the other processes by name
+
+    def __setstate__(self, state: dict) -> None:
+        self.__dict__.update(state, lines=importlib.import_module(state["lines"]))
 
     def room(self, p: np.ndarray) -> np.ndarray:
         room = map_coordinates(self.grid.clearance, ((p - self.grid.origin) / self.grid.h).T, order=1, cval=0.0)
@@ -91,7 +100,7 @@ class Fit:
     def cost(self, x: np.ndarray) -> float:
         points = self.points(x)
         line, short, left = rounded(points, self.bend)
-        short += sum(max(keep - run, 0.0) for keep, run in zip(PL.KEEP.get(self.name, (2.0, 2.0)), left))
+        short += sum(max(keep - run, 0.0) for keep, run in zip(self.lines.KEEP.get(self.name, (2.0, 2.0)), left))
         away = np.minimum(np.linalg.norm(line - self.a[0], axis=1), np.linalg.norm(line - self.b[0], axis=1))
         want = np.minimum(CLEAR, 1.0 + away / ENDS * CLEAR)
         room = self.room(line)
@@ -141,7 +150,7 @@ class Fit:
         return self.cost(x), x
 
     def report(self, corners) -> str:
-        path = PL.path(self.name, corners)
+        path = self.lines.path(self.name, corners)
         if not path.feasible:
             return f"{self.name:14} bends do not fit: {path.shortfalls}"
         line, _ = path.samples(3.0)

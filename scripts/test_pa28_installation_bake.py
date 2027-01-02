@@ -19,17 +19,41 @@ ROOT = Path(__file__).resolve().parents[1]
 INSPECT_JS = ROOT / "tools" / "web-export" / "inspect_motion.mjs"
 
 
+FOLDER = ROOT / "powerplants" / "pa28_181_28_8190001_lycoming_o360_a4m"
+ARCHERS = {"pa28-181-o360-a4m-installation": "card.json", "pa28-181-archer3-o360-a4m-installation": "card-archer3.json"}
+
+
 class PA28PreviewRegistrationTests(unittest.TestCase):
-    def test_pa28_registered_in_preview_bakers(self) -> None:
-        self.assertIn("pa28-181-o360-a4m-installation", bpm.BAKERS)
-        self.assertIn("pa28-181-o360-a4m-installation", bpm.BAKE_FUNCS)
-        self.assertEqual(bpm.BAKED_WITH["pa28-181-o360-a4m-installation"], "lycoming-o360-a4m")
-        baker = bpm.BAKERS["pa28-181-o360-a4m-installation"]
-        self.assertIn("scripts/bake_pa28_installation_story.py", baker.entry_points)
-        self.assertIn(
-            "powerplants/pa28_181_28_8190001_lycoming_o360_a4m/pa28_installation.py",
-            baker.entry_points,
-        )
+    def test_both_archers_can_be_baked_from_the_workflow(self) -> None:
+        workflow = (ROOT / ".github/workflows/bake-preview-models.yml").read_text(encoding="utf-8")
+        for model in ARCHERS:
+            self.assertIn(model, bpm.BAKE_FUNCS)
+            self.assertEqual(bpm.BAKED_WITH[model], "lycoming-o360-a4m")
+            for source in bpm.BAKERS[model].entry_points:
+                self.assertTrue((ROOT / source).is_file(), source)
+            self.assertIn(model, workflow.split("options:", 1)[1].split("default:", 1)[0])
+        self.assertEqual(len({bpm.BAKERS[m].stem for m in ARCHERS}), 2, "their files have names of their own")
+
+    def test_each_brings_its_own_first_card(self) -> None:
+        for model, name in ARCHERS.items():
+            card = json.loads((FOLDER / name).read_text(encoding="utf-8"))
+            self.assertEqual((card["id"], card["status"]), (model, "Under Review"))
+            self.assertEqual(ROOT / card["sourcePath"], FOLDER)
+            self.assertNotIn(model, bpm.without_a_card(set()))
+
+    def test_every_hose_and_cable_belongs_to_a_system(self) -> None:
+        """A part of no known system stops the bake, and the fast checks never build the real parts."""
+        from core.system_membership import classify_part
+
+        for model in ARCHERS:
+            for name, system in {
+                "Plumbing__63633_207_Heater_Air_Inlet_Hose": "environmental_pneumatic",
+                "Plumbing__Archer_III_Oil_Cooler_Supply_Hose": "lubrication",
+                "Lines__455350_Cable_Throttle": "controls_indicating",
+                "Lines__Hose_Fuel_Pump_To_Carburetor": "fuel_metering",
+                "Harness_Cover_Clip_cyl_1": "ignition",
+            }.items():
+                self.assertEqual(classify_part({"id": name, "group": "firewall-plumbing"}, model)["primarySystem"], system, name)
 
 
 @unittest.skipUnless(importlib.util.find_spec("build123d"), "requires build123d")
@@ -84,7 +108,7 @@ class PA28InstallationStoryBakeTests(unittest.TestCase):
             src.write_bytes(web_glb.pack_glb(doc, binary))
 
             unopt = out / "pa28.unopt.glb"
-            part_names, plan = baker.bake_animations(src, unopt, require_all=False)
+            part_names, plan = baker.bake(src, unopt, "archer2", require_all=False)
             self.assertEqual(len(part_names), len(parts))
 
             baked = web_glb.load_glb(unopt)[0]
@@ -100,7 +124,7 @@ class PA28InstallationStoryBakeTests(unittest.TestCase):
             self.assertEqual(paths["PistonRod_Cyl1__piston_ring_1_74241"], {"translation"})
             self.assertEqual(paths["Cylinder 1 · intake_outer_spring"], {"scale"})
 
-            contract = baker.build_contract(part_names, unopt, plan)
+            contract = baker.build_contract(part_names, unopt, plan, "archer2")
             cpath = out / "pa28-contract.json"
             cpath.write_text(json.dumps(contract, indent=2), encoding="utf-8")
             self.assertEqual([m["id"] for m in contract["motions"]], ["operating-cycle", "exploded", "reassembly"])

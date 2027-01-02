@@ -1,0 +1,22 @@
+{
+  "id": "pa28-181-o360-a4m-installation",
+  "name": "Piper Archer II Powerplant",
+  "designation": "PA-28-181 Archer II (S/N 28-8190001) · Lycoming O-360-A4M",
+  "category": "Powerplant Installation",
+  "status": "Under Review",
+  "evidenceTier": "reconstructed",
+  "featured": false,
+  "summary": "See how the Archer II's four-cylinder O-360-A4M sits behind its fixed-pitch propeller: cowling with its hooded nose, baffles and oil cooler, two mufflers with their heater shrouds, air box, engine controls and fuel hoses, engine mount and firewall.",
+  "engineeringScope": "Piper Archer II parts catalogue 761-678 and maintenance manual 761-679, FAA type certificate data sheets 2A13 and 286, Lycoming O-360 parts catalogue, and photographs of real Archer IIs, which win over the drawings where the two differ. Includes operating-cycle, exploded and reassembly animations.",
+  "disclaimer": "Under review. Many sizes are reconstructed from photographs and catalogue figures, because no maker's drawings of the cowling, mount or exhaust were found. Where the cables and hoses pass the firewall is an estimate. Known differences are listed in issue #589. Not for airworthiness or maintenance certification.",
+  "sourcePath": "powerplants/pa28_181_28_8190001_lycoming_o360_a4m/",
+  "trackingIssues": [
+    589
+  ],
+  "productionTarget": "4212PistonEngine / pa28-181-o360-a4m-installation",
+  "defaultView": {
+    "azimuthDeg": 42,
+    "elevationDeg": 20,
+    "distanceScale": 2.3
+  }
+}

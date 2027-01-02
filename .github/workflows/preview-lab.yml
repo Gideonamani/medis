@@ -80,7 +80,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           MEDIS_ASSET_MIRROR_URL: ${{ inputs.asset_mirror_url || vars.MEDIS_ASSET_MIRROR_URL || '' }}
-        run: node scripts/fetch-assets.mjs --max-total-mb 100
+        run: node scripts/fetch-assets.mjs --max-total-mb 300
 
       # Needs the models, so it cannot run with the other tests above.
       - name: Check the Arcade questions and feature anchors against the published models
@@ -113,14 +113,14 @@ jobs:
         working-directory: preview-lab
         run: node scripts/build-share-cards.mjs
 
-      - name: Enforce tight GitHub Pages artifact size ceiling (< 120 MB)
+      - name: Keep the built site within our own size cap (350 MiB; GitHub Pages allows 1 GB)
         working-directory: preview-lab
         run: |
           TOTAL_BYTES=$(du -sb dist | cut -f1)
           TOTAL_MB=$(awk "BEGIN { printf \"%.2f\", $TOTAL_BYTES / 1048576 }")
           echo "Built preview-lab/dist total size: ${TOTAL_MB} MB"
-          if [ "$TOTAL_BYTES" -gt 125829120 ]; then
-            echo "ERROR: Preview Lab Pages artifact (${TOTAL_MB} MB) exceeds 120 MB safety ceiling."
+          if [ "$TOTAL_BYTES" -gt 367001600 ]; then
+            echo "ERROR: Preview Lab Pages artifact (${TOTAL_MB} MB) exceeds our 350 MiB cap."
             exit 1
           fi
 

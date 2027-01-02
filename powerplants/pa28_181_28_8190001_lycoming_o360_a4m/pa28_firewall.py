@@ -22,7 +22,7 @@ from core.part_roles import with_role
 from powerplants.geometry import single_solid, styled
 from powerplants.pa28_181_28_8190001_lycoming_o360_a4m import pa28_housing_datums as H
 from powerplants.pa28_181_28_8190001_lycoming_o360_a4m.archer3_spec import ARCHER3_EXHAUST as A3E
-from powerplants.pa28_181_28_8190001_lycoming_o360_a4m.spec import PA28_FIREWALL as FW
+from powerplants.pa28_181_28_8190001_lycoming_o360_a4m.spec import PA28_FIREWALL as FW, PA28_LINES as LI
 
 SYSTEM_TAG = "firewall"
 
@@ -31,7 +31,7 @@ FIREWALL_DOUBLER = "#8d959e"
 HEATER_BOX_ALUM = "#a5aeb8"
 GASCOLATOR_ALUM = "#8f98a2"
 BOOST_PUMP_BODY = "#37414d"
-RESERVOIR_ALUM = "#c7cfd6"
+RESERVOIR_BLACK = "#1d1f21"  # a black bottle on both Archers in the owner's photographs
 
 
 
@@ -44,6 +44,15 @@ def heater_box_inlet_port() -> tuple[float, float, float]:
 def boost_pump_outlet_port() -> tuple[float, float, float]:
     """Forward outlet fitting center of the firewall-mounted electric boost pump (port lower-mid)."""
     return H.on_firewall(95.0, FW["boost_pump_y"].value, FW["boost_pump_z"].value)
+
+
+def line_opening(name: str) -> tuple[float, float]:
+    """Sideways place and height on the firewall of a cable's or hose's opening."""
+    if name in ("throttle", "mixture"):
+        side = -0.5 if name == "throttle" else 0.5
+        return LI["controls_y"].value + side * LI["controls_pitch"].value, LI["controls_z"].value
+    key = {"carb_heat": "heat", "tach": "tach", "fuel_pressure": "pressure"}[name]
+    return LI[f"{key}_y"].value, LI[f"{key}_z"].value
 
 
 def _box(x0: float, x1: float, y0: float, y1: float, z0: float, z1: float) -> bd.Solid:
@@ -75,6 +84,8 @@ def pa28_firewall_components(variant: str = "archer2") -> list[bd.Solid]:
     past_pipe = _tailpipe_gap() if variant == "archer3" else None
     trim = lambda part: part.cut(past_pipe) if past_pipe else part  # noqa: E731
     sheet = single_solid(skin(H.COWL_SKIN_T + 1.0, 48).intersect(H.firewall_slab(-sheet_t, 0.0)), "firewall sheet")
+    for key in ("throttle", "mixture", "carb_heat", "tach", "fuel_pressure"):  # where `pa28_lines` passes through
+        sheet = sheet.cut(C.cyl_x(-30.0, 30.0, 14.0, *line_opening(key)).moved(frame)).solid()
     add(trim(sheet), "65845_05_Firewall_Stainless_Plate", FIREWALL_STAINLESS)
 
     # 2. Perimeter cowl attachment flange seated flush against aft face of stainless plate
@@ -115,7 +126,7 @@ def pa28_firewall_components(variant: str = "archer2") -> list[bd.Solid]:
     rx, _, r0 = H.on_firewall(46.0, ry, rz)
     bracket = _box(0.0, 28.0, ry - 26.0, ry + 26.0, rz - 28.0, rz + 28.0).moved(frame)
     res = C.cyl_z(r0 - 52.0, r0 + 52.0, 62.0, rx, ry).fuse(C.cyl_z(r0 + 50.0, r0 + 66.0, 26.0, rx, ry)).fuse(bracket)
-    add(res, "PA28_Brake_Fluid_Reservoir", RESERVOIR_ALUM)
+    add(res, "PA28_Brake_Fluid_Reservoir", RESERVOIR_BLACK)
 
     return parts
 

@@ -11,7 +11,7 @@ retake() {
     gh release upload "$TAG" ../build/home-pictures/*.webp --clobber || return 1
     # Download them as the deploy will, and check sizes and hashes.
     rm -f public/thumbnails/home-*.webp
-    node scripts/fetch-assets.mjs --max-total-mb 100 || return 1
+    node scripts/fetch-assets.mjs --max-total-mb 300 || return 1
     npm run validate:registry || return 1
   fi
 }

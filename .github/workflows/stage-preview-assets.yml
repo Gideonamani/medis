@@ -26,7 +26,7 @@ jobs:
         working-directory: preview-lab
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: node scripts/fetch-assets.mjs --max-total-mb 100
+        run: node scripts/fetch-assets.mjs --max-total-mb 300
 
       - name: Overwrite single rolling preview-latest tag & prune retired assets
         working-directory: preview-lab

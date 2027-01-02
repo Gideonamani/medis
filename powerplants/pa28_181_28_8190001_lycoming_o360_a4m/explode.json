@@ -68,5 +68,16 @@
       },
       "reason": "The breather runs down ahead of the mount's lower port tube: it is drawn out below the mount before it goes aft."
     }
-  ]
+  ],
+  "leaves_before": [
+    {
+      "unit": "cowl_upper:top",
+      "before": "propeller",
+      "reason": "The upper cowling unlatches and lifts off by itself on the ramp, before anything else is touched."
+    }
+  ],
+  "labels": {
+    "propeller": "Upper cowling, then propeller and spinner",
+    "cowling": "Lower cowling"
+  }
 }

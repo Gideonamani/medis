@@ -97,13 +97,6 @@
       "reason": "Upper-right mount side arc grazes O-360-A4M oil filler tube flange (0.29 cm3)"
     },
     {
-      "a": "Mount__",
-      "b": "Harness_lead_",
-      "max_mm3": 1600,
-      "residual": true,
-      "reason": "Standalone O-360-A4M flexible ignition leads routed before airframe mount pass near 66662-14 struts (0.05-1.47 cm3); Adel clamps hold leads clear in service"
-    },
-    {
       "a": "Baffle__",
       "b": "Baffle__",
       "max_mm3": 800,
@@ -392,6 +385,13 @@
       "b": "Plumbing__Archer_III_Oil_Cooler_",
       "max_mm3": 50,
       "reason": "Archer III: hose ends seated on the cooler's fittings"
+    },
+    {
+      "a": "Baffle__",
+      "b": "Support_",
+      "max_mm3": 20,
+      "residual": true,
+      "reason": "The engine's clip on the rear cover's top screw grazes the edge of the side sheet's opening (12 mm3)"
     }
   ]
 }

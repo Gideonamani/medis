@@ -1,0 +1,22 @@
+{
+  "id": "pa28-181-archer3-o360-a4m-installation",
+  "name": "Piper Archer III Powerplant",
+  "designation": "PA-28-181 Archer III (S/N 2890206 and up) · Lycoming O-360-A4M",
+  "category": "Powerplant Installation",
+  "status": "Under Review",
+  "evidenceTier": "reconstructed",
+  "featured": false,
+  "summary": "See what changed from the Archer II to the Archer III on the same O-360-A4M: a smooth cowling with two round inlets, the oil cooler behind the port cylinders, one long tailpipe under the firewall, a side air inlet, and the same mount and controls.",
+  "engineeringScope": "Piper Archer III parts catalogue 761-898, FAA type certificate data sheets 2A13 and 286, Lycoming O-360 parts catalogue, and measured photographs of one Archer III with its cowling on and off. Includes operating-cycle, exploded and reassembly animations.",
+  "disclaimer": "Under review. Most sizes of the cowling, exhaust and hoses are measured from photographs of one aircraft or reconstructed from catalogue figures. Where the cables and hoses pass the firewall is an estimate. Known differences are listed in issue #589. Not for airworthiness or maintenance certification.",
+  "sourcePath": "powerplants/pa28_181_28_8190001_lycoming_o360_a4m/",
+  "trackingIssues": [
+    589
+  ],
+  "productionTarget": "4212PistonEngine / pa28-181-archer3-o360-a4m-installation",
+  "defaultView": {
+    "azimuthDeg": 42,
+    "elevationDeg": 20,
+    "distanceScale": 2.3
+  }
+}

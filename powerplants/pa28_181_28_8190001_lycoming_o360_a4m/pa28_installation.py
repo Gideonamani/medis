@@ -12,6 +12,7 @@ engine (`standalone_groups(engine_id="lycoming_o360_a4m")`):
     shrouds, 4 risers, two tailpipes down through the port side of the chin) (`pa28_exhaust.py`)
   - Piper `62989-00` updraft carburetor airbox & `89308-00` filter + routed carb-heat, cabin-heat,
     fresh-air SCAT ducts, `-8 AN` oil cooler hoses, `-6 AN` fuel line & breather (`pa28_induction_plumbing.py`)
+  - Throttle, mixture, carburetor heat and tachometer cables, pump-to-carburetor and fuel pressure hoses (`pa28_lines.py`)
   - Piper `66662-14` welded 4130 5-point firewall / 4-point Type 1 dynafocal engine mount with
     integral nose gear oleo barrel + `4 x J-9613-40` Lord isolators (`pa28_engine_mount.py`)
   - Piper `65845-05` stainless firewall with `65545-00` heater box, gascolator, electric boost
@@ -34,7 +35,7 @@ import build123d as bd
 from cad import model
 
 from core.boolean_guard import guarded
-from core.part_roles import carry_role
+from core.part_roles import carry_role, stated_role
 from engines.lycoming_o320_d2j.assemblies.standalone_engine import standalone_groups
 from engines.lycoming_o360_a4m import interfaces as A4M_I
 from powerplants.geometry import styled
@@ -47,6 +48,8 @@ from powerplants.pa28_181_28_8190001_lycoming_o360_a4m import (
     pa28_exhaust as EX,
     pa28_firewall as FW,
     pa28_induction_plumbing as IP,
+    pa28_lines as PL,
+    pa28_lower_leads as LL,
     pa28_propeller as PROP,
 )
 
@@ -74,6 +77,7 @@ PREFIX_COOLER = "OilCooler__"
 PREFIX_EXHAUST = "Exhaust__"
 PREFIX_AIRBOX = "Airbox__"
 PREFIX_PLUMBING = "Plumbing__"
+PREFIX_LINES = "Lines__"
 
 
 @dataclass(frozen=True)
@@ -129,7 +133,7 @@ def layer_of(name: str) -> str:
         return "baffles"
     if name.startswith((PREFIX_EXHAUST, PREFIX_AIRBOX)):
         return "intake_exhaust"
-    if name.startswith(PREFIX_PLUMBING):
+    if name.startswith((PREFIX_PLUMBING, PREFIX_LINES)):
         return "harness_tubing"
     if name.startswith((PREFIX_MOUNT, PREFIX_FIREWALL)):
         return "crankcase"
@@ -168,12 +172,16 @@ def pa28_airframe_parts(*, crank_deg: float = REST_CRANK_DEG, include_cowling: b
     else:
         raise ValueError(f"unknown PA-28-181 variant {variant!r}: one of {VARIANTS}")
     tagged: list[bd.Solid] = _relabel(_propeller_at(crank_deg, variant), PREFIX_PROP)
-    for build, prefix in own:
+    for build, prefix in (*own, (PL.pa28_line_components, PREFIX_LINES)):
         tagged += _relabel(build(), prefix)
     tagged += _relabel(EM.pa28_engine_mount_components(variant), PREFIX_MOUNT)
     tagged += _relabel(FW.pa28_firewall_components(variant), PREFIX_FIREWALL)
     if include_cowling:
-        tagged = [*_relabel(cowling(), PREFIX_COWL), *tagged]
+        cowl = _relabel(cowling(), PREFIX_COWL)
+        for part in cowl:
+            if str(stated_role(part)) == "cowl_upper":  # lifts off by itself first, so it is a unit of its own (explode.json)
+                part.part_role = "cowl_upper:top"
+        tagged = [*cowl, *tagged]
     return [LayerPart(s, layer_of(s.label)) for s in tagged]
 
 
@@ -195,7 +203,8 @@ def pa28_installation_parts(
                 raw_eng.extend(build(*args))
         else:
             raw_eng = list(engine_parts)
-        parts.extend(LayerPart(s, layer_of(s.label)) for s in raw_eng)
+        parts.extend(LayerPart(s, layer_of(s.label)) for s in raw_eng if not (PL.replaces(s.label) or LL.replaces(s.label)))
+        parts.extend(LayerPart(s, layer_of(s.label)) for s in LL.pa28_lower_lead_components())
     return parts
 
 

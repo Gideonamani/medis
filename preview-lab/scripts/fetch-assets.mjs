@@ -18,7 +18,7 @@
  *  5. Optional rolling `preview-latest` GitHub Release URL fallback.
  *
  * Usage:
- *   node scripts/fetch-assets.mjs [--force] [--max-total-mb 100]
+ *   node scripts/fetch-assets.mjs [--force] [--max-total-mb 300]
  */
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -36,7 +36,7 @@ const args = process.argv.slice(2);
 const FORCE = args.includes('--force');
 const maxMbIdx = args.indexOf('--max-total-mb');
 const MAX_TOTAL_BYTES =
-  (maxMbIdx !== -1 && Number(args[maxMbIdx + 1]) > 0 ? Number(args[maxMbIdx + 1]) : 100) *
+  (maxMbIdx !== -1 && Number(args[maxMbIdx + 1]) > 0 ? Number(args[maxMbIdx + 1]) : 300) *
   1024 *
   1024;
 const MIRROR_BASE = process.env.MEDIS_ASSET_MIRROR_URL?.replace(/\/$/, '') || null;

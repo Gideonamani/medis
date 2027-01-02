@@ -141,27 +141,27 @@ Both Archers, after the firewall was leaned, the Archer III's exhaust rebuilt, t
 |---|---|---|---|---|---|
 | D | Oil drain fittings, 1 and 3 | Aft lower corner, intake side, blue | Forward lower corner, exhaust side, brass | Wrong side | **Fixed** |
 | D | Oil drain tubes | Turn inboard behind the intake pipe | Ran down outside | Differs | **Fixed** |
-| D | Lower plug leads | Blue; hang in a loop below each cover, tied along the bottom of the covers | Black; go inboard at once | Differs | Open: new lead routes |
-| C | Lead clamp | White, on the **bottom** screw of both covers | On the **top** screw of the rear cover | Wrong place | Open: with the lead routes. The sheet's relief goes too |
+| D | Lower plug leads | Blue; hang in a loop below each cover, tied along the bottom of the covers | Black; the same route since 2 January 2027 ([04](04_cables_lines_and_release.md) section 3) | Colour differs | **Fixed** |
+| C | Lead clamp | White, on the **bottom** screw of both covers | The same for the lower leads; the upper ones keep theirs on the top screw of the rear cover | Match | **Fixed** |
 | C | Rocker covers | Chromed, blue label. Painted grey in `-202` to `-204` | Gold | Colour differs | Open: the colour is the shared engine's. Chrome is this owner's choice |
 | C | Side sheets | 20 to 28 mm longer fore and aft; seal stapled, and standing above the sheet | Shorter; no staples; seal lies on the sheet | Differs | Open: needs the rear wall moved aft |
 | D | Bottom tie rod | None seen under the starboard cylinders | One across | Cannot tell | Open: 761-898 Fig. 42 lists two; this aircraft may lack them |
 | D | Primer line, temperature probe | Thin lines at the front intake and exhaust | None | Missing | Open |
 | A | Alternator | Dark body | Red band | Colour differs | Open: shared accessory. The Archer III's is a 28 V unit |
 | D | Forward cylinder's intake elbow | A wide open metal elbow under it, facing aft | None | Missing | Open: what it belongs to is not known |
-| F | Heater hose from the shroud | Two hoses from the firewall, joined and wrapped in foil, looping down past the tailpipe to the front | One, above the tailpipe | Differs | Open: largest visible difference left |
+| F | Foil-wrapped hose pair | Two hoses from the firewall, looping down past the tailpipe to the front | None | Not a heater hose | **Closed**: they feed the air-conditioning compressor at the front of 9M-DRJ's engine, an option ([04](04_cables_lines_and_release.md) section 3) |
 | F | Heat valve box | Low on the firewall | About a hand's width higher | Differs | Open |
 | E | Tailpipe hanger | Clamp and link to the mount's lower foot | One strap | Differs | Open |
 | G | Oil filler | Brown tube, yellow cap, leaning aft at about 30 degrees, cap outboard | Pale tube, grey cap, about 20 degrees | Differs | Open: with the oil door (item 9) |
 | G | Plug leads behind the engine | Blue bundle, tied to the mount's middle tube | Black, loose, short | Differs | Open: with the lead routes |
 | H | Oil cooler lines | `-204`: orange sleeves, blue fittings at both ends of the cooler | Orange, blue | Match by eye | Port side: no solved camera |
-| H | Hoses with orange sleeves | At least five between engine and firewall | Three | Missing | Open |
+| H | Hoses with orange sleeves | At least five between engine and firewall | Five | Match by number | **Fixed**: fuel to the carburetor and fuel pressure |
 | I | Nose gear steering rods, springs, strut | Under the mount | Strut tube only | Missing | Open: airframe parts |
 | I | Lines tied to the mount | Clamps on three tubes | None | Missing | Open |
 | J | Relay or starter unit, vacuum regulator, black box low down | On the starboard half | Bare | Missing | Open: 761-898 has to name them |
 | J | Seal strip and fasteners round the edge | Brown strip, screws about 130 mm apart | Plain edge | Missing | Open |
 | J | Stiffeners pressed in the sheet | Two across | Flat | Missing | Open |
-| J | Brake fluid reservoir | `-204`: black bottle on the port half | White cylinder | Colour differs | Open |
+| J | Brake fluid reservoir | `-204`: black bottle on the port half | Black cylinder | Match by eye | **Fixed** |
 | - | Flag and registration | Yes | No | - | Left off on purpose |
 
 The colours in earlier review pictures were wrong: the exporter gave parts each other's materials (a black mount came out as bright steel). `scripts/render_pa28_review.py` now exports plain colours. Compare colours only in pictures made after that.

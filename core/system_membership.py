@@ -28,8 +28,8 @@ ENGINE_LAYERS = {
 
 D2J, IO320 = "lycoming-o320-d2j", "lycoming-io320-b1a"
 C172P, PA30, PA28 = "c172p-17274010-installation-story", "pa30-io320-b1a-left", "pa28-181-o360-a4m-installation"
-PA24 = "pa24-250-o540-a1d5-installation"
-MODELS = (D2J, IO320, C172P, PA30, PA28, PA24, *(e.model_id for e in ENGINES.values() if e.model_id not in (D2J, IO320)))
+PA24, PA28_ARCHER3 = "pa24-250-o540-a1d5-installation", "pa28-181-archer3-o360-a4m-installation"
+MODELS = (D2J, IO320, C172P, PA30, PA28, PA28_ARCHER3, PA24, *(e.model_id for e in ENGINES.values() if e.model_id not in (D2J, IO320)))
 # Some engines' parts say their group first (`Sump__...`; `part_names` is "grouped"), so their system comes from it.
 GROUP_SYSTEMS = {
     "crankcase": "power_section", "crankshaft": "power_section", "valvetrain": "valve_mechanism", "sump": "lubrication",
@@ -244,11 +244,21 @@ def classify_part(part: dict, model: str) -> dict:
         return result("controls_indicating", note="Flexible drive from the engine's tachometer shaft to the cockpit gauge.")
     if starts("airbox__"):
         return result("induction")
+    if starts("lines__"):
+        if has("tach"):
+            return result("controls_indicating", note="Flexible drive from the engine's tachometer shaft to the cockpit gauge.")
+        if has("carburetor_heat", "carb_heat"):
+            return result("controls_indicating", "induction", note="Cockpit control cable works the air box's carburetor heat valve.")
+        if has("fuel_pressure"):
+            return result("controls_indicating", "fuel_metering", note="Carries fuel pressure from the carburetor's inlet to the cockpit gauge.")
+        if has("throttle", "mixture", "engine_control"):
+            return result("controls_indicating", "fuel_metering", note="Cockpit control cable works a lever on the carburetor.")
+        return result("fuel_metering")
     if starts("plumbing__"):
         if has("control_cable"):
             target = "induction" if has("carb_heat") else "fuel_metering"
             return result("controls_indicating", target, note="Cockpit control cable actuates the associated engine system.")
-        if has("cabin"):
+        if has("cabin", "heater"):
             return result("environmental_pneumatic")
         if has("carb_heat"):
             return result("induction")
